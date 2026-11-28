@@ -66,6 +66,44 @@
     return { ok: angleDev <= o.angleTol && d <= o.distTol, angleDev, dist: d };
   }
 
+  /** ផ្ចិតរង្វង់ចារឹកក្រៅត្រីកោណ ABC (null បើ A, B, C ស្ទើររាបត្រង់) */
+  function circumcenter(A, B, C) {
+    const d = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+    if (Math.abs(d) < 1e-6) return null;
+    const a2 = A.x * A.x + A.y * A.y, b2 = B.x * B.x + B.y * B.y, c2 = C.x * C.x + C.y * C.y;
+    return {
+      x: (a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / d,
+      y: (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / d
+    };
+  }
+
+  /** ពិនិត្យថាបន្ទាត់ជាកន្លះបន្ទាត់ពុះមុំ AOB (ឆ្លងកាត់ O ក្នុងកម្រិត distTol និងទិសលម្អៀង ≤ angleTol° ពីកន្លះបន្ទាត់ពិត) */
+  function isAngleBisector(line, O, A, B, tol) {
+    const o = Object.assign({ angleTol: 3, distTol: 6 }, tol);
+    const ll = dist(line.p1, line.p2), oa = dist(O, A), ob = dist(O, B);
+    if (ll < EPS || oa < EPS || ob < EPS) return { ok: false, angleDev: NaN, dist: NaN, angA: NaN, angB: NaN };
+    const lx = (line.p2.x - line.p1.x) / ll, ly = (line.p2.y - line.p1.y) / ll;
+    const ax = (A.x - O.x) / oa, ay = (A.y - O.y) / oa, bx = (B.x - O.x) / ob, by = (B.y - O.y) / ob;
+    let wx = ax + bx, wy = ay + by;
+    const wl = Math.hypot(wx, wy);
+    if (wl < 1e-6) return { ok: false, angleDev: NaN, dist: NaN, angA: NaN, angB: NaN };   // មុំរាប 180°
+    wx /= wl; wy /= wl;
+    const angleDev = Math.asin(Math.min(1, Math.abs(lx * wy - ly * wx))) * 180 / Math.PI;  // 0 = ត្រូវនឹងកន្លះបន្ទាត់ពិត
+    const d = Math.abs((O.x - line.p1.x) * ly - (O.y - line.p1.y) * lx);
+    const acute = (ux, uy) => Math.acos(Math.min(1, Math.abs(lx * ux + ly * uy))) * 180 / Math.PI;
+    return { ok: angleDev <= o.angleTol && d <= o.distTol, angleDev, dist: d, angA: acute(ax, ay), angB: acute(bx, by) };
+  }
+
+  /** ពិនិត្យថារង្វង់ជារង្វង់ចារឹកក្រៅត្រីកោណ ABC: ផ្ចិតជិតផ្ចិតពិត ហើយកាំស្មើចម្ងាយដល់ A, B, C */
+  function isCircumcircle(circle, A, B, C, tol) {
+    const o = Object.assign({ centerTol: 8, radiusTol: 8 }, tol);
+    const O = circumcenter(A, B, C);
+    if (!O) return { ok: false, centerDev: NaN, radiusDev: NaN };
+    const centerDev = dist(circle.c, O);
+    const radiusDev = Math.max(Math.abs(circle.r - dist(circle.c, A)), Math.abs(circle.r - dist(circle.c, B)), Math.abs(circle.r - dist(circle.c, C)));
+    return { ok: centerDev <= o.centerTol && radiusDev <= o.radiusTol, centerDev, radiusDev };
+  }
+
   /** ដឺក្រេ → ចន្លោះ (-180, 180] */
   const norm180 = (a) => { let r = ((a % 360) + 360) % 360; if (r > 180) r -= 360; return r; };
 
@@ -106,12 +144,14 @@
   }
 
   /**
-   * opts: { W, H, points: [{x,y}], snap = 14, minDrag = 6, mode = 'compass' }
+   * opts: { W, H, points: [{x,y}], snap = 14, minDrag = 6, mode = 'compass',
+   *         guides: [{p1,p2,ray?}] — បន្ទាត់/កាំរស្មីថេរ (មិនអាចលុប) ដែលរួមចូលក្នុងការរកចំណុចប្រសព្វ }
    * ត្រឡប់ API: setMode, getMode, undo, clear, objects, snapPoints, onChange, destroy, overlay
    */
   function createBoard(svg, opts) {
     const W = opts.W, H = opts.H, SNAP = opts.snap || 14, MIN_DRAG = opts.minDrag || 6;
     const base = (opts.points || []).map((p) => ({ x: p.x, y: p.y }));
+    const guides = (opts.guides || []).map((g) => ({ type: 'line', p1: { x: g.p1.x, y: g.p1.y }, p2: { x: g.p2.x, y: g.p2.y }, ray: !!g.ray }));
     let objects = [], inter = [], mode = opts.mode || 'compass', drag = null;
     const listeners = [];
 
@@ -125,11 +165,14 @@
 
     const snapPoints = () => base.concat(inter);
 
-    function recompute() {                                    // ចំណុចប្រសព្វស្វ័យប្រវត្តិ
-      const found = [];
-      for (let i = 0; i < objects.length; i++) {
-        for (let j = i + 1; j < objects.length; j++) {
-          intersectObjects(objects[i], objects[j]).forEach((p) => {
+    const onRay = (o, p) => !o.ray || (p.x - o.p1.x) * (o.p2.x - o.p1.x) + (p.y - o.p1.y) * (o.p2.y - o.p1.y) >= -1e-6;
+    function recompute() {                                    // ចំណុចប្រសព្វស្វ័យប្រវត្តិ (រួមទាំង guides)
+      const found = [], all = guides.concat(objects), G = guides.length;
+      for (let i = 0; i < all.length; i++) {
+        for (let j = i + 1; j < all.length; j++) {
+          if (j < G) continue;                                // guide ជាមួយ guide មិនគណនា
+          intersectObjects(all[i], all[j]).forEach((p) => {
+            if (!onRay(all[i], p) || !onRay(all[j], p)) return;
             if (p.x < -1 || p.x > W + 1 || p.y < -1 || p.y > H + 1) return;
             if (base.concat(found).some((q) => dist(p, q) < 0.5)) return;
             found.push(p);
@@ -538,7 +581,7 @@
   }
 
   const Tools2D = {
-    dist, snapAngle, squarePoints, protractorPoint, lineAngle, intersectCircleCircle, intersectLineCircle, intersectLineLine, intersectObjects, isPerpBisector,
+    dist, snapAngle, squarePoints, protractorPoint, lineAngle, intersectCircleCircle, intersectLineCircle, intersectLineLine, intersectObjects, isPerpBisector, isAngleBisector, isCircumcircle, circumcenter,
     createBoard, buildToolbar
   };
   global.Tools2D = Tools2D;

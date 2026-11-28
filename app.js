@@ -122,7 +122,34 @@
             success: '✓ សង់បានត្រឹមត្រូវ! បន្ទាត់នេះកែងនឹង AB (90°) ហើយកាត់ត្រង់ចំណុចកណ្តាល M។'
           }
         },
-        'circumcircle': { hideArcs: 'លាក់មេដ្យាទ័រ និងកាំ', showArcs: 'បង្ហាញមេដ្យាទ័រ និងកាំ' }
+        'angle-bisector': {
+          modeExplore: '១. រុករក', modeConstruct: '២. សង់ផ្ទាល់',
+          construct: {
+            aria: 'សង់កន្លះបន្ទាត់ពុះមុំ AOB ដោយឈាន និងបន្ទាត់',
+            compass: 'ឈាន', ruler: 'បន្ទាត់', square: 'បន្ទាត់កែង', protractor: 'រ៉ាប់ព័រទ័រ',
+            drawCircle: 'គូររង្វង់', drawRuler: 'គូសតាមបន្ទាត់', squareLeg1: 'គូសតាមជ្រុង ១', squareLeg2: 'គូសតាមជ្រុង ២', undo: 'ត្រឡប់ក្រោយ', clear: 'លុបទាំងអស់',
+            hint1: 'ជំហាន ១៖ ចុច «ឈាន» ដាក់ម្ជុលត្រង់ O ហើយអូសចុងខ្មៅដៃឱ្យកាំប្រហែល ៩០ (ខ្លីជាងជ្រុង OA, OB) រួចចុច «គូររង្វង់» ដើម្បីកាត់ជ្រុង OA និង OB ត្រង់ P និង Q។',
+            hint2: 'ជំហាន ២៖ ដាក់ម្ជុលត្រង់ P គូររង្វង់ រួចដាក់ម្ជុលត្រង់ Q គូររង្វង់ដែលមានកាំស្មើគ្នា (ធំជាងកន្លះ PQ) ឱ្យរង្វង់ទាំងពីរកាត់គ្នាត្រង់ R។',
+            hint3: 'ជំហាន ៣៖ ចុច «បន្ទាត់» អូសចុងទាំងពីរទៅលើ O និង R (ចំណុចពណ៌ទឹកក្រូច) ហើយចុច «គូសតាមបន្ទាត់» ដើម្បីបានកន្លះបន្ទាត់ពុះមុំ។',
+            hintWrong: 'បន្ទាត់នេះមិនទាន់ពុះមុំ AOB ជាពីរស្មើគ្នាទេ។ ចុច «ត្រឡប់ក្រោយ» ហើយសាកម្តងទៀត៖ បន្ទាត់ត្រូវឆ្លងកាត់ O និង R ហើយរង្វង់ពីរត្រង់ P, Q ត្រូវមានកាំស្មើគ្នា។',
+            success: '✓ សង់បានត្រឹមត្រូវ! បន្ទាត់ OR ឆ្លងកាត់ O ហើយពុះមុំ AOB ជាពីរស្មើគ្នា។'
+          }
+        },
+        'circumcircle': {
+          hideArcs: 'លាក់មេដ្យាទ័រ និងកាំ', showArcs: 'បង្ហាញមេដ្យាទ័រ និងកាំ',
+          modeExplore: '១. រុករក', modeConstruct: '២. សង់ផ្ទាល់',
+          construct: {
+            aria: 'សង់រង្វង់ចារឹកក្រៅត្រីកោណ ABC ដោយឈាន និងបន្ទាត់',
+            compass: 'ឈាន', ruler: 'បន្ទាត់', square: 'បន្ទាត់កែង', protractor: 'រ៉ាប់ព័រទ័រ',
+            drawCircle: 'គូររង្វង់', drawRuler: 'គូសតាមបន្ទាត់', squareLeg1: 'គូសតាមជ្រុង ១', squareLeg2: 'គូសតាមជ្រុង ២', undo: 'ត្រឡប់ក្រោយ', clear: 'លុបទាំងអស់',
+            hint1: 'ជំហាន ១៖ សង់មេដ្យាទ័រនៃជ្រុង AB៖ ដាក់ម្ជុលឈានត្រង់ A រួចត្រង់ B (កាំស្មើគ្នា ធំជាងកន្លះ AB) គូររង្វង់ទាំងពីរ រួចប្រើ «បន្ទាត់» ភ្ជាប់ចំណុចប្រសព្វទាំងពីរ។',
+            hint2: 'ជំហាន ២៖ សង់មេដ្យាទ័រនៃជ្រុង BC តាមរបៀបដដែល ឱ្យកាត់មេដ្យាទ័រទី ១ ត្រង់ផ្ចិត O។',
+            hint3: 'ជំហាន ៣៖ ដាក់ម្ជុលឈានត្រង់ O (ចំណុចប្រសព្វនៃមេដ្យាទ័រ) ពង្រីកកាំដល់ A (ឬ B, C) រួចចុច «គូររង្វង់»។',
+            hintWrong: 'បន្ទាត់នេះមិនទាន់ជាមេដ្យាទ័រនៃជ្រុងណាមួយទេ។ ចុច «ត្រឡប់ក្រោយ» ហើយសាកម្តងទៀត៖ រង្វង់ពីរត្រូវមានកាំស្មើគ្នា និងធំជាងកន្លះជ្រុង។',
+            hintWrongCircle: 'រង្វង់នេះមិនទាន់ឆ្លងកាត់ A, B, C ទេ។ ត្រូវដាក់ម្ជុលត្រង់ O ហើយអូសខ្មៅដៃទៅលើ A (ឬ B, C) ចុច «ត្រឡប់ក្រោយ» បើចាំបាច់។',
+            success: '✓ សង់បានត្រឹមត្រូវ! ផ្ចិត O ស្មើចម្ងាយពី A, B, C ហើយរង្វង់ឆ្លងកាត់កំពូលទាំងបី។'
+          }
+        }
       },
       fig: {
         replayAria: 'បង្ហាញតាមជំហាន', replayPrev: '‹ ជំហានមុន', replayNext: 'ជំហានបន្ទាប់ ›', replayAll: 'បង្ហាញទាំងអស់',
@@ -247,7 +274,34 @@
             success: '✓ Constructed correctly! This line is perpendicular to AB (90°) and passes through the midpoint M.'
           }
         },
-        'circumcircle': { hideArcs: 'Hide bisectors and radii', showArcs: 'Show bisectors and radii' }
+        'angle-bisector': {
+          modeExplore: '1. Explore', modeConstruct: '2. Construct',
+          construct: {
+            aria: 'Construct the bisector of angle AOB with compass and ruler',
+            compass: 'Compass', ruler: 'Ruler', square: 'Set square', protractor: 'Protractor',
+            drawCircle: 'Draw circle', drawRuler: 'Draw along ruler', squareLeg1: 'Draw along edge 1', squareLeg2: 'Draw along edge 2', undo: 'Undo', clear: 'Clear',
+            hint1: 'Step 1: press Compass, put the pivot on O and drag the pencil out to a radius of about 90 (shorter than OA and OB), then press “Draw circle”. It cuts OA at P and OB at Q.',
+            hint2: 'Step 2: put the pivot on P and draw a circle, then put it on Q and draw a circle with the same radius (greater than half of PQ) so the two circles meet at R.',
+            hint3: 'Step 3: press Ruler, drag its ends onto O and R (the orange dots), then press “Draw along ruler” to get the angle bisector.',
+            hintWrong: 'This line does not bisect angle AOB yet. Press Undo and try again: the line must pass through O and R, and the circles at P and Q need equal radii.',
+            success: '✓ Constructed correctly! Line OR passes through O and divides angle AOB into two equal parts.'
+          }
+        },
+        'circumcircle': {
+          hideArcs: 'Hide bisectors and radii', showArcs: 'Show bisectors and radii',
+          modeExplore: '1. Explore', modeConstruct: '2. Construct',
+          construct: {
+            aria: 'Construct the circumcircle of triangle ABC with compass and ruler',
+            compass: 'Compass', ruler: 'Ruler', square: 'Set square', protractor: 'Protractor',
+            drawCircle: 'Draw circle', drawRuler: 'Draw along ruler', squareLeg1: 'Draw along edge 1', squareLeg2: 'Draw along edge 2', undo: 'Undo', clear: 'Clear',
+            hint1: 'Step 1: construct the perpendicular bisector of AB: put the compass on A then on B (same radius, greater than half of AB), draw both circles, then use Ruler to join the two intersection points.',
+            hint2: 'Step 2: construct the perpendicular bisector of BC in the same way, so that it crosses the first bisector at the centre O.',
+            hint3: 'Step 3: put the compass pivot on O (where the bisectors meet), widen the radius to A (or B, C), then press “Draw circle”.',
+            hintWrong: 'This line is not the perpendicular bisector of a side yet. Press Undo and try again: both circles need the same radius, greater than half of the side.',
+            hintWrongCircle: 'This circle does not pass through A, B and C yet. Put the pivot on O and drag the pencil onto A (or B, C); press Undo if needed.',
+            success: '✓ Constructed correctly! The centre O is equidistant from A, B and C, and the circle passes through all three vertices.'
+          }
+        }
       },
       fig: {
         replayAria: 'Step by step', replayPrev: '‹ Prev', replayNext: 'Next ›', replayAll: 'Show all',

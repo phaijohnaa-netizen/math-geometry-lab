@@ -269,9 +269,7 @@
     text('A', { x: A.x - ux * 24, y: A.y - uy * 24 + 5, 'pointer-events': 'none' }, svg);
     text('B', { x: B.x + ux * 24, y: B.y + uy * 24 + 5, 'pointer-events': 'none' }, svg);
 
-    const bar = Tools2D.buildToolbar(board, T);
-    const status = document.createElement('p');
-    status.className = 'construct-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+    const { bar, status } = constructUI(board, T);
 
     function onChange() {
       const objs = board.objects();
@@ -303,32 +301,149 @@
     return board;
   }
 
-  /** មេរៀនមេដ្យាទ័រ: ប៊ូតុងប្តូរ «១. រុករក» / «២. សង់ផ្ទាល់» */
-  function mountPerpBisector(container, hooks) {
-    const L = hooks.labels || {};
-    const sw = document.createElement('div');
-    sw.className = 'mode-switch'; sw.setAttribute('role', 'group');
-    const stage = document.createElement('div');
-    stage.className = 'mode-stage';
-    const modes = [['explore', L.modeExplore || '1. Explore'], ['construct', L.modeConstruct || '2. Construct']];
-    const btns = modes.map(([key, txt]) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = txt; b.dataset.mode = key;
-      b.addEventListener('click', () => setMode(key));
-      sw.appendChild(b); return b;
+  /** របារឧបករណ៍ + ប្រអប់ស្ថានភាព រួមគ្នាសម្រាប់ «សង់ផ្ទាល់» ទាំងអស់ (ប្រើ Tools2D ដដែល) */
+  function constructUI(board, T) {
+    const bar = Tools2D.buildToolbar(board, T);
+    const status = document.createElement('p');
+    status.className = 'construct-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+    return { bar, status };
+  }
+
+  /** បន្ទាត់ពេញដែលឆ្លងកាត់ខ្សែ ln (ក្នុងស៊ុម SVG) */
+  function fullLine(ln, attrs, parent) {
+    const len = Math.hypot(ln.p2.x - ln.p1.x, ln.p2.y - ln.p1.y) || 1, nx = (ln.p2.x - ln.p1.x) / len, ny = (ln.p2.y - ln.p1.y) / len, L2 = 1000;
+    return el('line', Object.assign({ x1: ln.p1.x - nx * L2, y1: ln.p1.y - ny * L2, x2: ln.p1.x + nx * L2, y2: ln.p1.y + ny * L2 }, attrs), parent);
+  }
+
+  /* របៀប «សង់ផ្ទាល់» នៃមេរៀនកន្លះបន្ទាត់ពុះមុំ: មុំ AOB; ឈាន (O, P, Q) + បន្ទាត់ OR */
+  function mountAngleConstruct(container, hooks) {
+    const T = (hooks.labels || {}).construct || {};
+    const O = { x: 90, y: 215 }, A = { x: 260, y: 60 }, B = { x: 340, y: 255 };
+    const uv = (p) => unitVec(O, p), uA = uv(A), uB = uv(B);
+
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': T.aria || 'construct the angle bisector' });
+    drawGrid(svg);
+    [uA, uB].forEach((u) => el('line', { x1: O.x, y1: O.y, x2: O.x + u.x * 600, y2: O.y + u.y * 600, stroke: '#1f2937', 'stroke-width': 3, 'stroke-linecap': 'round' }, svg));
+    const board = Tools2D.createBoard(svg, {
+      W, H, points: [O, A, B], mode: 'compass',
+      guides: [{ p1: O, p2: A, ray: true }, { p1: O, p2: B, ray: true }],
+      refLines: [{ p1: O, p2: A }, { p1: O, p2: B }]
     });
-    let mode = null;
-    function setMode(key) {
-      if (key === mode) return;
-      mode = key;
-      stage.innerHTML = '';
-      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === key)));
-      if (hooks.onMode) hooks.onMode(key);
-      if (key === 'explore') mountPerpExplore(stage, hooks);
-      else { if (hooks.onStep) hooks.onStep(null); mountPerpConstruct(stage, hooks); }
+    text('O', { x: O.x - 20, y: O.y + 6, 'pointer-events': 'none' }, svg);
+    text('A', { x: A.x + uA.x * 22, y: A.y + uA.y * 22 + 5, 'pointer-events': 'none' }, svg);
+    text('B', { x: B.x + uB.x * 22, y: B.y + uB.y * 22 + 5, 'pointer-events': 'none' }, svg);
+
+    const { bar, status } = constructUI(board, T);
+    const near = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) < 6;
+
+    function onChange() {
+      const objs = board.objects();
+      const circles = objs.filter((o) => o.type === 'circle');
+      const lines = objs.filter((o) => o.type === 'line');
+      const good = lines.find((ln) => Tools2D.isAngleBisector(ln, O, A, B, { angleTol: 3, distTol: 6 }).ok);
+      const ov = board.overlay;
+      ov.innerHTML = '';
+      status.classList.toggle('ok', !!good);
+      if (good) {
+        let d = { x: good.p2.x - good.p1.x, y: good.p2.y - good.p1.y };
+        const dl = Math.hypot(d.x, d.y); d = { x: d.x / dl, y: d.y / dl };
+        if (d.x * (uA.x + uB.x) + d.y * (uA.y + uB.y) < 0) d = { x: -d.x, y: -d.y };       // ទិសចូលក្នុងមុំ
+        el('line', { x1: O.x, y1: O.y, x2: O.x + d.x * 600, y2: O.y + d.y * 600, stroke: '#16a34a', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, ov);
+        const aW = Math.atan2(d.y, d.x), aA = Math.atan2(uA.y, uA.x), aB = Math.atan2(uB.y, uB.x), k = 36;
+        el('path', { d: arcPath(O, k, aA, aW), fill: 'none', stroke: '#16a34a', 'stroke-width': 2, 'data-kind': 'half-angle' }, ov);
+        el('path', { d: arcPath(O, k + 5, aA, aW), fill: 'none', stroke: '#16a34a', 'stroke-width': 2 }, ov);
+        el('path', { d: arcPath(O, k, aW, aB), fill: 'none', stroke: '#16a34a', 'stroke-width': 2, 'data-kind': 'half-angle' }, ov);
+        el('path', { d: arcPath(O, k + 5, aW, aB), fill: 'none', stroke: '#16a34a', 'stroke-width': 2 }, ov);
+        status.textContent = T.success || '✓ Constructed correctly!';
+      } else {
+        const atO = circles.some((c) => near(c.c, O));
+        const others = circles.filter((c) => !near(c.c, O)).length;
+        status.textContent = (lines.length ? T.hintWrong : !atO ? T.hint1 : others < 2 ? T.hint2 : T.hint3) || '';
+      }
     }
-    container.append(sw, stage);
-    setMode('explore');
+    board.onChange(onChange);
+    container.append(svg, bar, status);
+    onChange();
+    return board;
+  }
+
+  /* របៀប «សង់ផ្ទាល់» នៃមេរៀនរង្វង់ចារឹកក្រៅ: ត្រីកោណ ABC; មេដ្យាទ័រពីរ → O → រង្វង់ */
+  function mountCircumConstruct(container, hooks) {
+    const T = (hooks.labels || {}).construct || {};
+    const A = { x: 100, y: 215 }, B = { x: 260, y: 225 }, C = { x: 170, y: 85 };
+    const G = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': T.aria || 'construct the circumcircle' });
+    drawGrid(svg);
+    el('polygon', { points: `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`, fill: 'rgba(37,99,235,.08)', stroke: '#1f2937', 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
+    const board = Tools2D.createBoard(svg, {
+      W, H, points: [A, B, C], mode: 'compass',
+      refLines: [{ p1: A, p2: B }, { p1: B, p2: C }, { p1: C, p2: A }]
+    });
+    [['A', A], ['B', B], ['C', C]].forEach(([n, v]) => {
+      const u = unitVec(G, v);
+      text(n, { x: v.x + u.x * 24, y: v.y + u.y * 24 + 5, 'pointer-events': 'none' }, svg);
+    });
+
+    const { bar, status } = constructUI(board, T);
+    const sides = [[A, B], [B, C], [C, A]];
+
+    function onChange() {
+      const objs = board.objects();
+      const lines = objs.filter((o) => o.type === 'line');
+      const circles = objs.filter((o) => o.type === 'circle');
+      const isBis = (ln) => sides.findIndex(([p, q]) => Tools2D.isPerpBisector(ln, p, q, { angleTol: 3, distTol: 6 }).ok);
+      const done = new Set(lines.map(isBis).filter((i) => i >= 0));
+      const good = circles.find((c) => Tools2D.isCircumcircle(c, A, B, C, { centerTol: 8, radiusTol: 8 }).ok);
+      const ov = board.overlay;
+      ov.innerHTML = '';
+      status.classList.toggle('ok', !!good);
+      if (good) {
+        el('circle', { cx: good.c.x, cy: good.c.y, r: good.r, fill: 'none', stroke: '#16a34a', 'stroke-width': 3.5, 'data-kind': 'circumcircle' }, ov);
+        [A, B, C].forEach((v) => el('line', { x1: good.c.x, y1: good.c.y, x2: v.x, y2: v.y, stroke: '#16a34a', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, ov));
+        el('circle', { cx: good.c.x, cy: good.c.y, r: 4.5, fill: '#16a34a' }, ov);
+        text('O', { x: good.c.x + 14, y: good.c.y - 8, fill: '#16a34a' }, ov);
+        status.textContent = T.success || '✓ Constructed correctly!';
+      } else if (done.size >= 2) {
+        status.textContent = (circles.length > 2 ? T.hintWrongCircle : T.hint3) || '';
+      } else {
+        status.textContent = ((lines.length > done.size) ? T.hintWrong : done.size === 0 ? T.hint1 : T.hint2) || '';
+      }
+    }
+    board.onChange(onChange);
+    container.append(svg, bar, status);
+    onChange();
+    return board;
+  }
+
+  /** មេរៀនដែលមានរបៀប «១. រុករក» / «២. សង់ផ្ទាល់»: ប្រើ switch ដូចគ្នាទាំងអស់ */
+  function withConstructMode(mountExplore, mountConstruct) {
+    return function (container, hooks) {
+      const L = hooks.labels || {};
+      const sw = document.createElement('div');
+      sw.className = 'mode-switch'; sw.setAttribute('role', 'group');
+      const stage = document.createElement('div');
+      stage.className = 'mode-stage';
+      const modes = [['explore', L.modeExplore || '1. Explore'], ['construct', L.modeConstruct || '2. Construct']];
+      const btns = modes.map(([key, txt]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = txt; b.dataset.mode = key;
+        b.addEventListener('click', () => setMode(key));
+        sw.appendChild(b); return b;
+      });
+      let mode = null;
+      function setMode(key) {
+        if (key === mode) return;
+        mode = key;
+        stage.innerHTML = '';
+        btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === key)));
+        if (hooks.onMode) hooks.onMode(key);
+        if (key === 'explore') mountExplore(stage, hooks);
+        else { if (hooks.onStep) hooks.onStep(null); mountConstruct(stage, hooks); }
+      }
+      container.append(sw, stage);
+      setMode('explore');
+    };
   }
 
   /* មេរៀនទី ២: កន្លះបន្ទាត់ពុះមុំ — អូសចំណុច A, B (កំពូល), C */
@@ -546,9 +661,9 @@
   }
 
   /* មេរៀនដែលមានស្រាប់ ចុះឈ្មោះតាមរបៀបដូចមេរៀនថ្មីៗ */
-  Construct2D.register('perp-bisector', mountPerpBisector);
-  Construct2D.register('angle-bisector', mountAngleBisector);
-  Construct2D.register('circumcircle', mountCircumcircle);
+  Construct2D.register('perp-bisector', withConstructMode(mountPerpExplore, mountPerpConstruct));
+  Construct2D.register('angle-bisector', withConstructMode(mountAngleBisector, mountAngleConstruct));
+  Construct2D.register('circumcircle', withConstructMode(mountCircumcircle, mountCircumConstruct));
 
   /* helper រួម សម្រាប់ឯកសារមេរៀនក្នុង lessons/ */
   Construct2D.helpers = {
