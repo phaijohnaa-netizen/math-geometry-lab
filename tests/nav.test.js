@@ -18,18 +18,20 @@
   try {
     ok(total === 29, 'registry has 29 lessons: ' + total);
     ok($$('.dash-row').length === 2 && !!$('.dash-row-1 #grade-tabs') && !!$('.dash-row-2 #category-pills'), 'dashboard has 2 rows');
-    ok($$('#grade-tabs button').length === 4 && !!$('.dash-row-1 #projector-btn') && !!$('.dash-row-1 .lang-switch') && !!$('.dash-row-1 #progress-reset'), 'row 1: 4 grade buttons + projector + lang + reset');
+    ok($$('#grade-tabs button').length === 5 && !!$('.dash-row-1 #projector-btn') && !!$('.dash-row-1 .lang-switch') && !!$('.dash-row-1 #progress-reset'), 'row 1: 5 grade buttons + projector + lang + reset');
     ok($$('#category-pills button svg.ico').length === cats().length + 1, 'every topic chip has an SVG icon');
 
     ok(pillCount('all') === total && listN() === total, 'All count = ' + total + ' = list length');
     ok(cats().reduce((a, c) => a + pillCount(c), 0) === total, 'topic counts sum to total');
     ok(num($('#progress-text').textContent.split('/')[1]) === total, 'progress denominator = total');
     let gsum = 0;
-    for (const g of ['g78', 'g9', 'g1012']) {
+    for (const g of ['g7', 'g8', 'g9', 'g1012']) {
       gradeBtn(g).click();
       const n = listN(); gsum += n;
       ok(pillCount('all') === n && cats().reduce((a, c) => a + pillCount(c), 0) === n, `${g}: All count ${n} = list = topic sum`);
       ok(n > 0, `${g}: has lessons`);
+      const gk = (l) => { const f = l.grade.from; return f <= 7 ? 'g7' : f === 8 ? 'g8' : f === 9 ? 'g9' : 'g1012'; };
+      ok(ids().every((i) => gk(lessons.find((l) => l.id === i)) === g), `${g}: list shows only that grade`);
     }
     ok(gsum === total, 'grade buckets partition all lessons: ' + gsum);
     gradeBtn('all').click();
@@ -72,6 +74,23 @@
     ok($('#lesson-search').placeholder === 'ស្វែងរកមេរៀន ឬ ទ្រឹស្តីបទ...', 'KM placeholder');
     ok(!/[A-Za-z]{4,}/.test($('#grade-tabs').innerText + $('#category-pills').innerText), 'KM: no raw English in grade/topic chips');
 
+    /* Sidebar slide in/out (ភាសាបច្ចុប្បន្ន = KM) */
+    const nt = document.createElement('style'); nt.textContent = '*{transition:none!important}'; document.head.appendChild(nt);
+    const lay = $('.layout'), tg = $('#sidebar-toggle'), cols = () => getComputedStyle(lay).gridTemplateColumns.split(' ')[0];
+    ok(!!tg && tg.getAttribute('aria-expanded') === 'true' && !document.body.classList.contains('sidebar-collapsed'), 'sidebar open by default');
+    ok(parseFloat(cols()) > 200, 'sidebar column wide when open: ' + cols());
+    tg.click(); await wait(100);
+    ok(document.body.classList.contains('sidebar-collapsed') && tg.getAttribute('aria-expanded') === 'false', 'toggle collapses sidebar');
+    ok(parseFloat(cols()) < 5 && getComputedStyle($('#lesson-list')).visibility === 'hidden', 'sidebar column ~0 and hidden when collapsed: ' + cols());
+    ok(KH.test(tg.textContent) && !/[A-Za-z]{3,}/.test(tg.textContent), 'KM toggle label pure Khmer (collapsed)');
+    ok(localStorage.getItem('geolab.sidebar') === 'closed', 'sidebar state persisted');
+    $('.lang-switch button[data-lang="en"]').click(); await wait(50);
+    ok(/Show lessons/.test(tg.textContent) && !KH.test(tg.textContent), 'EN toggle label (collapsed)');
+    tg.click(); await wait(100);
+    ok(!document.body.classList.contains('sidebar-collapsed') && parseFloat(cols()) > 200, 'toggle reopens sidebar');
+    ok(/Hide lessons/.test(tg.textContent), 'EN toggle label (open)');
+    $('.lang-switch button[data-lang="km"]').click(); await wait(50);
+
     /* Direct Link #hash */
     const tabs = () => $$('#figure-pane > .mode-switch > button');
     window.location.hash = '#thales/2'; await wait(150);
@@ -89,6 +108,11 @@
     ok($('#lesson-items button.active').dataset.lesson === other && !/nope/.test(location.hash), 'invalid hash → normal dashboard, no error');
     window.location.hash = '#thales/99'; await wait(150);
     ok($('#lesson-items button.active').dataset.lesson === 'thales' && location.hash === '#thales', 'out-of-range tab → tab 1');
+    // deep link ត្រូវនៅដើរ ទោះ Sidebar បិទ និងបំបែកថ្នាក់ក៏ដោយ
+    gradeBtn('g9').click(); tg.click(); await wait(300);
+    window.location.hash = '#thales'; await wait(150);
+    ok($('#lesson-items button.active').dataset.lesson === 'thales' && location.hash === '#thales', 'hash works with grade filter + collapsed sidebar');
+    tg.click(); await wait(300); gradeBtn('all').click();
     ok(!!$('#copy-link-btn') && /ចម្លងតំណ/.test($('#copy-link-btn').textContent), 'KM copy-link button');
     $('.lang-switch button[data-lang="en"]').click(); await wait(50);
     ok($('#copy-link-btn').textContent === '🔗 Copy Link', 'EN copy-link button');

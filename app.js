@@ -49,7 +49,8 @@
       tracksShort: { core: 'ស្នូល', extension: 'បន្ថែម' },
       nav: {
         gradesAria: 'កម្រិតថ្នាក់', topicsAria: 'ប្រធានបទធរណីមាត្រ',
-        grades: { all: 'ទាំងអស់', g78: 'ថ្នាក់ទី ៧–៨', g9: 'ថ្នាក់ទី ៩ (ឌីប្លូម)', g1012: 'ថ្នាក់ទី ១០–១២' },
+        grades: { all: 'ទាំងអស់', g7: 'ថ្នាក់ទី ៧', g8: 'ថ្នាក់ទី ៨', g9: 'ថ្នាក់ទី ៩', g1012: 'ថ្នាក់ទី ១០–១២' },
+        sidebarHide: 'លាក់បញ្ជីមេរៀន', sidebarShow: 'បង្ហាញបញ្ជីមេរៀន',
         searchPlaceholder: 'ស្វែងរកមេរៀន ឬ ទ្រឹស្តីបទ...', searchAria: 'ស្វែងរកមេរៀន',
         noResults: 'រកមិនឃើញមេរៀនត្រូវនឹងពាក្យស្វែងរកទេ', countAria: 'មេរៀន'
       },
@@ -184,7 +185,8 @@
       tracksShort: { core: 'Core', extension: 'Ext.' },
       nav: {
         gradesAria: 'Grade level', topicsAria: 'Geometry topics',
-        grades: { all: 'All', g78: 'Grades 7–8', g9: 'Grade 9 (Diploma)', g1012: 'Grades 10–12' },
+        grades: { all: 'All', g7: 'Grade 7', g8: 'Grade 8', g9: 'Grade 9', g1012: 'Grades 10–12' },
+        sidebarHide: 'Hide lessons', sidebarShow: 'Show lessons',
         searchPlaceholder: 'Search lesson or theorem...', searchAria: 'Search lessons',
         noResults: 'No lessons match your search', countAria: 'lessons'
       },
@@ -717,8 +719,8 @@
 
   /* ---------- គូរ UI ---------- */
   /* ប៊ូតុងថ្នាក់ (ជួរទី ១): ផ្នែក = ថ្នាក់ចម្បងតាម grade.from → ១ មេរៀន = ១ ថ្នាក់ ដូច្នេះផលបូកត្រូវនឹង «ទាំងអស់» ១០០% */
-  const GRADES = ['all', 'g78', 'g9', 'g1012'];
-  const gradeKey = (l) => { const f = l.grade ? l.grade.from : 9; return f <= 8 ? 'g78' : (f === 9 ? 'g9' : 'g1012'); };
+  const GRADES = ['all', 'g7', 'g8', 'g9', 'g1012'];
+  const gradeKey = (l) => { const f = l.grade ? l.grade.from : 9; return f <= 7 ? 'g7' : (f === 8 ? 'g8' : (f === 9 ? 'g9' : 'g1012')); };
   /* Icon SVG តូច (stroke currentColor) តាមប្រធានបទ */
   const ICON_PATHS = {
     all: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -1188,7 +1190,26 @@
     if (!b) return;
     state.lessonId = b.dataset.lesson;
     renderList(); renderLesson();
+    if (isSmallScreen()) setSidebar(false);          // អេក្រង់តូច: បិទបញ្ជីស្វ័យប្រវត្តិ ក្រោយជ្រើសមេរៀន
   });
+
+  /* Sidebar រំកិលចេញ-ចូល: body.sidebar-collapsed; ចងចាំជម្រើសក្នុង localStorage */
+  const SIDEBAR_KEY = 'geolab.sidebar';
+  const isSmallScreen = () => window.matchMedia('(max-width: 900px)').matches;
+  function renderSidebarBtn() {
+    const open = !document.body.classList.contains('sidebar-collapsed');
+    const btn = $('sidebar-toggle');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = (open ? '◀ ' : '☰ ') + (open ? t().nav.sidebarHide : t().nav.sidebarShow);
+  }
+  function setSidebar(open, persist) {
+    document.body.classList.toggle('sidebar-collapsed', !open);
+    renderSidebarBtn();
+    if (persist) { try { localStorage.setItem(SIDEBAR_KEY, open ? 'open' : 'closed'); } catch (e) { /* */ } }
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 280);   // ឱ្យ canvas/3D ស្មើទំហំថ្មី
+  }
+  $('sidebar-toggle').addEventListener('click', () => setSidebar(document.body.classList.contains('sidebar-collapsed'), true));
+  try { if (!isSmallScreen() && localStorage.getItem(SIDEBAR_KEY) === 'closed') document.body.classList.add('sidebar-collapsed'); } catch (e) { /* */ }
 
   /** ប្តូរតម្រង (ថ្នាក់/ប្រធានបទ/ស្វែងរក): ធ្វើបច្ចុប្បន្នភាពចំនួន+បញ្ជី; បង្ហាញមេរៀនឡើងវិញតែពេលមេរៀនសកម្មប្តូរ */
   function applyFilters() {
@@ -1209,7 +1230,7 @@
     });
     $('projector-btn').textContent = t().projector.enter;
     $('projector-exit').textContent = '✕ ' + t().projector.exit;
-    updateProgress();
+    updateProgress(); renderSidebarBtn();
     renderGradeTabs(); renderPills(); renderList(); renderLesson(pendingTab);
   }
 

@@ -70,7 +70,7 @@
   ok($$('#figure-pane > .mode-switch > button').length === 4, '4 interactive tabs (mode buttons)');
   ok(/៧|7/.test($(`#lesson-list button[data-lesson="${ID}"] .grade-chip`).textContent), 'lesson list shows grade 7 chip: ' + $(`#lesson-list button[data-lesson="${ID}"] .grade-chip`).textContent);
   ok(/៧|7/.test($('#text-pane .badges').textContent), 'lesson header shows grade 7 badge');
-  $('#grade-tabs button[data-grade="g78"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID}"]`), 'lesson appears under Grades 7–8 filter');
+  $('#grade-tabs button[data-grade="g7"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID}"]`), 'lesson appears under Grade 7 filter');
   openLesson(ID);
 
   /* ---------- គ្រប់ Tab: readouts + fuzz + touch + reset ---------- */

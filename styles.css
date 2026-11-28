@@ -20,8 +20,10 @@
   --panel: #ffffff;
   --ink: #1f2937;
   --muted: #6b7280;
-  --accent: #2563eb;
-  --accent-soft: #dbe7ff;
+  --accent: #1746a2;          /* Rian Math Prime: ខៀវចាស់ */
+  --accent-soft: #dce8ff;
+  --rian-gold: #f5a623;       /* ពណ៌សង្កត់ */
+  --rian-gold-soft: #fff4dc;
   --accent-3d: #7c3aed;
   --line: #e5e7eb;
   --radius: 12px;
@@ -424,3 +426,34 @@ body.projector .qr-btn { display: none; }
 .qr-actions { display: flex; gap: 8px; justify-content: center; }
 .qr-act { font: inherit; padding: 6px 16px; border-radius: 8px; border: 1px solid var(--accent, #2563eb); background: var(--accent, #2563eb); color: #fff; cursor: pointer; }
 .qr-act-sec { background: #fff; color: var(--accent, #2563eb); }
+
+/* ===== ជំហានទី ១: ពណ៌ Rian Math Prime + Sidebar រំកិលចេញ-ចូល ===== */
+.dash { border-top: 4px solid var(--accent); box-shadow: 0 2px 0 var(--rian-gold); }
+.dash-row-1 h1 { color: var(--accent); }
+.grade-tabs { background: var(--accent-soft); }
+.grade-tabs button.active { background: linear-gradient(135deg, var(--accent), #2f6bdc); box-shadow: 0 0 0 2px var(--rian-gold); }
+.grade-tabs button:hover:not(.active) { background: #fff; color: var(--accent); }
+.lesson-list button.active { background: var(--rian-gold-soft); border-color: var(--rian-gold); border-left: 5px solid var(--accent); font-weight: 700; }
+.lesson-list button.active .grade-chip, .lesson-list button.active .track-chip { background: #fff; }
+.pill.active, .pills button.active { box-shadow: 0 0 0 2px var(--rian-gold); }
+.copy-link-btn, .qr-btn { border-color: var(--accent); color: var(--accent); }
+.sidebar-toggle {
+  font: inherit; font-size: .9rem; line-height: 1.7; padding: 3px 14px; border: 2px solid var(--accent);
+  border-radius: 999px; background: var(--accent); color: #fff; cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+}
+.sidebar-toggle:hover { background: #0f3480; }
+.sidebar-toggle:focus-visible { outline: 3px solid var(--rian-gold); outline-offset: 2px; }
+.dash-row-2 { padding-left: 20px; }
+.dash .pills { padding-left: 0; }
+.layout { transition: grid-template-columns .25s ease, column-gap .25s ease; }
+.lesson-list { overflow: hidden; transition: opacity .2s ease, visibility .25s; }
+body.sidebar-collapsed .layout { grid-template-columns: 0 1fr; column-gap: 0; }
+body.sidebar-collapsed .lesson-list { opacity: 0; visibility: hidden; }
+.pane-figure svg { touch-action: none; }
+@media (max-width: 900px) {
+  .dash-row-2 { padding-left: 14px; flex-wrap: wrap; }
+  body.sidebar-collapsed .layout { grid-template-columns: 1fr; }
+  body.sidebar-collapsed .lesson-list { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .layout, .lesson-list { transition: none; } }
+body.projector .sidebar-toggle { display: none; }
