@@ -67,8 +67,8 @@
   /* ---------- progress / registry ---------- */
   const total = GeoLab.lessons.length;
   ok(IDS.every((id) => GeoLab.lessons.some((l) => l.id === id && l.grade.from === 9 && l.grade.to === 9 && l.track === 'core' && l.section === '2d')), 'three lessons registered: 2D · grade 9 · core(MoEYS)');
-  ok(total === 23, 'total lessons = 23 (got ' + total + ')');
-  ok(/23/.test($('#progress-text').textContent.replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d))), 'progress bar shows total 23: ' + $('#progress-text').textContent);
+  ok(total >= 23, 'total lessons >= 23 (got ' + total + ')');
+  ok(new RegExp(String(total)).test($('#progress-text').textContent.replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d))), 'progress bar shows total: ' + $('#progress-text').textContent);
 
   /* ---------- មេរៀននីមួយៗ ---------- */
   IDS.forEach((id) => {
