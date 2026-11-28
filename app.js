@@ -160,7 +160,7 @@
         }
       },
       fig: {
-        replayAria: 'បង្ហាញតាមជំហាន', replayPrev: '‹ ជំហានមុន', replayNext: 'ជំហានបន្ទាប់ ›', replayAll: 'បង្ហាញទាំងអស់',
+        replayAria: 'បង្ហាញតាមជំហាន', replayPrev: '‹ ជំហានមុន', replayNext: '⏭ ជំហានបន្ទាប់', replayAll: 'បង្ហាញទាំងអស់',
         replayStep: 'ជំហាន {k} / {n}', replayAllInd: 'ជំហានទាំងអស់', replayPlay: '▶ លេងចលនាសង់', replayPause: '⏸ ផ្អាក',
         aria: 'មេដ្យាទ័រនៃអង្កត់ AB', hideArcs: 'លាក់ធ្នូសំណង់', showArcs: 'បង្ហាញធ្នូសំណង់', reset: 'កំណត់ទីតាំងដើម' }
     },
@@ -320,7 +320,7 @@
         }
       },
       fig: {
-        replayAria: 'Step by step', replayPrev: '‹ Prev', replayNext: 'Next ›', replayAll: 'Show all',
+        replayAria: 'Step by step', replayPrev: '‹ Prev', replayNext: '⏭ Next Step', replayAll: 'Show all',
         replayStep: 'Step {k} / {n}', replayAllInd: 'All steps', replayPlay: '▶ Play construction', replayPause: '⏸ Pause',
         aria: 'Perpendicular bisector of segment AB', hideArcs: 'Hide construction arcs', showArcs: 'Show construction arcs', reset: 'Reset'
       }

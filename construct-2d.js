@@ -438,7 +438,7 @@
       bar.dataset.step = step == null ? 'all' : String(step);
       bar.dataset.anim = run ? (paused ? 'paused' : 'running') : 'idle';
       if (bPlay) {
-        const active = playing && !paused;
+        const active = !!run && !paused;
         bPlay.textContent = active ? (L.replayPause || '⏸ Pause') : (L.replayPlay || '▶ Play construction');
         bPlay.setAttribute('aria-pressed', String(active));
       }
@@ -500,9 +500,9 @@
     });
     bAll.addEventListener('click', () => { killRun(); playing = false; step = null; apply(); });
     if (bPlay) bPlay.addEventListener('click', () => {
-      if (playing && run && !paused) { paused = true; syncUI(); }                  // ⏸ ផ្អាក
-      else if (playing && run && paused) { paused = false; syncUI(); schedule(); } // បន្ត
-      else { playing = true; startStep(1); }                                        // ▶ លេងពីជំហានទី ១
+      if (run && !paused) { paused = true; syncUI(); }                              // ⏸ ផ្អាក (ទាំងលេងបន្ត ឬជំហានតែមួយ)
+      else if (run && paused) { playing = true; paused = false; syncUI(); schedule(); } // បន្តលេងពីជំហានដែលផ្អាក
+      else { playing = true; startStep(step != null && step < N ? step + 1 : 1); }     // បន្តពីជំហានបន្ទាប់ ឬចាប់ពីទី ១
     });
     bar.stopAnim = stop;
     bar.destroyAnim = () => { alive = false; killRun(); playing = false; };

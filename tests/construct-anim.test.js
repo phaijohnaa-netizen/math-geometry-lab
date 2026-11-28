@@ -127,6 +127,22 @@
     await until(() => bar().dataset.anim === 'idle', 15000, 16);
     ok(bar().dataset.anim === 'idle' && bar().dataset.step === '4', `${id}: resumed play completes`);
 
+    // Next Step: label + pause ជាស្វ័យប្រវត្តិ + Play បន្តពីជំហានដែលផ្អាក
+    btn('.rp-all').click();
+    ok(/⏭/.test(btn('.rp-next').textContent) && /ជំហានបន្ទាប់/.test(btn('.rp-next').textContent), `${id}: KM Next label «${btn('.rp-next').textContent}»`);
+    btn('.rp-next').click(); await until(() => bar().dataset.anim === 'idle', 8000, 16);
+    ok(bar().dataset.step === '1' && /1\s*\/\s*4|១\s*\/\s*៤/.test(bar().querySelector('.replay-ind').textContent), `${id}: after Next → Step 1/4 shown, auto-paused (idle)`);
+    btn('.rp-next').click(); await wait(80);
+    btn('.rp-play').click();
+    ok(bar().dataset.anim === 'paused' && bar().dataset.step === '2', `${id}: Pause mid single-step`);
+    btn('.rp-play').click(); await until(() => bar().dataset.anim === 'idle', 15000, 16);
+    ok(bar().dataset.step === '4', `${id}: Play from paused step continues to end`);
+    btn('.rp-all').click(); btn('.rp-next').click(); await until(() => bar().dataset.anim === 'idle', 8000, 16);
+    btn('.rp-play').click(); await wait(60);
+    ok(bar().dataset.step === '2', `${id}: Play after Next continues from step 2`);
+    btn('.rp-all').click();
+    ok(bar().dataset.anim === 'idle' && layerTool() === 'none', `${id}: Show all clears step state & tools`);
+
     // Safety 1: អូសចំណុចពេលកំពុងលេង
     btn('.rp-play').click(); await until(() => bar().dataset.step === '3', 8000, 16); await wait(60);
     dragTo(handles()[0], { x: 120 + rnd() * 30, y: 150 + rnd() * 30 });
