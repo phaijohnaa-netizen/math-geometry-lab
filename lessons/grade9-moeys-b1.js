@@ -852,23 +852,6 @@
     update();
   }
 
-  /** របៀប ៤ មានរបៀបរងបី: មុំក្នុង / មុំក្រៅ / បន្ទាត់ប៉ះ-អង្កត់ធ្នូ */
-  function mountAnglesIEX(stage, api, L) {
-    const subs = [mountInteriorAngle, mountExteriorAngle, mountTangentChord], pre = ['m4a_', 'm4b_', 'm4c_'];
-    const holder = document.createElement('div');
-    const sub = makeSwitch(L.sub || ['a', 'b', 'c'], (i) => pick(i));
-    sub.sw.classList.add('sub-switch');
-    let cur = -1;
-    function pick(i) {
-      if (i === cur) return;
-      cur = i; holder.innerHTML = ''; sub.set(i);
-      api.show(pre[i]);
-      subs[i](holder, api, L);
-    }
-    stage.append(sub.sw, holder);
-    pick(0);
-  }
-
 
   /* ---- របៀបរង «មុំផ្ចិតពីរស្មើគ្នា»: ធ្នូ AB = ធ្នូ CD ⇔ ∠AOB = ∠COD ---- */
   const CE = { O: O0, R: 100, INIT: [200, 300, 20, 90], MIN: 15, SNAP: 2.5 };
@@ -914,22 +897,99 @@
     stage.appendChild(resetBar(L, () => { ang = CE.INIT.slice(); update(); }));
     update();
   }
-  /** របៀប ១ មានរបៀបរងពីរ: មុំផ្ចិត-មុំចារឹក / មុំផ្ចិតពីរស្មើគ្នា */
-  function mountCentralSubs(stage, api, L) {
-    const subs = [mountInscribed, mountCentralEq], pre = ['m1_', 'm1b_'];
-    const holder = document.createElement('div');
-    const sub = makeSwitch(L.sub1 || ['a', 'b'], (i) => pick(i));
-    sub.sw.classList.add('sub-switch');
-    let cur = -1;
-    function pick(i) {
-      if (i === cur) return;
-      cur = i; holder.innerHTML = ''; sub.set(i);
-      api.show(pre[i]);
-      subs[i](holder, api, L);
+
+  /* ---- របៀប ១: មុំផ្ចិត និងធ្នូ (∠AOB = ធ្នូ AB) ---- */
+  function mountCentralArc(stage, api, L) {
+    const { O, R } = CE;
+    let a = 200, b = 320;
+    const svg = newSvg(stage, L.aria);
+    circleBase(svg, O, R);
+    const sec = el('path', { fill: 'rgba(220,38,38,.15)', stroke: '#dc2626', 'stroke-width': 2 }, svg);
+    const arc = el('path', { fill: 'none', stroke: '#dc2626', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
+    const ch = line(svg, '#6b7280', 1.8, { 'stroke-dasharray': '5 4' });
+    dot(svg, '#1f2937', 3.5).setAttribute('cx', O.x); svg.lastChild.setAttribute('cy', O.y);
+    const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lO = lbl(svg, 'O'), tO = valText(svg, '#dc2626'), tArc = valText(svg, '#dc2626');
+    const hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B');
+    hA.setAttribute('fill', '#dc2626'); hB.setAttribute('fill', '#dc2626');
+    function update() {
+      const A = onCircle(O, R, a), B = onCircle(O, R, b), { a0, g } = arcSpan(a, b), p = onCircle(O, R, a0), q = onCircle(O, R, a0 + g), fl = g > 180 ? 1 : 0;
+      sec.setAttribute('d', `M ${O.x} ${O.y} L ${p.x} ${p.y} A ${R} ${R} 0 ${fl} 1 ${q.x} ${q.y} Z`);
+      arc.setAttribute('d', `M ${p.x} ${p.y} A ${R} ${R} 0 ${fl} 1 ${q.x} ${q.y}`);
+      setLine(ch, A, B);
+      const m = onCircle(O, 40, a0 + g / 2), mo = onCircle(O, R + 24, a0 + g / 2);
+      place(tO, m.x, m.y - 1); tO.textContent = f1(g) + '°'; place(tArc, mo.x, mo.y - 1); tArc.textContent = f1(g) + '°';
+      [[lA, A], [lB, B]].forEach(([l, v]) => { const w = away(O, v, 20); place(l, w.x, w.y); });
+      place(lO, O.x - 14, O.y + 22); setPt(hA, A); setPt(hB, B);
+      api.emit('m1_', { aob: g, arc: g, chord: dist(A, B) / UN, eq: `∠AOB = ${L.arcWord || 'arc'} AB = ${f1(g)}°` }, { aob: g, arc: g });
     }
-    stage.append(sub.sw, holder);
-    pick(0);
+    [['a', hA], ['b', hB]].forEach(([k, h]) => attachDrag(svg, h, (p) => {
+      let na = angOf(O, p); const other = k === 'a' ? b : a;
+      if (Math.abs(norm180(na - other)) < CE.MIN) return;
+      if (Math.abs(Math.abs(norm180(na - other)) - 180) <= CE.SNAP) na = other + 180;
+      if (k === 'a') a = na; else b = na; update();
+    }));
+    stage.appendChild(resetBar(L, () => { a = 200; b = 320; update(); }));
+    update();
   }
+  /** របៀប ១ មានប៊ូតុងប្តូរទៅ «មុំផ្ចិតពីរស្មើគ្នា» */
+  function mountCentralToggle(stage, api, L) {
+    const holder = document.createElement('div'), bar = document.createElement('div'), btn = document.createElement('button');
+    bar.className = 'fig-controls'; btn.type = 'button'; btn.className = 'btn-view'; bar.appendChild(btn);
+    let eq = false;
+    function show() {
+      holder.innerHTML = ''; api.show(eq ? 'm1b_' : 'm1_');
+      btn.textContent = eq ? (L.toArc || 'Back to central angle and arc') : (L.toEqual || 'Equal central angles');
+      btn.setAttribute('aria-pressed', String(eq));
+      (eq ? mountCentralEq : mountCentralArc)(holder, api, L);
+    }
+    btn.addEventListener('click', () => { eq = !eq; show(); });
+    stage.append(bar, holder);
+    show();
+  }
+
+  /* ---- របៀប ៣: មុំចារឹកពីរស្ទាក់ធ្នូតែមួយ (∠APB = ∠AQB) ---- */
+  function mountSameArc(stage, api, L) {
+    const { O, R } = IA;
+    let S = { ...IA.INIT };
+    const svg = newSvg(stage, L.aria);
+    circleBase(svg, O, R);
+    const arcAB = el('path', { fill: 'none', stroke: '#dc2626', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
+    const pa = line(svg, '#2563eb'), pb = line(svg, '#2563eb'), qa = line(svg, '#059669', 2.5, { 'stroke-dasharray': '6 4' }), qb = line(svg, '#059669', 2.5, { 'stroke-dasharray': '6 4' });
+    const arcP = el('path', { fill: 'none', stroke: '#2563eb', 'stroke-width': 2.5 }, svg), arcQ = el('path', { fill: 'none', stroke: '#059669', 'stroke-width': 2.5 }, svg);
+    dot(svg, '#1f2937', 3.5).setAttribute('cx', O.x); svg.lastChild.setAttribute('cy', O.y);
+    const names = ['A', 'B', 'P', 'Q'], ls = names.map((n) => lbl(svg, n)), tP = valText(svg, '#2563eb'), tQ = valText(svg, '#059669');
+    const hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B'), hP = makeHandle(svg, 'P'), hQ = makeHandle(svg, 'Q');
+    hA.setAttribute('fill', '#dc2626'); hB.setAttribute('fill', '#dc2626'); hQ.setAttribute('fill', '#059669');
+    function update() {
+      const A = onCircle(O, R, S.a), B = onCircle(O, R, S.b), P = onCircle(O, R, majorPos(S.a, S.b, S.fc)), Q = onCircle(O, R, majorPos(S.a, S.b, S.fd));
+      const { a0, g } = arcSpan(S.a, S.b); arcAB.setAttribute('d', circArc(O, R, a0, a0 + g));
+      setLine(pa, P, A); setLine(pb, P, B); setLine(qa, Q, A); setLine(qb, Q, B);
+      angArc(arcP, P, A, B, 24); angArc(arcQ, Q, A, B, 24);
+      const apb = angleAt(P, A, B), aqb = angleAt(Q, A, B);
+      const wp = unitVec(P, mid(A, B)), wq = unitVec(Q, mid(A, B));
+      place(tP, P.x + wp.x * 42, P.y + wp.y * 42 - 1); tP.textContent = f1(apb) + '°'; place(tQ, Q.x + wq.x * 42, Q.y + wq.y * 42 - 1); tQ.textContent = f1(aqb) + '°';
+      [A, B, P, Q].forEach((v, i) => { const w = away(O, v, 20); place(ls[i], w.x, w.y); });
+      setPt(hA, A); setPt(hB, B); setPt(hP, P); setPt(hQ, Q);
+      api.emit('m3_', { apb, aqb, arc: g, half: g / 2, eq: `∠APB = ∠AQB = ½ ${L.arcWord || 'arc'} AB = ${f1(g / 2)}°` }, { apb, aqb, arc: g });
+    }
+    const dragEnd = (key) => (p) => {
+      const ns = { ...S }; ns[key] = angOf(O, p);
+      const other = key === 'a' ? ns.b : ns.a;
+      if (Math.abs(Math.abs(norm180(ns[key] - other)) - 180) <= IA.SNAP) ns[key] = other + 180;
+      if (Math.abs(norm180(ns.b - ns.a)) < IA.MIN_SEP) return;
+      S = ns; update();
+    };
+    attachDrag(svg, hA, dragEnd('a')); attachDrag(svg, hB, dragEnd('b'));
+    ['fc', 'fd'].forEach((k, i) => attachDrag(svg, i ? hQ : hP, (p) => {
+      const f = majorFrac(S.a, S.b, angOf(O, p));
+      if (f < IA.MIN_F || f > 1 - IA.MIN_F) return;
+      S = { ...S, [k]: f }; update();
+    }));
+    stage.appendChild(resetBar(L, () => { S = { ...IA.INIT }; update(); }));
+    update();
+  }
+  /** ប្តូរ prefix នៃតម្លៃផ្ទាល់ (ដើម្បីប្រើសំណង់ដើមក្នុងលេខរបៀបថ្មី) */
+  const px = (fn, map) => (stage, api, L) => fn(stage, { show: api.show, emit: (p, v, r) => api.emit(map[p] || p, v, r) }, L);
 
   const AS = { O: O0, rMin: 40, rMax: 100, INIT: { r: 50, al: 90 }, aMin: 25, aMax: 335 };
   function mountSector(stage, api, L) {
@@ -969,7 +1029,10 @@
   /* ---------- ចុះឈ្មោះសំណង់ ---------- */
   Construct2D.register('pyth-apps', withModes([mountPyth1, mountPyth2, mountPyth3, mountPyth4, mountPyth5]));
   Construct2D.register('circle-lines', withModes([mountChords, mountTangents, mountCircumQuad, mountTwoCircles, mountParTangent]));
-  Construct2D.register('circle-arcs', withModes([mountCentralSubs, mountSemicircle, mountCyclicQuad, mountAnglesIEX, mountSector]));
+  Construct2D.register('circle-arcs', withModes([
+    mountCentralToggle, px(mountInscribed, { m1_: 'm2_' }), mountSameArc, px(mountSemicircle, { m2_: 'm4_' }), px(mountCyclicQuad, { m3_: 'm5_' }),
+    px(mountInteriorAngle, { m4a_: 'm6_' }), px(mountExteriorAngle, { m4b_: 'm7_' }), px(mountTangentChord, { m4c_: 'm8_' }), px(mountSector, { m5_: 'm9_' })
+  ]));
 
   /* ---------- មុខងារសុទ្ធ សម្រាប់តេស្ត ---------- */
   window.Grade9B1 = {
@@ -1000,9 +1063,8 @@
         cases: ['រង្វង់ពីរនៅក្រៅគ្នា', 'រង្វង់ពីរប៉ះគ្នាពីខាងក្រៅ', 'រង្វង់ពីរកាត់គ្នា (ប្រសព្វពីរចំណុច)', 'រង្វង់ពីរប៉ះគ្នាពីខាងក្នុង', 'រង្វង់មួយស្ថិតក្នុងរង្វង់មួយទៀត']
       },
       'circle-arcs': {
-        modes: ['១. មុំផ្ចិត-មុំចារឹក', '២. កន្លះរង្វង់', '៣. ចតុកោណចារឹកក្នុង', '៤. មុំក្នុង/ក្រៅ/ប៉ះ', '៥. ធ្នូ និងចម្រៀកថាស'],
-        sub: ['មុំក្នុងរង្វង់', 'មុំក្រៅរង្វង់', 'មុំបន្ទាត់ប៉ះ-អង្កត់ធ្នូ'],
-        sub1: ['មុំផ្ចិត-មុំចារឹក', 'មុំផ្ចិតពីរស្មើគ្នា'], arcWord: 'ធ្នូ'
+        modes: ['១. មុំផ្ចិត និងធ្នូ', '២. មុំចារឹក និងមុំផ្ចិត', '៣. មុំចារឹកស្ទាក់ធ្នូតែមួយ', '៤. មុំចារឹកក្នុងកន្លះរង្វង់', '៥. ចតុកោណចារឹក និងមុំក្រៅ', '៦. មុំក្នុងរង្វង់', '៧. មុំក្រៅរង្វង់', '៨. បន្ទាត់ប៉ះ និងអង្កត់ធ្នូ', '៩. ប្រវែងធ្នូ និងចម្រៀកថាស'],
+        toEqual: 'មុំផ្ចិតពីរស្មើគ្នា', toArc: 'ត្រឡប់ទៅមុំផ្ចិត និងធ្នូ', arcWord: 'ធ្នូ'
       }
     },
     quiz: {
@@ -1136,27 +1198,29 @@
     id: 'circle-arcs', section: '2d', category: 'circles', grade: { from: 9, to: 9 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ក្នុងរបៀប ១ ទាញ A, B ឱ្យមុំផ្ចិត ∠AOB = 100° (±2°) ហើយសង្កេតមុំចារឹក 50°' }, test: (r) => r.mode === 1 && Math.abs(r.aob - 100) <= 2 },
-      { text: { km: 'ក្នុងរបៀប ៥ កំណត់ r = 3 ឯកតា និង α = 120° ហើយអានក្រឡាផ្ទៃចម្រៀកថាស ≈ 9.4' }, test: (r) => r.mode === 5 && Math.abs(r.r - 3) < 0.05 && Math.abs(r.al - 120) < 0.5 }
+      { text: { km: 'ក្នុងរបៀប ១ ទាញ A, B ឱ្យមុំផ្ចិត ∠AOB = 100° (±2°) ហើយសង្កេតធ្នូ AB = 100° (រួចមើលរបៀប ២ ឃើញមុំចារឹក 50°)' }, test: (r) => r.mode === 1 && Math.abs(r.aob - 100) <= 2 },
+      { text: { km: 'ក្នុងរបៀប ៩ កំណត់ r = 3 ឯកតា និង α = 120° ហើយអានក្រឡាផ្ទៃចម្រៀកថាស ≈ 9.4' }, test: (r) => r.mode === 9 && Math.abs(r.r - 3) < 0.05 && Math.abs(r.al - 120) < 0.5 }
     ],
     live: {
       km: {
         heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: KM_LIVE_HINT,
         rows: [
-          { key: 'm1_aob', label: 'មុំផ្ចិត ∠AOB', unit: '°' }, { key: 'm1_acb', label: 'មុំចារឹក ∠ACB', unit: '°' }, { key: 'm1_adb', label: 'មុំចារឹក ∠ADB', unit: '°' },
-          { key: 'm1_twice', label: '2 × ∠ACB', unit: '°' }, { key: 'm1_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm1_aob', label: 'មុំផ្ចិត ∠AOB', unit: '°' }, { key: 'm1_arc', label: 'ធ្នូ AB', unit: '°' }, { key: 'm1_chord', label: 'អង្កត់ធ្នូ AB', unit: KM_UNIT }, { key: 'm1_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm2_aob', label: 'មុំផ្ចិត ∠AOB', unit: '°' }, { key: 'm2_acb', label: 'មុំចារឹក ∠ACB', unit: '°' }, { key: 'm2_adb', label: 'មុំចារឹក ∠ADB', unit: '°' },
+          { key: 'm2_twice', label: '2 × ∠ACB', unit: '°' }, { key: 'm2_eq', label: 'ផ្ទៀងផ្ទាត់' },
           { key: 'm1b_aob', label: 'មុំផ្ចិត ∠AOB', unit: '°' }, { key: 'm1b_cod', label: 'មុំផ្ចិត ∠COD', unit: '°' },
           { key: 'm1b_arcAB', label: 'ធ្នូ AB', unit: '°' }, { key: 'm1b_arcCD', label: 'ធ្នូ CD', unit: '°' },
           { key: 'm1b_AB', label: 'អង្កត់ធ្នូ AB', unit: KM_UNIT }, { key: 'm1b_CD', label: 'អង្កត់ធ្នូ CD', unit: KM_UNIT }, { key: 'm1b_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm2_acb', label: '∠ACB', unit: '°' }, { key: 'm2_cab', label: '∠CAB', unit: '°' }, { key: 'm2_cba', label: '∠CBA', unit: '°' },
-          { key: 'm2_sum', label: '∠CAB + ∠CBA', unit: '°' }, { key: 'm2_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm3_A', label: '∠A', unit: '°' }, { key: 'm3_B', label: '∠B', unit: '°' }, { key: 'm3_C', label: '∠C', unit: '°' }, { key: 'm3_D', label: '∠D', unit: '°' },
-          { key: 'm3_AC', label: '∠A + ∠C', unit: '°' }, { key: 'm3_BD', label: '∠B + ∠D', unit: '°' }, { key: 'm3_ext', label: 'មុំក្រៅ ∠DCE', unit: '°' },
-          { key: 'm4a_bc', label: 'ធ្នូ BC', unit: '°' }, { key: 'm4a_ad', label: 'ធ្នូ AD', unit: '°' }, { key: 'm4a_half', label: '½(ធ្នូ BC + ធ្នូ AD)', unit: '°' }, { key: 'm4a_ang', label: 'មុំក្នុង ∠BPC', unit: '°' }, { key: 'm4a_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm4b_far', label: 'ធ្នូឆ្ងាយ AB', unit: '°' }, { key: 'm4b_near', label: 'ធ្នូជិត CD', unit: '°' }, { key: 'm4b_half', label: '½(ធ្នូ AB − ធ្នូ CD)', unit: '°' }, { key: 'm4b_ang', label: 'មុំក្រៅ ∠APB', unit: '°' }, { key: 'm4b_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm4c_arc', label: 'ធ្នូ AB', unit: '°' }, { key: 'm4c_tab', label: '∠TAB (បន្ទាត់ប៉ះ-អង្កត់ធ្នូ)', unit: '°' }, { key: 'm4c_acb', label: '∠ACB (មុំចារឹក)', unit: '°' }, { key: 'm4c_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm5_r', label: 'កាំ r', unit: KM_UNIT }, { key: 'm5_al', label: 'មុំ α', unit: '°' }, { key: 'm5_frac', label: 'ប្រភាគ α ÷ 360' },
-          { key: 'm5_len', label: 'ប្រវែងធ្នូ = 2πr·α/360', unit: KM_UNIT }, { key: 'm5_area', label: 'ក្រឡាផ្ទៃចម្រៀកថាស = πr²·α/360', unit: KM_UNIT2 }
+          { key: 'm3_apb', label: 'មុំចារឹក ∠APB', unit: '°' }, { key: 'm3_aqb', label: 'មុំចារឹក ∠AQB', unit: '°' }, { key: 'm3_arc', label: 'ធ្នូ AB', unit: '°' }, { key: 'm3_half', label: '½ ធ្នូ AB', unit: '°' }, { key: 'm3_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm4_acb', label: '∠ACB', unit: '°' }, { key: 'm4_cab', label: '∠CAB', unit: '°' }, { key: 'm4_cba', label: '∠CBA', unit: '°' },
+          { key: 'm4_sum', label: '∠CAB + ∠CBA', unit: '°' }, { key: 'm4_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm5_A', label: '∠A', unit: '°' }, { key: 'm5_B', label: '∠B', unit: '°' }, { key: 'm5_C', label: '∠C', unit: '°' }, { key: 'm5_D', label: '∠D', unit: '°' },
+          { key: 'm5_AC', label: '∠A + ∠C', unit: '°' }, { key: 'm5_BD', label: '∠B + ∠D', unit: '°' }, { key: 'm5_ext', label: 'មុំក្រៅ ∠DCE', unit: '°' },
+          { key: 'm6_bc', label: 'ធ្នូ BC', unit: '°' }, { key: 'm6_ad', label: 'ធ្នូ AD', unit: '°' }, { key: 'm6_half', label: '½(ធ្នូ BC + ធ្នូ AD)', unit: '°' }, { key: 'm6_ang', label: 'មុំក្នុង ∠BPC', unit: '°' }, { key: 'm6_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm7_far', label: 'ធ្នូឆ្ងាយ AB', unit: '°' }, { key: 'm7_near', label: 'ធ្នូជិត CD', unit: '°' }, { key: 'm7_half', label: '½(ធ្នូ AB − ធ្នូ CD)', unit: '°' }, { key: 'm7_ang', label: 'មុំក្រៅ ∠APB', unit: '°' }, { key: 'm7_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm8_arc', label: 'ធ្នូ AB', unit: '°' }, { key: 'm8_tab', label: '∠TAB (បន្ទាត់ប៉ះ-អង្កត់ធ្នូ)', unit: '°' }, { key: 'm8_acb', label: '∠ACB (មុំចារឹក)', unit: '°' }, { key: 'm8_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm9_r', label: 'កាំ r', unit: KM_UNIT }, { key: 'm9_al', label: 'មុំ α', unit: '°' }, { key: 'm9_frac', label: 'ប្រភាគ α ÷ 360' },
+          { key: 'm9_len', label: 'ប្រវែងធ្នូ = 2πr·α/360', unit: KM_UNIT }, { key: 'm9_area', label: 'ក្រឡាផ្ទៃចម្រៀកថាស = πr²·α/360', unit: KM_UNIT2 }
         ]
       }
     },
@@ -1166,17 +1230,22 @@
         intro: 'មេរៀននេះសិក្សាមុំផ្ចិត មុំចារឹក ចតុកោណចារឹកក្នុងរង្វង់ មុំក្នុង មុំក្រៅ មុំបន្ទាត់ប៉ះ-អង្កត់ធ្នូ ព្រមទាំងប្រវែងធ្នូ និងក្រឡាផ្ទៃចម្រៀកថាស។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
-          'របៀប ១៖ ទាញ A, B, C, D ហើយប្រៀបធៀប ∠AOB = 2 × ∠ACB និង ∠ACB = ∠ADB (ស្ទាក់ធ្នូតែមួយ)។ ក្នុងរបៀបរង «មុំផ្ចិតពីរស្មើគ្នា» ទាញ ∠AOB និង ∠COD ឱ្យស្មើគ្នា (មានជាប់បន្តិច) ហើយផ្ទៀងផ្ទាត់ ធ្នូ AB = ធ្នូ CD ⇔ ∠AOB = ∠COD។',
-          'របៀប ២៖ ទាញ C លើរង្វង់ ហើយសង្កេត ∠ACB = 90° ជានិច្ច ព្រោះ AB ជាអង្កត់ផ្ចិត។',
-          'របៀប ៣៖ ទាញកំពូលទាំងបួន ហើយផ្ទៀងផ្ទាត់ ∠A + ∠C = 180°, ∠B + ∠D = 180° និង ∠DCE = ∠A។',
-          'របៀប ៤៖ ជ្រើសមុំក្នុង មុំក្រៅ ឬមុំបន្ទាត់ប៉ះ-អង្កត់ធ្នូ ហើយប្រៀបធៀបនឹងរូបមន្តធ្នូ។',
-          'របៀប ៥៖ ទាញកាំ r និងមុំ α ហើយមើលប្រវែងធ្នូ និងក្រឡាផ្ទៃចម្រៀកថាស។'
+          'របៀប ១៖ ទាញ A, B ហើយមើល ∠AOB = ធ្នូ AB។ ចុចប៊ូតុង «មុំផ្ចិតពីរស្មើគ្នា» រួចទាញ ∠AOB និង ∠COD ឱ្យស្មើគ្នា (មានជាប់បន្តិច) ដើម្បីផ្ទៀងផ្ទាត់ ធ្នូ AB = ធ្នូ CD ⇔ ∠AOB = ∠COD។',
+          'របៀប ២៖ ទាញ A, B, C, D ហើយប្រៀបធៀប ∠ACB = ½ ធ្នូ AB និង ∠AOB = 2 × ∠ACB។',
+          'របៀប ៣៖ ទាញ P, Q លើធ្នូធំ ហើយសង្កេត ∠APB = ∠AQB ជានិច្ច ព្រោះស្ទាក់ធ្នូ AB តែមួយ។',
+          'របៀប ៤៖ ទាញ C លើរង្វង់ ហើយសង្កេត ∠ACB = 90° ជានិច្ច ព្រោះ AB ជាអង្កត់ផ្ចិត។',
+          'របៀប ៥៖ ទាញកំពូលទាំងបួន ហើយផ្ទៀងផ្ទាត់ ∠A + ∠C = 180°, ∠B + ∠D = 180° ។ ជ្រុង BC ត្រូវបានពន្លាយទៅ E ដើម្បីបង្ហាញមុំក្រៅ ∠DCE = ∠A។',
+          'របៀប ៦៖ ទាញកំពូលលើរង្វង់ ហើយផ្ទៀងផ្ទាត់ មុំក្នុង = ½(ធ្នូ BC + ធ្នូ AD) ដែលអង្កត់ធ្នូពីរកាត់គ្នាត្រង់ P។',
+          'របៀប ៧៖ ទាញ P ក្រៅរង្វង់ ហើយផ្ទៀងផ្ទាត់ មុំក្រៅ = ½(ធ្នូឆ្ងាយ AB − ធ្នូជិត CD)។',
+          'របៀប ៨៖ ទាញចំណុចលើរង្វង់ ហើយផ្ទៀងផ្ទាត់ ∠TAB = ∠ACB = ½ ធ្នូ AB ដែល AT ជាបន្ទាត់ប៉ះ។',
+          'របៀប ៩៖ ទាញកាំ r និងមុំ α ហើយមើលប្រវែងធ្នូ និងក្រឡាផ្ទៃចម្រៀកថាស។'
         ],
         property: 'លក្ខណៈ៖ មុំចារឹកស្មើកន្លះរង្វាស់ធ្នូដែលវាស្ទាក់ ហើយមុំចារឹកស្ទាក់កន្លះរង្វង់ស្មើ 90°។',
         facts: [
           ['មុំផ្ចិត', '∠AOB = ធ្នូ AB'],
           ['មុំផ្ចិតពីរស្មើគ្នា', 'ធ្នូ AB = ធ្នូ CD ⇔ ∠AOB = ∠COD (ហើយអង្កត់ធ្នូ AB = CD)'],
           ['មុំចារឹក', '∠ACB = ½ ធ្នូ AB = ½ ∠AOB'],
+          ['មុំចារឹកស្ទាក់ធ្នូតែមួយ', '∠APB = ∠AQB = ½ ធ្នូ AB'],
           ['មុំចារឹកស្ទាក់កន្លះរង្វង់', '∠ACB = 90°'],
           ['ចតុកោណចារឹកក្នុងរង្វង់', '∠A + ∠C = 180° · ∠B + ∠D = 180° · មុំក្រៅ = មុំក្នុងឈម'],
           ['មុំក្នុងរង្វង់', '½(ធ្នូ AD + ធ្នូ BC)'],
@@ -1186,7 +1255,7 @@
           ['ក្រឡាផ្ទៃចម្រៀកថាស', 'S = πr² × α ÷ 360']
         ],
         summary: [
-          'ឧទាហរណ៍ ∠AOB = 100° នោះ ∠ACB = 50°។',
+          'ឧទាហរណ៍ ∠AOB = 100° នោះ ∠ACB = 50° ហើយមុំចារឹកណាក៏ដោយស្ទាក់ធ្នូ AB នោះស្មើ 50° ដែរ។',
           'បើ ∠AOB = ∠COD = 70° នោះ ធ្នូ AB = ធ្នូ CD = 70° និង AB = CD។',
           'ចតុកោណចារឹកក្នុងរង្វង់៖ មុំឈមគ្នាបូកគ្នាស្មើ 180°។',
           'ឧទាហរណ៍ r = 3, α = 120°៖ ប្រវែងធ្នូ = 2π × 3 × 120 ÷ 360 = 2π ≈ 6.28។',
@@ -1220,9 +1289,8 @@
         cases: ['The circles are separate (outside each other)', 'The circles touch externally', 'The circles intersect at two points', 'The circles touch internally', 'One circle lies inside the other']
       },
       'circle-arcs': {
-        modes: ['1. Central and inscribed', '2. Semicircle', '3. Cyclic quadrilateral', '4. Interior / exterior / tangent', '5. Arc and sector'],
-        sub: ['Interior angle', 'Exterior angle', 'Tangent–chord angle'],
-        sub1: ['Central and inscribed', 'Equal central angles'], arcWord: 'arc'
+        modes: ['1. Central angle and arc', '2. Inscribed and central angle', '3. Inscribed angles on one arc', '4. Angle in a semicircle', '5. Cyclic quadrilateral and exterior angle', '6. Interior angle', '7. Exterior angle', '8. Tangent and chord', '9. Arc length and sector'],
+        toEqual: 'Equal central angles', toArc: 'Back to central angle and arc', arcWord: 'arc'
       }
     },
     quiz: {
@@ -1342,26 +1410,28 @@
 
   GeoLab.extendLesson('en', 'circle-arcs', {
     challenges: [
-      'In mode 1, drag A and B to make the central angle ∠AOB = 100° (±2°) and observe the inscribed angle 50°',
-      'In mode 5, set r = 3 units and α = 120° and read the sector area ≈ 9.4'
+      'In mode 1, drag A and B to make the central angle ∠AOB = 100° (±2°) and observe arc AB = 100° (then see mode 2 for the inscribed angle 50°)',
+      'In mode 9, set r = 3 units and α = 120° and read the sector area ≈ 9.4'
     ],
     live: {
       heading: 'Values change as you drag', hint: EN_HINT,
       rows: [
-        { key: 'm1_aob', label: 'Central angle ∠AOB', unit: '°' }, { key: 'm1_acb', label: 'Inscribed angle ∠ACB', unit: '°' }, { key: 'm1_adb', label: 'Inscribed angle ∠ADB', unit: '°' },
-        { key: 'm1_twice', label: '2 × ∠ACB', unit: '°' }, { key: 'm1_eq', label: 'Check' },
+        { key: 'm1_aob', label: 'Central angle ∠AOB', unit: '°' }, { key: 'm1_arc', label: 'Arc AB', unit: '°' }, { key: 'm1_chord', label: 'Chord AB', unit: U }, { key: 'm1_eq', label: 'Check' },
+        { key: 'm2_aob', label: 'Central angle ∠AOB', unit: '°' }, { key: 'm2_acb', label: 'Inscribed angle ∠ACB', unit: '°' }, { key: 'm2_adb', label: 'Inscribed angle ∠ADB', unit: '°' },
+        { key: 'm2_twice', label: '2 × ∠ACB', unit: '°' }, { key: 'm2_eq', label: 'Check' },
         { key: 'm1b_aob', label: 'Central angle ∠AOB', unit: '°' }, { key: 'm1b_cod', label: 'Central angle ∠COD', unit: '°' },
         { key: 'm1b_arcAB', label: 'Arc AB', unit: '°' }, { key: 'm1b_arcCD', label: 'Arc CD', unit: '°' },
         { key: 'm1b_AB', label: 'Chord AB', unit: U }, { key: 'm1b_CD', label: 'Chord CD', unit: U }, { key: 'm1b_eq', label: 'Check' },
-        { key: 'm2_acb', label: '∠ACB', unit: '°' }, { key: 'm2_cab', label: '∠CAB', unit: '°' }, { key: 'm2_cba', label: '∠CBA', unit: '°' },
-        { key: 'm2_sum', label: '∠CAB + ∠CBA', unit: '°' }, { key: 'm2_eq', label: 'Check' },
-        { key: 'm3_A', label: '∠A', unit: '°' }, { key: 'm3_B', label: '∠B', unit: '°' }, { key: 'm3_C', label: '∠C', unit: '°' }, { key: 'm3_D', label: '∠D', unit: '°' },
-        { key: 'm3_AC', label: '∠A + ∠C', unit: '°' }, { key: 'm3_BD', label: '∠B + ∠D', unit: '°' }, { key: 'm3_ext', label: 'Exterior angle ∠DCE', unit: '°' },
-        { key: 'm4a_bc', label: 'Arc BC', unit: '°' }, { key: 'm4a_ad', label: 'Arc AD', unit: '°' }, { key: 'm4a_half', label: '½(arc BC + arc AD)', unit: '°' }, { key: 'm4a_ang', label: 'Interior angle ∠BPC', unit: '°' }, { key: 'm4a_eq', label: 'Check' },
-        { key: 'm4b_far', label: 'Far arc AB', unit: '°' }, { key: 'm4b_near', label: 'Near arc CD', unit: '°' }, { key: 'm4b_half', label: '½(arc AB − arc CD)', unit: '°' }, { key: 'm4b_ang', label: 'Exterior angle ∠APB', unit: '°' }, { key: 'm4b_eq', label: 'Check' },
-        { key: 'm4c_arc', label: 'Arc AB', unit: '°' }, { key: 'm4c_tab', label: '∠TAB (tangent–chord)', unit: '°' }, { key: 'm4c_acb', label: '∠ACB (inscribed)', unit: '°' }, { key: 'm4c_eq', label: 'Check' },
-        { key: 'm5_r', label: 'Radius r', unit: U }, { key: 'm5_al', label: 'Angle α', unit: '°' }, { key: 'm5_frac', label: 'Fraction α ÷ 360' },
-        { key: 'm5_len', label: 'Arc length = 2πr·α/360', unit: U }, { key: 'm5_area', label: 'Sector area = πr²·α/360', unit: U2 }
+        { key: 'm3_apb', label: 'Inscribed angle ∠APB', unit: '°' }, { key: 'm3_aqb', label: 'Inscribed angle ∠AQB', unit: '°' }, { key: 'm3_arc', label: 'Arc AB', unit: '°' }, { key: 'm3_half', label: '½ arc AB', unit: '°' }, { key: 'm3_eq', label: 'Check' },
+        { key: 'm4_acb', label: '∠ACB', unit: '°' }, { key: 'm4_cab', label: '∠CAB', unit: '°' }, { key: 'm4_cba', label: '∠CBA', unit: '°' },
+        { key: 'm4_sum', label: '∠CAB + ∠CBA', unit: '°' }, { key: 'm4_eq', label: 'Check' },
+        { key: 'm5_A', label: '∠A', unit: '°' }, { key: 'm5_B', label: '∠B', unit: '°' }, { key: 'm5_C', label: '∠C', unit: '°' }, { key: 'm5_D', label: '∠D', unit: '°' },
+        { key: 'm5_AC', label: '∠A + ∠C', unit: '°' }, { key: 'm5_BD', label: '∠B + ∠D', unit: '°' }, { key: 'm5_ext', label: 'Exterior angle ∠DCE', unit: '°' },
+        { key: 'm6_bc', label: 'Arc BC', unit: '°' }, { key: 'm6_ad', label: 'Arc AD', unit: '°' }, { key: 'm6_half', label: '½(arc BC + arc AD)', unit: '°' }, { key: 'm6_ang', label: 'Interior angle ∠BPC', unit: '°' }, { key: 'm6_eq', label: 'Check' },
+        { key: 'm7_far', label: 'Far arc AB', unit: '°' }, { key: 'm7_near', label: 'Near arc CD', unit: '°' }, { key: 'm7_half', label: '½(arc AB − arc CD)', unit: '°' }, { key: 'm7_ang', label: 'Exterior angle ∠APB', unit: '°' }, { key: 'm7_eq', label: 'Check' },
+        { key: 'm8_arc', label: 'Arc AB', unit: '°' }, { key: 'm8_tab', label: '∠TAB (tangent–chord)', unit: '°' }, { key: 'm8_acb', label: '∠ACB (inscribed)', unit: '°' }, { key: 'm8_eq', label: 'Check' },
+        { key: 'm9_r', label: 'Radius r', unit: U }, { key: 'm9_al', label: 'Angle α', unit: '°' }, { key: 'm9_frac', label: 'Fraction α ÷ 360' },
+        { key: 'm9_len', label: 'Arc length = 2πr·α/360', unit: U }, { key: 'm9_area', label: 'Sector area = πr²·α/360', unit: U2 }
       ]
     },
     text: {
@@ -1369,17 +1439,22 @@
       intro: 'This lesson studies central and inscribed angles, cyclic quadrilaterals, interior and exterior angles, the tangent–chord angle, and the arc length and area of a sector.',
       stepsTitle: 'How to observe',
       steps: [
-        'Mode 1: drag A, B, C, D and compare ∠AOB = 2 × ∠ACB and ∠ACB = ∠ADB (the same arc). In the sub-mode “Equal central angles” make ∠AOB and ∠COD equal (it snaps lightly) and check arc AB = arc CD ⇔ ∠AOB = ∠COD.',
-        'Mode 2: drag C on the circle and observe ∠ACB = 90° always, because AB is a diameter.',
-        'Mode 3: drag the four vertices and check ∠A + ∠C = 180°, ∠B + ∠D = 180° and ∠DCE = ∠A.',
-        'Mode 4: choose the interior, exterior or tangent–chord angle and compare it with the arc formula.',
-        'Mode 5: drag the radius r and the angle α and read the arc length and the sector area.'
+        'Mode 1: drag A, B and read ∠AOB = arc AB. Press “Equal central angles” and make ∠AOB and ∠COD equal (it snaps lightly) to check arc AB = arc CD ⇔ ∠AOB = ∠COD.',
+        'Mode 2: drag A, B, C, D and compare ∠ACB = ½ arc AB and ∠AOB = 2 × ∠ACB.',
+        'Mode 3: drag P and Q on the major arc and observe ∠APB = ∠AQB always, because both stand on the same arc AB.',
+        'Mode 4: drag C on the circle and observe ∠ACB = 90° always, because AB is a diameter.',
+        'Mode 5: drag the four vertices and check ∠A + ∠C = 180° and ∠B + ∠D = 180°. Side BC is extended to E to show the exterior angle ∠DCE = ∠A.',
+        'Mode 6: drag the vertices on the circle and check interior angle = ½(arc BC + arc AD), where the two chords meet at P.',
+        'Mode 7: drag P outside the circle and check exterior angle = ½(far arc AB − near arc CD).',
+        'Mode 8: drag the point on the circle and check ∠TAB = ∠ACB = ½ arc AB, where AT is the tangent.',
+        'Mode 9: drag the radius r and the angle α and read the arc length and the sector area.'
       ],
       property: 'Property: an inscribed angle is half of the arc it stands on, and an inscribed angle standing on a semicircle is 90°.',
       facts: [
         ['Central angle', '∠AOB = arc AB'],
         ['Equal central angles', 'arc AB = arc CD ⇔ ∠AOB = ∠COD (and chord AB = CD)'],
         ['Inscribed angle', '∠ACB = ½ arc AB = ½ ∠AOB'],
+        ['Inscribed angles on one arc', '∠APB = ∠AQB = ½ arc AB'],
         ['Inscribed angle on a semicircle', '∠ACB = 90°'],
         ['Cyclic quadrilateral', '∠A + ∠C = 180° · ∠B + ∠D = 180° · exterior angle = opposite interior angle'],
         ['Interior angle (two chords)', '½(arc AD + arc BC)'],
@@ -1389,7 +1464,7 @@
         ['Sector area', 'S = πr² × α ÷ 360']
       ],
       summary: [
-        'Example: ∠AOB = 100° gives ∠ACB = 50°.',
+        'Example: ∠AOB = 100° gives ∠ACB = 50°, and so does every inscribed angle standing on arc AB.',
         'If ∠AOB = ∠COD = 70° then arc AB = arc CD = 70° and AB = CD.',
         'Cyclic quadrilateral: opposite angles add up to 180°.',
         'Example r = 3, α = 120°: arc length = 2π × 3 × 120 ÷ 360 = 2π ≈ 6.28.',

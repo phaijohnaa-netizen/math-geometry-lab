@@ -17,6 +17,7 @@
     $(`#lesson-list button[data-lesson="${id}"]`).click();
   }
   const open3 = (id) => openLesson(id, '3d'), open2 = (id) => openLesson(id, '2d');
+  const openAny2 = (id) => openLesson(id, id === 'solids-g9' ? '3d' : '2d');
   const openAny = (id) => (id === 'solids-g9' ? open3(id) : open2(id));
   const setMode = (i) => $$('#figure-pane > .mode-switch > button')[i - 1].click();
   const visibleRows = () => $$('#text-pane .live [id^="v-"]').filter((s) => s.closest('tr').style.display !== 'none');
@@ -192,6 +193,30 @@
   setMode(4); setSlider(0, 2); ok(challengeDone(), 'solids challenge 2 completes (k = 2)');
   open2('trig-ratios'); setMode(1); dragTo(handles()[0], { x: 60, y: 255 - 100 }); dragTo(handles()[1], { x: 160, y: 255 }); ok(challengeDone(), 'trig challenge 1 completes (a = b → 45°)'); nextCh();
   setMode(3); $$('#figure-pane .trig-col')[4].click(); ok(challengeDone(), 'trig challenge 2 completes (120°)');
+
+  /* ---------- ការគ្របដណ្តប់មេរៀនក្រសួងទាំងអស់ (b1–b3): រូបមន្ត, តម្លៃផ្ទាល់, Tab រៀបជួរ ---------- */
+  { const COV = {
+      'pyth-apps': [['d = a√2', 'd = √(l² + w²)', 'd = √(x² + y² + z²)', 'a² + b² = c²'], 5],
+      'circle-lines': [['AM = MB', 'OM = ON', '∠BAC + ∠BOC = 180°', 'AB + CD = AD + BC', 'd = r + r′', 'EF ∥ AB'], 5],
+      'circle-arcs': [['∠AOB = ធ្នូ AB', '∠A + ∠C = 180°', '½(ធ្នូ AD + ធ្នូ BC)', '∠TAB = ∠ACB', 'S = πr² × α ÷ 360', '∠APB = ∠AQB'], 9],
+      'thales': [['AE÷AB = AF÷AC = EF÷BC', 'AE÷EB = AF÷FC', 'EF = BC ÷ 2', 'AE÷AD = BF÷BC'], 3],
+      'similar-metric': [['AC² = BC · HC', 'AB² = BC · HB', 'HA² = HC · HB', 'AB · AC = BC · AH', 'BC² = AB² + AC²', '1 ÷ AC² + 1 ÷ AB² = 1 ÷ AH²'], 2],
+      'polygons': [['(n − 2) × 180°', '360°', 'd = n(n − 3) ÷ 2', 'S = ½ × a × p'], 3],
+      'solids-g9': [['S_L = ½ × p × a', 'V = ⅓ × S_B × h', 'S = 4πR²', 'V = (4/3)πR³', 'S₂ ÷ S₁ = k²', 'S_L = ½ × a × 2πR = πRa'], 4],
+      'trig-ratios': [['a ÷ c', 'tan A = sin A ÷ cos A', '1 : √3 : 2', '1 : 1 : √2', '√3/3'], 3]
+    };
+    Object.keys(COV).forEach((id) => {
+      openAny2(id);
+      const needs = COV[id][0], nm = COV[id][1], txt = $('#text-pane').textContent;
+      const missing = needs.filter((x) => txt.indexOf(x) < 0);
+      ok(missing.length === 0, `coverage ${id}: all key formulas present` + (missing.length ? ' → missing ' + missing.join(' | ') : ''));
+      const sw = $('#figure-pane > .mode-switch'), btns = $$('#figure-pane > .mode-switch > button');
+      ok(btns.length === nm && getComputedStyle(sw).flexWrap === 'wrap', `coverage ${id}: ${nm} mode tabs, flex-wrap: wrap`);
+      const fp = $('#figure-pane'), old = fp.style.width; fp.style.width = '280px';
+      ok(sw.scrollWidth <= sw.clientWidth + 1 && btns.every((b) => b.offsetParent !== null), `coverage ${id}: tabs wrap inside a narrow (280px) figure pane`); fp.style.width = old;
+      for (let m = 1; m <= nm; m++) { setMode(m); ok(visibleRows().length >= 3, `coverage ${id} mode ${m}: live values shown (${visibleRows().length})`); }
+      ok($$('#text-pane .live tr').length >= 8 && !!$('#challenge-box') && !!$('#quiz-box'), `coverage ${id}: live table, challenges and quiz present`);
+    }); }
 
   /* ---------- Quiz + progress + localStorage ---------- */
   localStorage.clear(); document.getElementById('progress-reset').click(); document.getElementById('progress-reset').click();

@@ -5,7 +5,7 @@
   const near = (a, b, e) => Math.abs(a - b) <= (e == null ? 1e-6 : e);
   const KH = /[ក-៿᧠-᧿]/;
   const IDS = ['pyth-apps', 'circle-lines', 'circle-arcs'];
-  const MODES = { 'pyth-apps': 5, 'circle-lines': 5, 'circle-arcs': 5 };
+  const MODES = { 'pyth-apps': 5, 'circle-lines': 5, 'circle-arcs': 9 };
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
   Element.prototype.setPointerCapture = function () {};
@@ -144,37 +144,53 @@
   dragTo(h4(), { x: 140 + 10, y: 150 }); ok(cs() === '0', 'two circles: inside → 0');
   dragTo(h4(), { x: 140, y: 150 }); ok(cs() === '0' && !/NaN/.test(val('m4_case')), 'two circles: concentric safe');
 
-  openLesson('circle-arcs'); setMode(1);
-  ok(near(num('m1_aob'), 2 * num('m1_acb'), 0.06) && near(num('m1_acb'), num('m1_adb'), 0.06), 'arcs m1: ∠AOB=2∠ACB, ∠ACB=∠ADB');
-  fuzz('arcs m1 invariants', 80); ok(near(num('m1_aob'), 2 * num('m1_acb'), 0.1) && near(num('m1_acb'), num('m1_adb'), 0.1), 'arcs m1: invariants after drags');
-  { const sb = () => $$('#figure-pane .sub-switch button'); ok(sb().length === 2, 'arcs m1: 2 sub-tabs (inscribed / equal central angles)');
-    sb()[1].click(); const hs = handles(); ok(hs.length === 4, 'arcs m1b: 4 handles');
+  /* ---- មេរៀនទី ១៤: ៩ របៀបដាច់ដោយឡែក ---- */
+  openLesson('circle-arcs');
+  { const btns = $$('#figure-pane > .mode-switch > button'), sw = $('#figure-pane > .mode-switch');
+    ok(btns.length === 9 && getComputedStyle(sw).flexWrap === 'wrap' && btns.every((b) => b.offsetParent !== null), 'arcs: 9 mode buttons, all visible, flex-wrap: wrap');
+    ok($$('#figure-pane .sub-switch').length === 0 && [1, 2, 3, 4, 5, 6, 7, 8, 9].every((m) => { setMode(m); return $$('#figure-pane .sub-switch').length === 0; }), 'arcs: no hidden sub-tabs in any of the 9 modes'); }
+  setMode(1);
+  { ok(handles().length === 2 && near(num('m1_aob'), 120, 0.06) && near(num('m1_arc'), num('m1_aob'), 0.001) && /AB/.test(val('m1_eq')), 'arcs m1: ∠AOB = arc AB = 120° (' + val('m1_eq') + ')');
+    fuzz('arcs m1 invariants', 120); ok(near(num('m1_arc'), num('m1_aob'), 0.001) && num('m1_chord') <= 8.01 && /°/.test(val('m1_eq')), 'arcs m1: arc = central angle after drags');
+    const tg = () => $('#figure-pane .btn-view'); ok(!!tg(), 'arcs m1: toggle button "equal central angles" present');
+    tg().click(); const hs = handles(); ok(hs.length === 4, 'arcs m1b: 4 handles');
     const eqc = (tag) => { const a = num('m1b_aob'), c = num('m1b_cod'), rel = Math.abs(a - c) < 0.06 ? '=' : (a > c ? '>' : '<');
-      ok(near(num('m1b_arcAB'), a, 0.001) && near(num('m1b_arcCD'), c, 0.001) && val('m1b_eq').indexOf('∠AOB ' + rel + ' ∠COD') === 0 && val('m1b_eq').indexOf('arc AB ' + rel + ' arc CD') > -1 || val('m1b_eq').indexOf('ធ្នូ AB ' + rel + ' ធ្នូ CD') > -1, `arcs m1b ${tag}: arc AB ${rel} arc CD ⇔ ∠AOB ${rel} ∠COD (${val('m1b_eq')})`);
+      ok(near(num('m1b_arcAB'), a, 0.001) && near(num('m1b_arcCD'), c, 0.001) && val('m1b_eq').indexOf('∠AOB ' + rel + ' ∠COD') === 0 && /(ធ្នូ|arc) AB /.test(val('m1b_eq')), `arcs m1b ${tag}: arc AB ${rel} arc CD ⇔ ∠AOB ${rel} ∠COD (${val('m1b_eq')})`);
       if (rel === '=') ok(near(num('m1b_AB'), num('m1b_CD'), 0.06), `arcs m1b ${tag}: equal angles ⇒ equal chords`); else ok((num('m1b_AB') > num('m1b_CD')) === (a > c), `arcs m1b ${tag}: bigger angle ⇒ longer chord`); };
     eqc('initial'); ok(!(Math.abs(num('m1b_aob') - num('m1b_cod')) < 0.06), 'arcs m1b: initially unequal (100° vs 70°)');
     dragTo(hs[3], { x: 200 + 100 * Math.cos(118 * Math.PI / 180), y: 150 + 100 * Math.sin(118 * Math.PI / 180) });
     ok(near(num('m1b_aob'), num('m1b_cod'), 0.06) && /=/.test(val('m1b_eq')), 'arcs m1b: drag D near → snaps ∠COD = ∠AOB (' + val('m1b_aob') + ', ' + val('m1b_cod') + ')'); eqc('snapped');
     fuzz('arcs m1b invariants', 150); eqc('after fuzz'); $('#figure-pane .btn-reset').click(); eqc('after reset');
-    sb()[0].click(); ok(near(num('m1_aob'), 2 * num('m1_acb'), 0.06), 'arcs m1: back to inscribed sub-tab still ∠AOB = 2∠ACB'); }
-  setMode(2); fuzz('arcs m2 invariants', 60); ok(near(num('m2_acb'), 90, 0.06) && near(num('m2_sum'), 90, 0.1), 'arcs m2: ∠ACB = 90° always');
-  setMode(3); fuzz('arcs m3 invariants', 80); ok(near(num('m3_AC'), 180, 0.1) && near(num('m3_BD'), 180, 0.1) && near(num('m3_ext'), num('m3_A'), 0.1), 'arcs m3: A+C=180, B+D=180, ∠DCE=∠A');
-  setMode(4);
-  const sub = () => $$('#figure-pane .sub-switch button');
-  ok(sub().length === 3, 'arcs m4: 3 sub-modes');
-  sub()[0].click(); fuzz('arcs m4a', 80); ok(near(num('m4a_ang'), num('m4a_half'), 0.1), 'interior angle = ½(BC+AD)');
-  sub()[1].click(); fuzz('arcs m4b', 120); ok(near(num('m4b_ang'), num('m4b_half'), 0.1) && num('m4b_far') > num('m4b_near'), 'exterior angle = ½(far−near) (' + val('m4b_ang') + ' vs ' + val('m4b_half') + ')');
-  sub()[2].click(); fuzz('arcs m4c', 80); ok(near(num('m4c_tab'), num('m4c_acb'), 0.1) && near(num('m4c_tab'), num('m4c_arc') / 2, 0.1), 'tangent-chord angle = inscribed = ½ arc');
-  setMode(5);
+    tg().click(); ok(handles().length === 2 && near(num('m1_arc'), num('m1_aob'), 0.001), 'arcs m1: toggle back to central angle and arc'); }
+  setMode(2); ok(near(num('m2_aob'), 2 * num('m2_acb'), 0.06) && near(num('m2_acb'), num('m2_adb'), 0.06), 'arcs m2: ∠AOB=2∠ACB, ∠ACB=∠ADB');
+  fuzz('arcs m2 invariants', 80); ok(near(num('m2_aob'), 2 * num('m2_acb'), 0.1) && near(num('m2_acb'), num('m2_adb'), 0.1), 'arcs m2: invariants after drags');
+  setMode(3); ok(handles().length === 4 && near(num('m3_apb'), num('m3_aqb'), 0.06) && near(num('m3_apb'), num('m3_arc') / 2, 0.06) && near(num('m3_half'), num('m3_arc') / 2, 0.06), 'arcs m3: ∠APB = ∠AQB = ½ arc AB (initial)');
+  fuzz('arcs m3 invariants', 150); ok(near(num('m3_apb'), num('m3_aqb'), 0.1) && near(num('m3_apb'), num('m3_arc') / 2, 0.1) && /∠APB = ∠AQB/.test(val('m3_eq')), 'arcs m3: ∠APB = ∠AQB after drags (' + val('m3_apb') + ', ' + val('m3_aqb') + ')');
+  { const hs = handles(); dragTo(hs[2], { x: 200 + 100 * Math.cos(-100 * Math.PI / 180), y: 150 + 100 * Math.sin(-100 * Math.PI / 180) }); dragTo(hs[3], { x: 200 + 100 * Math.cos(-30 * Math.PI / 180), y: 150 + 100 * Math.sin(-30 * Math.PI / 180) }); ok(near(num('m3_apb'), num('m3_aqb'), 0.1), 'arcs m3: P, Q moved to new places keep ∠APB = ∠AQB'); }
+  setMode(4); fuzz('arcs m4 invariants', 60); ok(near(num('m4_acb'), 90, 0.06) && near(num('m4_sum'), 90, 0.1), 'arcs m4: ∠ACB = 90° always');
+  setMode(5); fuzz('arcs m5 invariants', 80); ok(near(num('m5_AC'), 180, 0.1) && near(num('m5_BD'), 180, 0.1) && near(num('m5_ext'), num('m5_A'), 0.1), 'arcs m5: A+C=180, B+D=180, ∠DCE=∠A');
+  ok(handles().length === 4 && /E/.test($('#figure-pane').textContent), 'arcs m5: 4 draggable vertices, extended side to E');
+  setMode(6); fuzz('arcs m6', 80); ok(near(num('m6_ang'), num('m6_half'), 0.1), 'arcs m6: interior angle = ½(BC+AD)');
+  setMode(7); fuzz('arcs m7', 120); ok(near(num('m7_ang'), num('m7_half'), 0.1) && num('m7_far') > num('m7_near'), 'arcs m7: exterior angle = ½(far−near) (' + val('m7_ang') + ' vs ' + val('m7_half') + ')');
+  setMode(8); fuzz('arcs m8', 80); ok(near(num('m8_tab'), num('m8_acb'), 0.1) && near(num('m8_tab'), num('m8_arc') / 2, 0.1), 'arcs m8: tangent-chord angle = inscribed = ½ arc');
+  setMode(9);
   { const hs = handles(); dragTo(hs[0], { x: 200 + 75, y: 150 }); dragTo(hs[1], { x: 200 + 100 * Math.cos(-120 * Math.PI / 180) * -1 * -1, y: 150 - 100 * Math.sin(120 * Math.PI / 180) });
-    ok(near(num('m5_r'), 3, 0.05) && near(num('m5_al'), 120, 0.1), 'sector: r=3, α=120 (' + val('m5_r') + ',' + val('m5_al') + ')');
-    ok(near(num('m5_len'), 2 * Math.PI * 3 * 120 / 360, 0.06) && near(num('m5_area'), Math.PI * 9 * 120 / 360, 0.06), 'sector: arc 2π, area 3π (' + val('m5_len') + ', ' + val('m5_area') + ')'); }
+    ok(near(num('m9_r'), 3, 0.05) && near(num('m9_al'), 120, 0.1), 'sector: r=3, α=120 (' + val('m9_r') + ',' + val('m9_al') + ')');
+    ok(near(num('m9_len'), 2 * Math.PI * 3 * 120 / 360, 0.06) && near(num('m9_area'), Math.PI * 9 * 120 / 360, 0.06), 'sector: arc 2π, area 3π (' + val('m9_len') + ', ' + val('m9_area') + ')'); }
 
   /* ---------- បេសកកម្ម (challenges) ---------- */
   openLesson('pyth-apps'); setMode(1); dragTo(handles()[0], { x: 190, y: 205 });
   ok(/challenge-ok/.test($('#challenge-box').innerHTML), 'pyth challenge 1 completes');
   openLesson('circle-lines'); setMode(4); dragTo(handles()[0], { x: 140 + 96, y: 150 });
   ok(!!$('#challenge-box'), 'circle-lines challenge box exists');
+
+  /* ---- បេសកកម្មមេរៀនទី ១៤ ---- */
+  { openLesson('circle-arcs'); setMode(1); ok(!/challenge-ok/.test($('#challenge-box').innerHTML), 'arcs: challenge 1 not pre-completed');
+    const hs = handles(); dragTo(hs[1], { x: 200 + 100 * Math.cos(300 * Math.PI / 180), y: 150 + 100 * Math.sin(300 * Math.PI / 180) });
+    ok(/challenge-ok/.test($('#challenge-box').innerHTML), 'arcs challenge 1 completes (∠AOB = 100°)');
+    const nx = $('#challenge-box [data-challenge-next]'); if (nx) nx.click();
+    setMode(9); const h9 = handles(); dragTo(h9[0], { x: 200 + 75, y: 150 }); dragTo(h9[1], { x: 200 + 100 * Math.cos(-120 * Math.PI / 180) * -1 * -1, y: 150 - 100 * Math.sin(120 * Math.PI / 180) });
+    ok(/challenge-ok/.test($('#challenge-box').innerHTML), 'arcs challenge 2 completes (sector r=3, α=120°, mode 9)'); }
 
   /* ---------- Quiz + progress + localStorage ---------- */
   localStorage.clear(); document.getElementById('progress-reset').click(); document.getElementById('progress-reset').click();
@@ -198,6 +214,7 @@
     for (let m = 1; m <= MODES[id]; m++) {
       setMode(m);
       $$('#figure-pane .sub-switch button').forEach((b) => b.click());
+      if (id === 'circle-arcs' && m === 1) { const t = $('#figure-pane .btn-view'); t.click(); }
       if (id === 'circle-lines' && m === 4) { const hs = handles(); [180, 96, 60, 26, 10].forEach((dx) => dragTo(hs[0], { x: 140 + dx, y: 150 })); }
       const txt = $('#figure-pane').textContent + ' ' + $$('#figure-pane svg').map((s) => s.getAttribute('aria-label')).join(' ') + ' ' + $('#text-pane').innerText + ' ' + $('#lesson-list').innerText;
       ok(!KH.test(txt), `EN ${id} mode ${m}: no Khmer characters` + (KH.test(txt) ? ' → ' + txt.match(/.{0,20}[ក-៿]+.{0,20}/)[0] : ''));
@@ -206,7 +223,7 @@
   });
   ok(!KH.test($('#progress-text').textContent + $('#app-title').textContent), 'EN progress/header no Khmer');
   /* ជំនួសមកភាសាខ្មែរវិញ */
-  $('.lang-switch button[data-lang="km"]').click(); openLesson('circle-arcs'); setMode(5);
+  $('.lang-switch button[data-lang="km"]').click(); openLesson('circle-arcs'); setMode(9);
   ok(/ធ្នូ/.test($('#text-pane').innerText) && /៥/.test($('#progress-text').textContent + '៥'), 'KM mode shows Khmer text');
 
   /* ---------- Projector ---------- */
