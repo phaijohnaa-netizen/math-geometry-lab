@@ -208,6 +208,81 @@
   for (let r = 0; r < 3; r++) for (let m = 1; m <= 4; m++) setMode(m);
   ok(nanSvg() === 0 && $$('#figure-pane .mode-stage').length === 1, 'rapid tab switching: single stage, no NaN');
 
+  /* ====================== មេរៀនទី ១៦: perimeter-area-g7 ====================== */
+  { const PID = 'perimeter-area-g7';
+    const val = (k) => { const n = document.getElementById('v-' + k); return n ? (n.dataset.plain != null ? n.dataset.plain : n.textContent).replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d)) : null; };
+    const num = (k) => parseFloat(val(k));
+    ok(G.rectP(6, 4) === 20 && G.rectS(6, 4) === 24 && G.sqP(5) === 20 && G.sqS(5) === 25, 'pure: rect/square P and S');
+    { const l = G.lShape(6, 5, 2, 2); ok(l.P === 22 && l.S === 26, 'pure: L-shape keeps P = 2(a+b), S = ab − cd'); }
+    { const m = G.triMetrics({ x: 50, y: 250 }, { x: 250, y: 250 }, { x: 150, y: 100 }); ok(near(m.b, 200) && near(m.h, 150) && !m.outside && near(m.S, 15000), 'pure: triangle b, h, S = b·h/2'); }
+    { const m = G.triMetrics({ x: 50, y: 250 }, { x: 250, y: 250 }, { x: 300, y: 100 }); ok(m.outside && near(m.h, 150), 'pure: obtuse → foot outside base'); }
+    { const m = G.triMetrics({ x: 50, y: 50 }, { x: 50, y: 50 }, { x: 80, y: 90 }); ok(isFinite(m.h) && isFinite(m.S), 'pure: degenerate base → finite'); }
+    const les = GeoLab.lessons.find((l) => l.id === PID);
+    ok(!!les && les.grade.from === 7 && les.grade.to === 7 && les.section === '2d' && les.track === 'core' && les.category === 'polygons', 'perimeter-area-g7 registered: 2D · grade 7 · core · polygons');
+    ok(les.challenges.length === 4 && GeoLab.lessons.length === 30, '4 challenges, 30 lessons in total');
+    openLesson(PID);
+    $('#grade-tabs button[data-grade="g7"]').click(); ok(!!$(`#lesson-list button[data-lesson="${PID}"]`), 'PA: appears under Grade 7 filter'); openLesson(PID);
+    ok($$('#figure-pane > .mode-switch > button').length === 4, 'PA: 4 tabs');
+    for (let m = 1; m <= 4; m++) {
+      setMode(m);
+      ok(visibleRows().length >= 5 && handles().length >= 2 && handles().every((h) => h.style.touchAction === 'none') && $$('#figure-pane svg').every((s) => s.style.touchAction === 'none'), `PA tab ${m}: ${visibleRows().length} rows, ${handles().length} touch handles`);
+      noBad(`PA tab ${m}`); fuzz(`PA tab ${m}`, 150);
+      $('#figure-pane .btn-reset').click(); noBad(`PA tab ${m} reset`); ok(nanSvg() === 0, `PA tab ${m}: no NaN attrs`);
+    }
+    // Tab 1
+    setMode(1);
+    { const hs = handles(), gx = (u) => 25 + u * 25, gy = (u) => 270 - u * 25;
+      ok(num('m1_a') === 6 && /= 22$/.test(val('m1_P')), 'PA1 initial: ' + val('m1_P') + ' | ' + val('m1_S'));
+      dragTo(hs[0], { x: gx(8), y: gy(6) }); dragTo(hs[1], { x: gx(8 - 3), y: gy(6 - 2) });
+      ok(/= 28$/.test(val('m1_P')) && /= 42$/.test(val('m1_S')), 'PA1: a=8,b=6,c=3,d=2 → P=28, S=42 (' + val('m1_P') + ' | ' + val('m1_S') + ')');
+      const dots = () => $$('#figure-pane svg circle').filter((c) => !c.hasAttribute('tabindex') && c.getAttribute('fill') === '#dc2626' && c.style.display !== 'none').length;
+      const cellsN = () => $$('#figure-pane svg rect').filter((r) => r.getAttribute('width') === '25' && r.style.display !== 'none').length;
+      ok(dots() === 28 && cellsN() === 42, `PA1: ${dots()} boundary dots = P, ${cellsN()} unit cells = S`);
+      const vb = $$('#figure-pane .fig-controls button[aria-pressed]');
+      ok(vb.length === 3, 'PA1: 3 view buttons');
+      vb[1].click(); ok(dots() === 0 && cellsN() === 42, 'PA1: area view hides perimeter dots');
+      vb[0].click(); ok(dots() === 28 && cellsN() === 0, 'PA1: perimeter view hides cells');
+      vb[2].click(); ok(dots() === 28 && cellsN() === 42, 'PA1: both view');
+      dragTo(hs[1], { x: gx(8), y: gy(6) }); ok(num('m1_a') === 8 && /= 28$/.test(val('m1_P')), 'PA1: notch kept strictly inside (c,d ≥ 1)');
+      ok(/[<>=]/.test(val('m1_cmp')), 'PA1: compare readout: ' + val('m1_cmp')); }
+    // Tab 2
+    setMode(2);
+    { const hs = handles();
+      dragTo(hs[2], { x: 25 + 7.5 * 25, y: 270 - 3.5 * 25 });
+      ok(num('m2_a') === 7.5 && num('m2_b') === 3.5 && num('m2_Pv') === 22 && num('m2_Sv') === 26.25, `PA2: snaps to 0.5 → a=7.5, b=3.5, P=22, S=26.25 (${val('m2_Pv')}, ${val('m2_Sv')})`);
+      ok(/2\(a \+ b\)/.test(val('m2_P')) && /a × b/.test(val('m2_S')), 'PA2: formulas shown');
+      dragTo(hs[0], { x: 25 + 5 * 25, y: 270 }); dragTo(hs[1], { x: 25, y: 270 - 5 * 25 });
+      ok(num('m2_Pv') === 20 && num('m2_Sv') === 25, 'PA2: a=b=5 → P=20, S=25');
+      dragTo(hs[2], { x: 390, y: 5 }); ok(num('m2_a') <= 14 && num('m2_b') <= 10, 'PA2: clamped (a≤14, b≤10)');
+      dragTo(hs[2], { x: 5, y: 295 }); ok(num('m2_a') >= 1 && num('m2_b') >= 1, 'PA2: clamped (≥1)');
+      ok($$('#figure-pane svg polyline').length === 4, 'PA2: 4 right-angle marks'); }
+    // Tab 3
+    setMode(3);
+    { const hs = handles();
+      dragTo(hs[0], { x: 25 + 7 * 25, y: 270 }); ok(num('m3_a') === 7 && num('m3_Pv') === 28 && num('m3_Sv') === 49, 'PA3: a=7 → P=28, S=49');
+      const r = $$('#figure-pane svg rect').find((x) => x.getAttribute('stroke-width') === '3');
+      ok(near(+r.getAttribute('width'), +r.getAttribute('height')), 'PA3: shape stays a square (width = height)');
+      dragTo(hs[1], { x: 25 + 3 * 25, y: 270 - 3 * 25 }); ok(num('m3_a') === 3 && num('m3_Pv') === 12 && num('m3_Sv') === 9, 'PA3: corner drag → a=3');
+      ok($$('#figure-pane svg polyline').length === 4 && $$('#figure-pane svg text').filter((t) => t.textContent === 'a').length === 4, 'PA3: 4 right-angle marks, 4 equal-side labels'); }
+    // Tab 4
+    setMode(4);
+    { const hs = handles(), foot = () => $$('#figure-pane svg line[stroke-dasharray="6 4"]').filter((l) => l.style.display !== 'none').length;
+      ok(num('m4_AB') === 8 && num('m4_h') === 6 && num('m4_Sv') === 24 && foot() === 1, `PA4: initial b=8,h=6,S=24, height dashed line only (${foot()})`);
+      dragTo(hs[2], { x: 300, y: 100 }); ok(foot() === 2 && /\[AB\]/.test(val('m4_foot')) && num('m4_Sv') === 24, 'PA4: obtuse → base extended dashed, same area (' + val('m4_foot') + ')');
+      dragTo(hs[2], { x: 150, y: 250 }); noBad('PA4 collinear'); ok(num('m4_Sv') === 0, 'PA4: collinear → S = 0, no NaN');
+      dragTo(hs[1], { x: 50, y: 250 }); noBad('PA4 A=B'); }
+    // KM / EN
+    { const checkPA = (lang) => { ok($$('#text-pane .katex').length >= 8 && $$('#text-pane .katex-error, #figure-pane .katex-error').length === 0 && !/\$/.test($('#text-pane').textContent + $('#figure-pane').textContent) && !/NaN|undefined|Infinity/.test($('#text-pane').textContent + $('#figure-pane').textContent), `PA ${lang}: KaTeX ok, no raw $/NaN`); };
+      openLesson(PID); for (let m = 1; m <= 4; m++) { setMode(m); checkPA('KM tab ' + m); }
+      $('.lang-switch button[data-lang="en"]').click(); openLesson(PID);
+      for (let m = 1; m <= 4; m++) { setMode(m); ok(!KH.test($('#text-pane').textContent) && !KH.test($('#figure-pane').textContent), `PA EN tab ${m}: no Khmer`); checkPA('EN tab ' + m); noBad('PA EN tab ' + m); }
+      const opts = () => $$('#quiz-box .quiz-opt, #text-pane .quiz-opt');
+      ok(opts().length === 3, 'PA quiz: 3 options'); opts()[0].click(); ok(!!$('#text-pane .quiz-bad'), 'PA quiz: wrong → hint'); opts()[1].click();
+      ok(!!$('#text-pane .quiz-ok') && /20/.test($('#text-pane .quiz-ok').textContent) && !/\$/.test($('#text-pane .quiz-ok').textContent), 'PA quiz: correct → explanation');
+      $('#projector-btn').click(); ok(document.body.classList.contains('projector') && handles().length >= 2, 'PA projector: figure + handles'); fuzz('PA projector', 20); $('#projector-exit').click();
+      $('.lang-switch button[data-lang="km"]').click(); openLesson(PID); setMode(1); }
+  }
+
   ok(window.__errors.length === 0, 'no uncaught JS errors: ' + window.__errors.join(' | '));
   const pre = document.createElement('pre'); pre.id = '__result';
   pre.textContent = out.join('\n') + `\nSUMMARY: ${out.length - fails}/${out.length} passed, ${fails} failed`;

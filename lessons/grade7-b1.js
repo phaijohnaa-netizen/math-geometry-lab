@@ -4,6 +4,7 @@
      ២) ចំណុចកណ្តាល និងប្រៀបធៀបអង្កត់
      ៣) ប្រមាណវិធីលើអង្កត់ (បូក ដក គុណ ចែក)
      ៤) ប្លង់ និងកន្លះប្លង់
+   មេរៀនទី ១៦៖ បរិមាត្រ និងផ្ទៃក្រឡាពហុកោណ (perimeter-area-g7) — ៤ របៀប (ចុងឯកសារ)
    ត្រូវផ្ទុកក្រោម app.js (ប្រើ GeoLab, Construct2D.helpers, View3D.helpers) */
 (function () {
   'use strict';
@@ -593,6 +594,324 @@
         'The points $N, K$ lie on opposite sides of $xy$ exactly when $[NK]$ crosses the line $xy$.'
       ],
       realLife: 'A carpenter folds a board in half to find its midpoint, and a wall of a room is a plane that a board edge or a string divides into two parts.'
+    }
+  });
+
+  /* =====================================================================
+     មេរៀនទី ១៦៖ បរិមាត្រ និងផ្ទៃក្រឡាពហុកោណ (perimeter-area-g7) — ៤ របៀប:
+       ១) បរិមាត្រ P និងផ្ទៃក្រឡា S លើក្រឡាចត្រង្គឯកតា  ២) ចតុកោណកែង  ៣) ការេ  ៤) ត្រីកោណ
+     ===================================================================== */
+  const PX0 = 25, PY0 = 270;                                   // ជ្រុងខាងឆ្វេង-ក្រោមនៃរូប (px)
+  const snapTo = (v, st) => Math.round(v / st) * st;
+  const rectP = (a, b) => 2 * (a + b);
+  const rectS = (a, b) => a * b;
+  const sqP = (a) => 4 * a;
+  const sqS = (a) => a * a;
+  /** រូបអក្សរ L: ចតុកោណកែង a×b ដកជ្រុងខាងលើស្តាំ c×d → បរិមាត្រ 2(a+b), ផ្ទៃក្រឡា ab − cd */
+  const lShape = (a, b, c, d) => ({ P: rectP(a, b), S: rectS(a, b) - c * d });
+  /** រង្វាស់ត្រីកោណ (px): បាត AB, កម្ពស់ h = ចម្ងាយ C ទៅបន្ទាត់ AB, ជើងកម្ពស់ H, outside = H នៅក្រៅ [AB] */
+  function triMetrics(A, B, C) {
+    const b = dist(A, B), ux = b > 1e-9 ? (B.x - A.x) / b : 1, uy = b > 1e-9 ? (B.y - A.y) / b : 0;
+    const t = (C.x - A.x) * ux + (C.y - A.y) * uy;
+    const Hp = { x: A.x + ux * t, y: A.y + uy * t };
+    return { b, h: dist(C, Hp), H: Hp, t, u: { x: ux, y: uy }, outside: t < -1e-9 || t > b + 1e-9, AC: dist(A, C), BC: dist(B, C),
+      S: Math.abs((B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x)) / 2 };
+  }
+  const rightMark = (node, p, u, v, s) => setPoly(node, [{ x: p.x + u.x * s, y: p.y + u.y * s }, { x: p.x + (u.x + v.x) * s, y: p.y + (u.y + v.y) * s }, { x: p.x + v.x * s, y: p.y + v.y * s }]);
+  const mkRight = (svg) => el('polyline', { fill: 'none', stroke: '#1f2937', 'stroke-width': 1.8 }, svg);
+
+  /* ---- របៀប ១ ---- */
+  function mountPA1(stage, api, L) {
+    const MA = 14, MB = 10, INIT = { a: 6, b: 5, c: 2, d: 2 };
+    let a = INIT.a, b = INIT.b, c = INIT.c, d = INIT.d, view = 2;
+    const svg = newSvg(stage, L.aria);
+    const cells = [];
+    for (let j = 0; j < MB; j++) for (let i = 0; i < MA; i++) cells.push(el('rect', { x: PX0 + i * UN, y: PY0 - (j + 1) * UN, width: UN, height: UN, fill: '#93c5fd', 'fill-opacity': 0.6, stroke: '#2563eb', 'stroke-width': 1 }, svg));
+    const bound = el('rect', { fill: 'none', stroke: '#9ca3af', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, svg);
+    const shape = el('polygon', { fill: 'rgba(148,163,184,.12)', 'stroke-linejoin': 'round' }, svg);
+    const dots = []; for (let k = 0; k < rectP(MA, MB); k++) dots.push(el('circle', { r: 3.4, fill: '#dc2626', stroke: '#fff', 'stroke-width': 1 }, svg));
+    const lA = lbl(svg, 'a'), lB = lbl(svg, 'b'), lC = lbl(svg, 'c', { fill: '#b45309' }), lD = lbl(svg, 'd', { fill: '#b45309' });
+    const hA = makeHandle(svg, 'a,b'), hN = makeHandle(svg, 'c,d');
+    hA.setAttribute('fill', '#2563eb'); hN.setAttribute('fill', '#f59e0b');
+    const gp = (x, y) => ({ x: PX0 + x * UN, y: PY0 - y * UN });
+
+    function update() {
+      const V = [[0, 0], [a, 0], [a, b - d], [a - c, b - d], [a - c, b], [0, b]];
+      setPoly(shape, V.map((q) => gp(q[0], q[1])));
+      const showP = view !== 1, showS = view !== 0;
+      shape.setAttribute('stroke', showP ? '#dc2626' : '#1f2937'); shape.setAttribute('stroke-width', showP ? 4 : 2.5);
+      cells.forEach((n, k) => { const i = k % MA, j = Math.floor(k / MA); vis(n, showS && i < a && j < b && !(i >= a - c && j >= b - d)); });
+      let k = 0;
+      V.forEach((q, e) => {
+        const r = V[(e + 1) % V.length], n = Math.abs(r[0] - q[0]) + Math.abs(r[1] - q[1]), dx = Math.sign(r[0] - q[0]), dy = Math.sign(r[1] - q[1]);
+        for (let s = 0; s < n; s++) { if (k < dots.length) { setPt(dots[k], gp(q[0] + dx * s, q[1] + dy * s)); vis(dots[k], showP); } k++; }
+      });
+      for (; k < dots.length; k++) vis(dots[k], false);
+      const bl = gp(0, b);
+      bound.setAttribute('x', bl.x); bound.setAttribute('y', bl.y); bound.setAttribute('width', a * UN); bound.setAttribute('height', b * UN);
+      setPt(hA, gp(a, b)); setPt(hN, gp(a - c, b - d));
+      place(lA, gp(a / 2, 0).x, gp(0, 0).y + 16); place(lB, 12, gp(0, b / 2).y);
+      place(lC, gp(a - c / 2, b).x, gp(0, b).y - 12); place(lD, gp(a, b - d / 2).x + 14, gp(0, b - d / 2).y);
+      const { P, S } = lShape(a, b, c, d), n = (v) => fm2(api, v);
+      api.emit('m1_', {
+        a: n(a), b: n(b), cd: `${n(c)} × ${n(d)}`, P: `P = 2(a + b) = 2(${n(a)} + ${n(b)}) = ${n(P)}`, S: `S = a × b − c × d = ${n(a * b)} − ${n(c * d)} = ${n(S)}`,
+        cmp: `P ${P > S ? '>' : (P < S ? '<' : '=')} S (${n(P)} ${P > S ? '>' : (P < S ? '<' : '=')} ${n(S)})`
+      }, { a, b, c, d, P, S, view });
+    }
+    attachDrag(svg, hA, (p) => { a = clamp(Math.round((p.x - PX0) / UN), c + 1, MA); b = clamp(Math.round((PY0 - p.y) / UN), d + 1, MB); update(); });
+    attachDrag(svg, hN, (p) => { c = clamp(a - Math.round((p.x - PX0) / UN), 1, a - 1); d = clamp(b - Math.round((PY0 - p.y) / UN), 1, b - 1); update(); });
+    const btns = (L.views || []).map((s, i) => mkBtn(s, () => { view = i; sync(); update(); }));
+    const sync = () => btns.forEach((x, i) => x.setAttribute('aria-pressed', String(i === view)));
+    stage.appendChild(resetBar(L, () => { a = INIT.a; b = INIT.b; c = INIT.c; d = INIT.d; view = 2; sync(); update(); }, btns));
+    sync(); update();
+  }
+
+  /* ---- របៀប ២ ---- */
+  function mountPA2(stage, api, L) {
+    const MA = 14, MB = 10, INIT = { a: 6, b: 4 };
+    let a = INIT.a, b = INIT.b;
+    const svg = newSvg(stage, L.aria);
+    const rect = el('rect', { fill: 'rgba(37,99,235,.14)', stroke: '#1f2937', 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
+    const ticks = [0, 1, 2, 3, 4, 5].map(() => line(svg, '#059669', 2.5));
+    const rm = [mkRight(svg), mkRight(svg), mkRight(svg), mkRight(svg)];
+    const lA = lbl(svg, 'a', { fill: '#2563eb' }), lB = lbl(svg, 'b', { fill: '#dc2626' });
+    const hR = makeHandle(svg, 'a'), hU = makeHandle(svg, 'b'), hC = makeHandle(svg, 'a,b');
+    hR.setAttribute('fill', '#2563eb'); hU.setAttribute('fill', '#dc2626'); hC.setAttribute('fill', '#7c3aed');
+    function update() {
+      const w = a * UN, h = b * UN, T = PY0 - h, R = PX0 + w;
+      rect.setAttribute('x', PX0); rect.setAttribute('y', T); rect.setAttribute('width', w); rect.setAttribute('height', h);
+      const bm = { x: PX0 + w / 2, y: PY0 }, tm = { x: PX0 + w / 2, y: T }, lm = { x: PX0, y: T + h / 2 }, rmid = { x: R, y: T + h / 2 }, hu = { x: 1, y: 0 }, vu = { x: 0, y: 1 };
+      tickAt(ticks[0], bm, hu, 6); tickAt(ticks[1], tm, hu, 6);
+      tickAt(ticks[2], { x: lm.x, y: lm.y - 3 }, vu, 6); tickAt(ticks[3], { x: lm.x, y: lm.y + 3 }, vu, 6);
+      tickAt(ticks[4], { x: rmid.x, y: rmid.y - 3 }, vu, 6); tickAt(ticks[5], { x: rmid.x, y: rmid.y + 3 }, vu, 6);
+      rightMark(rm[0], { x: PX0, y: PY0 }, { x: 1, y: 0 }, { x: 0, y: -1 }, 10); rightMark(rm[1], { x: R, y: PY0 }, { x: -1, y: 0 }, { x: 0, y: -1 }, 10);
+      rightMark(rm[2], { x: PX0, y: T }, { x: 1, y: 0 }, { x: 0, y: 1 }, 10); rightMark(rm[3], { x: R, y: T }, { x: -1, y: 0 }, { x: 0, y: 1 }, 10);
+      setPt(hR, { x: R, y: PY0 }); setPt(hU, { x: PX0, y: T }); setPt(hC, { x: R, y: T });
+      place(lA, bm.x, PY0 + 18); place(lB, 12, lm.y);
+      const n = (v) => fm2(api, v), P = rectP(a, b), S = rectS(a, b);
+      api.emit('m2_', {
+        a: n(a), b: n(b), P: `P = 2(a + b) = 2(${n(a)} + ${n(b)}) = ${n(P)}`, Pv: n(P),
+        S: `S = a × b = ${n(a)} × ${n(b)} = ${n(S)}`, Sv: n(S)
+      }, { a, b, P, S });
+    }
+    const sa = (p) => clamp(snapTo((p.x - PX0) / UN, 0.5), 1, MA), sb = (p) => clamp(snapTo((PY0 - p.y) / UN, 0.5), 1, MB);
+    attachDrag(svg, hR, (p) => { a = sa(p); update(); });
+    attachDrag(svg, hU, (p) => { b = sb(p); update(); });
+    attachDrag(svg, hC, (p) => { a = sa(p); b = sb(p); update(); });
+    stage.appendChild(resetBar(L, () => { a = INIT.a; b = INIT.b; update(); }));
+    update();
+  }
+
+  /* ---- របៀប ៣ ---- */
+  function mountPA3(stage, api, L) {
+    const MX = 10, INIT = 5;
+    let a = INIT;
+    const svg = newSvg(stage, L.aria);
+    const sq = el('rect', { fill: 'rgba(5,150,105,.14)', stroke: '#1f2937', 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
+    const ticks = [0, 1, 2, 3].map(() => line(svg, '#059669', 2.5));
+    const rm = [mkRight(svg), mkRight(svg), mkRight(svg), mkRight(svg)];
+    const lbs = [0, 1, 2, 3].map(() => lbl(svg, 'a', { fill: '#2563eb' }));
+    const hR = makeHandle(svg, 'a'), hC = makeHandle(svg, 'a');
+    hR.setAttribute('fill', '#2563eb'); hC.setAttribute('fill', '#7c3aed');
+    function update() {
+      const w = a * UN, T = PY0 - w, R = PX0 + w, hu = { x: 1, y: 0 }, vu = { x: 0, y: 1 };
+      sq.setAttribute('x', PX0); sq.setAttribute('y', T); sq.setAttribute('width', w); sq.setAttribute('height', w);
+      tickAt(ticks[0], { x: PX0 + w / 2, y: PY0 }, hu, 6); tickAt(ticks[1], { x: PX0 + w / 2, y: T }, hu, 6);
+      tickAt(ticks[2], { x: PX0, y: T + w / 2 }, vu, 6); tickAt(ticks[3], { x: R, y: T + w / 2 }, vu, 6);
+      rightMark(rm[0], { x: PX0, y: PY0 }, { x: 1, y: 0 }, { x: 0, y: -1 }, 10); rightMark(rm[1], { x: R, y: PY0 }, { x: -1, y: 0 }, { x: 0, y: -1 }, 10);
+      rightMark(rm[2], { x: PX0, y: T }, { x: 1, y: 0 }, { x: 0, y: 1 }, 10); rightMark(rm[3], { x: R, y: T }, { x: -1, y: 0 }, { x: 0, y: 1 }, 10);
+      setPt(hR, { x: R, y: PY0 }); setPt(hC, { x: R, y: T });
+      place(lbs[0], PX0 + w / 2, PY0 + 18); place(lbs[1], PX0 + w / 2, T - 14); place(lbs[2], PX0 - 11 < 12 ? 12 : PX0 - 11, T + w / 2); place(lbs[3], R + 14, T + w / 2);
+      const n = (v) => fm2(api, v), P = sqP(a), S = sqS(a);
+      api.emit('m3_', { a: n(a), P: `P = 4a = 4 × ${n(a)} = ${n(P)}`, Pv: n(P), S: `S = a² = ${n(a)}² = ${n(S)}`, Sv: n(S) }, { a, P, S });
+    }
+    attachDrag(svg, hR, (p) => { a = clamp(snapTo((p.x - PX0) / UN, 0.5), 1, MX); update(); });
+    attachDrag(svg, hC, (p) => { a = clamp(snapTo(((p.x - PX0) + (PY0 - p.y)) / 2 / UN, 0.5), 1, MX); update(); });
+    stage.appendChild(resetBar(L, () => { a = INIT; update(); }));
+    update();
+  }
+
+  /* ---- របៀប ៤ ---- */
+  const T4 = { A: { x: 50, y: 250 }, B: { x: 250, y: 250 }, C: { x: 150, y: 100 } };
+  function mountPA4(stage, api, L) {
+    let A = { ...T4.A }, B = { ...T4.B }, C = { ...T4.C };
+    const svg = newSvg(stage, L.aria);
+    const tri = el('polygon', { fill: 'rgba(245,158,11,.14)', stroke: '#1f2937', 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
+    const ext = line(svg, '#2563eb', 2.5, { 'stroke-dasharray': '6 4' });
+    const hl = line(svg, '#dc2626', 2.5, { 'stroke-dasharray': '6 4' });
+    const rm = mkRight(svg), foot = dot(svg, '#dc2626', 3.5);
+    const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C'), lb = lbl(svg, 'b', { fill: '#2563eb' }), lh = lbl(svg, 'h', { fill: '#dc2626' }), lH = lbl(svg, 'H', { fill: '#dc2626' });
+    const hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B'), hC = makeHandle(svg, 'C');
+    hA.setAttribute('fill', '#2563eb'); hB.setAttribute('fill', '#2563eb'); hC.setAttribute('fill', '#dc2626');
+    function update() {
+      const m = triMetrics(A, B, C), cen = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+      setPoly(tri, [A, B, C]); setPt(hA, A); setPt(hB, B); setPt(hC, C);
+      [[lA, A], [lB, B], [lC, C]].forEach(([t, p]) => { const u = unitVec(cen, p); place(t, p.x + u.x * 20, p.y + u.y * 20); });
+      const hasH = m.h > 4;
+      vis(hl, hasH); vis(rm, hasH); vis(foot, hasH); vis(lh, hasH); vis(lH, hasH);
+      setLine(hl, C, m.H); setPt(foot, m.H);
+      const nrm = hasH ? { x: (C.x - m.H.x) / m.h, y: (C.y - m.H.y) / m.h } : { x: 0, y: -1 };
+      if (hasH) rightMark(rm, m.H, { x: m.u.x * (m.t < m.b / 2 ? 1 : -1), y: m.u.y * (m.t < m.b / 2 ? 1 : -1) }, nrm, 9);
+      vis(ext, m.outside && hasH);
+      if (m.outside) setLine(ext, m.t < 0 ? A : B, m.H);
+      place(lb, (A.x + B.x) / 2 - nrm.x * 16, (A.y + B.y) / 2 - nrm.y * 16);
+      place(lh, (C.x + m.H.x) / 2 + (m.u.y) * 14, (C.y + m.H.y) / 2 - (m.u.x) * 14); place(lH, m.H.x - nrm.x * 14, m.H.y - nrm.y * 14);
+      const n = (v) => fm2(api, v), r2 = (px) => round2(px / UN);
+      const AB = r2(m.b), AC = r2(m.AC), BC = r2(m.BC), P = round2(AB + AC + BC), S = round2(m.S / (UN * UN));
+      api.emit('m4_', {
+        AB: n(AB), AC: n(AC), BC: n(BC), P: `P = AB + AC + BC = ${n(AB)} + ${n(AC)} + ${n(BC)} = ${n(P)}`, Pv: n(P),
+        h: n(r2(m.h)), S: `S = b × h ÷ 2 = ${n(S)}`, Sv: n(S), foot: (L.foot || [])[m.outside ? 1 : 0] || ''
+      }, { AB, AC, BC, P, S, h: r2(m.h), outside: m.outside && hasH });
+    }
+    const snap = (p) => ({ x: snapTo(p.x, UN / 2), y: snapTo(p.y, UN / 2) });
+    attachDrag(svg, hA, (p) => { A = snap(p); update(); });
+    attachDrag(svg, hB, (p) => { B = snap(p); update(); });
+    attachDrag(svg, hC, (p) => { C = snap(p); update(); });
+    stage.appendChild(resetBar(L, () => { A = { ...T4.A }; B = { ...T4.B }; C = { ...T4.C }; update(); }));
+    update();
+  }
+
+  Construct2D.register('perimeter-area-g7', withModes([mountPA1, mountPA2, mountPA3, mountPA4]));
+  Object.assign(window.Grade7B1, { rectP, rectS, sqP, sqS, lShape, triMetrics });
+
+  /* ---------- ភាសាខ្មែរ (មេរៀនទី ១៦) ---------- */
+  const PID = 'perimeter-area-g7';
+  const KM_SQ = ' ឯកតាការេ';
+  GeoLab.extendI18n('km', {
+    figAria: { [PID]: 'បរិមាត្រ និងផ្ទៃក្រឡាពហុកោណ៖ ក្រឡាចត្រង្គឯកតា ចតុកោណកែង ការេ និងត្រីកោណ' },
+    figToggle: {
+      [PID]: {
+        modes: ['១. បរិមាត្រ និងផ្ទៃក្រឡា', '២. ចតុកោណកែង', '៣. ការេ', '៤. ត្រីកោណ'],
+        views: ['បរិមាត្រ P', 'ផ្ទៃក្រឡា S', 'ទាំងពីរ'],
+        foot: ['ជើងកម្ពស់ H នៅលើ [AB]', 'ជើងកម្ពស់ H នៅក្រៅ [AB] (បន្លាយបាត)']
+      }
+    },
+    quiz: {
+      [PID]: { q: 'ត្រីកោណមានបាត $b = 8$ និងកម្ពស់ $h = 5$។ តើផ្ទៃក្រឡា $S$ ស្មើប៉ុន្មាន?', options: ['$40$', '$20$', '$13$'], answer: 1, explain: '$S = \\frac{b \\times h}{2} = \\frac{8 \\times 5}{2} = 20$។' }
+    }
+  });
+  GeoLab.registerLesson({
+    id: PID, section: '2d', category: 'polygons', grade: { from: 7, to: 7 },
+    track: 'core', revealTheory: true,
+    challenges: [
+      { text: { km: 'ក្នុង Tab ១ ទាញចំណុចពណ៌ឱ្យ $P = S$ (បរិមាត្រស្មើផ្ទៃក្រឡាក្នុងតម្លៃ) ហើយសង្កេតថាឯកតាខុសគ្នា' }, test: (r) => r.mode === 1 && r.P === r.S },
+      { text: { km: 'ក្នុង Tab ២ ធ្វើចតុកោណកែងមាន $P = 20$ និង $S = 25$ (វាជាការេ!)' }, test: (r) => r.mode === 2 && r.P === 20 && r.S === 25 },
+      { text: { km: 'ក្នុង Tab ៣ ទាញការេឱ្យ $a = 7$ ហើយអាន $P = 28$ និង $S = 49$' }, test: (r) => r.mode === 3 && r.a === 7 },
+      { text: { km: 'ក្នុង Tab ៤ ទាញ $C$ ឱ្យជើងកម្ពស់ $H$ នៅក្រៅ $[AB]$ ហើយមើលបាតត្រូវបន្លាយ' }, test: (r) => r.mode === 4 && r.outside === true }
+    ],
+    live: {
+      km: {
+        heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: 'ចាប់ទាញចំណុចពណ៌លើរូប ហើយមើលតម្លៃខាងក្រោមប្រែប្រួលភ្លាមៗ (ជួរតម្លៃប្តូរតាម Tab ដែលបានជ្រើស)',
+        rows: [
+          { key: 'm1_a', label: 'ទទឹង $a$', unit: KM_UNIT }, { key: 'm1_b', label: 'បណ្តោយ $b$', unit: KM_UNIT }, { key: 'm1_cd', label: 'ជ្រុងកាត់ $c \\times d$' },
+          { key: 'm1_P', label: 'បរិមាត្រ $P$' }, { key: 'm1_S', label: 'ផ្ទៃក្រឡា $S$' }, { key: 'm1_cmp', label: 'ប្រៀបធៀប $P$ និង $S$' },
+          { key: 'm2_a', label: 'ទទឹង $a$', unit: KM_UNIT }, { key: 'm2_b', label: 'បណ្តោយ $b$', unit: KM_UNIT },
+          { key: 'm2_P', label: 'បរិមាត្រ $P$' }, { key: 'm2_Pv', label: '$P$', unit: KM_UNIT },
+          { key: 'm2_S', label: 'ផ្ទៃក្រឡា $S$' }, { key: 'm2_Sv', label: '$S$', unit: KM_SQ },
+          { key: 'm3_a', label: 'ជ្រុង $a$', unit: KM_UNIT },
+          { key: 'm3_P', label: 'បរិមាត្រ $P$' }, { key: 'm3_Pv', label: '$P$', unit: KM_UNIT },
+          { key: 'm3_S', label: 'ផ្ទៃក្រឡា $S$' }, { key: 'm3_Sv', label: '$S$', unit: KM_SQ },
+          { key: 'm4_AB', label: 'បាត $b = AB$', unit: KM_UNIT }, { key: 'm4_AC', label: '$AC$', unit: KM_UNIT }, { key: 'm4_BC', label: '$BC$', unit: KM_UNIT },
+          { key: 'm4_P', label: 'បរិមាត្រ $P$' }, { key: 'm4_Pv', label: '$P$', unit: KM_UNIT },
+          { key: 'm4_h', label: 'កម្ពស់ $h$', unit: KM_UNIT }, { key: 'm4_S', label: 'ផ្ទៃក្រឡា $S$' }, { key: 'm4_Sv', label: '$S$', unit: KM_SQ },
+          { key: 'm4_foot', label: 'ទីតាំងកម្ពស់' }
+        ]
+      }
+    },
+    text: {
+      km: {
+        title: 'បរិមាត្រ និងផ្ទៃក្រឡាពហុកោណ (មេរៀនទី ១៦)',
+        intro: 'មេរៀននេះប្រៀបធៀបបរិមាត្រ $P$ (ប្រវែងខ្សែព័ទ្ធជុំវិញ) និងផ្ទៃក្រឡា $S$ (ចំនួនក្រឡាការេឯកតាខាងក្នុង) ហើយរកធ្វើរូបមន្តរបស់ចតុកោណកែង ការេ និងត្រីកោណ។',
+        stepsTitle: 'របៀបសង្កេត',
+        steps: [
+          'Tab ១៖ ទាញ $a, b$ និងជ្រុងកាត់ $c, d$ លើក្រឡាចត្រង្គឯកតា។ ប្តូរប៊ូតុងរវាងបរិមាត្រ $P$ (ចំណុចក្រហមតាមខ្សែ) ផ្ទៃក្រឡា $S$ (ក្រឡាការេ) ឬទាំងពីរ ហើយសង្កេតថា $P$ មិនប្រែពេលកាត់ជ្រុង តែ $S$ ថយ។',
+          'Tab ២៖ ទាញកំពូលចតុកោណកែងតាមជំហាន $0{,}5$ ឯកតា ហើយអានរូបមន្ត $P = 2(a + b)$ និង $S = a \\times b$។',
+          'Tab ៣៖ ទាញជ្រុង $a$ នៃការេ (រក្សារាងការេជានិច្ច) ហើយអាន $P = 4a$ និង $S = a^2$។',
+          'Tab ៤៖ ទាញ $A, B, C$ ហើយមើលបាត $b$ កម្ពស់ $h$ (បន្ទាត់ដាច់ៗកែងនឹងបាត) នៅពេលមុំទាល បាតត្រូវបន្លាយ។'
+        ],
+        property: 'លក្ខណៈ៖ បរិមាត្រគិតជាឯកតាប្រវែង ហើយផ្ទៃក្រឡាគិតជាឯកតាការេ ដូច្នេះមិនអាចប្រៀបធៀបជាមួយគ្នាផ្ទាល់បានទេ។',
+        facts: [
+          ['បរិមាត្រ និងផ្ទៃក្រឡា', '$P$ = ប្រវែងខ្សែព័ទ្ធជុំវិញ · $S$ = ចំនួនក្រឡាការេ $1 \\times 1$'],
+          ['ចតុកោណកែង', '$P = 2(a + b) \\cdot S = a \\times b$'],
+          ['ការេ', '$P = 4a \\cdot S = a^2$'],
+          ['ត្រីកោណ', '$P = AB + AC + BC \\cdot S = \\frac{b \\times h}{2}$'],
+          ['កម្ពស់ត្រីកោណ', 'កម្ពស់ $h$ កែងនឹងបាត $b$ (ឬបន្លាយបាតពេលមុំទាល)']
+        ],
+        summary: [
+          'ចតុកោណកែង $a = 6,\\ b = 4$៖ $P = 2(6 + 4) = 20$ និង $S = 6 \\times 4 = 24$។',
+          'ការេ $a = 5$៖ $P = 4 \\times 5 = 20$ និង $S = 5^2 = 25$។',
+          'ត្រីកោណ $b = 8,\\ h = 5$៖ $S = \\frac{8 \\times 5}{2} = 20$។',
+          'បរិមាត្រស្មើគ្នា មិនមានន័យថាផ្ទៃក្រឡាស្មើគ្នាទេ។'
+        ],
+        realLife: 'ការបាញ់ព្រំរបងចម្ការរាប់ជាបរិមាត្រ ចំណែកការស្រោបក្រឡាត្រូវគិតតាមផ្ទៃក្រឡា។'
+      }
+    }
+  });
+
+  /* ---------- English (មេរៀនទី ១៦) ---------- */
+  const USQ = ' sq. units';
+  GeoLab.extendI18n('en', {
+    figAria: { [PID]: 'Perimeter and area of polygons: unit grid, rectangle, square and triangle' },
+    figToggle: {
+      [PID]: {
+        modes: ['1. Perimeter and area', '2. Rectangle', '3. Square', '4. Triangle'],
+        views: ['Perimeter P', 'Area S', 'Both'],
+        foot: ['Foot H lies on [AB]', 'Foot H lies outside [AB] (base extended)']
+      }
+    },
+    quiz: {
+      [PID]: { q: 'A triangle has base $b = 8$ and height $h = 5$. What is its area $S$?', options: ['$40$', '$20$', '$13$'], answer: 1, explain: '$S = \\frac{b \\times h}{2} = \\frac{8 \\times 5}{2} = 20$.' }
+    }
+  });
+  GeoLab.extendLesson('en', PID, {
+    challenges: [
+      'In Tab 1 drag the coloured points so that $P = S$ (equal in value) and notice the units differ',
+      'In Tab 2 make a rectangle with $P = 20$ and $S = 25$ (it is a square!)',
+      'In Tab 3 drag the square to $a = 7$ and read $P = 28$ and $S = 49$',
+      'In Tab 4 drag $C$ so that the foot $H$ lies outside $[AB]$ and watch the base being extended'
+    ],
+    live: {
+      heading: 'Values change as you drag', hint: 'Drag the coloured points on the figure and watch the values below update instantly (the rows change with the selected tab)',
+      rows: [
+        { key: 'm1_a', label: 'Width $a$', unit: U }, { key: 'm1_b', label: 'Length $b$', unit: U }, { key: 'm1_cd', label: 'Cut-out $c \\times d$' },
+        { key: 'm1_P', label: 'Perimeter $P$' }, { key: 'm1_S', label: 'Area $S$' }, { key: 'm1_cmp', label: 'Compare $P$ and $S$' },
+        { key: 'm2_a', label: 'Width $a$', unit: U }, { key: 'm2_b', label: 'Length $b$', unit: U },
+        { key: 'm2_P', label: 'Perimeter $P$' }, { key: 'm2_Pv', label: '$P$', unit: U },
+        { key: 'm2_S', label: 'Area $S$' }, { key: 'm2_Sv', label: '$S$', unit: USQ },
+        { key: 'm3_a', label: 'Side $a$', unit: U },
+        { key: 'm3_P', label: 'Perimeter $P$' }, { key: 'm3_Pv', label: '$P$', unit: U },
+        { key: 'm3_S', label: 'Area $S$' }, { key: 'm3_Sv', label: '$S$', unit: USQ },
+        { key: 'm4_AB', label: 'Base $b = AB$', unit: U }, { key: 'm4_AC', label: '$AC$', unit: U }, { key: 'm4_BC', label: '$BC$', unit: U },
+        { key: 'm4_P', label: 'Perimeter $P$' }, { key: 'm4_Pv', label: '$P$', unit: U },
+        { key: 'm4_h', label: 'Height $h$', unit: U }, { key: 'm4_S', label: 'Area $S$' }, { key: 'm4_Sv', label: '$S$', unit: USQ },
+        { key: 'm4_foot', label: 'Height position' }
+      ]
+    },
+    text: {
+      title: 'Perimeter and area of polygons (Lesson 16)',
+      intro: 'This lesson compares the perimeter $P$ (length of the boundary) with the area $S$ (number of unit squares inside) and builds the formulas for the rectangle, the square and the triangle.',
+      stepsTitle: 'How to observe',
+      steps: [
+        'Tab 1: drag $a, b$ and the cut-out $c, d$ on the unit grid. Switch between perimeter $P$ (red dots along the boundary), area $S$ (unit squares) or both, and notice that $P$ stays the same when a corner is cut out but $S$ shrinks.',
+        'Tab 2: drag the corners of the rectangle in steps of $0.5$ unit and read $P = 2(a + b)$ and $S = a \\times b$.',
+        'Tab 3: drag the side $a$ of the square (it always stays a square) and read $P = 4a$ and $S = a^2$.',
+        'Tab 4: drag $A, B, C$ and watch the base $b$ and the height $h$ (dashed line perpendicular to the base). For an obtuse angle the base is extended.'
+      ],
+      property: 'Property: perimeter is measured in units of length and area in square units, so they cannot be compared directly.',
+      facts: [
+        ['Perimeter and area', '$P$ = length of the boundary · $S$ = number of $1 \\times 1$ unit squares'],
+        ['Rectangle', '$P = 2(a + b) \\cdot S = a \\times b$'],
+        ['Square', '$P = 4a \\cdot S = a^2$'],
+        ['Triangle', '$P = AB + AC + BC \\cdot S = \\frac{b \\times h}{2}$'],
+        ['Height of a triangle', 'The height $h$ is perpendicular to the base $b$ (or to its extension for an obtuse angle)']
+      ],
+      summary: [
+        'Rectangle $a = 6,\\ b = 4$: $P = 2(6 + 4) = 20$ and $S = 6 \\times 4 = 24$.',
+        'Square $a = 5$: $P = 4 \\times 5 = 20$ and $S = 5^2 = 25$.',
+        'Triangle $b = 8,\\ h = 5$: $S = \\frac{8 \\times 5}{2} = 20$.',
+        'Equal perimeters do not mean equal areas.'
+      ],
+      realLife: 'Fencing a field is measured by perimeter, while covering the ground with tiles is measured by area.'
     }
   });
 })();
