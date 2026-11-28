@@ -96,6 +96,24 @@
     $('#copy-link-btn').click(); await wait(300);
     ok(/#thales$/.test(copied), 'copied full URL with hash: ' + copied.slice(-30));
     ok($('#copy-link-btn').textContent === '✓ Copied', 'EN copied message');
+    // QR modal
+    ok(!!$('#qr-btn') && $('#qr-btn').textContent === 'QR', 'QR button next to copy-link');
+    tabs()[1].click(); await wait(100);
+    $('#qr-btn').click(); await wait(100);
+    ok(!!$('#qr-modal'), 'QR modal opens');
+    const cv = $('#qr-modal canvas');
+    ok(!!cv && cv.width >= 200 && cv.width === cv.height, 'QR canvas rendered');
+    ok(!!cv && cv.getContext('2d').getImageData(Math.floor(cv.width / 2), 0, 1, 1).data[0] === 255 && cv.toDataURL('image/png').length > 500, 'QR has quiet zone + PNG data');
+    ok(/Download PNG/.test($('#qr-dl').textContent) && /Close/.test($('#qr-close').textContent), 'EN QR labels');
+    ok($('#qr-modal .qr-url').textContent === location.href && /#thales\/1$/.test(location.href), 'QR encodes current href with hash');
+    ok($('#qr-modal h3').textContent.length > 0 && /Tab/.test($('#qr-modal .qr-sub').textContent), 'QR shows title + tab');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait(50);
+    ok(!$('#qr-modal'), 'Esc closes QR modal');
+    $('#qr-btn').click(); await wait(50); $('#qr-modal').click(); await wait(50);
+    ok(!$('#qr-modal'), 'backdrop click closes QR modal');
+    $('#qr-btn').click(); await wait(50); $('#qr-close').click(); await wait(50);
+    ok(!$('#qr-modal'), 'Close button closes QR modal');
+    tabs()[0].click(); await wait(50);
     $('.lang-switch button[data-lang="km"]').click(); await wait(50);
 
     $('#projector-btn').click();

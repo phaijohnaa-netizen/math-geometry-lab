@@ -12,6 +12,7 @@
       },
       lessonsHeading: 'បញ្ជីមេរៀន',
       copyLink: '🔗 ចម្លងតំណ', copied: '✓ បានចម្លង',
+      qrBtn: 'QR', qrTab: 'Tab', qrDownload: 'ទាញយក PNG', qrClose: 'បិទ', qrFail: 'មិនអាចបង្កើត QR Code បានទេ',
       stepsHeading: 'ជំហាននៃសំណង់',
       summaryHeading: 'មេរៀនសង្ខេប',
       figureSoon: 'រូបនឹងបង្ហាញនៅទីនេះ',
@@ -173,6 +174,7 @@
       },
       lessonsHeading: 'Lessons',
       copyLink: '🔗 Copy Link', copied: '✓ Copied',
+      qrBtn: 'QR', qrTab: 'Tab', qrDownload: 'Download PNG', qrClose: 'Close', qrFail: 'Could not generate the QR code',
       stepsHeading: 'Steps of the construction',
       summaryHeading: 'Lesson summary',
       figureSoon: 'The figure will appear here',
@@ -882,7 +884,8 @@
       `<div class="badges"><span class="badge">${esc(gradeText(lesson))}</span>` +
       `<span class="badge badge-track track-${lesson.track || 'core'}">${esc(trackLabel(lesson))}</span>` +
       (catLabel ? `<span class="badge badge-cat">${esc(catLabel)}</span>` : '') +
-      `<button type="button" class="copy-link-btn" id="copy-link-btn">${esc(t().copyLink)}</button></div>` +
+      `<button type="button" class="copy-link-btn" id="copy-link-btn">${esc(t().copyLink)}</button>` +
+      `<button type="button" class="qr-btn" id="qr-btn" aria-haspopup="dialog">${esc(t().qrBtn)}</button></div>` +
       `<h2>${esc(tx.title)}</h2><p>${esc(tx.intro)}</p>` +
       live +
       `<h3>${esc(tx.stepsTitle || t().stepsHeading)}</h3><ol class="steps">${tx.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` +
@@ -945,6 +948,54 @@
     const fallback = () => { const ta = document.createElement('textarea'); ta.value = url; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (er) { /* */ } ta.remove(); ok(); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback); else fallback();
   });
+
+  /* ---------- QR Code Modal (បង្កើតក្នុង browser ដោយ vendor/qrcode) ---------- */
+  function qrCanvas(text, size) {
+    const q = window.qrcode(0, 'M'); q.addData(text); q.make();
+    const n = q.getModuleCount(), quiet = 4, cell = Math.max(1, Math.floor(size / (n + quiet * 2)));
+    const px = cell * (n + quiet * 2), c = document.createElement('canvas');
+    c.width = c.height = px;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, px, px); g.fillStyle = '#000';
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect((k + quiet) * cell, (r + quiet) * cell, cell, cell);
+    return c;
+  }
+  function closeQR() {
+    const m = $('qr-modal');
+    if (!m) return;
+    const opener = m._opener;
+    m.parentNode.removeChild(m);
+    if (opener && opener.isConnected) opener.focus();
+  }
+  function openQR(opener) {
+    closeQR();
+    const lesson = LESSONS.find((l) => l.id === state.lessonId);
+    const title = (lesson && ltext(lesson).title) || state.lessonId;
+    const btns = document.querySelectorAll('#figure-pane > .mode-switch > button');
+    const sel = document.querySelector('#figure-pane .mode-select');
+    const tabName = btns.length ? (btns[state.tab] || btns[0]).textContent.trim() : sel ? sel.options[sel.selectedIndex].text.trim() : '';
+    const url = location.href;
+    const m = document.createElement('div');
+    m.id = 'qr-modal'; m.className = 'qr-modal'; m._opener = opener;
+    m.innerHTML = `<div class="qr-card" role="dialog" aria-modal="true" aria-labelledby="qr-h"><h3 id="qr-h">${esc(title)}</h3>` +
+      `<p class="qr-sub">${esc(t().qrTab)}: ${esc(tabName || String(state.tab + 1))}</p><div class="qr-img" id="qr-img"></div>` +
+      `<p class="qr-url">${esc(url)}</p><div class="qr-actions"><button type="button" id="qr-dl" class="qr-act">${esc(t().qrDownload)}</button>` +
+      `<button type="button" id="qr-close" class="qr-act qr-act-sec">${esc(t().qrClose)}</button></div></div>`;
+    document.body.appendChild(m);
+    let canvas = null;
+    try { canvas = qrCanvas(url, 360); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'QR'); $('qr-img').appendChild(canvas); }
+    catch (er) { $('qr-img').textContent = t().qrFail; $('qr-dl').disabled = true; }
+    $('qr-dl').addEventListener('click', () => {
+      if (!canvas) return;
+      const a = document.createElement('a'); a.href = canvas.toDataURL('image/png');
+      a.download = 'qr-' + state.lessonId + (state.tab > 0 ? '-' + state.tab : '') + '.png';
+      document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+    });
+    $('qr-close').addEventListener('click', closeQR);
+    m.addEventListener('click', (e) => { if (e.target === m) closeQR(); });
+    $('qr-close').focus();
+  }
+  $('text-pane').addEventListener('click', (e) => { const b = e.target.closest('#qr-btn'); if (b) openQR(b); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('qr-modal')) { e.stopPropagation(); closeQR(); } }, true);
 
   /* ---------- សំណួរផ្ទៀងផ្ទាត់ខ្លី (Quick Concept Check) ---------- */
   function quizInner(id) {
