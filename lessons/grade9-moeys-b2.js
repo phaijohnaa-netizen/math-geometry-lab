@@ -500,9 +500,12 @@
   function withPoly(build) {
     return function (stage, api, L) {
       const fig = document.createElement('div');
-      const ctl = nControl(L, () => { clear(fig); build(fig, api, L); });
+      let cu = null;
+      const runCu = () => { const c = cu; cu = null; if (c) c(); };                  // បញ្ឈប់ចលនារបស់ពហុកោណចាស់មុនគូរថ្មី
+      const ctl = nControl(L, () => { runCu(); clear(fig); cu = build(fig, api, L) || null; });
       stage.append(ctl, fig);
-      build(fig, api, L);
+      cu = build(fig, api, L) || null;
+      return runCu;
     };
   }
   const polyName = (L, n) => (L.names || [])[n - 3] || String(n);
@@ -576,23 +579,30 @@
     };
   }
 
-  /** ពហុកោណនិយ័ត: អូសកំពូលលើ ដើម្បីកែកាំ R */
+  /** ពហុកោណនិយ័ត: អូសកំពូលលើ ដើម្បីកែកាំ R; ▶ លេងចលនាសង់ = ដែកឈាន → រ៉ាប់ព័រទ័រ (៣៦០°/n) → បន្ទាត់ → បន្ទាត់កែង (អាប៉ូតែម) */
   function buildRegular(fig, api, L) {
-    const n = POLY.n, { O } = PG;
+    const n = POLY.n, { O } = PG, A0 = -Math.PI / 2;
     let Rpx = PG.R0;
+    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(fig, L.aria);
-    const poly = el('polygon', { fill: 'rgba(37,99,235,.10)', stroke: '#1f2937', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
-    const rad = line(svg, '#9ca3af', 1.8, { 'stroke-dasharray': '5 4' });
+    const circ = el('circle', { cx: O.x, cy: O.y, fill: 'none', stroke: '#9ca3af', 'stroke-width': 1.5, 'stroke-dasharray': '3 4' }, svg);
+    const poly = el('polygon', { fill: 'rgba(37,99,235,.10)', stroke: 'none' }, svg);
+    const edges = Array.from({ length: n }, () => line(svg, '#1f2937', 2.5));
+    const rads = Array.from({ length: n }, (_, k) => line(svg, '#9ca3af', k ? 1.4 : 1.8, { 'stroke-dasharray': '5 4' }));
+    const vd = Array.from({ length: n - 1 }, () => dot(svg, '#1f2937', 3.5));
     const ap = line(svg, '#dc2626', 3);
     const rm = el('polyline', RM, svg);
-    dot(svg, '#1f2937', 3.5).setAttribute('cx', O.x); svg.lastChild.setAttribute('cy', O.y);
+    const dO = dot(svg, '#1f2937', 3.5); dO.setAttribute('cx', O.x); dO.setAttribute('cy', O.y);
     const lO = lbl(svg, 'O'), lA = lbl(svg, 'a', { fill: '#dc2626', 'font-size': 14 }), lC = lbl(svg, 'c', { fill: '#1f2937', 'font-size': 14 });
     const h = makeHandle(svg, 'R'); h.setAttribute('fill', '#7c3aed');
+    const verts = () => Array.from({ length: n }, (_, i) => onCircle(O, Rpx, -90 + i * 360 / n));
     function update() {
-      const P = Array.from({ length: n }, (_, i) => onCircle(O, Rpx, -90 + i * 360 / n));
+      const P = verts();
       const M = mid(P[0], P[1]);
+      circ.setAttribute('r', Rpx);
       poly.setAttribute('points', P.map((p) => `${p.x},${p.y}`).join(' '));
-      setLine(rad, O, P[0]); setLine(ap, O, M); rightMark(rm, M, O, P[0], 9);
+      P.forEach((p, k) => { setLine(edges[k], p, P[(k + 1) % n]); setLine(rads[k], O, p); if (k) setPt(vd[k - 1], p); });
+      setLine(ap, O, M); rightMark(rm, M, O, P[0], 9);
       place(lO, O.x - 12, O.y + 18);
       const pa = mid(O, M);
       place(lA, pa.x - 14, pa.y); const pc = away(O, M, 16); place(lC, pc.x, pc.y);
@@ -604,8 +614,22 @@
       }, { n, R: Ru, c: st.c, a: st.a, p: st.p, S: st.S, area });
     }
     attachDrag(svg, h, (p) => { Rpx = clamp(Math.round(dist(O, p) / 5) * 5, PG.RMIN, PG.RMAX); update(); });
-    fig.appendChild(resetBar(L, () => { Rpx = PG.R0; update(); }));
+    fig.appendChild(resetBar(L, () => { stopA(); Rpx = PG.R0; update(); }));
     update();
+    h.addEventListener('pointerdown', stopA);
+    replay = addReplay(fig, svg, api, L, [
+      [circ, dO, lO, rads[0], h],                          // (១) ដែកឈានគូររង្វង់ផ្ចិត O កាំ R
+      [...rads.slice(1), ...vd],                           // (២) រ៉ាប់ព័រទ័រ ៣៦០°/n ដាក់កំពូលលើរង្វង់
+      [...edges, poly],                                    // (៣) បន្ទាត់ភ្ជាប់កំពូលបន្តបន្ទាប់
+      [ap, rm, lA, lC]                                     // (៤) បន្ទាត់កែង: អាប៉ូតែម a
+    ], [
+      () => [{ type: 'compass', c: O, r: Rpx, a0: A0, sweep: 2 * Math.PI, reveal: [circ] }],
+      () => Array.from({ length: n - 1 }, (_, i) => { const th = (i + 1) * 2 * Math.PI / n;
+        return { type: 'protractor', c: O, r: Rpx, a0: A0, sweep: th <= Math.PI + 1e-9 ? th : th - 2 * Math.PI, reveal: [rads[i + 1]] }; }),
+      () => { const P = verts(); return P.map((p, k) => ({ type: 'ruler', a: p, b: P[(k + 1) % n], reveal: [edges[k]] })); },
+      () => { const P = verts(), M = mid(P[0], P[1]); return [{ type: 'square', a: M, b: O, w: unitVec(P[0], P[1]), reveal: [ap] }]; }
+    ]);
+    return () => replay.destroyAnim();
   }
 
   /* ---------- ចុះឈ្មោះសំណង់ ---------- */

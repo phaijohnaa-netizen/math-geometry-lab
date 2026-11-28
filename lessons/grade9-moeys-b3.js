@@ -75,6 +75,17 @@
     sw.appendChild(sel);
     return { sw, set: (i) => { sel.selectedIndex = i; } };
   }
+  /** ប៊ូតុង «▶ លេងចលនាសង់» + ម៉ាស៊ីនចលនា (ដែកឈាន / បន្ទាត់ / បន្ទាត់កែង / រ៉ាប់ព័រទ័រ); groups = ធាតុ SVG តាមជំហាន, plans = segments តាមជំហាន */
+  function addReplay(stage, svg, api, L, groups, plans) {
+    const r = Construct2D.helpers.makeReplay({ labels: L, fmtNum: api.fmt }, groups, { svg, plans });
+    stage.appendChild(r);
+    return r;
+  }
+  /** ធ្នូខ្លីនៃរង្វង់ (c, r) ពីមុំ a0 ដោយ sweep រ៉ាដ្យង់ */
+  const arcSeg = (c, r, a0, sw) => {
+    const P = (a) => `${c.x + r * Math.cos(a)} ${c.y + r * Math.sin(a)}`;
+    return `M ${P(a0)} A ${r} ${r} 0 0 ${sw > 0 ? 1 : 0} ${P(a0 + sw)}`;
+  };
   const showRows = (prefix) => {
     document.querySelectorAll('#text-pane .live [id^="v-"]').forEach((s) => {
       const tr = s.closest('tr');
@@ -86,10 +97,12 @@
   function withModes(modes, opts) {
     return function (container, hooks) {
       const L = hooks.labels || {};
-      let cur = -1;
+      let cur = -1, cleanup = null;
+      const runCleanup = () => { const c = cleanup; cleanup = null; if (c) c(); };    // បញ្ឈប់ចលនា/rAF នៃរបៀបចាស់ ដោយស្អាត
       const stage = document.createElement('div');
       stage.className = 'mode-stage';
       const api = {
+        fmt: hooks.fmtNum,
         show: showRows,
         emit(prefix, values, raw) {
           if (!hooks.onUpdate) return;
@@ -102,11 +115,12 @@
       const S = opts && opts.select ? makeSelect(names, (i) => setMode(i), L.modeLabel) : makeSwitch(names, (i) => setMode(i));
       function setMode(i) {
         if (i === cur) return;
-        cur = i; stage.innerHTML = ''; S.set(i);
+        cur = i; runCleanup(); stage.innerHTML = ''; S.set(i);
         if (hooks.onMode) hooks.onMode('explore');
         api.show('m' + (i + 1) + '_');
-        modes[i](stage, api, L);
+        cleanup = modes[i](stage, api, L) || null;
       }
+      Construct2D.cleanup = runCleanup;
       container.append(S.sw, stage);
       setMode(0);
     };
@@ -116,15 +130,17 @@
       const holder = document.createElement('div');
       const sub = makeSwitch(L.sub || subs.map((s, i) => String(i + 1)), (i) => pick(i));
       sub.sw.classList.add('sub-switch');
-      let cur = -1;
+      let cur = -1, cleanup = null;
+      const runCleanup = () => { const c = cleanup; cleanup = null; if (c) c(); };
       function pick(i) {
         if (i === cur) return;
-        cur = i; holder.innerHTML = ''; sub.set(i);
+        cur = i; runCleanup(); holder.innerHTML = ''; sub.set(i);
         api.show(pre[i]);
-        subs[i](holder, api, L);
+        cleanup = subs[i](holder, api, L) || null;
       }
       stage.append(sub.sw, holder);
       pick(0);
+      return runCleanup;
     };
   }
 
@@ -541,24 +557,40 @@
   }
 
   /* ---- របៀប ២: ត្រីកោណពិសេស ---- */
-  const SP = { C: { x: 50, y: 255 }, S0: 60, MIN: 30, MAX: 110 };
+  const SP = { C30: { x: 50, y: 150 }, C45: { x: 50, y: 255 }, S0: 60, MIN: 30, MAX: 110 };   // C30 នៅកណ្តាលកម្ពស់ ដើម្បីដាក់ B′ (ស៊ីមេទ្រីនៃ B) ក្នុងស៊ុម
   function mountSpecial(kind) {                           // kind 30 = ½ សម័ង្ស (1:√3:2), 45 = សមបាត (1:1:√2)
     const pre = kind === 30 ? 'm2a_' : 'm2b_';
     return function (stage, api, L) {
-      const { C } = SP;
+      const C = kind === 30 ? SP.C30 : SP.C45;
       let s = SP.S0;
+      let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
       const svg = newSvg(stage, L.aria);
-      const tri = el('polygon', { fill: 'rgba(37,99,235,.08)', stroke: '#1f2937', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+      const tri = el('polygon', { fill: 'rgba(37,99,235,.08)', stroke: 'none' }, svg);
+      const eBase = kind === 30 ? line(svg, '#6b7280', 1.8, { 'stroke-dasharray': '6 4' }) : null;      // បាតត្រីកោណសម័ង្ស BB′
+      const eABp = kind === 30 ? line(svg, '#6b7280', 1.8, { 'stroke-dasharray': '6 4' }) : null;       // ជ្រុង AB′
+      const arc1 = kind === 30 ? el('path', { fill: 'none', stroke: '#f59e0b', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }, svg) : null;
+      const arc2 = kind === 30 ? el('path', { fill: 'none', stroke: '#f59e0b', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }, svg) : null;
+      const arcT = kind === 45 ? el('path', { fill: 'none', stroke: '#f59e0b', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }, svg) : null;   // ធ្នូផ្ទេរប្រវែង CA → CB
+      const eBC = line(svg, '#1f2937', 2.5), eCA = line(svg, '#1f2937', 2.5), eAB = line(svg, '#1f2937', 2.5);
       const rm = el('polyline', RM, svg), arcA = el('path', { fill: 'none', stroke: '#7c3aed', 'stroke-width': 2.5 }, svg), arcB = el('path', { fill: 'none', stroke: '#059669', 'stroke-width': 2.5 }, svg);
-      const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C');
+      const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C'), lBp = kind === 30 ? lbl(svg, 'B′') : null;
       const sa = lbl(svg, 'a', { 'font-size': 14, fill: '#dc2626' }), sb = lbl(svg, 'b', { 'font-size': 14, fill: '#2563eb' }), sc = lbl(svg, 'c', { 'font-size': 14 });
       const tA = lbl(svg, '', { 'font-size': 13, 'font-style': 'normal', 'font-weight': 700, fill: '#7c3aed', 'text-anchor': 'middle' });
       const tB = lbl(svg, '', { 'font-size': 13, 'font-style': 'normal', 'font-weight': 700, fill: '#059669', 'text-anchor': 'middle' });
+      const rt = lbl(svg, kind === 30 ? '1 : √3 : 2' : '1 : 1 : √2', { 'font-size': 15, 'font-style': 'normal', 'font-weight': 700, fill: '#1f2937', 'text-anchor': 'end' });
+      place(rt, W - 14, 22);
       const h = makeHandle(svg, 'B'); h.setAttribute('fill', '#2563eb');
+      const pts = () => { const bpx = kind === 30 ? s * Math.sqrt(3) : s; return { bpx, A: { x: C.x + bpx, y: C.y }, B: { x: C.x, y: C.y - s }, Bp: { x: C.x, y: C.y + s } }; };
       function update() {
-        const bpx = kind === 30 ? s * Math.sqrt(3) : s;
-        const A = { x: C.x + bpx, y: C.y }, B = { x: C.x, y: C.y - s };
+        const { bpx, A, B, Bp } = pts();
         tri.setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+        setLine(eBC, B, C); setLine(eCA, C, A); setLine(eAB, B, A);
+        if (kind === 30) {
+          setLine(eBase, Bp, B); setLine(eABp, A, Bp);
+          const aB = Math.atan2(A.y - B.y, A.x - B.x), aP = Math.atan2(A.y - Bp.y, A.x - Bp.x);
+          arc1.setAttribute('d', arcSeg(B, 2 * s, aB - 0.3, 0.6)); arc2.setAttribute('d', arcSeg(Bp, 2 * s, aP - 0.3, 0.6));
+          place(lBp, Bp.x - 16, Bp.y + 14);
+        } else arcT.setAttribute('d', arcSeg(C, s, 0, -Math.PI / 2));
         rightMark(rm, C, A, B, 12); angArc(arcA, A, C, B, 30); angArc(arcB, B, A, C, 24);
         place(lA, A.x + 16, A.y + 6); place(lB, B.x, B.y - 15); place(lC, C.x - 16, C.y + 14);
         place(sa, C.x - 14, (B.y + C.y) / 2); place(sb, (C.x + A.x) / 2, C.y + 20);
@@ -576,8 +608,41 @@
         }, { kind, s: a, a, b, c: r.c, rb: b / a, rc: r.c / a });
       }
       attachDrag(svg, h, (p) => { s = clamp(Math.round((C.y - p.y) / 5) * 5, SP.MIN, SP.MAX); update(); });
-      stage.appendChild(resetBar(L, () => { s = SP.S0; update(); }));
+      stage.appendChild(resetBar(L, () => { stopA(); s = SP.S0; update(); }));
       update();
+      h.addEventListener('pointerdown', stopA);
+      if (kind === 30) {
+        // (១) បន្ទាត់គូសបាត BB′ (២) ដែកឈានសង់ត្រីកោណសម័ង្ស ABB′ (៣) បន្ទាត់កែងគូសកម្ពស់ AC ពុះជាពីរ (៤) មុំ និងផលធៀប 1 : √3 : 2
+        replay = addReplay(stage, svg, api, L, [
+          [eBase, eBC, lB, lBp, h],
+          [arc1, arc2, eAB, eABp, lA],
+          [eCA, rm, lC, tri],
+          [arcA, arcB, tA, tB, sa, sb, sc, rt]
+        ], [
+          () => { const { B, Bp } = pts(); return [{ type: 'ruler', a: Bp, b: B, reveal: [eBase] }]; },
+          () => { const { A, B, Bp } = pts(), aB = Math.atan2(A.y - B.y, A.x - B.x), aP = Math.atan2(A.y - Bp.y, A.x - Bp.x);
+            return [{ type: 'compass', c: B, r: 2 * s, a0: aB - 0.3, sweep: 0.6, reveal: [arc1] },
+              { type: 'compass', c: Bp, r: 2 * s, a0: aP - 0.3, sweep: 0.6, reveal: [arc2] },
+              { type: 'ruler', a: B, b: A, reveal: [eAB] }, { type: 'ruler', a: A, b: Bp, reveal: [eABp] }]; },
+          () => { const { A } = pts(); return [{ type: 'square', a: C, b: A, w: { x: 0, y: -1 }, reveal: [eCA] }]; },
+          () => []
+        ]);
+      } else {
+        // (១) បន្ទាត់គូសជ្រុង CA (២) បន្ទាត់កែងគូសជ្រុង CB + ដែកឈានផ្ទេរប្រវែង CA → CB (៣) បន្ទាត់ភ្ជាប់អ៊ីប៉ូតេនុស AB (៤) មុំ និងផលធៀប 1 : 1 : √2
+        replay = addReplay(stage, svg, api, L, [
+          [eCA, lC, lA],
+          [eBC, arcT, lB, rm, h],
+          [eAB, tri],
+          [arcA, arcB, tA, tB, sa, sb, sc, rt]
+        ], [
+          () => { const { A } = pts(); return [{ type: 'ruler', a: C, b: A, reveal: [eCA] }]; },
+          () => { const { B } = pts(); return [{ type: 'square', a: C, b: B, w: { x: 1, y: 0 }, reveal: [eBC] },
+            { type: 'compass', c: C, r: s, a0: 0, sweep: -Math.PI / 2, reveal: [arcT] }]; },
+          () => { const { A, B } = pts(); return [{ type: 'ruler', a: B, b: A, reveal: [eAB] }]; },
+          () => []
+        ]);
+      }
+      return () => replay.destroyAnim();
     };
   }
 

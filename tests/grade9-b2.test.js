@@ -246,9 +246,10 @@
       ['pyth-apps', 3, ['ruler', 'compass+ruler', 'square']],
       ['thales', 1, ['ruler', null, 'square']],
       ['thales', 2, ['ruler+square', 'ruler', 'square']],
-      ['similar-metric', 2, ['ruler', 'compass', 'ruler', 'square']]
+      ['similar-metric', 2, ['ruler', 'compass', 'ruler', 'square']],
+      ['polygons', 3, ['compass', 'protractor', 'ruler', 'square']]          // មេរៀនទី ១៧ — ដែកឈាន → រ៉ាប់ព័រទ័រ → បន្ទាត់ → បន្ទាត់កែង
     ];
-    const NOANIM = [['pyth-apps', 1], ['pyth-apps', 4], ['pyth-apps', 5], ['thales', 3], ['similar-metric', 1]];
+    const NOANIM = [['pyth-apps', 1], ['pyth-apps', 4], ['pyth-apps', 5], ['thales', 3], ['similar-metric', 1], ['polygons', 1], ['polygons', 2]];
     const fresh = (id, m) => { openLesson(id); setMode(m); };
     const err0 = window.__errors.length;
 
@@ -316,12 +317,41 @@
       ok(!KH.test($('#figure-pane').textContent + $('#text-pane').innerText + $$('#figure-pane svg').map((x) => x.getAttribute('aria-label')).join()) && nanAttr() === 0, `anim EN ${id} m${m}: still no Khmer / NaN after play`);
     }
     $('.lang-switch button[data-lang="km"]').click();
-    for (const [id, m] of [PLAN[1], PLAN[3], PLAN[4]]) {
+    for (const [id, m] of [PLAN[1], PLAN[3], PLAN[4], PLAN[5]]) {
       fresh(id, m); $('#projector-btn').click();
       ok(document.body.classList.contains('projector') && btn('.rp-play').offsetParent !== null, `anim projector ${id} m${m}: Play button visible`);
       btn('.rp-play').click(); await until(() => bar().dataset.anim === 'idle', 15000, 16);
       ok(clean() && nanAttr() === 0, `anim projector ${id} m${m}: play completes cleanly`);
       $('#projector-exit').click();
+    }
+    /* ---- ពហុកោណនិយ័ត: រ៉ាប់ព័រទ័រ ៣៦០°/n ដាក់កំពូលទាំង n, បន្ទាត់ភ្ជាប់ n ជ្រុង, អាប៉ូតែម a ---- */
+    $('.lang-switch button[data-lang="km"]').click();
+    for (const n of [3, 4, 7, 10]) {
+      const tag = `polygon anim n=${n}`;
+      fresh('polygons', 3); setN(n);
+      const e1 = window.__errors.length;
+      const layer = () => stageSvg().querySelector('.anim-layer'), prot = () => layer().querySelector('.anim-protractor');
+      ok(stageSvg().querySelectorAll('line[stroke="#1f2937"]').length >= n, `${tag}: n edges drawn as separate lines`);
+      btn('.rp-all').click(); btn('.rp-next').click(); await until(() => bar().dataset.anim === 'idle', 8000, 16); btn('.rp-next').click();   // ជំហានទី ២ (រ៉ាប់ព័រទ័រ)
+      const labels = new Set(); let shown = 0, badT = 0;
+      for (let k = 0; k < 3000 && bar().dataset.anim !== 'idle'; k++) {
+        await wait(16);
+        if (tool() === 'protractor') { shown++; const t = layer().querySelector(':scope > text'); if (t) { labels.add(t.textContent); if (!/^\d+°$/.test(t.textContent)) badT++; } }
+      }
+      ok(shown > 0 && prot().getAttribute('display') === 'none', `${tag}: protractor overlay shows during step 2 then hides`);
+      const vals = [...labels].map((x) => parseInt(x, 10));
+      ok(badT === 0 && vals.length > 0 && vals.every((v) => v >= 0 && v <= 180), `${tag}: protractor reads whole angles 0–180° (${vals.slice(-3).join(',')})`);
+      ok(vals.some((v) => Math.abs(v - 360 / n) <= 0.51) || vals.some((v) => Math.abs(v - 360 / n) <= 1), `${tag}: first vertex measured at 360°/n = ${(360 / n).toFixed(1)}°`);
+      // លេងពេញ: n កំពូល, a = R cos(π/n)
+      btn('.rp-all').click(); btn('.rp-play').click(); await until(() => bar().dataset.anim === 'idle', 60000, 16);
+      ok(bar().dataset.step === '4' && clean() && nanAttr() === 0, `${tag}: full play ends clean`);
+      const ln = $$('#figure-pane .mode-stage svg line').filter((x) => x.getAttribute('stroke') === '#dc2626' && x.getAttribute('stroke-width') === '3')[0];
+      const aLen = ln ? Math.hypot(+ln.getAttribute('x2') - +ln.getAttribute('x1'), +ln.getAttribute('y2') - +ln.getAttribute('y1')) : NaN;
+      ok(near(aLen, 100 * Math.cos(Math.PI / n), 0.01), `${tag}: apothem a = R·cos(π/n) = ${aLen.toFixed(2)}`);
+      // ប្តូរ n ពេលកំពុងលេង → ឈប់ស្អាត
+      btn('.rp-play').click(); await until(() => bar().dataset.step === '2', 8000, 16);
+      setN(n === 3 ? 5 : 3); await wait(250);
+      ok(window.__errors.length === e1 && bar().dataset.anim === 'idle' && tool() === 'none' && nanAttr() === 0, `${tag}: changing n mid-play → stops, no error`);
     }
     ok(window.__errors.length === err0, 'anim: no uncaught JS errors during demos');
     Construct2D.animSpeed = 1;

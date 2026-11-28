@@ -117,6 +117,7 @@
        {type:'compass', c, r, a0, sweep, reveal:[node], temp:{color}?, openFrom?}  ម្ជុលនៅ c, ខ្មៅដៃបង្វិលពីមុំ a0 ដោយ sweep រ៉ាដ្យង់
        {type:'ruler', a, b, reveal:[node], temp:{color}?}                         បន្ទាត់ដាក់តាម a→b ហើយខ្មៅដៃអូសពី a ទៅ b
        {type:'square', a, b, foot?, w?, reveal:[node]}                           បន្ទាត់កែង: មុំកែងនៅ foot (លំនាំដើម a), ជើងមួយតាម a→b, ជើងមួយតាមទិស w; ខ្មៅដៃអូស a→b
+       {type:'protractor', c, r, a0, sweep, reveal:[node]}                       រ៉ាប់ព័រទ័រ: ផ្ចិត c, គល់បន្ទាត់តាមមុំ a0, ម្ជុលវាស់បង្វិលដល់មុំ a0+sweep (|sweep| ≤ π; sweep<0 = ត្រឡប់ទិស) ហើយខ្មៅដៃគូសកាំ c→(a0+sweep, r)
      reveal = ធាតុពិតដែលបង្ហាញបន្តិចម្តងៗតាមខ្មៅដៃ (mask + stroke-dashoffset); ធាតុផ្សេងទៀតរបស់ជំហាននោះ fade-in នៅចុងជំហាន */
   const TAU = Math.PI * 2;
   const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
@@ -186,18 +187,44 @@
     const gS = el('g', { class: 'anim-square', display: 'none' }, layer);
     const sBody = el('polygon', { fill: 'rgba(16,185,129,.22)', stroke: '#059669', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, gS);
     const sMark = el('polyline', { fill: 'none', stroke: '#047857', 'stroke-width': 1.4 }, gS);
+    // រ៉ាប់ព័រទ័រ (Protractor): ពាក់កណ្តាលថាស កាំ PR, ស្នាម ១០°/៥° ; ក្នុងប្រព័ន្ធក្នុង: គល់នៅតាមអ័ក្ស +x, ថាសនៅខាង +y
+    const PR = 70;
+    const gP = el('g', { class: 'anim-protractor', display: 'none' }, layer);
+    el('path', { d: `M ${PR} 0 A ${PR} ${PR} 0 0 1 ${-PR} 0 Z`, fill: 'rgba(124,58,237,.13)', stroke: '#7c3aed', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, gP);
+    for (let d = 0; d <= 180; d += 5) {
+      const major = d % 10 === 0, t = major ? 9 : 5, a = d * Math.PI / 180;
+      el('line', { x1: PR * Math.cos(a), y1: PR * Math.sin(a), x2: (PR - t) * Math.cos(a), y2: (PR - t) * Math.sin(a), stroke: '#6d28d9', 'stroke-width': major ? 1.1 : 0.7 }, gP);
+    }
+    el('line', { x1: -PR - 8, y1: 0, x2: PR + 8, y2: 0, stroke: '#6d28d9', 'stroke-width': 1.6 }, gP);
+    const pInd = el('line', { x1: 0, y1: 0, x2: PR, y2: 0, stroke: '#dc2626', 'stroke-width': 2, 'stroke-linecap': 'round' }, gP);
+    const pDot = el('circle', { cx: PR, cy: 0, r: 3.5, fill: '#dc2626', stroke: '#fff', 'stroke-width': 1 }, gP);
+    el('circle', { cx: 0, cy: 0, r: 3, fill: '#4c1d95' }, gP);
+    const pTxt = el('text', { 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#7c3aed', 'font-style': 'normal', display: 'none', 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 3 }, layer);
     let tickLen = -1, penAt = null;
     const gPenOut = el('g', { class: 'anim-pen-out', display: 'none' }, layer);     // ខ្មៅដៃបន្ទាត់ (នៅក្រៅ transform របស់បន្ទាត់)
     el('line', { x1: 0, y1: 0, x2: 7, y2: -16, stroke: '#2563eb', 'stroke-width': 4, 'stroke-linecap': 'round' }, gPenOut);
     el('circle', { cx: 0, cy: 0, r: 3, fill: '#1d4ed8' }, gPenOut);
 
-    function hideTools() { gC.setAttribute('display', 'none'); gR.setAttribute('display', 'none'); gS.setAttribute('display', 'none'); layer.setAttribute('data-tool', 'none'); }
+    const hideP = () => { gP.setAttribute('display', 'none'); pTxt.setAttribute('display', 'none'); };
+    function hideTools() { gC.setAttribute('display', 'none'); gR.setAttribute('display', 'none'); gS.setAttribute('display', 'none'); hideP(); layer.setAttribute('data-tool', 'none'); }
+    /** រ៉ាប់ព័រទ័រ: ផ្ចិត c, គល់តាមមុំ base (រ៉ាដ្យង់), sgn = ±1 ទិសថាស, rel = ម្ជុលវាស់ (រ៉ាដ្យង់ ≥ 0 ពីគល់) */
+    function showProtractor(c, base, sgn, rel, alpha) {
+      gP.setAttribute('transform', `translate(${fin(c.x)} ${fin(c.y)}) rotate(${fin(base * 180 / Math.PI)}) scale(1 ${sgn})`);
+      setA(pInd, { x2: PR * Math.cos(rel), y2: PR * Math.sin(rel) }); setA(pDot, { cx: PR * Math.cos(rel), cy: PR * Math.sin(rel) });
+      const w = base + sgn * rel, k = PR + 14;
+      setA(pTxt, { x: c.x + k * Math.cos(w), y: c.y + k * Math.sin(w) + 4 });
+      pTxt.textContent = `${Math.round(fin(rel * 180 / Math.PI))}°`;
+      pTxt.setAttribute('opacity', fin(alpha)); pTxt.setAttribute('display', '');
+      gP.setAttribute('opacity', fin(alpha)); gP.setAttribute('display', '');
+      gC.setAttribute('display', 'none'); gR.setAttribute('display', 'none'); gS.setAttribute('display', 'none');
+      layer.setAttribute('data-tool', 'protractor');
+    }
     function showCompass(a, b, alpha) {
       const q = compassGeom(a, b);
       setA(cLegA, { x1: a.x, y1: a.y, x2: q.H.x, y2: q.H.y }); setA(cLegB, { x1: b.x, y1: b.y, x2: q.H.x, y2: q.H.y });
       setA(cNeedle, { x1: a.x, y1: a.y, x2: q.ns.x, y2: q.ns.y }); setA(cPencil, { x1: b.x, y1: b.y, x2: q.ps.x, y2: q.ps.y });
       setA(cHinge, { cx: q.H.x, cy: q.H.y });
-      gC.setAttribute('opacity', fin(alpha)); gC.setAttribute('display', ''); gR.setAttribute('display', 'none'); gS.setAttribute('display', 'none');
+      gC.setAttribute('opacity', fin(alpha)); gC.setAttribute('display', ''); gR.setAttribute('display', 'none'); gS.setAttribute('display', 'none'); hideP();
       layer.setAttribute('data-tool', 'compass');
     }
     function showRuler(p1, p2, alpha) {                      // p1 → p2 : គែមបន្ទាត់ (ឆ្វេង→ស្តាំ)
@@ -212,14 +239,14 @@
           el('line', { x1: x, y1: 0, x2: x, y2: major ? -10 : -5, stroke: '#b45309', 'stroke-width': major ? 1.3 : 0.9 }, rTicks);
         }
       }
-      gR.setAttribute('opacity', fin(alpha)); gR.setAttribute('display', ''); gC.setAttribute('display', 'none'); gS.setAttribute('display', 'none');
+      gR.setAttribute('opacity', fin(alpha)); gR.setAttribute('display', ''); gC.setAttribute('display', 'none'); gS.setAttribute('display', 'none'); hideP();
       layer.setAttribute('data-tool', 'ruler');
     }
     function showSquare(P, alpha) {
       const { V, d, w, Lp, Lb } = P, z = 9, pt = (u, k) => `${fin(V.x + u.x * k)},${fin(V.y + u.y * k)}`;
       sBody.setAttribute('points', `${pt(d, 0)} ${pt(d, Lp)} ${pt(w, Lb)}`);
       sMark.setAttribute('points', `${pt(d, z)} ${fin(V.x + (d.x + w.x) * z)},${fin(V.y + (d.y + w.y) * z)} ${pt(w, z)}`);
-      gS.setAttribute('opacity', fin(alpha)); gS.setAttribute('display', ''); gC.setAttribute('display', 'none'); gR.setAttribute('display', 'none');
+      gS.setAttribute('opacity', fin(alpha)); gS.setAttribute('display', ''); gC.setAttribute('display', 'none'); gR.setAttribute('display', 'none'); hideP();
       layer.setAttribute('data-tool', 'square');
     }
     /** ទីតាំងបន្ទាត់កែង: មុំកែងនៅ foot (លំនាំដើម = a); ខ្មៅដៃអូស a→b; w = ទិសមូលដ្ឋាន (ឯកតា) */
@@ -256,7 +283,7 @@
       let t = 0;
       const list = segs.map((s, j) => {
         const same = j > 0 && segs[j - 1].type === s.type;
-        const len = s.type === 'compass' ? Math.abs(s.r * s.sweep) : Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y);
+        const len = (s.type === 'compass' || s.type === 'protractor') ? Math.abs(s.r * s.sweep) : Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y);
         const o = Object.assign({}, s, { same, t0: t, dA: same ? 380 : 450, dD: Math.min(2000, Math.max(800, fin(len) / 300 * 1000)), dH: 200, started: false, mp: null, tp: null });
         t += o.dA + o.dD + o.dH;
         return o;
@@ -269,7 +296,9 @@
       return { list, late, tLate, dLate, total, elapsed: 0, nodes, masks: 0 };
     }
 
+    const protEnd = (s) => ({ x: s.c.x + s.r * Math.cos(s.a0 + s.sweep), y: s.c.y + s.r * Math.sin(s.a0 + s.sweep) });
     function pathOf(s) {
+      if (s.type === 'protractor') { const q = protEnd(s); return `M ${fin(s.c.x)} ${fin(s.c.y)} L ${fin(q.x)} ${fin(q.y)}`; }
       return s.type === 'compass' ? arcD(s.c, s.r, s.a0, s.sweep) : `M ${fin(s.a.x)} ${fin(s.a.y)} L ${fin(s.b.x)} ${fin(s.b.y)}`;
     }
     function startSeg(run, o) {
@@ -292,7 +321,7 @@
         if (local < 0) return;
         if (!o.started) startSeg(run, o);
         active = o;
-        const e = ease(sat((local - o.dA) / o.dD));
+        const e0 = ease(sat((local - o.dA) / o.dD)), e = o.type === 'protractor' ? sat((e0 - 0.55) / 0.45) : e0;   // រ៉ាប់ព័រទ័រ: វាស់មុំមុន (០–៥៥%) រួចគូសកាំ
         if (o.mp) o.mp.setAttribute('stroke-dashoffset', fin(1 - e));
         if (o.tp) o.tp.setAttribute('stroke-dashoffset', fin(1 - e));
       });
@@ -300,7 +329,15 @@
       if (!active) { hideTools(); placePen(0, false); }
       else {
         const o = active, local = tt - o.t0;
-        if (o.type === 'compass') {
+        if (o.type === 'protractor') {
+          const sg = o.sweep < 0 ? -1 : 1, tot = Math.abs(o.sweep), p = o.same ? prevOf(run, o) : null;
+          const from = p && (p.sweep < 0 ? -1 : 1) === sg && p.a0 === o.a0 ? Math.abs(p.sweep) : 0;   // ម្ជុលបន្តពីមុំមុន បើគល់ដូចគ្នា
+          const u = ease(sat(local / o.dA)), e = ease(sat((local - o.dA) / o.dD)), m = sat(e / 0.55), k = sat((e - 0.55) / 0.45);
+          const alpha = local < o.dA && !o.same ? u : 1;
+          showProtractor(o.c, o.a0, sg, lerp(from, tot, ease(m)), alpha * fade);
+          const q = protEnd(o);
+          if (e > 0.55) { penAt = { x: lerp(o.c.x, q.x, ease(k)), y: lerp(o.c.y, q.y, ease(k)) }; placePen(alpha * fade, true); } else placePen(0, false);
+        } else if (o.type === 'compass') {
           const sp = startPose(o);
           let a, b, alpha = 1;
           if (local < o.dA) {
