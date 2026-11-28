@@ -72,6 +72,8 @@
     const vLbl = khText('v = (4, 2)', { fill: '#7c3aed', 'font-size': 14, 'font-weight': 700 }, gVec);
     const orig = el('polygon', { fill: 'rgba(37,99,235,.15)', stroke: '#2563eb', 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
     const img = el('polygon', { fill: 'rgba(5,150,105,.15)', stroke: '#059669', 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
+    const mover = el('polygon', { fill: 'rgba(245,158,11,.3)', stroke: '#d97706', 'stroke-width': 3, 'stroke-linejoin': 'round', 'data-kind': 'mover' }, svg);
+    mover.style.display = 'none';
     const lbl = {}, lbl2 = {};
     ['A', 'B', 'C'].forEach((n) => { lbl[n] = text(n, { fill: '#1d4ed8' }, svg); lbl2[n] = text(n + '′', { fill: '#047857' }, svg); });
     const handles = { A: makeHandle(svg, 'A'), B: makeHandle(svg, 'B'), C: makeHandle(svg, 'C') };
@@ -116,8 +118,54 @@
       }
     }
 
+    /* ---------- ចលនាផ្ទាល់ (Play/Pause) ---------- */
+    const DUR = 1400;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    let raf = 0, animT = 0, playing = false, last = 0, playBtn = null;
+    /** ទីតាំងចំណុច p នៅប៉ារ៉ាម៉ែត្រ t∈[0,1] (មុខងារសុទ្ធ) */
+    function pointAt(m, rt, p, t) {
+      if (m === 'reflect') return { x: O.x + (p.x - O.x) * (1 - 2 * t), y: p.y };
+      if (m === 'translate') return { x: p.x + t * GT.V.x, y: p.y + t * GT.V.y };
+      return transformPoint('rotate', t * rt, p);
+    }
+    function frame() {
+      const e = ease(animT), Q = {};
+      ['A', 'B', 'C'].forEach((n) => { Q[n] = pointAt(mode, rot, P[n], e); });
+      mover.setAttribute('points', `${Q.A.x},${Q.A.y} ${Q.B.x},${Q.B.y} ${Q.C.x},${Q.C.y}`);
+      mover.style.display = '';
+      if (mode === 'rotate') setLine(rayA2, O, Q.A);
+    }
+    function setPlayLabel() {
+      if (!playBtn) return;
+      playBtn.textContent = playing ? (L.pause || '⏸ Pause') : (L.play || '▶ Play');
+      playBtn.setAttribute('aria-pressed', String(playing));
+    }
+    function stopAnim() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0; playing = false; animT = 0;
+      mover.style.display = 'none';
+      setPlayLabel();
+    }
+    function tick(now) {
+      raf = 0;
+      if (!playing || !svg.isConnected) { stopAnim(); return; }
+      animT = Math.min(1, animT + (now - last) / DUR); last = now;
+      frame();
+      if (animT >= 1) { stopAnim(); update(); return; }
+      raf = requestAnimationFrame(tick);
+    }
+    function togglePlay() {
+      if (playing) { cancelAnimationFrame(raf); raf = 0; playing = false; setPlayLabel(); return; }   // ផ្អាក (រក្សាទីតាំង)
+      if (reduced()) { stopAnim(); update(); return; }                                                   // គោរព prefers-reduced-motion
+      if (animT >= 1 || animT === 0) animT = 0;
+      playing = true; last = performance.now(); setPlayLabel();
+      frame(); raf = requestAnimationFrame(tick);
+    }
+
     ['A', 'B', 'C'].forEach((key) => {
       attachDrag(svg, handles[key], (p) => {
+        stopAnim();
         const q = { A: P.A, B: P.B, C: P.C }; q[key] = p;
         if (!valid(q)) return;
         P[key] = p; update();
@@ -129,18 +177,23 @@
     const mBtns = GT.MODES.map((key) => {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.mode = key; b.textContent = MN[key] || key;
-      b.addEventListener('click', () => { mode = key; sync(); update(); });
+      b.addEventListener('click', () => { stopAnim(); mode = key; sync(); update(); });
       bar.appendChild(b); return b;
     });
     const rBtns = GT.ROTS.map((deg) => {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.rot = String(deg); b.className = 'btn-rot'; b.textContent = deg + '°';
-      b.addEventListener('click', () => { rot = deg; sync(); update(); });
+      b.addEventListener('click', () => { stopAnim(); rot = deg; sync(); update(); });
       bar.appendChild(b); return b;
     });
     const reset = document.createElement('button');
     reset.type = 'button'; reset.className = 'btn-reset'; reset.textContent = L.reset || 'Reset';
-    reset.addEventListener('click', () => { ['A', 'B', 'C'].forEach((n) => { P[n] = { ...GT.INIT[n] }; }); mode = 'reflect'; rot = 90; sync(); update(); });
+    playBtn = document.createElement('button');
+    playBtn.type = 'button'; playBtn.className = 'btn-play'; playBtn.dataset.play = '1';
+    playBtn.addEventListener('click', togglePlay);
+    setPlayLabel();
+    bar.appendChild(playBtn);
+    reset.addEventListener('click', () => { stopAnim(); ['A', 'B', 'C'].forEach((n) => { P[n] = { ...GT.INIT[n] }; }); mode = 'reflect'; rot = 90; sync(); update(); });
     bar.appendChild(reset);
     function sync() {
       mBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
@@ -248,7 +301,7 @@
       'bearings': 'មុំទិសដៅពីចំណុច A ទៅ B៖ អូស B ជុំវិញ A'
     },
     figToggle: {
-      'geo-transforms': { modes: { reflect: 'ឆ្លុះធៀបអ័ក្ស y', translate: 'រំកិលតាមវ៉ិចទ័រ v', rotate: 'បង្វិលជុំវិញផ្ចិត O' } },
+      'geo-transforms': { modes: { reflect: 'ឆ្លុះធៀបអ័ក្ស y', translate: 'រំកិលតាមវ៉ិចទ័រ v', rotate: 'បង្វិលជុំវិញផ្ចិត O' }, play: '▶ លេងចលនា', pause: '⏸ ផ្អាក' },
       'bearings': {
         dirs: { N: 'ទិសខាងជើង', NE: 'ឦសាន', E: 'ទិសខាងកើត', SE: 'អាគ្នេយ៍', S: 'ទិសខាងត្បូង', SW: 'និរតី', W: 'ទិសខាងលិច', NW: 'ពាយ័ព្យ' }
       }
@@ -356,6 +409,7 @@
     figToggle: {
       'geo-transforms': {
         modes: { reflect: 'Reflect in the y-axis', translate: 'Translate by vector v', rotate: 'Rotate about O' },
+        play: '▶ Play animation', pause: '⏸ Pause',
         isoOk: '✓ All 3 side lengths are preserved (isometry)'
       },
       'bearings': {

@@ -469,6 +469,33 @@
       $('.lang-switch button[data-lang="km"]').click(); openLesson(PID); setMode(1); }
   }
 
+  { /* geo-transforms: ចលនា Play/Pause */
+    const mover = () => $('#figure-pane svg [data-kind="mover"]');
+    const play = () => $('#figure-pane .btn-play');
+    const modeBtn = (m) => $(`#figure-pane .fig-controls button[data-mode="${m}"]`);
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const shown = () => mover().style.display !== 'none';
+    const mp = () => (mover().getAttribute('points') || '');
+    openLesson('geo-transforms');
+    ok(!!play() && /លេងចលនា/.test(play().textContent) && !KH.test('') && !!mover() && !shown(), 'GT anim KM: ▶ លេងចលនា button present, mover hidden');
+    play().click(); ok(shown() && /ផ្អាក/.test(play().textContent), 'GT anim: click → playing, label ⏸ ផ្អាក');
+    play().click(); ok(!/ផ្អាក/.test(play().textContent) && shown(), 'GT anim: pause keeps frame, label back to ▶');
+    const frozen = mp(); await wait(150); ok(mp() === frozen, 'GT anim: paused frame is stable');
+    modeBtn('translate').click(); ok(!shown() && /លេងចលនា/.test(play().textContent), 'GT anim: switching mode stops animation');
+    play().click(); dragTo(handles()[0], { x: 70, y: 205 }); ok(!shown(), 'GT anim: dragging a vertex stops animation');
+    play().click(); $('#figure-pane .btn-reset').click(); ok(!shown(), 'GT anim: Reset stops animation');
+    ['reflect', 'translate', 'rotate'].forEach((m) => { modeBtn(m).click(); play().click(); ok(shown() && !/NaN|Infinity/.test(mp()), `GT anim ${m}: frame has valid points`); modeBtn(m).click(); });
+    { /* headless virtual-time ไม่ยิง rAF → ใช้ตัวแทน setTimeout */ const raf0 = window.requestAnimationFrame, caf0 = window.cancelAnimationFrame; let clock = performance.now();
+      window.requestAnimationFrame = (cb) => setTimeout(() => { clock += 100; cb(clock); }, 10); window.cancelAnimationFrame = (id) => clearTimeout(id);
+      const pn = performance.now.bind(performance); performance.now = () => clock;
+      modeBtn('reflect').click(); play().click(); await wait(1000); ok(!shown() && /លេងចលនា/.test(play().textContent) && !/NaN/.test(mp()), 'GT anim: runs to completion then returns to idle (stubbed rAF)');
+      window.requestAnimationFrame = raf0; window.cancelAnimationFrame = caf0; performance.now = pn; }
+    $('.lang-switch button[data-lang="en"]').click(); openLesson('geo-transforms');
+    ok(/Play/.test(play().textContent) && !KH.test(play().textContent), 'GT anim EN: ▶ Play animation, no Khmer'); play().click(); ok(/Pause/.test(play().textContent) && !KH.test(play().textContent), 'GT anim EN: ⏸ Pause');
+    modeBtn('rotate').click();
+    $('.lang-switch button[data-lang="km"]').click(); openLesson('geo-transforms');
+  }
+
   ok(window.__errors.length === 0, 'no uncaught JS errors: ' + window.__errors.join(' | '));
   const pre = document.createElement('pre'); pre.id = '__result';
   pre.textContent = out.join('\n') + `\nSUMMARY: ${out.length - fails}/${out.length} passed, ${fails} failed`;
