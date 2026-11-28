@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>មន្ទីរពិសោធន៍ធរណីមាត្រ</title>
+  <!-- fallback ប្រសិនបើគ្មានពុម្ពអក្សរក្នុង fonts/ ឬប្រព័ន្ធ (ត្រូវការអ៊ីនធឺណិត) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&family=Noto+Sans+Khmer:wght@400;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="app-title"></h1>
+    <div class="topbar-tools">
+      <div class="progress" id="progress-box">
+        <span id="progress-text" role="status"></span>
+        <button type="button" id="progress-reset" class="progress-reset"></button>
+      </div>
+      <button type="button" id="projector-btn" class="projector-btn" aria-pressed="false"></button>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="km" class="active">ខ្មែរ</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <button type="button" id="projector-exit" class="projector-exit" hidden></button>
+
+  <nav class="sections" id="section-tabs" aria-label="sections"></nav>
+
+  <div class="pills" id="category-pills" role="group" aria-label="categories"></div>
+
+  <div class="layout">
+    <aside class="lesson-list" id="lesson-list" aria-label="lessons"></aside>
+
+    <main class="lesson">
+      <section class="pane pane-figure" id="figure-pane" aria-label="figure"></section>
+      <section class="pane pane-text" id="text-pane" aria-label="explanation"></section>
+    </main>
+  </div>
+
+  <script src="tools-2d.js"></script>
+  <script src="construct-2d.js"></script>
+  <script src="view-3d.js"></script>
+  <script src="app.js"></script>
+  <script src="lessons/angles.js"></script>
+  <script src="lessons/triangles.js"></script>
+  <script src="lessons/quads.js"></script>
+  <script src="lessons/circles.js"></script>
+  <script src="lessons/transforms.js"></script>
+  <script src="lessons/solids-3d.js"></script>
+  <!-- មេរៀនថ្មីៗ (ឯកសារក្នុង lessons/) ចុះឈ្មោះតាម GeoLab.registerLesson() ត្រូវដាក់ខាងក្រោម app.js -->
+</body>
+</html>

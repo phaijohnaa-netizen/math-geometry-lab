@@ -1,0 +1,322 @@
+/* ពុម្ពអក្សរខ្មែរ: local() មុន បន្ទាប់ឯកសារក្នុង fonts/ (បើកពី file បាន) */
+@font-face {
+  font-family: "KhmerBody"; font-weight: 400; font-style: normal; font-display: swap;
+  src: local("Khmer OS Battambang"), local("KhmerOSbattambang"),
+       url("fonts/KhmerOSBattambang.ttf") format("truetype");
+}
+@font-face {
+  font-family: "KhmerBody"; font-weight: 700; font-style: normal; font-display: swap;
+  src: local("Battambang Bold"), local("Battambang-Bold"),
+       url("fonts/Battambang-Bold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "KhmerTitle"; font-weight: 400; font-style: normal; font-display: swap;
+  src: local("Khmer OS Muol Light"), local("KhmerOSMuolLight"),
+       url("fonts/KhmerOSMuolLight.ttf") format("truetype");
+}
+
+:root {
+  --bg: #f6f7fb;
+  --panel: #ffffff;
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --accent-soft: #dbe7ff;
+  --accent-3d: #7c3aed;
+  --line: #e5e7eb;
+  --radius: 12px;
+  /* fallback: Google Fonts (Battambang/Moul/Noto) → ពុម្ពអក្សរខ្មែរក្នុងប្រព័ន្ធ */
+  --font-body: "KhmerBody", "Khmer OS Battambang", "Battambang", "Noto Sans Khmer", "Khmer Sangam MN", "Khmer MN", "Khmer UI", "Leelawadee UI", system-ui, sans-serif;
+  --font-title: "KhmerTitle", "Khmer OS Muol Light", "Moul", "Noto Sans Khmer", "Khmer Sangam MN", "Khmer MN", "Khmer UI", system-ui, sans-serif;
+  --font-math: "Times New Roman", "Noto Serif", Georgia, serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.8;                /* ស្រៈខ្មែរលើ/ក្រោមមិនដាច់ */
+  -webkit-text-size-adjust: 100%;
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.topbar h1 { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: 1.05rem; line-height: 2; }
+.lang-switch button {
+  border: 1px solid var(--line); background: var(--panel); padding: 4px 12px;
+  cursor: pointer; font: inherit;
+}
+.lang-switch button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.lang-switch button:disabled { opacity: .45; cursor: not-allowed; }
+
+.sections { display: flex; gap: 8px; padding: 12px 20px 0; flex-wrap: wrap; }
+.sections button {
+  font: inherit; padding: 8px 16px; border: 1px solid var(--line); border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0; background: #eef0f6; cursor: pointer;
+}
+.sections button.active { background: var(--panel); font-weight: 700; color: var(--accent); }
+.sections button[data-section="3d"].active { color: var(--accent-3d); }
+
+.layout {
+  display: grid; grid-template-columns: 240px 1fr; gap: 16px;
+  padding: 16px 20px 32px; background: var(--panel); border-top: 1px solid var(--line);
+  min-height: calc(100vh - 110px);
+}
+.lesson-list { display: flex; flex-direction: column; gap: 6px; }
+.lesson-list h2 { font-size: .95rem; color: var(--muted); margin: 8px 0 2px; }
+.lesson-list button {
+  text-align: left; font: inherit; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--panel); cursor: pointer;
+}
+.lesson-list button.active { background: var(--accent-soft); border-color: var(--accent); }
+
+/* រូបម្ខាង អក្សរម្ខាង */
+.lesson { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.pane { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.pane-figure { position: sticky; top: 16px; min-height: 360px; }
+.pane-figure canvas, .pane-figure svg { width: 100%; height: auto; display: block; background: #fff; border-radius: 8px; }
+.pane-text h2 { margin: .4em 0 .3em; font-family: var(--font-title); font-weight: 400; font-size: 1.05rem; line-height: 2; }
+.pane-text h3 { font-size: 1rem; line-height: 1.8; margin: 16px 0 4px; }
+.pane-text ol, .pane-text ul { padding-left: 1.3em; }
+.placeholder { color: var(--muted); text-align: center; padding: 40px 8px; border: 2px dashed var(--line); border-radius: 8px; }
+.badge { display: inline-block; font-size: .8rem; line-height: 1.8; padding: 1px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+
+/* ទូរស័ព្ទ: 1 column */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .lesson-list { flex-direction: row; overflow-x: auto; }
+  .lesson-list h2 { display: none; }
+  .lesson-list button { white-space: nowrap; }
+  .lesson { grid-template-columns: 1fr; }
+  .pane-figure { position: static; min-height: 240px; }
+}
+
+/* ជំហានទី ២: ប៊ូតុងរូប និងតម្លៃផ្ទាល់ */
+.pane-figure svg { touch-action: none; user-select: none; -webkit-user-select: none; }
+.fig-controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.fig-controls button {
+  font: inherit; padding: 6px 14px; border: 1px solid var(--accent); color: var(--accent);
+  background: #fff; border-radius: 8px; cursor: pointer;
+}
+.fig-controls button:hover { background: var(--accent-soft); }
+.live { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px 10px; margin: 12px 0; }
+.live h3 { margin-top: 8px; }
+.live .hint { color: var(--muted); margin: 0 0 6px; font-size: .9rem; }
+.live table { border-collapse: collapse; }
+.live th { text-align: left; padding: 0 16px 0 0; font-style: italic; }
+.live td { font-variant-numeric: tabular-nums; }
+.live .ok { color: #15803d; margin: 4px 0 0; }
+.live .sub { margin: 8px 0 2px; font-size: .9rem; color: var(--muted); }
+
+/* ជំហានទី ៥: គូប 3D */
+.pane-figure canvas { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.pane-figure canvas:focus-visible { outline: 2px solid var(--accent-3d); }
+.facts { border-collapse: collapse; margin: 4px 0 8px; }
+.facts th { text-align: left; padding: 2px 16px 2px 0; font-weight: 600; }
+.facts td { font-variant-numeric: tabular-nums; }
+
+/* ជំហានទី ៨: ពុម្ពអក្សរខ្មែរ — កុំឱ្យជើងអក្សរដាច់ ឬហៀរ */
+.lang-switch button, .sections button, .lesson-list button, .fig-controls button { line-height: 1.7; }
+.lang-switch button { padding: 4px 12px; }
+.sections button { padding: 8px 16px; }
+.lesson-list button { padding: 8px 12px; }
+.fig-controls button { padding: 6px 14px; }
+.lesson, .lesson > .pane, .layout > * { min-width: 0; }                 /* ការពារ grid ហៀរ */
+.pane-text, .lesson-list button, .facts td, .live td, .live p { overflow-wrap: anywhere; }
+.facts { width: 100%; }
+.facts th { width: 40%; vertical-align: top; }
+.facts td, .live td { vertical-align: top; }
+.live th { white-space: nowrap; vertical-align: top; }
+/* អក្សរលើ SVG ប្រើពុម្ពអក្សរគណិតដូច Canvas (A, B, M, ០°…) */
+.pane-figure svg text { font-family: var(--font-math); }
+
+@media (max-width: 900px) {
+  .topbar { flex-wrap: wrap; gap: 4px 12px; padding: 8px 14px; }
+  .topbar h1 { font-size: .95rem; }
+  .sections { padding: 10px 14px 0; }
+  .sections button { padding: 6px 12px; font-size: .9rem; }
+  .layout { padding: 12px 14px 24px; }
+  .lesson-list button { padding: 6px 10px; font-size: .9rem; }
+}
+@media (max-width: 480px) {
+  .pane { padding: 12px; }
+  .facts th { width: 45%; }
+  .fig-controls button { padding: 6px 10px; font-size: .9rem; }
+}
+
+/* ជំហានទី ៩: ក្រុមច្រោះ (Category Pills) និងស្លាកកម្រិតថ្នាក់ */
+.pills {
+  display: flex; gap: 8px; align-items: center; padding: 10px 20px;
+  background: var(--panel); border-top: 1px solid var(--line);
+  overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity; scrollbar-width: thin;
+}
+.pill {
+  flex: 0 0 auto; scroll-snap-align: start; white-space: nowrap;
+  font: inherit; font-size: .92rem; line-height: 1.7; padding: 4px 14px;
+  border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer;
+}
+.pill:hover { border-color: var(--accent); }
+.pill .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pill.active .count { color: #e0e9ff; }
+.pill.empty:not(.active) { color: var(--muted); background: #f3f4f6; border-style: dashed; }
+.pill:focus-visible, .lesson-list button:focus-visible, .sections button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.layout { border-top: 1px solid var(--line); }
+
+.lesson-list button { display: flex; flex-direction: column; gap: 2px; }
+.grade-chip {
+  align-self: flex-start; font-size: .75rem; line-height: 1.6; padding: 0 8px;
+  border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+}
+.lesson-list button.active .grade-chip { background: #fff; }
+.lesson-name { line-height: 1.7; }
+
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge-cat { background: #ede9fe; color: var(--accent-3d); }
+
+.soon-note { color: var(--muted); margin: 4px 2px; font-size: .92rem; border: 1px dashed var(--line); border-radius: 8px; padding: 8px 10px; }
+.soon-figure { display: flex; align-items: center; justify-content: center; min-height: 240px; font-family: var(--font-title); font-size: 1.1rem; line-height: 2; }
+
+@media (max-width: 900px) {
+  .pills { padding: 8px 14px; gap: 6px; }
+  .pill { font-size: .88rem; padding: 3px 12px; }
+  .lesson-list button { flex: 0 0 auto; }
+  .soon-note { white-space: nowrap; }
+}
+
+/* ជំហានទី ១០: ប៊ូតុងជ្រើសគូមុំ */
+.fig-controls button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.fig-controls button.btn-reset { border-color: var(--muted); color: var(--muted); margin-left: auto; }
+
+/* ជំហានទី ១០: ស្លាកកម្មវិធី (track), បេសកកម្មតូច, ទ្រឹស្តីបើកបិទ, ឧទាហរណ៍ជីវិតពិត */
+.badge-track.track-core, .track-chip.track-core { background: #dcfce7; color: #166534; }
+.badge-track.track-extension, .track-chip.track-extension { background: #ffedd5; color: #9a3412; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; align-self: flex-start; }
+.lesson-list button.active .track-chip { background: #fff; }
+
+.challenge {
+  background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px;
+  padding: 8px 14px 10px; margin: 0 0 12px;
+}
+.challenge-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #92400e; }
+.challenge-count { font-size: .85rem; font-variant-numeric: tabular-nums; }
+.challenge-text { margin: 2px 0 0; }
+.challenge-ok {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 8px;
+  padding: 4px 12px; border-radius: 8px; background: #dcfce7; border: 1px solid #86efac;
+  color: #15803d; font-weight: 700;
+}
+.challenge-ok button {
+  font: inherit; line-height: 1.7; padding: 2px 12px; margin-left: auto; cursor: pointer;
+  border: 1px solid #15803d; border-radius: 8px; background: #15803d; color: #fff;
+}
+.challenge-ok button:hover { background: #166534; }
+.challenge-ok button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+details.theory { margin: 14px 0 4px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 0 14px; }
+details.theory > summary { cursor: pointer; font-weight: 700; color: var(--accent); padding: 6px 0; }
+details.theory[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+details.theory > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.reallife { margin-top: 14px; padding: 2px 14px 8px; border-left: 4px solid #0ea5e9; background: #f0f9ff; border-radius: 0 8px 8px 0; }
+.reallife h3 { margin-top: 8px; color: #0369a1; }
+.reallife p { margin: 0; }
+
+/* ជំហានទី ១១: របៀបសង់ផ្ទាល់ (Construct Mode) */
+.mode-switch { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.mode-switch button {
+  font: inherit; line-height: 1.7; padding: 4px 16px; border: 1px solid var(--accent); color: var(--accent);
+  background: #fff; border-radius: 999px; cursor: pointer;
+}
+.mode-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.mode-switch button:focus-visible, .tools2d button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tools2d button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.tools2d button.tool-aux { border-color: var(--muted); color: var(--muted); }
+.tools2d button.tool-aux:first-of-type { margin-left: auto; }
+.tools2d button:disabled { opacity: .4; cursor: not-allowed; }
+.mode-stage svg { touch-action: none; }
+.construct-status { margin: 8px 0 0; padding: 6px 12px; border-radius: 8px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; min-height: 2.6em; }
+.construct-status.ok { background: #dcfce7; border-color: #86efac; color: #15803d; font-weight: 700; }
+.pane-text.mode-construct .live { display: none; }
+
+/* ជំហានទី ១២: បន្ទាត់កែង, រ៉ាប់ព័រទ័រ, Step-by-Step Replay */
+.step-hidden { display: none !important; }
+.replay-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.replay-bar button {
+  font: inherit; line-height: 1.7; padding: 4px 12px; border: 1px solid var(--accent-3d); color: var(--accent-3d);
+  background: #fff; border-radius: 8px; cursor: pointer;
+}
+.replay-bar button:hover:not(:disabled) { background: #ede9fe; }
+.replay-bar button:disabled { opacity: .4; cursor: not-allowed; }
+.replay-bar button:focus-visible { outline: 2px solid var(--accent-3d); outline-offset: 2px; }
+.replay-bar .rp-all { margin-left: auto; }
+.replay-ind { min-width: 7em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-3d); }
+.pane-text ol.steps > li { border-radius: 6px; padding: 0 6px; transition: background .15s; }
+.pane-text ol.steps > li.step-active { background: #ede9fe; font-weight: 700; box-shadow: inset 3px 0 0 var(--accent-3d); }
+
+.tools2d button.tool-toggle[aria-pressed="true"] { background: #059669; border-color: #059669; color: #fff; }
+.tools2d button.tool-leg { border-color: #059669; color: #059669; }
+.tools2d button[hidden] { display: none; }
+.tools2d button.tool-undo { margin-left: auto; }
+.tool-overlays { touch-action: none; }
+.tool-overlays [data-part] { touch-action: none; }
+
+/* ជំហានទី ១៦: ស្លាយឌើរកែទំហំរូប 3D */
+.sliders { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; padding: 8px 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.sliders[hidden] { display: none; }
+.slider-row { display: grid; grid-template-columns: minmax(5.5em, auto) 1fr 2.5em; align-items: center; gap: 10px; line-height: 1.7; }
+.sl-name { font-weight: 700; color: var(--accent-3d); white-space: nowrap; }
+.sl-out { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.slider-row input[type="range"] { width: 100%; min-height: 28px; margin: 0; accent-color: var(--accent-3d); cursor: pointer; }
+.slider-row input[type="range"]:focus-visible { outline: 2px solid var(--accent-3d); outline-offset: 2px; }
+
+/* ជំហានទី ១៧: Quick Check, វឌ្ឍនភាព, របៀបបញ្ចាំង */
+.topbar-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-left: auto; margin-right: 12px; }
+.progress { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+#progress-text { font-weight: 700; color: #15803d; font-variant-numeric: tabular-nums; }
+.progress-reset, .projector-btn {
+  font: inherit; font-size: .85rem; line-height: 1.7; padding: 2px 12px; cursor: pointer;
+  border: 1px solid var(--muted); color: var(--muted); background: #fff; border-radius: 999px;
+}
+.projector-btn { border-color: var(--accent-3d); color: var(--accent-3d); }
+.projector-btn[aria-pressed="true"] { background: var(--accent-3d); color: #fff; }
+.progress-reset.armed { border-color: #dc2626; color: #fff; background: #dc2626; }
+.progress-reset:focus-visible, .projector-btn:focus-visible, .projector-exit:focus-visible, .quiz-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.done-mark { display: inline-block; margin-left: 6px; color: #15803d; font-weight: 700; }
+.lesson-list button .done-mark { white-space: nowrap; }
+
+.quiz { margin-top: 16px; padding: 4px 14px 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.quiz-q { margin: 2px 0 8px; font-weight: 700; }
+.quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+.quiz-opt {
+  text-align: left; font: inherit; line-height: 1.7; padding: 6px 12px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 8px; background: #fff;
+}
+.quiz-opt:hover { border-color: var(--accent); background: var(--accent-soft); }
+.quiz-opt.wrong { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+.quiz-opt.correct { background: #dcfce7; border-color: #86efac; color: #166534; font-weight: 700; }
+.quiz-bad { margin: 8px 0 0; padding: 4px 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; }
+.quiz-ok { margin: 8px 0 0; padding: 4px 12px; border-radius: 8px; background: #dcfce7; border: 1px solid #86efac; color: #15803d; font-weight: 700; }
+
+.projector-exit {
+  position: fixed; top: 10px; right: 10px; z-index: 50; font: inherit; line-height: 1.7; padding: 6px 16px; cursor: pointer;
+  border: 2px solid #dc2626; color: #fff; background: #dc2626; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+.projector-exit[hidden] { display: none; }
+body.projector .topbar, body.projector .sections, body.projector .pills, body.projector .lesson-list { display: none; }
+body.projector .layout { grid-template-columns: 1fr; padding: 12px 16px 24px; min-height: 100vh; border-top: 0; }
+body.projector .lesson { grid-template-columns: 1fr; }
+body.projector .pane-figure { position: static; padding: 12px; text-align: center; }
+body.projector .pane-figure svg, body.projector .pane-figure canvas {
+  width: auto; max-width: 100%; height: calc(100vh - 190px); min-height: 220px; aspect-ratio: 4 / 3; margin: 0 auto;
+}
+body.projector .pane-figure .fig-controls, body.projector .pane-figure .sliders, body.projector .pane-figure .replay-bar,
+body.projector .pane-figure .mode-switch, body.projector .pane-figure .construct-status { text-align: left; max-width: 760px; margin-left: auto; margin-right: auto; }
+body.projector .pane-text { font-size: 1.1rem; }
+@media (max-width: 900px) {
+  .topbar-tools { margin-left: 0; width: 100%; }
+}
