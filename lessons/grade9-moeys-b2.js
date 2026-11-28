@@ -58,6 +58,18 @@
     bar.appendChild(b);
     return bar;
   };
+  /** ប៊ូតុង «▶ លេងចលនាសង់» + ម៉ាស៊ីនចលនា (ដែកឈាន / បន្ទាត់ / បន្ទាត់កែង); groups = ធាតុ SVG តាមជំហាន, plans = segments តាមជំហាន */
+  function addReplay(stage, svg, api, L, groups, plans) {
+    const r = Construct2D.helpers.makeReplay({ labels: L, fmtNum: api.fmt }, groups, { svg, plans });
+    stage.appendChild(r);
+    return r;
+  }
+  /** បន្ទាត់កែងរំកិល: ទិសកែង (ឯកតា) នឹង d ដែលចង្អុលទៅខាង toward */
+  const perpToward = (d, from, toward) => {
+    const u = unitVec({ x: 0, y: 0 }, d); let w = { x: -u.y, y: u.x };
+    if (w.x * (toward.x - from.x) + w.y * (toward.y - from.y) < 0) w = { x: -w.x, y: -w.y };
+    return w;
+  };
   const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); };
   const RM = { fill: 'rgba(5,150,105,.15)', stroke: '#059669', 'stroke-width': 2, 'data-kind': 'right-mark' };
 
@@ -79,10 +91,12 @@
     return function (container, hooks) {
       const L = hooks.labels || {};
       const names = L.modes || modes.map((m, i) => String(i + 1));
-      let cur = -1;
+      let cur = -1, cleanup = null;
+      const runCleanup = () => { const c = cleanup; cleanup = null; if (c) c(); };    // បញ្ឈប់ចលនា/rAF នៃរបៀបចាស់ ដោយស្អាត
       const stage = document.createElement('div');
       stage.className = 'mode-stage';
       const api = {
+        fmt: hooks.fmtNum,
         show(prefix) {
           document.querySelectorAll('#text-pane .live [id^="v-"]').forEach((s) => {
             const tr = s.closest('tr');
@@ -100,12 +114,14 @@
       function setMode(i) {
         if (i === cur) return;
         cur = i;
+        runCleanup();
         stage.innerHTML = '';
         S.set(i);
         if (hooks.onMode) hooks.onMode('explore');
         api.show('m' + (i + 1) + '_');
-        modes[i](stage, api, L);
+        cleanup = modes[i](stage, api, L) || null;
       }
+      Construct2D.cleanup = runCleanup;
       container.append(S.sw, stage);
       setMode(0);
     };
@@ -144,8 +160,11 @@
   function mountThales1(stage, api, L) {
     const { A, B, C } = TH;
     let S = { t: TH.T0, s: TH.T0 };
+    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(stage, L.aria);
-    el('polygon', { points: `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`, fill: 'rgba(37,99,235,.07)', stroke: '#1f2937', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+    const triF = el('polygon', { points: `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`, fill: 'rgba(37,99,235,.07)', stroke: 'none' }, svg);
+    const eAB = line(svg, '#1f2937', 2.5), eBC = line(svg, '#1f2937', 2.5), eCA = line(svg, '#1f2937', 2.5);
+    setLine(eAB, A, B); setLine(eBC, B, C); setLine(eCA, C, A);
     const ef = line(svg, '#dc2626', 3.5);
     const dE = dot(svg, '#dc2626'), dF = dot(svg, '#2563eb');
     const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C'), lE = lbl(svg, 'E'), lF = lbl(svg, 'F');
@@ -178,8 +197,21 @@
       if (Math.abs(s - S.t) < TH.PSNAP) s = S.t;
       S = { t: S.t, s }; update();
     });
-    stage.appendChild(resetBar(L, () => { S = { t: TH.T0, s: TH.T0 }; update(); }));
+    stage.appendChild(resetBar(L, () => { stopA(); S = { t: TH.T0, s: TH.T0 }; update(); }));
     update();
+    [hE, hF].forEach((h) => h.addEventListener('pointerdown', stopA));
+    replay = addReplay(stage, svg, api, L, [
+      [triF, eAB, eBC, eCA, lA, lB, lC],
+      [dE, lE, hE],
+      [ef, dF, lF, hF]
+    ], [
+      () => [{ type: 'ruler', a: B, b: C, reveal: [eBC] }, { type: 'ruler', a: B, b: A, reveal: [eAB] }, { type: 'ruler', a: A, b: C, reveal: [eCA] }],   // បន្ទាត់គូសត្រីកោណ ABC
+      () => [],                                                                                                                                              // កំណត់ចំណុច E លើ AB
+      () => { const r = thalesTriangle(A, B, C, S.t, S.s), w = perpToward({ x: C.x - B.x, y: C.y - B.y }, B, A);                                           // បន្ទាត់កែងរំកិលតាមបន្ទាត់ BC → គូស EF
+        return [{ type: 'square', a: B, b: C, w },
+          { type: 'square', a: r.E, b: r.F, w: perpToward({ x: r.F.x - r.E.x, y: r.F.y - r.E.y }, r.E, A), reveal: [ef] }]; }
+    ]);
+    return () => replay.destroyAnim();
   }
 
   /* ---- ចតុកោណព្នាយ ABCD (AB ∥ DC) ---- */
@@ -193,8 +225,11 @@
   function mountThalesTrap(stage, api, L) {
     const { A, B, C, D: Dd } = TP;
     let t = TP.T0;
+    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(stage, L.aria);
-    el('polygon', { points: `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${Dd.x},${Dd.y}`, fill: 'rgba(37,99,235,.07)', stroke: '#1f2937', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+    const trF = el('polygon', { points: `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${Dd.x},${Dd.y}`, fill: 'rgba(37,99,235,.07)', stroke: 'none' }, svg);
+    const eDC = line(svg, '#1f2937', 2.5), eAB = line(svg, '#1f2937', 2.5), eAD = line(svg, '#1f2937', 2.5), eBC = line(svg, '#1f2937', 2.5);
+    setLine(eDC, Dd, C); setLine(eAB, A, B); setLine(eAD, A, Dd); setLine(eBC, B, C);
     const ef = line(svg, '#dc2626', 3.5);
     const dE = dot(svg, '#dc2626'), dF = dot(svg, '#dc2626');
     const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C'), lD = lbl(svg, 'D'), lE = lbl(svg, 'E'), lF = lbl(svg, 'F');
@@ -214,8 +249,22 @@
     const snapT = (v) => { v = clamp(v, TP.MIN, TP.MAX); for (const q of [1 / 3, 0.5, 2 / 3]) if (Math.abs(v - q) < 0.02) return q; return v; };
     attachDrag(svg, hE, (p) => { t = snapT(projT(p, A, Dd)); update(); });
     attachDrag(svg, hF, (p) => { t = snapT(projT(p, B, C)); update(); });
-    stage.appendChild(resetBar(L, () => { t = TP.T0; update(); }));
+    stage.appendChild(resetBar(L, () => { stopA(); t = TP.T0; update(); }));
     update();
+    [hE, hF].forEach((h) => h.addEventListener('pointerdown', stopA));
+    const dir = { x: C.x - Dd.x, y: C.y - Dd.y }, wUp = perpToward(dir, Dd, A);          // បន្ទាត់កែងដាក់លើ DC រំកិលទៅខាង AB
+    replay = addReplay(stage, svg, api, L, [
+      [trF, eDC, eAB, lC, lD, lA, lB],
+      [eAD, eBC],
+      [ef, dE, dF, lE, lF, hE, hF]
+    ], [
+      () => [{ type: 'ruler', a: Dd, b: C, reveal: [eDC] },                                                    // គូសបាត DC
+        { type: 'square', a: Dd, b: C, w: wUp }, { type: 'square', a: A, b: B, w: wUp, reveal: [eAB] }],       // រំកិលបន្ទាត់កែង គូស AB ∥ DC
+      () => [{ type: 'ruler', a: A, b: Dd, reveal: [eAD] }, { type: 'ruler', a: B, b: C, reveal: [eBC] }],      // ភ្ជាប់ AD, BC
+      () => { const r = trapezoidParallel(A, B, C, Dd, t);                                                       // បន្ទាត់កែងរំកិលគូស EF ∥ AB ∥ DC
+        return [{ type: 'square', a: Dd, b: C, w: wUp }, { type: 'square', a: r.E, b: r.F, w: wUp, reveal: [ef] }]; }
+    ]);
+    return () => replay.destroyAnim();
   }
 
   /* ---- បន្ទាត់ស្របស្មើចម្ងាយ និងខ្នាត ---- */
@@ -354,18 +403,23 @@
   function mountRightTri(stage, api, L) {
     const { B, C } = RT, O = mid(B, C), R = dist(B, C) / 2;
     let phi = RT.PHI0;
+    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(stage, L.aria);
-    el('path', { d: `M ${B.x} ${B.y} A ${R} ${R} 0 0 1 ${C.x} ${C.y}`, fill: 'rgba(37,99,235,.05)', stroke: '#9ca3af', 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }, svg);
-    const tri = el('polygon', { fill: 'rgba(37,99,235,.10)', stroke: '#1f2937', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+    const semi = el('path', { d: `M ${B.x} ${B.y} A ${R} ${R} 0 0 1 ${C.x} ${C.y}`, fill: 'rgba(37,99,235,.05)', stroke: '#9ca3af', 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }, svg);
+    const tri = el('polygon', { fill: 'rgba(37,99,235,.10)', stroke: 'none' }, svg);
+    const eBC = line(svg, '#1f2937', 2.5), eAB = line(svg, '#1f2937', 2.5), eAC = line(svg, '#1f2937', 2.5);
+    setLine(eBC, B, C);
     const ah = line(svg, '#dc2626', 3, { 'stroke-dasharray': '7 4' });
     const rmA = el('polyline', RM, svg), rmH = el('polyline', RM, svg);
     const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C'), lH = lbl(svg, 'H');
     const h = makeHandle(svg, 'A'); h.setAttribute('fill', '#7c3aed');
     place(lB, B.x - 16, B.y + 14); place(lC, C.x + 16, C.y + 14);
+    const apex = () => ({ x: O.x + R * Math.cos(phi * D), y: O.y - R * Math.sin(phi * D) });
     function update() {
-      const A = { x: O.x + R * Math.cos(phi * D), y: O.y - R * Math.sin(phi * D) };
+      const A = apex();
       const r = rightRelations(A, B, C);
       tri.setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+      setLine(eAB, B, A); setLine(eAC, A, C);
       setLine(ah, A, r.H); rightMark(rmA, A, B, C, 12); rightMark(rmH, r.H, A, C, 11);
       place(lA, A.x, A.y - 16); place(lH, r.H.x, r.H.y + 18);
       setPt(h, A);
@@ -384,8 +438,21 @@
       if (Math.abs(a - 90) <= 2.5) a = 90;
       phi = a; update();
     });
-    stage.appendChild(resetBar(L, () => { phi = RT.PHI0; update(); }));
+    stage.appendChild(resetBar(L, () => { stopA(); phi = RT.PHI0; update(); }));
     update();
+    h.addEventListener('pointerdown', stopA);
+    replay = addReplay(stage, svg, api, L, [
+      [eBC, lB, lC],
+      [semi],
+      [eAB, eAC, tri, rmA, lA, h],
+      [ah, rmH, lH]
+    ], [
+      () => [{ type: 'ruler', a: B, b: C, reveal: [eBC] }],                                                     // បន្ទាត់គូសអ៊ីប៉ូតេនុស BC
+      () => [{ type: 'compass', c: O, r: R, a0: Math.PI, sweep: Math.PI, reveal: [semi] }],                     // ដែកឈានគូរកន្លះរង្វង់អង្កត់ផ្ចិត BC
+      () => { const A = apex(); return [{ type: 'ruler', a: B, b: A, reveal: [eAB] }, { type: 'ruler', a: A, b: C, reveal: [eAC] }]; },   // ភ្ជាប់ AB, AC → ∠A = 90°
+      () => { const A = apex(), H = rightRelations(A, B, C).H; return [{ type: 'square', a: H, b: A, w: unitVec(H, C), reveal: [ah] }]; }  // បន្ទាត់កែងពី A ចុះ BC ត្រង់ H
+    ]);
+    return () => replay.destroyAnim();
   }
 
   /* =====================================================================

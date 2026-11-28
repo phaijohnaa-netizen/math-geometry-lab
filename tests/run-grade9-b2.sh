@@ -7,7 +7,7 @@ TMP="$(mktemp -d)"
 sed -e "s#<head>#<head><base href=\"file://$ROOT/\"><script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(e.message)});</script>#" \
     -e "s#</body>#<script src=\"tests/grade9-b2.test.js\"></script></body>#" "$ROOT/index.html" > "$TMP/test.html"
 "$CHROME" --headless=new --disable-gpu --allow-file-access-from-files --no-sandbox --window-size=1400,1000 \
-  --user-data-dir="$TMP/profile" --virtual-time-budget=20000 --dump-dom "file://$TMP/test.html" 2>/dev/null > "$TMP/dom.html" || true
+  --user-data-dir="$TMP/profile" --virtual-time-budget=240000 --dump-dom "file://$TMP/test.html" 2>/dev/null > "$TMP/dom.html" || true
 python3 - "$TMP/dom.html" <<'PY'
 import re,sys,html
 d=open(sys.argv[1],encoding='utf-8').read()

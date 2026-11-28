@@ -185,17 +185,21 @@
   function mountPyth2(stage, api, L) {                       // អង្កត់ទ្រូងការេ d = a√2
     const X0 = 70, Y0 = 250, INIT = 125;
     let s = INIT;
+    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(stage, L.aria);
-    const sq = el('polygon', { fill: 'rgba(37,99,235,.08)', stroke: '#1f2937', 'stroke-width': 2.5 }, svg);
+    const sq = el('polygon', { fill: 'rgba(37,99,235,.08)', stroke: 'none' }, svg);
+    const edges = [0, 1, 2, 3].map(() => line(svg, '#1f2937', 2.5));       // បាត, ស្តាំ, លើ, ឆ្វេង
     const dg = line(svg, '#dc2626', 3, { 'stroke-dasharray': '7 4' });
     const rm = el('polyline', { fill: 'rgba(5,150,105,.15)', stroke: '#059669', 'stroke-width': 2, 'data-kind': 'right-mark' }, svg);
     const tA = lbl(svg, 'a', { 'font-size': 14 }), tD = lbl(svg, 'd', { 'font-size': 14, fill: '#dc2626' });
     const h = makeHandle(svg, 'C'); h.setAttribute('fill', '#7c3aed');
+    const pts = () => ({ O: { x: X0, y: Y0 }, R: { x: X0 + s, y: Y0 }, P: { x: X0 + s, y: Y0 - s }, T: { x: X0, y: Y0 - s } });
     function update() {
-      const P = { x: X0 + s, y: Y0 - s };
-      sq.setAttribute('points', `${X0},${Y0} ${X0 + s},${Y0} ${P.x},${P.y} ${X0},${Y0 - s}`);
-      setLine(dg, { x: X0, y: Y0 }, P);
-      rightMark(rm, { x: X0 + s, y: Y0 }, { x: X0, y: Y0 }, P, 14);
+      const { O, R, P, T } = pts();
+      sq.setAttribute('points', `${O.x},${O.y} ${R.x},${R.y} ${P.x},${P.y} ${T.x},${T.y}`);
+      setLine(edges[0], O, R); setLine(edges[1], R, P); setLine(edges[2], T, P); setLine(edges[3], O, T);
+      setLine(dg, O, P);
+      rightMark(rm, R, O, P, 14);
       place(tA, X0 + s / 2, Y0 + 20); place(tD, X0 + s / 2 - 14, Y0 - s / 2 - 8);
       tA.textContent = 'a'; tD.textContent = 'd';
       setPt(h, P);
@@ -205,23 +209,45 @@
     attachDrag(svg, h, (p) => {
       s = clamp(Math.round(((p.x - X0) + (Y0 - p.y)) / 2 / 5) * 5, 25, 200); update();
     });
-    stage.appendChild(resetBar(L, () => { s = INIT; update(); }));
+    stage.appendChild(resetBar(L, () => { stopA(); s = INIT; update(); }));
     update();
+    h.addEventListener('pointerdown', stopA);
+    replay = addReplay(stage, svg, api, L, [
+      [sq, ...edges, tA, h],
+      [dg, rm, tD]
+    ], [
+      () => { const { O, R, P, T } = pts();                  // បន្ទាត់គូសបាត → បន្ទាត់កែងសង់ជ្រុងទាំងពីរ → បន្ទាត់គូសជ្រុងលើ
+        return [{ type: 'ruler', a: O, b: R, reveal: [edges[0]] },
+          { type: 'square', a: R, b: P, w: { x: -1, y: 0 }, reveal: [edges[1]] },
+          { type: 'square', a: O, b: T, w: { x: 1, y: 0 }, reveal: [edges[3]] },
+          { type: 'ruler', a: T, b: P, reveal: [edges[2]] }]; },
+      () => { const { O, P } = pts(); return [{ type: 'ruler', a: O, b: P, reveal: [dg] }]; }
+    ]);
+    return () => replay.destroyAnim();
   }
 
+  /** ធ្នូខ្លី (|sw| < π) ផ្ចិត c កាំ r ចាប់ពីមុំ a0 ដោយ sw រ៉ាដ្យង់ — សម្រាប់ធ្នូសំណង់ */
+  const arcSeg = (c, r, a0, sw) => `M ${c.x + r * Math.cos(a0)} ${c.y + r * Math.sin(a0)} A ${r} ${r} 0 0 ${sw > 0 ? 1 : 0} ${c.x + r * Math.cos(a0 + sw)} ${c.y + r * Math.sin(a0 + sw)}`;
   function mountPyth3(stage, api, L) {                       // កម្ពស់ត្រីកោណសម័ង្ស h = a√3/2
-    const X0 = 70, Y0 = 250, INIT = 175;
+    const X0 = 70, Y0 = 250, INIT = 175, SW = 0.8;
     let a = INIT;
+    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(stage, L.aria);
-    const tri = el('polygon', { fill: 'rgba(37,99,235,.08)', stroke: '#1f2937', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+    const tri = el('polygon', { fill: 'rgba(37,99,235,.08)', stroke: 'none' }, svg);
+    const arcs = [0, 1].map(() => el('path', { fill: 'none', stroke: '#f59e0b', 'stroke-width': 1.6, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' }, svg));
+    const eb = line(svg, '#1f2937', 2.5), eAC = line(svg, '#1f2937', 2.5), eBC = line(svg, '#1f2937', 2.5);
     const hl = line(svg, '#dc2626', 3, { 'stroke-dasharray': '7 4' });
     const rm = el('polyline', { fill: 'rgba(5,150,105,.15)', stroke: '#059669', 'stroke-width': 2, 'data-kind': 'right-mark' }, svg);
     const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C'), lM = lbl(svg, 'M');
     const tA = lbl(svg, 'a', { 'font-size': 14 }), tH = lbl(svg, 'h', { 'font-size': 14, fill: '#dc2626' });
     const hB = makeHandle(svg, 'B'); hB.setAttribute('fill', '#7c3aed');
+    const geo = () => ({ A_: { x: X0, y: Y0 }, B_: { x: X0 + a, y: Y0 }, C_: { x: X0 + a / 2, y: Y0 - a * Math.sqrt(3) / 2 }, M: { x: X0 + a / 2, y: Y0 } });
     function update() {
-      const A_ = { x: X0, y: Y0 }, B_ = { x: X0 + a, y: Y0 }, C_ = { x: X0 + a / 2, y: Y0 - a * Math.sqrt(3) / 2 }, M = { x: X0 + a / 2, y: Y0 };
+      const { A_, B_, C_, M } = geo();
       tri.setAttribute('points', `${A_.x},${A_.y} ${B_.x},${B_.y} ${C_.x},${C_.y}`);
+      setLine(eb, A_, B_); setLine(eAC, A_, C_); setLine(eBC, B_, C_);
+      arcs[0].setAttribute('d', arcSeg(A_, a, -Math.PI / 3 + SW / 2, -SW));         // ធ្នូកាំ a ផ្ចិត A កាត់ត្រង់កំពូល C
+      arcs[1].setAttribute('d', arcSeg(B_, a, -2 * Math.PI / 3 - SW / 2, SW));      // ធ្នូកាំ a ផ្ចិត B
       setLine(hl, C_, M); rightMark(rm, M, A_, C_, 12);
       place(lA, A_.x - 16, A_.y + 12); place(lB, B_.x + 16, B_.y + 12); place(lC, C_.x, C_.y - 16); place(lM, M.x, M.y + 20);
       place(tA, (A_.x + M.x) / 2, A_.y + 20); place(tH, M.x + 14, (C_.y + M.y) / 2);
@@ -231,8 +257,22 @@
       api.emit('m3_', { a: u, h, f: u * Math.sqrt(3) / 2, eq: `h² + (a/2)² = ${f2(h * h)} + ${f2(u * u / 4)} = ${f2(u * u)} = a²` }, { a: u, h });
     }
     attachDrag(svg, hB, (p) => { a = clamp(Math.round((p.x - X0) / 5) * 5, 75, 250); update(); });
-    stage.appendChild(resetBar(L, () => { a = INIT; update(); }));
+    stage.appendChild(resetBar(L, () => { stopA(); a = INIT; update(); }));
     update();
+    hB.addEventListener('pointerdown', stopA);
+    replay = addReplay(stage, svg, api, L, [
+      [eb, lA, lB, tA, hB],
+      [...arcs, eAC, eBC, tri, lC],
+      [hl, rm, lM, tH]
+    ], [
+      () => { const { A_, B_ } = geo(); return [{ type: 'ruler', a: A_, b: B_, reveal: [eb] }]; },             // បន្ទាត់គូសបាត a
+      () => { const { A_, B_, C_ } = geo();                                                                      // ដែកឈានកាំ a គូសធ្នូពីចុងទាំង ២ កាត់គ្នាត្រង់កំពូល
+        return [{ type: 'compass', c: A_, r: a, a0: -Math.PI / 3 + SW / 2, sweep: -SW, reveal: [arcs[0]] },
+          { type: 'compass', c: B_, r: a, a0: -2 * Math.PI / 3 - SW / 2, sweep: SW, reveal: [arcs[1]] },
+          { type: 'ruler', a: A_, b: C_, reveal: [eAC] }, { type: 'ruler', a: B_, b: C_, reveal: [eBC] }]; },
+      () => { const { B_, C_, M } = geo(); return [{ type: 'square', a: M, b: C_, w: unitVec(M, B_), reveal: [hl] }]; }   // បន្ទាត់កែងគូសកម្ពស់
+    ]);
+    return () => replay.destroyAnim();
   }
 
   function mountPyth4(stage, api, L) {                       // អង្កត់ទ្រូងចតុកោណកែង d = √(l²+w²)
