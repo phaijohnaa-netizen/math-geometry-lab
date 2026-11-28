@@ -22,3 +22,18 @@
 1. ជំហានបច្ចុប្បន្ន និងជំហានបន្ទាប់ដែលត្រូវធ្វើ។
 2. ចំណុចដែលគួរពិនិត្យលើ Browser មុន `git push` ទៅ GitHub Pages។
 3. សួរថាចង់ធ្វើតែ ១ ជំហានតូចណាមួយមុន។
+
+## 5. Quick File Map (ផែនទីឯកសារ)
+- `index.html` — ទំព័រ/Dashboard; `app.js` — logic UI, nav, ភាសា KM/EN; `styles.css` — រចនាប័ទ្ម + Projector Mode។
+- `construct-2d.js` — `Construct2D` ចលនាសង់ 2D; `tools-2d.js` — ឧបករណ៍ 2D; `view-3d.js` — 3D; `mathtex.js` — KaTeX។
+- `lessons/` — `grade9-moeys-b1|b2|b3.js` (ថ្នាក់ទី ៩), `angles|circles|quads|triangles|transforms|solids-3d.js`។
+- `tests/` — `*.test.js` + `run-*.sh` (`construct-anim`, `grade9-b1|b2|b3`, `katex`, `nav`)។
+- `vendor/`, `fonts/` — បណ្ណាល័យ/ពុម្ពអក្សរ (កុំអាន/កែ)។
+
+## 6. Construction Animation Standard (ស្តង់ដារចលនាសង់)
+- រាល់ចលនាសង់ `Construct2D` ត្រូវបង្ហាញជំហានឧបករណ៍ពិតប្រាកដ៖ ធ្នូដែកឈានពុះមុំ/រកចំណុចកណ្តាល, បន្ទាត់កែងរំកិលគូសបន្ទាត់ស្រប/កែង។
+- ហាមគូសបន្ទាត់ចុងក្រោយកាត់ផ្ទាល់ដោយរំលងធ្នូ។
+- ធ្នូ និងសញ្ញាបណ្តោះអាសន្នទាំងអស់ ត្រូវបន្ថយ opacity ឬលាក់ភ្លាមៗ ពេលអូសចំណុច ប្តូរ Tab ឬចុច Reset។
+
+## 7. Grade Roadmap (លំដាប់ផែនការ)
+ថ្នាក់ទី ៩ (បង្ហើយ ១០០% រួមទាំង Thales គ្រប់ទម្រង់ និង Dashboard) → ថ្នាក់ទី ៧ → ថ្នាក់ទី ៨ → ថ្នាក់ទី ១០–១២ (ខ្សែកោងកោណិច៖ ប៉ារ៉ាបូល, អេលីប, អ៊ីពែបូល ដោយឧបករណ៍សង់តាមនិយមន័យធរណីមាត្រ និង វ៉ិចទ័រ 2D & 3D)។
