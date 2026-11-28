@@ -300,10 +300,17 @@
     };
     const medPlan = (i) => () => [{ type: 'ruler', a: V3()[i], b: midOf(...sides()[i]), reveal: [medSeg[i]] }];
     const bisPlan = (i) => () => {
-      const v = V3()[i], [p, q] = sides()[i], a1 = angOf(v, p);
-      const rr = Math.max(10, Math.min(36, 0.4 * Math.min(dist(v, p), dist(v, q))));
-      return [{ type: 'compass', c: v, r: rr, a0: a1, sweep: normA(angOf(v, q) - a1), temp: { color: '#f59e0b' } },
-              { type: 'ruler', a: v, b: bisEnd(v, p, q), reveal: [bisSeg[i]] }];
+      const v = V3()[i], [p, q] = sides()[i], a1 = angOf(v, p), sw = normA(angOf(v, q) - a1);
+      const rr = Math.max(10, Math.min(30, 0.4 * Math.min(dist(v, p), dist(v, q))));
+      const am = a1 + sw / 2, hd = Math.abs(sw) / 2;                       // ទិសពុះមុំ, កន្លះមុំ
+      const P1 = { x: v.x + rr * Math.cos(a1), y: v.y + rr * Math.sin(a1) };
+      const P2 = { x: v.x + rr * Math.cos(a1 + sw), y: v.y + rr * Math.sin(a1 + sw) };
+      const D = { x: v.x + 2 * rr * Math.cos(hd) * Math.cos(am), y: v.y + 2 * rr * Math.cos(hd) * Math.sin(am) };   // កាំស្មើ rr: ចតុកោណ v P1 D P2
+      const tmp = { color: '#f59e0b' }, k = 0.32;
+      return [{ type: 'compass', c: v, r: rr, a0: a1, sweep: sw, temp: tmp },                          // ធ្នូទី ១: កាត់ជ្រុង P1, P2
+              { type: 'compass', c: P1, r: rr, a0: angOf(P1, D) - k, sweep: 2 * k, temp: tmp },        // ធ្នូទី ២ (ម្ជុលត្រង់ P1)
+              { type: 'compass', c: P2, r: rr, a0: angOf(P2, D) - k, sweep: 2 * k, temp: tmp },        // ធ្នូទី ៣ (ម្ជុលត្រង់ P2) កាត់ធ្នូទី ២ ត្រង់ D
+              { type: 'ruler', a: v, b: bisEnd(v, p, q), reveal: [bisSeg[i]] }];                       // បន្ទាត់ពីកំពូលកាត់ D
     };
     const replays = [
       mkReplay(0, [0, 1, 2].map((i) => [altFull[i], altSeg[i], altExt[i], altMark[i], altFoot[i]].concat(i === 2 ? [dotH, lblH] : [])),

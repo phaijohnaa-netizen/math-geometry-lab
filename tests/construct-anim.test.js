@@ -186,11 +186,12 @@
     for (const m of ['altitude', 'median', 'bisector']) {
       modeBtns().find((b) => b.dataset.mode === m).click();
       ok($$('#figure-pane .replay-bar').filter((b) => b.style.display !== 'none').length === 1, `tc ${m}: only its own replay bar visible`);
-      const seen = Array.from({ length: NSTEP[m] }, () => new Set()); let bad = 0;
+      const seen = Array.from({ length: NSTEP[m] }, () => new Set()); let bad = 0, maxTmp = 0;
       vbtn('.rp-play').click();
       for (let k = 0; k < 6000 && vbar().dataset.anim !== 'idle'; k++) {
-        await wait(16); const s = +vbar().dataset.step; if (s >= 1) tools().forEach((t) => seen[s - 1].add(t)); if (nan()) bad++;
+        await wait(16); const s = +vbar().dataset.step; if (s >= 1) tools().forEach((t) => seen[s - 1].add(t)); if (nan()) bad++; if (m === 'bisector' && s === 1) maxTmp = Math.max(maxTmp, fsvg().querySelectorAll('.anim-temp').length);
       }
+      if (m === 'bisector') ok(maxTmp === 3, `tc bisector: vertex A shows 3 temporary compass arcs (saw ${maxTmp})`);
       ok(vbar().dataset.anim === 'idle' && vbar().dataset.step === String(NSTEP[m]), `tc ${m}: Play runs all ${NSTEP[m]} steps`);
       TT[m].forEach((want, i) => ok([...seen[i]].sort().join('+') === want, `tc ${m}: step ${i + 1} tool = ${want} (saw ${[...seen[i]].sort().join('+')})`));
       ok(bad === 0 && nan() === 0 && fsvg().querySelectorAll('.step-hidden,[mask],.anim-temp').length === 0, `tc ${m}: no NaN, masks/temp cleaned, all visible`);
