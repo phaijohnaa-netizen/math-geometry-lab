@@ -5,7 +5,7 @@
   const near = (a, b, e) => Math.abs(a - b) <= (e == null ? 1e-6 : e);
   const KH = /[ក-៿᧠-᧿]/;
   const IDS = ['pyth-apps', 'circle-lines', 'circle-arcs'];
-  const MODES = { 'pyth-apps': 4, 'circle-lines': 4, 'circle-arcs': 5 };
+  const MODES = { 'pyth-apps': 5, 'circle-lines': 5, 'circle-arcs': 5 };
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
   Element.prototype.setPointerCapture = function () {};
@@ -34,8 +34,10 @@
   const fuzz = (where, n) => {
     let bad = 0;
     for (let k = 0; k < n; k++) {
-      const hs = handles(); if (!hs.length) break;
-      dragTo(hs[Math.floor(rnd() * hs.length)], { x: 20 + rnd() * 360, y: 20 + rnd() * 260 });
+      const hs = handles(), sl = $$('#figure-pane .sliders input[type=range]');
+      if (!hs.length && !sl.length) break;
+      if (hs.length) dragTo(hs[Math.floor(rnd() * hs.length)], { x: 20 + rnd() * 360, y: 20 + rnd() * 260 });
+      else { const r = sl[Math.floor(rnd() * sl.length)], lo = +r.min, hi = +r.max; r.value = String(lo + Math.round(rnd() * (hi - lo))); r.dispatchEvent(new Event('input', { bubbles: true })); }
       if (visibleRows().some((s) => /NaN|undefined|Infinity/.test(s.textContent) || s.textContent === '')) bad++;
       if ($$('#figure-pane svg [d*="NaN"], #figure-pane svg [x*="NaN"], #figure-pane svg [cx*="NaN"], #figure-pane svg [points*="NaN"], #figure-pane svg [x1*="NaN"]').length) bad++;
     }
@@ -81,7 +83,7 @@
       const rows = visibleRows();
       ok(rows.length >= 3, `${id} mode ${m}: ${rows.length} live rows`);
       noBad(`${id} mode ${m} (initial)`);
-      ok(handles().length >= 1, `${id} mode ${m}: has draggable handles`);
+      ok(handles().length >= 1 || $$('#figure-pane .sliders input[type=range]').length >= 1, `${id} mode ${m}: has draggable handles or sliders`);
       fuzz(`${id} mode ${m}`, 150);
       $('#figure-pane .btn-reset').click(); noBad(`${id} mode ${m} after reset`);
     }
@@ -96,6 +98,31 @@
   setMode(2); dragTo(handles()[0], { x: 70 + 150, y: 250 - 150 }); ok(near(num('m2_a'), 6, 0.05) && near(num('m2_d'), 6 * Math.SQRT2, 0.06), 'pyth m2: a=6 → d≈8.5 (' + val('m2_d') + ')');
   setMode(3); dragTo(handles()[0], { x: 70 + 200, y: 250 }); ok(near(num('m3_a'), 8, 0.05) && near(num('m3_h'), 4 * Math.sqrt(3), 0.06), 'pyth m3: a=8 → h≈6.9 (' + val('m3_h') + ')');
   setMode(4); dragTo(handles()[0], { x: 60 + 200, y: 250 - 150 }); ok(near(num('m4_l'), 8, 0.05) && near(num('m4_w'), 6, 0.05) && near(num('m4_d'), 10, 0.06), 'pyth m4: 8×6 → d=10 (' + val('m4_d') + ')');
+
+  /* ---- ទម្រង់ថ្មី ១: អង្កត់ទ្រូងប្រលេពីប៉ែតកែង ---- */
+  { const BD = G.boxDiagonals; ok(near(BD(3, 4, 12).e, 5, 1e-9) && near(BD(3, 4, 12).d, 13, 1e-9) && near(BD(1, 2, 2).d, 3, 1e-9) && near(BD(2, 3, 6).d, 7, 1e-9), 'boxDiagonals: 3-4-12 → e=5, d=13; 1-2-2 → 3; 2-3-6 → 7');
+    openLesson('pyth-apps'); setMode(5);
+    const sl = () => $$('#figure-pane .sliders input[type=range]'), set = (i, v) => { sl()[i].value = String(v); sl()[i].dispatchEvent(new Event('input', { bubbles: true })); };
+    const lastN = (k) => parseFloat(val(k).match(/=\s*(-?[\d.]+)\s*$/)[1]);
+    ok(sl().length === 3 && $$('#figure-pane svg line').length > 12, 'pyth m5: 3 sliders x,y,z + isometric box drawn');
+    const chk = (x, y, z) => { const r = BD(x, y, z); ok(near(lastN('m5_e'), r.e, 0.006) && near(lastN('m5_d'), r.d, 0.006) && near(lastN('m5_chk'), r.d * r.d, 0.011) && num('m5_x') === x && num('m5_z') === z, `pyth m5 (${x},${y},${z}): e=${val('m5_e')} d=${val('m5_d')}`); };
+    chk(3, 4, 12);
+    for (const [x, y, z] of [[1, 1, 1], [8, 8, 12], [2, 3, 6], [5, 5, 1], [1, 8, 7]]) { set(0, x); set(1, y); set(2, z); chk(x, y, z); }
+    fuzz('pyth m5 sliders', 150); const x = num('m5_x'), y = num('m5_y'), z = num('m5_z'); chk(x, y, z);
+    $('#figure-pane .btn-reset').click(); chk(3, 4, 12); }
+
+  /* ---- ទម្រង់ថ្មី ២: បន្ទាត់ប៉ះស្របអង្កត់ធ្នូ ---- */
+  { const CT = G.chordTangent, O = { x: 200, y: 150 };
+    for (const [g, t] of [[-60, 35], [10, -50], [200, 0], [95, 70]]) { const r = CT(O, 90, g, t), v1 = { x: r.B.x - r.A.x, y: r.B.y - r.A.y }, v2 = { x: r.F.x - r.E.x, y: r.F.y - r.E.y };
+      ok(near(v1.x * v2.y - v1.y * v2.x, 0, 1e-6) && near(Math.hypot(r.A.x - O.x, r.A.y - O.y), 90, 1e-9) && near(r.M.x * 0 + (r.C.x - O.x) * v2.x + (r.C.y - O.y) * v2.y, 0, 1e-6) && near((r.A.x - r.M.x) * (r.C.x - O.x) + (r.A.y - r.M.y) * (r.C.y - O.y), 0, 1e-6), `chordTangent g=${g},t=${t}: EF ∥ AB, OC ⟂ EF, OC ⟂ AB`);
+      const aA = G.angleAt(O, r.A, r.C), aB = G.angleAt(O, r.B, r.C); ok(near(aA, aB, 1e-6) && near(aA, r.delta, 1e-6), `chordTangent g=${g},t=${t}: arc AC = arc BC = ${aA.toFixed(1)}°`); }
+    openLesson('circle-lines'); setMode(5);
+    const chk5 = (tag) => ok(near(num('m5_arcAC'), num('m5_arcBC'), 0.11) && near(num('m5_AM'), num('m5_MB'), 0.011) && /^0\.0/.test(val('m5_par')) && /^90\.0/.test(val('m5_perp')), `tangent∥chord ${tag}: arc AC = arc BC (${val('m5_arcAC')}, ${val('m5_arcBC')}), EF ∥ AB (${val('m5_par')}), OC ⟂ EF (${val('m5_perp')})`);
+    chk5('initial'); ok(handles().length === 2, 'tangent∥chord: 2 handles (C, M)');
+    for (const p of [{ x: 290, y: 150 }, { x: 200, y: 60 }, { x: 150, y: 230 }]) { dragTo(handles()[0], p); chk5('C→' + p.x + ',' + p.y); }
+    for (const p of [{ x: 200, y: 150 }, { x: 160, y: 150 }, { x: 300, y: 150 }]) { dragTo(handles()[1], p); chk5('M→' + p.x + ',' + p.y); }
+    fuzz('tangent∥chord invariants', 150); chk5('after fuzz');
+    ok(!!$('#figure-pane polyline[data-kind="right-mark"]'), 'tangent∥chord: right-angle marks'); }
 
   openLesson('circle-lines'); setMode(1);
   ok(num('m1_OM') < num('m1_ON') && /OM</.test(val('m1_eq').replace(/ /g, '')), 'chords: longer chord closer (' + val('m1_eq') + ')');
@@ -120,6 +147,16 @@
   openLesson('circle-arcs'); setMode(1);
   ok(near(num('m1_aob'), 2 * num('m1_acb'), 0.06) && near(num('m1_acb'), num('m1_adb'), 0.06), 'arcs m1: ∠AOB=2∠ACB, ∠ACB=∠ADB');
   fuzz('arcs m1 invariants', 80); ok(near(num('m1_aob'), 2 * num('m1_acb'), 0.1) && near(num('m1_acb'), num('m1_adb'), 0.1), 'arcs m1: invariants after drags');
+  { const sb = () => $$('#figure-pane .sub-switch button'); ok(sb().length === 2, 'arcs m1: 2 sub-tabs (inscribed / equal central angles)');
+    sb()[1].click(); const hs = handles(); ok(hs.length === 4, 'arcs m1b: 4 handles');
+    const eqc = (tag) => { const a = num('m1b_aob'), c = num('m1b_cod'), rel = Math.abs(a - c) < 0.06 ? '=' : (a > c ? '>' : '<');
+      ok(near(num('m1b_arcAB'), a, 0.001) && near(num('m1b_arcCD'), c, 0.001) && val('m1b_eq').indexOf('∠AOB ' + rel + ' ∠COD') === 0 && val('m1b_eq').indexOf('arc AB ' + rel + ' arc CD') > -1 || val('m1b_eq').indexOf('ធ្នូ AB ' + rel + ' ធ្នូ CD') > -1, `arcs m1b ${tag}: arc AB ${rel} arc CD ⇔ ∠AOB ${rel} ∠COD (${val('m1b_eq')})`);
+      if (rel === '=') ok(near(num('m1b_AB'), num('m1b_CD'), 0.06), `arcs m1b ${tag}: equal angles ⇒ equal chords`); else ok((num('m1b_AB') > num('m1b_CD')) === (a > c), `arcs m1b ${tag}: bigger angle ⇒ longer chord`); };
+    eqc('initial'); ok(!(Math.abs(num('m1b_aob') - num('m1b_cod')) < 0.06), 'arcs m1b: initially unequal (100° vs 70°)');
+    dragTo(hs[3], { x: 200 + 100 * Math.cos(118 * Math.PI / 180), y: 150 + 100 * Math.sin(118 * Math.PI / 180) });
+    ok(near(num('m1b_aob'), num('m1b_cod'), 0.06) && /=/.test(val('m1b_eq')), 'arcs m1b: drag D near → snaps ∠COD = ∠AOB (' + val('m1b_aob') + ', ' + val('m1b_cod') + ')'); eqc('snapped');
+    fuzz('arcs m1b invariants', 150); eqc('after fuzz'); $('#figure-pane .btn-reset').click(); eqc('after reset');
+    sb()[0].click(); ok(near(num('m1_aob'), 2 * num('m1_acb'), 0.06), 'arcs m1: back to inscribed sub-tab still ∠AOB = 2∠ACB'); }
   setMode(2); fuzz('arcs m2 invariants', 60); ok(near(num('m2_acb'), 90, 0.06) && near(num('m2_sum'), 90, 0.1), 'arcs m2: ∠ACB = 90° always');
   setMode(3); fuzz('arcs m3 invariants', 80); ok(near(num('m3_AC'), 180, 0.1) && near(num('m3_BD'), 180, 0.1) && near(num('m3_ext'), num('m3_A'), 0.1), 'arcs m3: A+C=180, B+D=180, ∠DCE=∠A');
   setMode(4);
@@ -160,7 +197,7 @@
     openLesson(id);
     for (let m = 1; m <= MODES[id]; m++) {
       setMode(m);
-      if (id === 'circle-arcs' && m === 4) $$('#figure-pane .sub-switch button').forEach((b) => b.click());
+      $$('#figure-pane .sub-switch button').forEach((b) => b.click());
       if (id === 'circle-lines' && m === 4) { const hs = handles(); [180, 96, 60, 26, 10].forEach((dx) => dragTo(hs[0], { x: 140 + dx, y: 150 })); }
       const txt = $('#figure-pane').textContent + ' ' + $$('#figure-pane svg').map((s) => s.getAttribute('aria-label')).join(' ') + ' ' + $('#text-pane').innerText + ' ' + $('#lesson-list').innerText;
       ok(!KH.test(txt), `EN ${id} mode ${m}: no Khmer characters` + (KH.test(txt) ? ' → ' + txt.match(/.{0,20}[ក-៿]+.{0,20}/)[0] : ''));

@@ -52,6 +52,7 @@
     const g = norm360(a1 - a0), p = onCircle(O, R, a0), q = onCircle(O, R, a0 + g);
     return `M ${p.x} ${p.y} A ${R} ${R} 0 ${g > 180 ? 1 : 0} 1 ${q.x} ${q.y}`;
   };
+  const RMK = { fill: 'rgba(5,150,105,.15)', stroke: '#059669', 'stroke-width': 2, 'data-kind': 'right-mark' };
   const resetBar = (L, onReset) => {
     const bar = document.createElement('div');
     bar.className = 'fig-controls';
@@ -245,6 +246,53 @@
       S = { l: clamp(Math.round((p.x - X0) / 5) * 5, 25, 300), w: clamp(Math.round((Y0 - p.y) / 5) * 5, 25, 200) }; update();
     });
     stage.appendChild(resetBar(L, () => { S = { ...INIT }; update(); }));
+    update();
+  }
+
+
+  /** អង្កត់ទ្រូងបាត e និងអង្កត់ទ្រូងលំហ d នៃប្រលេពីប៉ែតកែង x×y×z (មុខងារសុទ្ធ) */
+  function boxDiagonals(x, y, z) { const e = Math.hypot(x, y); return { e, d: Math.hypot(e, z) }; }
+  const BX = { S: 12, INIT: { x: 3, y: 4, z: 12 }, MAX: { x: 8, y: 8, z: 12 } };
+  function mountPyth5(stage, api, L) {                       // អង្កត់ទ្រូងប្រលេពីប៉ែតកែង (isometric)
+    const svg = newSvg(stage, L.aria);
+    const g = el('g', {}, svg);
+    let sl;
+    const proj = (x, y, z) => ({ x: (x - y) * 0.866 * BX.S, y: (x + y) * 0.5 * BX.S - z * BX.S });
+    function update() {
+      const { x, y, z } = sl.values(), { e, d } = boxDiagonals(x, y, z);
+      while (g.firstChild) g.removeChild(g.firstChild);
+      const V = []; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++) V.push(proj(i * x, j * y, k * z));
+      const xs = V.map((q) => q.x), ys = V.map((q) => q.y);
+      const dx = 200 - (Math.min(...xs) + Math.max(...xs)) / 2, dy = 150 - (Math.min(...ys) + Math.max(...ys)) / 2;
+      const P = (a, b, c) => { const q = proj(a * x, b * y, c * z); return { x: q.x + dx, y: q.y + dy }; };
+      const poly = (pts, fill) => el('polygon', { points: pts.map((q) => `${q.x},${q.y}`).join(' '), fill, stroke: 'none' }, g);
+      poly([P(0, 0, 1), P(1, 0, 1), P(1, 1, 1), P(0, 1, 1)], 'rgba(37,99,235,.10)');
+      poly([P(1, 0, 0), P(1, 1, 0), P(1, 1, 1), P(1, 0, 1)], 'rgba(37,99,235,.07)');
+      poly([P(0, 1, 0), P(1, 1, 0), P(1, 1, 1), P(0, 1, 1)], 'rgba(37,99,235,.14)');
+      const edges = [];
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { edges.push([[0, i, j], [1, i, j]]); edges.push([[i, 0, j], [i, 1, j]]); edges.push([[i, j, 0], [i, j, 1]]); }
+      edges.forEach(([a, b]) => {
+        const hid = (a.join('') === '000' || b.join('') === '000');
+        const pa = P(...a), pb = P(...b);
+        line(g, hid ? '#9ca3af' : '#1f2937', hid ? 1.5 : 2.5, Object.assign({ x1: pa.x, y1: pa.y, x2: pb.x, y2: pb.y }, hid ? { 'stroke-dasharray': '5 4' } : {}));
+      });
+      const O = P(0, 0, 0), C0 = P(1, 1, 0), T = P(1, 1, 1);
+      line(g, '#dc2626', 3.2, { x1: O.x, y1: O.y, x2: C0.x, y2: C0.y, 'stroke-dasharray': '7 4' });
+      line(g, '#059669', 3.2, { x1: O.x, y1: O.y, x2: T.x, y2: T.y });
+      [O, C0, T].forEach((q, i) => el('circle', { cx: q.x, cy: q.y, r: 4, fill: ['#1f2937', '#dc2626', '#059669'][i] }, g));
+      const tx = (str, q, col) => { const t = lbl(g, str, { 'font-size': 14, fill: col || '#1f2937', 'text-anchor': 'middle' }); place(t, q.x, q.y); };
+      const m1 = mid(P(0, 1, 0), P(1, 1, 0)), m2 = mid(P(1, 0, 0), P(1, 1, 0)), m3 = mid(P(1, 1, 0), P(1, 1, 1)), mE = mid(O, C0), mD = mid(O, T);
+      tx('x', { x: m1.x - 4, y: m1.y + 16 }); tx('y', { x: m2.x + 14, y: m2.y + 14 }); tx('z', { x: m3.x + 14, y: m3.y });
+      tx('e', { x: mE.x, y: mE.y + 16 }, '#dc2626'); tx('d', { x: mD.x - 14, y: mD.y - 4 }, '#059669');
+      api.emit('m5_', {
+        x: String(x), y: String(y), z: String(z),
+        e: `√(x² + y²) = √(${x * x + y * y}) = ${f2(e)}`,
+        d: `√(x² + y² + z²) = √(${x * x + y * y + z * z}) = ${f2(d)}`,
+        chk: `e² + z² = ${f2(e * e)} + ${z * z} = ${f2(d * d)}`
+      }, { x, y, z, e, d });
+    }
+    sl = View3D.helpers.buildSliders(stage, [{ key: 'x', min: 1, max: BX.MAX.x, value: BX.INIT.x }, { key: 'y', min: 1, max: BX.MAX.y, value: BX.INIT.y }, { key: 'z', min: 1, max: BX.MAX.z, value: BX.INIT.z }], update, L.sliders);
+    stage.appendChild(resetBar(L, () => { sl.reset(); update(); }));
     update();
   }
 
@@ -454,6 +502,61 @@
       O2 = q; update();
     });
     stage.appendChild(resetBar(L, () => { O2 = { ...TWO.INIT }; update(); }));
+    update();
+  }
+
+
+  /** បន្ទាត់ប៉ះ EF ត្រង់ C ស្របនឹងអង្កត់ធ្នូ AB (OC ⟂ AB ត្រង់ M, OM = t) — មុខងារសុទ្ធ */
+  function chordTangent(O, R, gDeg, t) {
+    const u = { x: Math.cos(gDeg * D), y: Math.sin(gDeg * D) }, v = { x: -u.y, y: u.x };
+    const h = Math.sqrt(Math.max(0, R * R - t * t)), M = { x: O.x + u.x * t, y: O.y + u.y * t };
+    const C = { x: O.x + u.x * R, y: O.y + u.y * R }, Lh = 95;
+    return {
+      u, v, M, C, h, delta: Math.acos(clamp(t / R, -1, 1)) / D,
+      A: { x: M.x + v.x * h, y: M.y + v.y * h }, B: { x: M.x - v.x * h, y: M.y - v.y * h },
+      E: { x: C.x + v.x * Lh, y: C.y + v.y * Lh }, F: { x: C.x - v.x * Lh, y: C.y - v.y * Lh }
+    };
+  }
+  const PTN = { O: O0, R: 90, INIT: { g: -60, t: 35 }, TMAX: 76 };
+  function mountParTangent(stage, api, L) {
+    const { O, R } = PTN;
+    let S = { ...PTN.INIT };
+    const svg = newSvg(stage, L.aria);
+    circleBase(svg, O, R, 'rgba(37,99,235,.05)');
+    const arcAC = el('path', { fill: 'none', stroke: '#dc2626', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
+    const arcBC = el('path', { fill: 'none', stroke: '#7c3aed', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
+    const ef = line(svg, '#dc2626', 3), ab = line(svg, '#2563eb', 3), oc = line(svg, '#f59e0b', 2.5, { 'stroke-dasharray': '6 4' });
+    const rmM = el('polyline', RMK, svg), rmC = el('polyline', RMK, svg);
+    dot(svg, '#1f2937', 3.5).setAttribute('cx', O.x); svg.lastChild.setAttribute('cy', O.y);
+    const lO = lbl(svg, 'O'), lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C'), lE = lbl(svg, 'E'), lF = lbl(svg, 'F'), lM = lbl(svg, 'M');
+    const hC = makeHandle(svg, 'C'), hM = makeHandle(svg, 'M');
+    hC.setAttribute('fill', '#dc2626'); hM.setAttribute('fill', '#2563eb');
+    function update() {
+      const r = chordTangent(O, R, S.g, S.t);
+      setLine(ef, r.E, r.F); setLine(ab, r.A, r.B); setLine(oc, O, r.C);
+      arcAC.setAttribute('d', circArc(O, R, S.g, S.g + r.delta)); arcBC.setAttribute('d', circArc(O, R, S.g - r.delta, S.g));
+      rightMark(rmM, r.M, O, r.A, 10); rightMark(rmC, r.C, O, r.E, 10);
+      place(lO, O.x - 14, O.y + 20);
+      [[lA, r.A, 16], [lB, r.B, 16], [lE, r.E, 14], [lF, r.F, 14]].forEach(([l, p, k]) => { const q = away(O, p, k); place(l, q.x, q.y); });
+      const qc = away(O, r.C, 18); place(lC, qc.x, qc.y);
+      place(lM, r.M.x - r.u.x * 14 + r.v.x * 4, r.M.y - r.u.y * 14 + r.v.y * 4);
+      setPt(hC, r.C); setPt(hM, r.M);
+      const dirA = { x: r.B.x - r.A.x, y: r.B.y - r.A.y }, dirE = { x: r.F.x - r.E.x, y: r.F.y - r.E.y };
+      const sinPar = Math.abs(dirA.x * dirE.y - dirA.y * dirE.x) / (Math.hypot(dirA.x, dirA.y) * Math.hypot(dirE.x, dirE.y));
+      const dirC = { x: r.C.x - O.x, y: r.C.y - O.y }, cosPerp = Math.abs(dirC.x * dirE.x + dirC.y * dirE.y) / (Math.hypot(dirC.x, dirC.y) * Math.hypot(dirE.x, dirE.y));
+      const aAC = angleAt(O, r.A, r.C), aBC = angleAt(O, r.B, r.C);
+      api.emit('m5_', {
+        arcAC: aAC, arcBC: aBC, AM: dist(r.A, r.M) / UN, MB: dist(r.M, r.B) / UN, OM: Math.abs(S.t) / UN,
+        par: f1(Math.asin(clamp(sinPar, 0, 1)) / D) + '°', perp: f1(Math.acos(clamp(cosPerp, 0, 1)) / D) + '°',
+        eq: `${L.arcWord || 'arc'} AC = ${L.arcWord || 'arc'} BC = ${f1(aAC)}°`
+      }, { arcAC: aAC, arcBC: aBC, par: sinPar, perp: cosPerp, t: S.t / UN });
+    }
+    attachDrag(svg, hC, (p) => { S = { ...S, g: angOf(O, p) }; update(); });
+    attachDrag(svg, hM, (p) => {
+      const u = { x: Math.cos(S.g * D), y: Math.sin(S.g * D) };
+      S = { ...S, t: clamp((p.x - O.x) * u.x + (p.y - O.y) * u.y, -PTN.TMAX, PTN.TMAX) }; update();
+    });
+    stage.appendChild(resetBar(L, () => { S = { ...PTN.INIT }; update(); }));
     update();
   }
 
@@ -766,6 +869,68 @@
     pick(0);
   }
 
+
+  /* ---- របៀបរង «មុំផ្ចិតពីរស្មើគ្នា»: ធ្នូ AB = ធ្នូ CD ⇔ ∠AOB = ∠COD ---- */
+  const CE = { O: O0, R: 100, INIT: [200, 300, 20, 90], MIN: 15, SNAP: 2.5 };
+  const arcSpan = (a, b) => { const s = norm180(b - a); return { a0: s >= 0 ? a : b, g: Math.abs(s) }; };
+  function mountCentralEq(stage, api, L) {
+    const { O, R } = CE;
+    let ang = CE.INIT.slice();
+    const svg = newSvg(stage, L.aria);
+    circleBase(svg, O, R);
+    const secA = el('path', { fill: 'rgba(220,38,38,.15)', stroke: '#dc2626', 'stroke-width': 2 }, svg);
+    const secC = el('path', { fill: 'rgba(37,99,235,.15)', stroke: '#2563eb', 'stroke-width': 2 }, svg);
+    const arcA = el('path', { fill: 'none', stroke: '#dc2626', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
+    const arcC = el('path', { fill: 'none', stroke: '#2563eb', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
+    dot(svg, '#1f2937', 3.5).setAttribute('cx', O.x); svg.lastChild.setAttribute('cy', O.y);
+    const names = ['A', 'B', 'C', 'D'], ls = names.map((n) => lbl(svg, n)), lO = lbl(svg, 'O');
+    const tA = valText(svg, '#dc2626'), tC = valText(svg, '#2563eb');
+    const hs = names.map((n, i) => { const h = makeHandle(svg, n); h.setAttribute('fill', i < 2 ? '#dc2626' : '#2563eb'); return h; });
+    const sep = (a, b) => Math.abs(norm180(b - a));
+    function shape(a, b) {
+      const { a0, g } = arcSpan(a, b), p = onCircle(O, R, a0), q = onCircle(O, R, a0 + g), fl = g > 180 ? 1 : 0;
+      return { sec: `M ${O.x} ${O.y} L ${p.x} ${p.y} A ${R} ${R} 0 ${fl} 1 ${q.x} ${q.y} Z`, arc: `M ${p.x} ${p.y} A ${R} ${R} 0 ${fl} 1 ${q.x} ${q.y}`, mid: onCircle(O, 42, a0 + g / 2) };
+    }
+    function update() {
+      const [A, B, C, Dd] = ang.map((a) => onCircle(O, R, a)), s1 = shape(ang[0], ang[1]), s2 = shape(ang[2], ang[3]);
+      secA.setAttribute('d', s1.sec); arcA.setAttribute('d', s1.arc); secC.setAttribute('d', s2.sec); arcC.setAttribute('d', s2.arc);
+      const aob = sep(ang[0], ang[1]), cod = sep(ang[2], ang[3]);
+      place(tA, s1.mid.x, s1.mid.y - 1); tA.textContent = f1(aob) + '°'; place(tC, s2.mid.x, s2.mid.y - 1); tC.textContent = f1(cod) + '°';
+      [A, B, C, Dd].forEach((v, i) => { const p = away(O, v, 20); place(ls[i], p.x, p.y); setPt(hs[i], v); });
+      place(lO, O.x - 14, O.y + 22);
+      const rel = Math.abs(aob - cod) < 0.005 ? '=' : (aob > cod ? '>' : '<'), w = L.arcWord || 'arc';
+      api.emit('m1b_', {
+        aob, cod, arcAB: aob, arcCD: cod, AB: dist(A, B) / UN, CD: dist(C, Dd) / UN,
+        eq: `∠AOB ${rel} ∠COD ⇔ ${w} AB ${rel} ${w} CD` + (rel === '=' ? '  ·  AB = CD' : '')
+      }, { aob, cod, equal: rel === '=' });
+    }
+    hs.forEach((h, i) => attachDrag(svg, h, (p) => {
+      const partner = ang[i ^ 1], other = i < 2 ? sep(ang[2], ang[3]) : sep(ang[0], ang[1]);
+      let na = angOf(O, p), s = sep(partner, na);
+      if (s < CE.MIN) return;
+      if (Math.abs(s - other) <= CE.SNAP) { const sg = norm180(na - partner) >= 0 ? 1 : -1; na = partner + sg * other; }
+      ang = ang.slice(); ang[i] = na; update();
+    }));
+    stage.appendChild(resetBar(L, () => { ang = CE.INIT.slice(); update(); }));
+    update();
+  }
+  /** របៀប ១ មានរបៀបរងពីរ: មុំផ្ចិត-មុំចារឹក / មុំផ្ចិតពីរស្មើគ្នា */
+  function mountCentralSubs(stage, api, L) {
+    const subs = [mountInscribed, mountCentralEq], pre = ['m1_', 'm1b_'];
+    const holder = document.createElement('div');
+    const sub = makeSwitch(L.sub1 || ['a', 'b'], (i) => pick(i));
+    sub.sw.classList.add('sub-switch');
+    let cur = -1;
+    function pick(i) {
+      if (i === cur) return;
+      cur = i; holder.innerHTML = ''; sub.set(i);
+      api.show(pre[i]);
+      subs[i](holder, api, L);
+    }
+    stage.append(sub.sw, holder);
+    pick(0);
+  }
+
   const AS = { O: O0, rMin: 40, rMax: 100, INIT: { r: 50, al: 90 }, aMin: 25, aMax: 335 };
   function mountSector(stage, api, L) {
     const { O } = AS;
@@ -802,14 +967,14 @@
   }
 
   /* ---------- ចុះឈ្មោះសំណង់ ---------- */
-  Construct2D.register('pyth-apps', withModes([mountPyth1, mountPyth2, mountPyth3, mountPyth4]));
-  Construct2D.register('circle-lines', withModes([mountChords, mountTangents, mountCircumQuad, mountTwoCircles]));
-  Construct2D.register('circle-arcs', withModes([mountInscribed, mountSemicircle, mountCyclicQuad, mountAnglesIEX, mountSector]));
+  Construct2D.register('pyth-apps', withModes([mountPyth1, mountPyth2, mountPyth3, mountPyth4, mountPyth5]));
+  Construct2D.register('circle-lines', withModes([mountChords, mountTangents, mountCircumQuad, mountTwoCircles, mountParTangent]));
+  Construct2D.register('circle-arcs', withModes([mountCentralSubs, mountSemicircle, mountCyclicQuad, mountAnglesIEX, mountSector]));
 
   /* ---------- មុខងារសុទ្ធ សម្រាប់តេស្ត ---------- */
   window.Grade9B1 = {
     classifyTriangle, chordDist, chordLen, tangentPoints, tangentVertex, commonTangents, circleCase,
-    majorPos, majorFrac, lineIntersect, secantPoints, angleAt, cqValid
+    majorPos, majorFrac, lineIntersect, secantPoints, angleAt, cqValid, boxDiagonals, chordTangent
   };
 
   /* =====================================================================
@@ -824,17 +989,20 @@
     },
     figToggle: {
       'pyth-apps': {
-        modes: ['១. ទ្រឹស្តីបទច្រាស', '២. អង្កត់ទ្រូងការេ', '៣. កម្ពស់ត្រីកោណសម័ង្ស', '៤. អង្កត់ទ្រូងចតុកោណកែង'],
+        modes: ['១. ទ្រឹស្តីបទច្រាស', '២. អង្កត់ទ្រូងការេ', '៣. កម្ពស់ត្រីកោណសម័ង្ស', '៤. អង្កត់ទ្រូងចតុកោណកែង', '៥. អង្កត់ទ្រូងប្រលេពីប៉ែតកែង'],
+        sliders: { x: 'បណ្តោយ x', y: 'ទទឹង y', z: 'កម្ពស់ z' },
         verdict: ['មុំ C ជាមុំកែង (ត្រីកោណកែង)', 'មុំ C ជាមុំស្រួច', 'មុំ C ជាមុំយ៉ាង']
       },
       'circle-lines': {
-        modes: ['១. អង្កត់ធ្នូ និងកាំ', '២. បន្ទាត់ប៉ះពីចំណុចក្រៅ', '៣. ចតុកោណចារឹកក្រៅ', '៤. ទីតាំងរង្វង់ពីរ'],
+        modes: ['១. អង្កត់ធ្នូ និងកាំ', '២. បន្ទាត់ប៉ះពីចំណុចក្រៅ', '៣. ចតុកោណចារឹកក្រៅ', '៤. ទីតាំងរង្វង់ពីរ', '៥. បន្ទាត់ប៉ះស្របអង្កត់ធ្នូ'],
+        arcWord: 'ធ្នូ',
         cmp: ['AB = CD ⇒ OM = ON', 'AB > CD ⇒ OM < ON (អង្កត់ធ្នូវែងជាង នៅជិតផ្ចិតជាង)', 'AB < CD ⇒ OM > ON (អង្កត់ធ្នូខ្លីជាង នៅឆ្ងាយពីផ្ចិតជាង)'],
         cases: ['រង្វង់ពីរនៅក្រៅគ្នា', 'រង្វង់ពីរប៉ះគ្នាពីខាងក្រៅ', 'រង្វង់ពីរកាត់គ្នា (ប្រសព្វពីរចំណុច)', 'រង្វង់ពីរប៉ះគ្នាពីខាងក្នុង', 'រង្វង់មួយស្ថិតក្នុងរង្វង់មួយទៀត']
       },
       'circle-arcs': {
         modes: ['១. មុំផ្ចិត-មុំចារឹក', '២. កន្លះរង្វង់', '៣. ចតុកោណចារឹកក្នុង', '៤. មុំក្នុង/ក្រៅ/ប៉ះ', '៥. ធ្នូ និងចម្រៀកថាស'],
-        sub: ['មុំក្នុងរង្វង់', 'មុំក្រៅរង្វង់', 'មុំបន្ទាត់ប៉ះ-អង្កត់ធ្នូ']
+        sub: ['មុំក្នុងរង្វង់', 'មុំក្រៅរង្វង់', 'មុំបន្ទាត់ប៉ះ-អង្កត់ធ្នូ'],
+        sub1: ['មុំផ្ចិត-មុំចារឹក', 'មុំផ្ចិតពីរស្មើគ្នា'], arcWord: 'ធ្នូ'
       }
     },
     quiz: {
@@ -860,7 +1028,9 @@
           { key: 'm1_sum', label: 'a² + b²', unit: KM_UNIT2 }, { key: 'm1_ang', label: 'មុំ ∠C', unit: '°' }, { key: 'm1_eq', label: 'ផ្ទៀងផ្ទាត់' },
           { key: 'm2_a', label: 'ជ្រុងការេ a', unit: KM_UNIT }, { key: 'm2_d', label: 'អង្កត់ទ្រូង d', unit: KM_UNIT }, { key: 'm2_f', label: 'a√2', unit: KM_UNIT }, { key: 'm2_eq', label: 'ផ្ទៀងផ្ទាត់' },
           { key: 'm3_a', label: 'ជ្រុង a', unit: KM_UNIT }, { key: 'm3_h', label: 'កម្ពស់ h', unit: KM_UNIT }, { key: 'm3_f', label: 'a√3 ÷ 2', unit: KM_UNIT }, { key: 'm3_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm4_l', label: 'បណ្តោយ l', unit: KM_UNIT }, { key: 'm4_w', label: 'ទទឹង w', unit: KM_UNIT }, { key: 'm4_d', label: 'អង្កត់ទ្រូង d', unit: KM_UNIT }, { key: 'm4_eq', label: 'ផ្ទៀងផ្ទាត់' }
+          { key: 'm4_l', label: 'បណ្តោយ l', unit: KM_UNIT }, { key: 'm4_w', label: 'ទទឹង w', unit: KM_UNIT }, { key: 'm4_d', label: 'អង្កត់ទ្រូង d', unit: KM_UNIT }, { key: 'm4_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm5_x', label: 'បណ្តោយ x', unit: KM_UNIT }, { key: 'm5_y', label: 'ទទឹង y', unit: KM_UNIT }, { key: 'm5_z', label: 'កម្ពស់ z', unit: KM_UNIT },
+          { key: 'm5_e', label: 'អង្កត់ទ្រូងបាត e' }, { key: 'm5_d', label: 'អង្កត់ទ្រូងលំហ d' }, { key: 'm5_chk', label: 'ផ្ទៀងផ្ទាត់ d² = e² + z²' }
         ]
       }
     },
@@ -873,7 +1043,8 @@
           'របៀប ១៖ ទាញ C ហើយប្រៀបធៀប a² + b² នឹង c²។ ពេលស្មើគ្នា មុំ ∠C = 90° (មានសញ្ញាមុំកែង)។',
           'របៀប ២៖ ទាញជ្រុងការេ a ហើយមើលអង្កត់ទ្រូង d = a√2។',
           'របៀប ៣៖ ទាញជ្រុង a នៃត្រីកោណសម័ង្ស ហើយមើលកម្ពស់ h = a√3 ÷ 2។',
-          'របៀប ៤៖ ទាញជ្រុងចតុកោណកែង l និង w ហើយមើលអង្កត់ទ្រូង d = √(l² + w²)។'
+          'របៀប ៤៖ ទាញជ្រុងចតុកោណកែង l និង w ហើយមើលអង្កត់ទ្រូង d = √(l² + w²)។',
+          'របៀប ៥៖ អូស slider x, y, z នៃប្រលេពីប៉ែតកែង ហើយមើលអង្កត់ទ្រូងបាត e = √(x² + y²) និងអង្កត់ទ្រូងលំហ d = √(x² + y² + z²)។'
         ],
         property: 'លក្ខណៈ៖ បើ a² + b² = c² នោះ ∠C = 90°។ បើ a² + b² > c² នោះ ∠C ជាមុំស្រួច ហើយបើ a² + b² < c² នោះ ∠C ជាមុំយ៉ាង (c ជាជ្រុងវែងបំផុត)។',
         facts: [
@@ -881,13 +1052,15 @@
           ['អង្កត់ទ្រូងការេ', 'd = a√2'],
           ['កម្ពស់ត្រីកោណសម័ង្ស', 'h = a√3 ÷ 2'],
           ['អង្កត់ទ្រូងចតុកោណកែង', 'd = √(l² + w²)'],
+          ['អង្កត់ទ្រូងប្រលេពីប៉ែតកែង', 'e = √(x² + y²) · d = √(x² + y² + z²)'],
           ['ត្រីកោណកែងពេញនិយម', '3-4-5 · 5-12-13 · 6-8-10']
         ],
         summary: [
           'ការផ្ទៀងផ្ទាត់ត្រីកោណកែង៖ ជ្រុង 3, 4, 5 → 9 + 16 = 25 ✓។',
           'ការេជ្រុង 5៖ d = 5√2 ≈ 7.07។',
           'ត្រីកោណសម័ង្សជ្រុង 6៖ h = 6√3 ÷ 2 = 3√3 ≈ 5.20។',
-          'ចតុកោណកែង 8 × 6៖ d = √(64 + 36) = 10។'
+          'ចតុកោណកែង 8 × 6៖ d = √(64 + 36) = 10។',
+          'ប្រលេពីប៉ែតកែង 3 × 4 × 12៖ e = 5 ហើយ d = √(9 + 16 + 144) = 13។'
         ],
         realLife: 'ជាងឈើពិនិត្យជ្រុងផ្ទះឱ្យកែងដោយវាស់ 3-4-5 និងវាស់អង្កត់ទ្រូងបង្អួច ឬអេក្រង់ទូរទស្សន៍ពីបណ្តោយ និងទទឹង។'
       }
@@ -916,7 +1089,10 @@
           { key: 'm3_s1', label: 'AB + CD', unit: KM_UNIT }, { key: 'm3_s2', label: 'AD + BC', unit: KM_UNIT }, { key: 'm3_eq', label: 'ផ្ទៀងផ្ទាត់' },
           { key: 'm4_r', label: 'កាំ r', unit: KM_UNIT }, { key: 'm4_r2', label: 'កាំ r′', unit: KM_UNIT }, { key: 'm4_d', label: 'ចម្ងាយ d = OO′', unit: KM_UNIT },
           { key: 'm4_sum', label: 'r + r′', unit: KM_UNIT }, { key: 'm4_diff', label: '|r − r′|', unit: KM_UNIT },
-          { key: 'm4_case', label: 'ទីតាំង' }, { key: 'm4_n', label: 'ចំនួនបន្ទាត់ប៉ះរួម' }
+          { key: 'm4_case', label: 'ទីតាំង' }, { key: 'm4_n', label: 'ចំនួនបន្ទាត់ប៉ះរួម' },
+          { key: 'm5_arcAC', label: 'ធ្នូ AC (∠AOC)', unit: '°' }, { key: 'm5_arcBC', label: 'ធ្នូ BC (∠BOC)', unit: '°' },
+          { key: 'm5_AM', label: 'AM', unit: KM_UNIT }, { key: 'm5_MB', label: 'MB', unit: KM_UNIT }, { key: 'm5_OM', label: 'ចម្ងាយ OM', unit: KM_UNIT },
+          { key: 'm5_par', label: 'មុំរវាង EF និង AB' }, { key: 'm5_perp', label: 'មុំរវាង OC និង EF' }, { key: 'm5_eq', label: 'ផ្ទៀងផ្ទាត់' }
         ]
       }
     },
@@ -929,7 +1105,8 @@
           'របៀប ១៖ ទាញ A, B, C, D លើរង្វង់។ កាំ OM កែងនឹង AB ត្រង់ M ដូច្នេះ AM = MB។ ពេល AB = CD នោះ OM = ON (មានជាប់បន្តិច)។',
           'របៀប ២៖ ទាញ A ក្រៅរង្វង់។ សង្កេត AB = AC, OB ⟂ AB, OC ⟂ AC និង AO ពុះមុំ ∠BAC និង ∠BOC។',
           'របៀប ៣៖ ទាញចំណុចប៉ះ P, Q, R, S ហើយផ្ទៀងផ្ទាត់ AB + CD = AD + BC ជានិច្ច។',
-          'របៀប ៤៖ ទាញ O′ ប្តូរចម្ងាយ d ធៀប r + r′ និង |r − r′| ហើយមើលចំនួនបន្ទាត់ប៉ះរួម។'
+          'របៀប ៤៖ ទាញ O′ ប្តូរចម្ងាយ d ធៀប r + r′ និង |r − r′| ហើយមើលចំនួនបន្ទាត់ប៉ះរួម។',
+          'របៀប ៥៖ ទាញ C ជុំវិញរង្វង់ និងទាញ M ឡើងចុះតាម OC ដើម្បីរំកិលអង្កត់ធ្នូ AB។ EF ប៉ះត្រង់ C ហើយ EF ∥ AB, OC ⟂ EF ដូច្នេះធ្នូ AC = ធ្នូ BC ជានិច្ច។'
         ],
         property: 'លក្ខណៈ៖ កាំកែងនឹងអង្កត់ធ្នូ ពុះអង្កត់ធ្នូជាពីរស្មើគ្នា។ បន្ទាត់ប៉ះកែងនឹងកាំត្រង់ចំណុចប៉ះ ហើយបន្ទាត់ប៉ះពីរពីចំណុចតែមួយក្រៅរង្វង់ស្មើគ្នា។',
         facts: [
@@ -941,7 +1118,8 @@
           ['d = r + r′', 'ប៉ះក្រៅ · បន្ទាត់ប៉ះរួម ៣'],
           ['|r − r′| < d < r + r′', 'កាត់គ្នា · បន្ទាត់ប៉ះរួម ២'],
           ['d = |r − r′|', 'ប៉ះក្នុង · បន្ទាត់ប៉ះរួម ១'],
-          ['d < |r − r′|', 'ស្ថិតក្នុងគ្នា · បន្ទាត់ប៉ះរួម ០']
+          ['d < |r − r′|', 'ស្ថិតក្នុងគ្នា · បន្ទាត់ប៉ះរួម ០'],
+          ['បន្ទាត់ប៉ះស្របអង្កត់ធ្នូ', 'EF ប៉ះត្រង់ C, EF ∥ AB ⇒ OC ⟂ AB ⇒ ធ្នូ AC = ធ្នូ BC']
         ],
         summary: [
           'ចម្ងាយពីផ្ចិតទៅអង្កត់ធ្នូ៖ OM² = R² − (AB ÷ 2)²។',
@@ -967,6 +1145,9 @@
         rows: [
           { key: 'm1_aob', label: 'មុំផ្ចិត ∠AOB', unit: '°' }, { key: 'm1_acb', label: 'មុំចារឹក ∠ACB', unit: '°' }, { key: 'm1_adb', label: 'មុំចារឹក ∠ADB', unit: '°' },
           { key: 'm1_twice', label: '2 × ∠ACB', unit: '°' }, { key: 'm1_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm1b_aob', label: 'មុំផ្ចិត ∠AOB', unit: '°' }, { key: 'm1b_cod', label: 'មុំផ្ចិត ∠COD', unit: '°' },
+          { key: 'm1b_arcAB', label: 'ធ្នូ AB', unit: '°' }, { key: 'm1b_arcCD', label: 'ធ្នូ CD', unit: '°' },
+          { key: 'm1b_AB', label: 'អង្កត់ធ្នូ AB', unit: KM_UNIT }, { key: 'm1b_CD', label: 'អង្កត់ធ្នូ CD', unit: KM_UNIT }, { key: 'm1b_eq', label: 'ផ្ទៀងផ្ទាត់' },
           { key: 'm2_acb', label: '∠ACB', unit: '°' }, { key: 'm2_cab', label: '∠CAB', unit: '°' }, { key: 'm2_cba', label: '∠CBA', unit: '°' },
           { key: 'm2_sum', label: '∠CAB + ∠CBA', unit: '°' }, { key: 'm2_eq', label: 'ផ្ទៀងផ្ទាត់' },
           { key: 'm3_A', label: '∠A', unit: '°' }, { key: 'm3_B', label: '∠B', unit: '°' }, { key: 'm3_C', label: '∠C', unit: '°' }, { key: 'm3_D', label: '∠D', unit: '°' },
@@ -985,7 +1166,7 @@
         intro: 'មេរៀននេះសិក្សាមុំផ្ចិត មុំចារឹក ចតុកោណចារឹកក្នុងរង្វង់ មុំក្នុង មុំក្រៅ មុំបន្ទាត់ប៉ះ-អង្កត់ធ្នូ ព្រមទាំងប្រវែងធ្នូ និងក្រឡាផ្ទៃចម្រៀកថាស។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
-          'របៀប ១៖ ទាញ A, B, C, D ហើយប្រៀបធៀប ∠AOB = 2 × ∠ACB និង ∠ACB = ∠ADB (ស្ទាក់ធ្នូតែមួយ)។',
+          'របៀប ១៖ ទាញ A, B, C, D ហើយប្រៀបធៀប ∠AOB = 2 × ∠ACB និង ∠ACB = ∠ADB (ស្ទាក់ធ្នូតែមួយ)។ ក្នុងរបៀបរង «មុំផ្ចិតពីរស្មើគ្នា» ទាញ ∠AOB និង ∠COD ឱ្យស្មើគ្នា (មានជាប់បន្តិច) ហើយផ្ទៀងផ្ទាត់ ធ្នូ AB = ធ្នូ CD ⇔ ∠AOB = ∠COD។',
           'របៀប ២៖ ទាញ C លើរង្វង់ ហើយសង្កេត ∠ACB = 90° ជានិច្ច ព្រោះ AB ជាអង្កត់ផ្ចិត។',
           'របៀប ៣៖ ទាញកំពូលទាំងបួន ហើយផ្ទៀងផ្ទាត់ ∠A + ∠C = 180°, ∠B + ∠D = 180° និង ∠DCE = ∠A។',
           'របៀប ៤៖ ជ្រើសមុំក្នុង មុំក្រៅ ឬមុំបន្ទាត់ប៉ះ-អង្កត់ធ្នូ ហើយប្រៀបធៀបនឹងរូបមន្តធ្នូ។',
@@ -994,6 +1175,7 @@
         property: 'លក្ខណៈ៖ មុំចារឹកស្មើកន្លះរង្វាស់ធ្នូដែលវាស្ទាក់ ហើយមុំចារឹកស្ទាក់កន្លះរង្វង់ស្មើ 90°។',
         facts: [
           ['មុំផ្ចិត', '∠AOB = ធ្នូ AB'],
+          ['មុំផ្ចិតពីរស្មើគ្នា', 'ធ្នូ AB = ធ្នូ CD ⇔ ∠AOB = ∠COD (ហើយអង្កត់ធ្នូ AB = CD)'],
           ['មុំចារឹក', '∠ACB = ½ ធ្នូ AB = ½ ∠AOB'],
           ['មុំចារឹកស្ទាក់កន្លះរង្វង់', '∠ACB = 90°'],
           ['ចតុកោណចារឹកក្នុងរង្វង់', '∠A + ∠C = 180° · ∠B + ∠D = 180° · មុំក្រៅ = មុំក្នុងឈម'],
@@ -1005,6 +1187,7 @@
         ],
         summary: [
           'ឧទាហរណ៍ ∠AOB = 100° នោះ ∠ACB = 50°។',
+          'បើ ∠AOB = ∠COD = 70° នោះ ធ្នូ AB = ធ្នូ CD = 70° និង AB = CD។',
           'ចតុកោណចារឹកក្នុងរង្វង់៖ មុំឈមគ្នាបូកគ្នាស្មើ 180°។',
           'ឧទាហរណ៍ r = 3, α = 120°៖ ប្រវែងធ្នូ = 2π × 3 × 120 ÷ 360 = 2π ≈ 6.28។',
           'ក្រឡាផ្ទៃចម្រៀកថាស = π × 9 × 120 ÷ 360 = 3π ≈ 9.42។'
@@ -1026,17 +1209,20 @@
     },
     figToggle: {
       'pyth-apps': {
-        modes: ['1. Converse', '2. Square diagonal', '3. Equilateral height', '4. Rectangle diagonal'],
+        modes: ['1. Converse', '2. Square diagonal', '3. Equilateral height', '4. Rectangle diagonal', '5. Cuboid diagonal'],
+        sliders: { x: 'Length x', y: 'Width y', z: 'Height z' },
         verdict: ['∠C is a right angle (right-angled triangle)', '∠C is acute', '∠C is obtuse']
       },
       'circle-lines': {
-        modes: ['1. Chords and radius', '2. Tangents from a point', '3. Circumscribed quadrilateral', '4. Two circles'],
+        modes: ['1. Chords and radius', '2. Tangents from a point', '3. Circumscribed quadrilateral', '4. Two circles', '5. Tangent parallel to a chord'],
+        arcWord: 'arc',
         cmp: ['AB = CD ⇒ OM = ON', 'AB > CD ⇒ OM < ON (the longer chord is nearer the centre)', 'AB < CD ⇒ OM > ON (the shorter chord is farther from the centre)'],
         cases: ['The circles are separate (outside each other)', 'The circles touch externally', 'The circles intersect at two points', 'The circles touch internally', 'One circle lies inside the other']
       },
       'circle-arcs': {
         modes: ['1. Central and inscribed', '2. Semicircle', '3. Cyclic quadrilateral', '4. Interior / exterior / tangent', '5. Arc and sector'],
-        sub: ['Interior angle', 'Exterior angle', 'Tangent–chord angle']
+        sub: ['Interior angle', 'Exterior angle', 'Tangent–chord angle'],
+        sub1: ['Central and inscribed', 'Equal central angles'], arcWord: 'arc'
       }
     },
     quiz: {
@@ -1059,7 +1245,9 @@
         { key: 'm1_sum', label: 'a² + b²', unit: U2 }, { key: 'm1_ang', label: 'Angle ∠C', unit: '°' }, { key: 'm1_eq', label: 'Check' },
         { key: 'm2_a', label: 'Square side a', unit: U }, { key: 'm2_d', label: 'Diagonal d', unit: U }, { key: 'm2_f', label: 'a√2', unit: U }, { key: 'm2_eq', label: 'Check' },
         { key: 'm3_a', label: 'Side a', unit: U }, { key: 'm3_h', label: 'Height h', unit: U }, { key: 'm3_f', label: 'a√3 ÷ 2', unit: U }, { key: 'm3_eq', label: 'Check' },
-        { key: 'm4_l', label: 'Length l', unit: U }, { key: 'm4_w', label: 'Width w', unit: U }, { key: 'm4_d', label: 'Diagonal d', unit: U }, { key: 'm4_eq', label: 'Check' }
+        { key: 'm4_l', label: 'Length l', unit: U }, { key: 'm4_w', label: 'Width w', unit: U }, { key: 'm4_d', label: 'Diagonal d', unit: U }, { key: 'm4_eq', label: 'Check' },
+        { key: 'm5_x', label: 'Length x', unit: U }, { key: 'm5_y', label: 'Width y', unit: U }, { key: 'm5_z', label: 'Height z', unit: U },
+        { key: 'm5_e', label: 'Base diagonal e' }, { key: 'm5_d', label: 'Space diagonal d' }, { key: 'm5_chk', label: 'Check d² = e² + z²' }
       ]
     },
     text: {
@@ -1070,7 +1258,8 @@
         'Mode 1: drag C and compare a² + b² with c². When they are equal, ∠C = 90° (a right-angle mark appears).',
         'Mode 2: drag the side a of the square and read the diagonal d = a√2.',
         'Mode 3: drag the side a of the equilateral triangle and read the height h = a√3 ÷ 2.',
-        'Mode 4: drag the sides l and w of the rectangle and read the diagonal d = √(l² + w²).'
+        'Mode 4: drag the sides l and w of the rectangle and read the diagonal d = √(l² + w²).',
+        'Mode 5: move the sliders x, y, z of the cuboid and read the base diagonal e = √(x² + y²) and the space diagonal d = √(x² + y² + z²).'
       ],
       property: 'Property: if a² + b² = c² then ∠C = 90°. If a² + b² > c² then ∠C is acute, and if a² + b² < c² then ∠C is obtuse (c is the longest side).',
       facts: [
@@ -1078,13 +1267,15 @@
         ['Diagonal of a square', 'd = a√2'],
         ['Height of an equilateral triangle', 'h = a√3 ÷ 2'],
         ['Diagonal of a rectangle', 'd = √(l² + w²)'],
+        ['Diagonal of a cuboid', 'e = √(x² + y²) · d = √(x² + y² + z²)'],
         ['Common right-angled triples', '3-4-5 · 5-12-13 · 6-8-10']
       ],
       summary: [
         'Testing for a right angle: sides 3, 4, 5 → 9 + 16 = 25 ✓.',
         'Square of side 5: d = 5√2 ≈ 7.07.',
         'Equilateral triangle of side 6: h = 6√3 ÷ 2 = 3√3 ≈ 5.20.',
-        'Rectangle 8 × 6: d = √(64 + 36) = 10.'
+        'Rectangle 8 × 6: d = √(64 + 36) = 10.',
+        'Cuboid 3 × 4 × 12: e = 5 and d = √(9 + 16 + 144) = 13.'
       ],
       realLife: 'Carpenters check that a house corner is square with a 3-4-5 measurement, and the diagonal of a window or TV screen is found from its length and width.'
     }
@@ -1109,7 +1300,10 @@
         { key: 'm3_s1', label: 'AB + CD', unit: U }, { key: 'm3_s2', label: 'AD + BC', unit: U }, { key: 'm3_eq', label: 'Check' },
         { key: 'm4_r', label: 'Radius r', unit: U }, { key: 'm4_r2', label: 'Radius r′', unit: U }, { key: 'm4_d', label: 'Distance d = OO′', unit: U },
         { key: 'm4_sum', label: 'r + r′', unit: U }, { key: 'm4_diff', label: '|r − r′|', unit: U },
-        { key: 'm4_case', label: 'Position' }, { key: 'm4_n', label: 'Number of common tangents' }
+        { key: 'm4_case', label: 'Position' }, { key: 'm4_n', label: 'Number of common tangents' },
+        { key: 'm5_arcAC', label: 'Arc AC (∠AOC)', unit: '°' }, { key: 'm5_arcBC', label: 'Arc BC (∠BOC)', unit: '°' },
+        { key: 'm5_AM', label: 'AM', unit: U }, { key: 'm5_MB', label: 'MB', unit: U }, { key: 'm5_OM', label: 'Distance OM', unit: U },
+        { key: 'm5_par', label: 'Angle between EF and AB' }, { key: 'm5_perp', label: 'Angle between OC and EF' }, { key: 'm5_eq', label: 'Check' }
       ]
     },
     text: {
@@ -1120,7 +1314,8 @@
         'Mode 1: drag A, B, C, D on the circle. The radius OM is perpendicular to AB at M, so AM = MB. When AB = CD, OM = ON (it snaps lightly).',
         'Mode 2: drag A outside the circle. Observe AB = AC, OB ⟂ AB, OC ⟂ AC, and AO bisecting ∠BAC and ∠BOC.',
         'Mode 3: drag the points of contact P, Q, R, S and check that AB + CD = AD + BC always.',
-        'Mode 4: drag O′ to change the distance d compared with r + r′ and |r − r′|, and read the number of common tangents.'
+        'Mode 4: drag O′ to change the distance d compared with r + r′ and |r − r′|, and read the number of common tangents.',
+        'Mode 5: drag C around the circle and drag M up and down along OC to move the chord AB. EF touches the circle at C with EF ∥ AB and OC ⟂ EF, so arc AC = arc BC always.'
       ],
       property: 'Property: a radius perpendicular to a chord bisects the chord. A tangent is perpendicular to the radius at the point of contact, and two tangents from one external point are equal in length.',
       facts: [
@@ -1132,7 +1327,8 @@
         ['d = r + r′', 'touch externally · 3 common tangents'],
         ['|r − r′| < d < r + r′', 'intersect · 2 common tangents'],
         ['d = |r − r′|', 'touch internally · 1 common tangent'],
-        ['d < |r − r′|', 'one inside the other · 0 common tangents']
+        ['d < |r − r′|', 'one inside the other · 0 common tangents'],
+        ['Tangent parallel to a chord', 'EF touches at C, EF ∥ AB ⇒ OC ⟂ AB ⇒ arc AC = arc BC']
       ],
       summary: [
         'Distance from the centre to a chord: OM² = R² − (AB ÷ 2)².',
@@ -1154,6 +1350,9 @@
       rows: [
         { key: 'm1_aob', label: 'Central angle ∠AOB', unit: '°' }, { key: 'm1_acb', label: 'Inscribed angle ∠ACB', unit: '°' }, { key: 'm1_adb', label: 'Inscribed angle ∠ADB', unit: '°' },
         { key: 'm1_twice', label: '2 × ∠ACB', unit: '°' }, { key: 'm1_eq', label: 'Check' },
+        { key: 'm1b_aob', label: 'Central angle ∠AOB', unit: '°' }, { key: 'm1b_cod', label: 'Central angle ∠COD', unit: '°' },
+        { key: 'm1b_arcAB', label: 'Arc AB', unit: '°' }, { key: 'm1b_arcCD', label: 'Arc CD', unit: '°' },
+        { key: 'm1b_AB', label: 'Chord AB', unit: U }, { key: 'm1b_CD', label: 'Chord CD', unit: U }, { key: 'm1b_eq', label: 'Check' },
         { key: 'm2_acb', label: '∠ACB', unit: '°' }, { key: 'm2_cab', label: '∠CAB', unit: '°' }, { key: 'm2_cba', label: '∠CBA', unit: '°' },
         { key: 'm2_sum', label: '∠CAB + ∠CBA', unit: '°' }, { key: 'm2_eq', label: 'Check' },
         { key: 'm3_A', label: '∠A', unit: '°' }, { key: 'm3_B', label: '∠B', unit: '°' }, { key: 'm3_C', label: '∠C', unit: '°' }, { key: 'm3_D', label: '∠D', unit: '°' },
@@ -1170,7 +1369,7 @@
       intro: 'This lesson studies central and inscribed angles, cyclic quadrilaterals, interior and exterior angles, the tangent–chord angle, and the arc length and area of a sector.',
       stepsTitle: 'How to observe',
       steps: [
-        'Mode 1: drag A, B, C, D and compare ∠AOB = 2 × ∠ACB and ∠ACB = ∠ADB (the same arc).',
+        'Mode 1: drag A, B, C, D and compare ∠AOB = 2 × ∠ACB and ∠ACB = ∠ADB (the same arc). In the sub-mode “Equal central angles” make ∠AOB and ∠COD equal (it snaps lightly) and check arc AB = arc CD ⇔ ∠AOB = ∠COD.',
         'Mode 2: drag C on the circle and observe ∠ACB = 90° always, because AB is a diameter.',
         'Mode 3: drag the four vertices and check ∠A + ∠C = 180°, ∠B + ∠D = 180° and ∠DCE = ∠A.',
         'Mode 4: choose the interior, exterior or tangent–chord angle and compare it with the arc formula.',
@@ -1179,6 +1378,7 @@
       property: 'Property: an inscribed angle is half of the arc it stands on, and an inscribed angle standing on a semicircle is 90°.',
       facts: [
         ['Central angle', '∠AOB = arc AB'],
+        ['Equal central angles', 'arc AB = arc CD ⇔ ∠AOB = ∠COD (and chord AB = CD)'],
         ['Inscribed angle', '∠ACB = ½ arc AB = ½ ∠AOB'],
         ['Inscribed angle on a semicircle', '∠ACB = 90°'],
         ['Cyclic quadrilateral', '∠A + ∠C = 180° · ∠B + ∠D = 180° · exterior angle = opposite interior angle'],
@@ -1190,6 +1390,7 @@
       ],
       summary: [
         'Example: ∠AOB = 100° gives ∠ACB = 50°.',
+        'If ∠AOB = ∠COD = 70° then arc AB = arc CD = 70° and AB = CD.',
         'Cyclic quadrilateral: opposite angles add up to 180°.',
         'Example r = 3, α = 120°: arc length = 2π × 3 × 120 ÷ 360 = 2π ≈ 6.28.',
         'Sector area = π × 9 × 120 ÷ 360 = 3π ≈ 9.42.'

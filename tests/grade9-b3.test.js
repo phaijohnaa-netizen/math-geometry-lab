@@ -23,6 +23,7 @@
   const val = (k) => { const n = document.getElementById('v-' + k); return n ? n.textContent : null; };
   const num = (k) => parseFloat(val(k));
   const last = (k) => { const m = val(k).match(/[=≈]\s*(-?[\d.]+)\s*$/); return m ? parseFloat(m[1]) : NaN; };
+  const netN = (k) => parseFloat(val(k).match(/([\d.]+) = [^=]*$/)[1]);
   const first = (k) => parseFloat(val(k).split(' = ')[0]);
   const pair = (k) => val(k).split(' = ').map(parseFloat);
   const approx = (k) => { const m = val(k).match(/[≈=]\s*(-?[\d.]+)\s*$/); return m ? parseFloat(m[1]) : null; };
@@ -48,7 +49,7 @@
     for (let k = 0; k < n; k++) {
       const hs = handles(), sl = sliders();
       if (hs.length) dragTo(hs[Math.floor(rnd() * hs.length)], { x: 10 + rnd() * 380, y: 10 + rnd() * 280 });
-      else if (sl.length) { const r = sl[Math.floor(rnd() * sl.length)], lo = +r.min, hi = +r.max, st = +r.step || 1; r.value = String(lo + Math.round(rnd() * (hi - lo) / st) * st); r.dispatchEvent(new Event('input', { bubbles: true })); rotateCanvas((rnd() - 0.5) * 300, (rnd() - 0.5) * 300); }
+      else if (sl.length) { const r = sl[Math.floor(rnd() * sl.length)], lo = +r.min, hi = +r.max, st = +r.step || 1; r.value = String(lo + Math.round(rnd() * (hi - lo) / st) * st); r.dispatchEvent(new Event('input', { bubbles: true })); if ($('#figure-pane canvas')) rotateCanvas((rnd() - 0.5) * 300, (rnd() - 0.5) * 300); }
       if (visibleRows().some(badRow)) bad++;
       if ($$('#figure-pane svg [d*="NaN"], #figure-pane svg [x*="NaN"], #figure-pane svg [y*="NaN"], #figure-pane svg [cx*="NaN"], #figure-pane svg [cy*="NaN"], #figure-pane svg [points*="NaN"], #figure-pane svg [x1*="NaN"], #figure-pane svg [y2*="NaN"]').length) bad++;
     }
@@ -86,13 +87,13 @@
     ok(!!$('#text-pane .grade-chip, #text-pane .badge'), `${id}: grade/track badges`);
     for (let m = 1; m <= n; m++) {
       setMode(m);
-      const variants = id === 'trig-ratios' && m === 2 ? [0, 1] : [null];
+      const variants = (id === 'trig-ratios' && m === 2) || (id === 'solids-g9' && m === 4) ? [0, 1] : [null];
       variants.forEach((v) => {
         if (v !== null) subs()[v].click();
         const tag = `${id} mode ${m}` + (v !== null ? ' sub ' + (v + 1) : '');
         ok(visibleRows().length >= 3, `${tag}: ${visibleRows().length} live rows`);
         noBad(`${tag} (initial)`);
-        if (id === 'solids-g9') { ok(!!$('#figure-pane canvas') && sliders().length >= 1, `${tag}: canvas + sliders`); rotateCanvas(80, -40); noBad(`${tag} after rotate`); }
+        if (id === 'solids-g9') { ok(sliders().length >= 1 && (!!$('#figure-pane canvas') || v === 1), `${tag}: canvas + sliders`); if ($('#figure-pane canvas')) { rotateCanvas(80, -40); noBad(`${tag} after rotate`); } }
         else ok(handles().length >= 1, `${tag}: has draggable handles`);
         fuzz(tag, 100);
         $('#figure-pane .btn-reset, #figure-pane .fig-controls button:last-child').click(); noBad(`${tag} after reset`);
@@ -120,6 +121,32 @@
     setSlider(0, 2); const r = G.similarSolids(2, 5); setSlider(1, 5);
     ok(near(num('m4_S1'), r.S1, 0.006) && near(num('m4_S2'), r.S2, 0.006) && near(num('m4_V1'), r.V1, 0.006) && near(num('m4_V2'), r.V2, 0.006) && near(last('m4_m1'), r.m1, 0.011) && near(last('m4_m2'), r.m2, 0.011) && near(first('m4_rm'), 8, 0.002), 'similar solids k=2, μ=5: S, V, m = μV, m₂/m₁ = 8');
     fuzz('similar solids invariants', 60); ok(near(first('m4_rS'), Math.pow(num('m4_k'), 2), 0.003) && near(first('m4_rV'), Math.pow(num('m4_k'), 3), 0.004), 'similar solids: invariants after fuzz'); }
+
+  /* ---------- ទម្រង់ថ្មី: រូបពន្លា 2D និង 2D ដូចគ្នា ---------- */
+  { for (let k = 1; k <= 5; k++) for (const [a1, b1] of [[3, 2], [1, 1], [4, 3]]) { const r = G.similarRects(a1, b1, k / 2); ok(near(r.rS, (k / 2) ** 2, 1e-9) && near(r.ra, k / 2, 1e-9) && near(r.rb, k / 2, 1e-9), `similarRects ${a1}×${b1} k=${k / 2}: S₂/S₁ = k²`); }
+    for (const [base, c, h] of [['square', 4, 3], ['triangle', 6, 5], ['square', 1, 6]]) { const st = G.pyramidStats(base, c, h), nt = G.pyramidNet(base, c, st.a); ok(near(nt.SL, st.SL, 1e-9) && nt.n === (base === 'square' ? 4 : 3), `pyramidNet ${base}: n × ½ca = ½pa`); }
+    for (const [R, h] of [[3, 4], [1, 6], [5, 1]]) { const st = G.coneStats(R, h), nt = G.coneNet(R, st.a); ok(near(nt.SL, st.SL, 1e-9) && near(nt.arc, 2 * PI * R, 1e-9) && near((nt.theta / 360) * PI * st.a * st.a, st.SL, 1e-9) && nt.theta > 0 && nt.theta < 360, `coneNet R=${R},h=${h}: ½·a·2πR = πRa = (θ/360)·πa², θ=${nt.theta.toFixed(1)}`); }
+    ok(near(G.coneNet(3, 5).theta, 216, 1e-9), 'coneNet R=3,a=5 → θ = 216°');
+    const net = () => $('#figure-pane .net-box'), btn = () => $('#figure-pane .btn-net'), svgs = () => $$('#figure-pane .net-box svg'), pts = () => $$('#figure-pane .net-box svg polygon').map((p) => p.getAttribute('points')).join('|');
+    open3('solids-g9'); setMode(1);
+    ok(!!btn() && net().hidden && svgs().length === 0, 'net: button present, net hidden by default');
+    if (!/ការ៉េ/.test(val('m1_base'))) $$('#figure-pane .fig-controls button')[2].click();
+    setSlider(0, 4); setSlider(1, 3); btn().click();
+    ok(!net().hidden && svgs().length === 1 && $$('#figure-pane .net-box polygon').length === 5, 'net square pyramid: base + 4 triangles'); const p0 = pts();
+    ok(near(netN('m1_net'), G.pyramidStats('square', 4, 3).SL, 0.01) && /4 × ½ × c × a/.test(val('m1_net')) && /½pa/.test(val('m1_net')), 'net square pyramid: S_L = 4 × ½ × c × a = ½pa (' + val('m1_net') + ')');
+    setSlider(1, 6); ok(pts() !== p0, 'net redraws when slider h changes'); setSlider(0, 6); fuzz('net pyramid square', 60);
+    $$('#figure-pane .fig-controls button')[2].click(); ok($$('#figure-pane .net-box polygon').length === 4 && /3 × ½ × c × a/.test(val('m1_net')) && near(netN('m1_net'), G.pyramidStats('triangle', num('m1_c'), num('m1_h')).SL, 0.011), 'net triangular pyramid: base + 3 triangles, S_L = 3 × ½ × c × a');
+    fuzz('net pyramid triangle', 60); btn().click(); ok(net().hidden, 'net: hide button works');
+    setMode(2); ok(!btn().parentNode.hidden, 'net button available in cone mode'); setSlider(0, 3); setSlider(1, 4); btn().click();
+    ok(!net().hidden && $$('#figure-pane .net-box path').length === 2 && $$('#figure-pane .net-box circle').length === 1, 'net cone: sector + base circle');
+    ok(near(parseFloat(val('m2_sector').match(/([\d.]+)°\s*$/)[1]), 216, 0.06) && near(parseFloat(val('m2_net').match(/=\s*([\d.]+)\s*=/)[1]), 15 * PI, 0.011) && /πRa/.test(val('m2_net')), 'net cone: θ = 216°, S_L = ½ × a × 2πR = 15π (' + val('m2_net') + ')');
+    fuzz('net cone', 80); noBad('net cone'); setMode(3); ok($('#figure-pane .btn-net').parentNode.hidden && net().hidden, 'net button hidden in sphere mode; net closed after mode change'); setMode(4); ok($('#figure-pane .btn-net').parentNode.hidden, 'net button hidden in similar-solids mode');
+    const sub = () => $$('#figure-pane .sub-switch button'); ok(sub().length === 2, 'similar solids: 2 sub-tabs (3D / 2D)');
+    sub()[1].click(); ok(!$('#figure-pane canvas') && sliders().length === 3 && $$('#figure-pane svg rect').length === 2, 'similar 2D: two rectangles, sliders k, a₁, b₁');
+    const chk2 = (tag) => { const k = num('m4b_k'), a1 = num('m4b_a1'), b1 = num('m4b_b1'), r = G.similarRects(a1, b1, k);
+      ok(near(num('m4b_a2'), r.a2, 0.006) && near(num('m4b_b2'), r.b2, 0.006) && near(last('m4b_S1'), r.S1, 0.006) && near(last('m4b_S2'), r.S2, 0.006) && near(first('m4b_rS'), k * k, 0.002) && near(first('m4b_rS'), r.S2 / r.S1, 0.002) && /= k$/.test(val('m4b_rl')), `similar 2D ${tag}: k=${k}, S₂/S₁ = k² (${val('m4b_rS')})`); };
+    chk2('initial'); for (const [k, a1, b1] of [[0.5, 1, 1], [2.5, 4, 3], [2, 3, 2], [1.3, 2, 3]]) { setSlider(0, k); setSlider(1, a1); setSlider(2, b1); chk2(`k=${k}`); }
+    fuzz('similar 2D invariants', 120); chk2('after fuzz'); sub()[0].click(); setSlider(0, 2); ok(near(first('m4_rV'), 8, 0.002) && !!$('#figure-pane canvas'), 'back to 3D sub-tab: V₂/V₁ = 8 at k=2'); }
 
   /* ---------- invariants: trig ---------- */
   open2('trig-ratios'); setMode(1);
@@ -188,7 +215,9 @@
       setMode(m);
       if (id === 'trig-ratios' && m === 2) subs().forEach((b) => b.click());
       if (id === 'trig-ratios' && m === 3) $$('#figure-pane .trig-col').forEach((b) => b.click());
-      if (id === 'solids-g9' && m === 1) { const bt = $$('#figure-pane .fig-controls button')[2]; bt.click(); }
+      if (id === 'solids-g9' && m === 1) { const bt = $$('#figure-pane .fig-controls button')[2]; bt.click(); if (!$('#figure-pane .net-box svg')) $('#figure-pane .btn-net').click(); }
+      if (id === 'solids-g9' && m === 2) { if (!$('#figure-pane .net-box svg')) $('#figure-pane .btn-net').click(); }
+      if (id === 'solids-g9' && m === 4) subs().forEach((b) => b.click());
       const txt = $('#figure-pane').textContent + ' ' + $$('#figure-pane [aria-label]').map((s) => s.getAttribute('aria-label')).join(' ') + ' ' + $('#text-pane').innerText + ' ' + $('#lesson-list').innerText;
       ok(!KH.test(txt), `EN ${id} mode ${m}: no Khmer characters` + (KH.test(txt) ? ' → ' + txt.match(/.{0,20}[ក-៿]+.{0,20}/)[0] : ''));
       noBad(`EN ${id} mode ${m}`);

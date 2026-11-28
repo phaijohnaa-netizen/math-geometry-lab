@@ -201,11 +201,98 @@
     draw(); report();
   }
 
+  /** ចតុកោណកែងដូចគ្នា a₁×b₁ និង k·(a₁×b₁): S₂ ÷ S₁ = k² — មុខងារសុទ្ធ */
+  function similarRects(a1, b1, k) {
+    const a2 = a1 * k, b2 = b1 * k, S1 = a1 * b1, S2 = a2 * b2;
+    return { a2, b2, S1, S2, rS: S2 / S1, ra: a2 / a1, rb: b2 / b1 };
+  }
+  /** ផ្ទៃក្រឡាខាងពីរ៉ាមីតនិយ័តពីរូបពន្លា: n ត្រីកោណ (មូលដ្ឋាន c កម្ពស់ a) — មុខងារសុទ្ធ */
+  const pyramidNet = (base, c, a) => { const n = base === 'square' ? 4 : 3; return { n, tri: 0.5 * c * a, SL: n * 0.5 * c * a }; };
+  /** រូបពន្លាកោណ: ចម្រៀកថាសកាំ a មុំ θ = 360·R/a និងធ្នូ 2πR — មុខងារសុទ្ធ */
+  const coneNet = (R, a) => ({ theta: 360 * R / a, arc: 2 * PI * R, SL: 0.5 * a * 2 * PI * R });
+
+  function mountSimilar2D(container, hooks) {
+    const L = hooks.labels || {};
+    const svg = el('svg', { viewBox: `0 0 ${W} ${HT}`, role: 'img', 'aria-label': L.aria2D || L.aria || 'similar rectangles' });
+    svg.style.touchAction = 'none'; drawGrid(svg); container.appendChild(svg);
+    const g = el('g', {}, svg);
+    let sl;
+    const SC = 20;
+    function update() {
+      const v = sl.values(), k = Math.round(v.k * 10) / 10, r = similarRects(v.a1, v.b1, k);
+      clearNode(g);
+      const base = 270, x1 = 25, x2 = x1 + v.a1 * SC + 40;
+      const rect = (x, w, h, fill, stroke) => el('rect', { x, y: base - h, width: w, height: h, fill, stroke, 'stroke-width': 2.5 }, g);
+      rect(x1, v.a1 * SC, v.b1 * SC, 'rgba(124,58,237,.14)', '#7c3aed'); rect(x2, r.a2 * SC, r.b2 * SC, 'rgba(217,119,6,.16)', '#d97706');
+      const t = (str, x, y, col) => { const n = lbl(g, str, { 'font-size': 14, fill: col, 'text-anchor': 'middle' }); place(n, x, y); };
+      t('a₁', x1 + v.a1 * SC / 2, base + 16, '#7c3aed'); t('b₁', x1 - 12, base - v.b1 * SC / 2, '#7c3aed');
+      t('a₂', x2 + r.a2 * SC / 2, base + 16, '#d97706'); t('b₂', x2 + r.a2 * SC + 14, base - r.b2 * SC / 2, '#d97706');
+      t('S₁', x1 + v.a1 * SC / 2, base - v.b1 * SC / 2, '#7c3aed'); t('S₂', x2 + r.a2 * SC / 2, base - r.b2 * SC / 2, '#d97706');
+      hooks.onUpdate && hooks.onUpdate({
+        m4b_k: f2(k), m4b_a1: f2(v.a1), m4b_b1: f2(v.b1), m4b_a2: f2(r.a2), m4b_b2: f2(r.b2),
+        m4b_S1: `a₁ × b₁ = ${f2(v.a1)} × ${f2(v.b1)} = ${f2(r.S1)}`, m4b_S2: `a₂ × b₂ = ${f2(r.a2)} × ${f2(r.b2)} = ${f2(r.S2)}`,
+        m4b_rl: `a₂ ÷ a₁ = b₂ ÷ b₁ = ${f3(r.ra)} = k`, m4b_rS: `${f3(r.rS)} = k² = ${f3(k * k)}`
+      }, { mode: 4, sub: 2, k, rS: r.rS, S1: r.S1, S2: r.S2 });
+    }
+    sl = V3.buildSliders(container, [{ key: 'k', min: 0.5, max: 2.5, step: 0.1, value: 1.5 }, { key: 'a1', min: 1, max: 4, value: 3 }, { key: 'b1', min: 1, max: 3, value: 2 }], update, L.sliders);
+    const bar = document.createElement('div'); bar.className = 'fig-controls';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-reset'; b.textContent = L.reset || 'Reset';
+    b.addEventListener('click', () => { sl.reset(); update(); });
+    bar.appendChild(b); container.appendChild(bar);
+    update();
+  }
+
+  /** រូបពន្លា 2D (SVG) នៃពីរ៉ាមីត ឬកោណ ពីតម្លៃ raw ចុងក្រោយ */
+  function drawNet(box, kind, raw, L) {
+    clearNode(box);
+    const svg = el('svg', { viewBox: `0 0 ${W} ${HT}`, role: 'img', 'aria-label': L.netAria || 'net' }, box);
+    svg.style.touchAction = 'none'; drawGrid(svg);
+    const t = (str, x, y, col, sz) => { const n = text(str, { 'font-size': sz || 14, fill: col || '#1f2937', 'text-anchor': 'middle' }, svg); n.setAttribute('x', x); n.setAttribute('y', y + 5); };
+    const poly = (pts, fill, stroke) => el('polygon', { points: pts.map((q) => `${q.x},${q.y}`).join(' '), fill, stroke: stroke || '#1f2937', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg);
+    if (kind === 'pyramid') {
+      const sq = raw.base === 'square', c = raw.c, a = raw.a;
+      const sc = Math.min(25, sq ? 270 / (c + 2 * a) : 270 / (c * 0.866 + 2 * a));
+      const cx = 200, cy = 150, cp = c * sc, ap = a * sc;
+      if (sq) {
+        poly([{ x: cx - cp / 2, y: cy - cp / 2 }, { x: cx + cp / 2, y: cy - cp / 2 }, { x: cx + cp / 2, y: cy + cp / 2 }, { x: cx - cp / 2, y: cy + cp / 2 }], 'rgba(5,150,105,.15)');
+        const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+        sides.forEach(([dx, dy]) => {
+          const mx = cx + dx * cp / 2, my = cy + dy * cp / 2, px = -dy, py = dx;
+          poly([{ x: mx + px * cp / 2, y: my + py * cp / 2 }, { x: mx - px * cp / 2, y: my - py * cp / 2 }, { x: mx + dx * ap, y: my + dy * ap }], 'rgba(124,58,237,.14)');
+          el('line', { x1: mx, y1: my, x2: mx + dx * ap, y2: my + dy * ap, stroke: '#d97706', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, svg);
+        });
+        t('c', cx, cy + 4, '#1f2937'); t('a', cx + 10, cy - cp / 2 - ap / 2, '#d97706');
+      } else {
+        const hh = cp * 0.866, A = { x: cx - cp / 2, y: cy + hh / 3 }, B = { x: cx + cp / 2, y: cy + hh / 3 }, C = { x: cx, y: cy - 2 * hh / 3 };
+        poly([A, B, C], 'rgba(5,150,105,.15)');
+        [[A, B], [B, C], [C, A]].forEach(([P, Q]) => {
+          const m = { x: (P.x + Q.x) / 2, y: (P.y + Q.y) / 2 }, o = { x: m.x - cx, y: m.y - cy + hh / 6 }, ol = Math.hypot(o.x, o.y), u = { x: o.x / ol, y: o.y / ol };
+          poly([P, Q, { x: m.x + u.x * ap, y: m.y + u.y * ap }], 'rgba(124,58,237,.14)');
+          el('line', { x1: m.x, y1: m.y, x2: m.x + u.x * ap, y2: m.y + u.y * ap, stroke: '#d97706', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, svg);
+        });
+        t('c', cx, cy + hh / 3 - 6, '#1f2937'); t('a', cx + 12, cy + hh / 3 + ap / 2, '#d97706');
+      }
+    } else {
+      const R = raw.R, a = raw.g, cn = coneNet(R, a), sc = Math.min(110 / a, 80 / R, 25), rho = a * sc, rr = R * sc;
+      const O = { x: 125, y: 150 }, th = cn.theta;
+      const p0 = { x: O.x + rho, y: O.y }, p1 = { x: O.x + rho * Math.cos(th * D), y: O.y - rho * Math.sin(th * D) };
+      el('path', { d: `M ${O.x} ${O.y} L ${p0.x} ${p0.y} A ${rho} ${rho} 0 ${th > 180 ? 1 : 0} 0 ${p1.x} ${p1.y} Z`, fill: 'rgba(124,58,237,.14)', stroke: '#1f2937', 'stroke-width': 2.2 }, svg);
+      el('path', { d: `M ${p0.x} ${p0.y} A ${rho} ${rho} 0 ${th > 180 ? 1 : 0} 0 ${p1.x} ${p1.y}`, fill: 'none', stroke: '#dc2626', 'stroke-width': 4 }, svg);
+      el('circle', { cx: 300, cy: 150, r: rr, fill: 'rgba(5,150,105,.15)', stroke: '#1f2937', 'stroke-width': 2.2 }, svg);
+      el('line', { x1: 300, y1: 150, x2: 300 + rr, y2: 150, stroke: '#2563eb', 'stroke-width': 2.2 }, svg);
+      t('a', O.x + rho / 2, O.y + 16, '#d97706'); t('θ', O.x + 26, O.y - 8, '#7c3aed');
+      t('R', 300 + rr / 2, 150 - 12, '#2563eb'); t('2πR', 300, 150 + rr + 18, '#dc2626');
+    }
+  }
+
   function solidsG9(container, hooks) {
     const L = hooks.labels || {};
     let cur = -1;
     const holder = document.createElement('div');
     holder.className = 'mode-stage';
+    let netOn = false, lastRaw = [null, null];
+    const netBox = document.createElement('div'); netBox.className = 'net-box'; netBox.hidden = true;
+    const netNote = document.createElement('p'); netNote.className = 'net-note'; netNote.style.cssText = 'margin:4px 0;font-size:13px;text-align:center'; netNote.hidden = true;
     const MAPS = [null, { R: 'm2_R', h: 'm2_h', g: 'm2_a', Sside: 'm2_SL', S: 'm2_ST', V: 'm2_V' }, { R: 'm3_R', S: 'm3_S', V: 'm3_V' }, null];
     const wrapHooks = (i) => ({
       labels: Object.assign({}, L, { aria: (L.ariaModes || [])[i] || L.aria }),
@@ -213,6 +300,9 @@
         if (!hooks.onUpdate) return;
         const v = {};
         Object.keys(values).forEach((k) => { v[MAPS[i] ? (MAPS[i][k] || 'x_' + k) : k] = values[k]; });
+        if (i === 1 && raw && raw.g) { const cn = coneNet(raw.R, raw.g); v.m2_net = `½ × a × 2πR = ½ × ${f2(raw.g)} × ${f2(cn.arc)} = ${f2(cn.SL)} = πRa`; v.m2_sector = `θ = 360° × R ÷ a = ${f1(cn.theta)}°`; }
+        if (i === 0 && raw && raw.c) { const pn = pyramidNet(raw.base, raw.c, raw.a); v.m1_net = `${pn.n} × ½ × c × a = ${pn.n} × ½ × ${raw.c} × ${f2(raw.a)} = ${f2(pn.SL)} = ½pa`; }
+        if (i < 2 && raw) { lastRaw[i] = raw; if (netOn) { drawNet(netBox, i === 0 ? 'pyramid' : 'cone', raw, L); netNote.textContent = i === 0 ? v.m1_net : v.m2_net; } }
         hooks.onUpdate(v, Object.assign({}, raw, { mode: i + 1 }));
       }
     });
@@ -240,16 +330,36 @@
       }),
       (i) => View3D.mount(holder, { id: 'cone' }, wrapHooks(i)),
       (i) => View3D.mount(holder, { id: 'sphere-view' }, wrapHooks(i)),
-      (i) => mountSimilarSolids(holder, wrapHooks(i))
+      (i) => {
+        const hh = document.createElement('div');
+        const sub = makeSwitch(L.sub || ['3D', '2D'], (j) => pick(j));
+        sub.sw.classList.add('sub-switch');
+        let cj = -1;
+        function pick(j) {
+          if (j === cj) return;
+          cj = j; View3D.unmount(); clearNode(hh); sub.set(j); showRows(j === 0 ? 'm4_' : 'm4b_');
+          if (j === 0) mountSimilarSolids(hh, wrapHooks(3)); else mountSimilar2D(hh, wrapHooks(3));
+        }
+        holder.append(sub.sw, hh);
+        pick(0);
+      }
     ];
     const S = makeSwitch(L.modes || ['1', '2', '3', '4'], (i) => setMode(i));
+    const netBtn = document.createElement('button'); netBtn.type = 'button'; netBtn.className = 'btn-net';
+    const netBar = document.createElement('div'); netBar.className = 'fig-controls'; netBar.appendChild(netBtn);
+    const syncNet = () => { netBtn.textContent = netOn ? (L.netHide || 'Hide net') : (L.netShow || 'Show net (2D)'); netBtn.setAttribute('aria-pressed', String(netOn)); netBox.hidden = !netOn; netNote.hidden = !netOn; };
+    netBtn.addEventListener('click', () => {
+      netOn = !netOn; syncNet();
+      const i = cur, raw = lastRaw[i];
+      if (netOn && raw) { drawNet(netBox, i === 0 ? 'pyramid' : 'cone', raw, L); netNote.textContent = i === 0 ? `${pyramidNet(raw.base, raw.c, raw.a).n} × ½ × c × a = ½pa` : '½ × a × 2πR = πRa'; }
+    });
     function setMode(i) {
       if (i === cur) return;
-      cur = i; View3D.unmount(); clearNode(holder); S.set(i);
+      cur = i; View3D.unmount(); clearNode(holder); S.set(i); netOn = false; syncNet(); clearNode(netBox); netBar.hidden = i > 1;
       showRows('m' + (i + 1) + '_');
       mounts[i](i);
     }
-    container.append(S.sw, holder);
+    container.append(S.sw, holder, netBar, netBox, netNote);
     setMode(0);
   }
   View3D.register('solids-g9', solidsG9);
@@ -418,7 +528,7 @@
   Construct2D.register('trig-ratios', withModes([mountTrig1, withSubs([mountSpecial(30), mountSpecial(45)], ['m2a_', 'm2b_']), mountTable]));
 
   /* ---------- មុខងារសុទ្ធ សម្រាប់តេស្ត ---------- */
-  window.Grade9B3 = { pyramidStats, coneStats, sphereStats, similarSolids, trigRatios, trigTable, SPECIAL, EXACT, TRI_K };
+  window.Grade9B3 = { similarRects, pyramidNet, coneNet, pyramidStats, coneStats, sphereStats, similarSolids, trigRatios, trigTable, SPECIAL, EXACT, TRI_K };
 
   /* =====================================================================
      តារាងតម្លៃផ្ទាល់ (KM/EN): [key, label KM, label EN, unit]
@@ -439,9 +549,12 @@
     ['m2_R', 'កាំបាត R', 'Base radius R', 'u'], ['m2_h', 'កម្ពស់ h', 'Height h', 'u'], ['m2_a', 'ជនេត្រ a = √(R² + h²)', 'Slant height a = √(R² + h²)'],
     ['m2_SL', 'ក្រឡាផ្ទៃខាង S_L = πRa', 'Lateral area S_L = πRa'], ['m2_ST', 'ក្រឡាផ្ទៃសរុប S_T = πR(a + R)', 'Total area S_T = πR(a + R)'], ['m2_V', 'មាឌ V = ⅓πR²h', 'Volume V = ⅓πR²h'],
     ['m3_R', 'កាំ R', 'Radius R'], ['m3_S', 'ក្រឡាផ្ទៃ S = 4πR²', 'Surface area S = 4πR²'], ['m3_V', 'មាឌ V = (4/3)πR³', 'Volume V = (4/3)πR³'],
+    ['m1_net', 'សម្រាយ S_L ពីរូបពន្លា', 'S_L from the net'], ['m2_net', 'សម្រាយ S_L ពីរូបពន្លា', 'S_L from the net'], ['m2_sector', 'មុំចម្រៀកថាស θ', 'Sector angle θ'],
     ['m4_k', 'ផលធៀបជ្រុង k', 'Scale factor k'], ['m4_S1', 'ក្រឡាផ្ទៃសូលីត ១ (S₁)', 'Area of solid 1 (S₁)'], ['m4_S2', 'ក្រឡាផ្ទៃសូលីត ២ (S₂)', 'Area of solid 2 (S₂)'],
     ['m4_rS', 'S₂ ÷ S₁', 'S₂ ÷ S₁'], ['m4_V1', 'មាឌសូលីត ១ (V₁)', 'Volume of solid 1 (V₁)'], ['m4_V2', 'មាឌសូលីត ២ (V₂)', 'Volume of solid 2 (V₂)'],
-    ['m4_rV', 'V₂ ÷ V₁', 'V₂ ÷ V₁'], ['m4_mu', 'ម៉ាសមាឌ μ', 'Density μ'], ['m4_m1', 'ម៉ាស m₁ = μV₁', 'Mass m₁ = μV₁'], ['m4_m2', 'ម៉ាស m₂ = μV₂', 'Mass m₂ = μV₂'], ['m4_rm', 'm₂ ÷ m₁', 'm₂ ÷ m₁']
+    ['m4_rV', 'V₂ ÷ V₁', 'V₂ ÷ V₁'], ['m4_mu', 'ម៉ាសមាឌ μ', 'Density μ'], ['m4_m1', 'ម៉ាស m₁ = μV₁', 'Mass m₁ = μV₁'], ['m4_m2', 'ម៉ាស m₂ = μV₂', 'Mass m₂ = μV₂'], ['m4_rm', 'm₂ ÷ m₁', 'm₂ ÷ m₁'],
+    ['m4b_k', 'ផលធៀបជ្រុង k', 'Scale factor k'], ['m4b_a1', 'a₁', 'a₁', 'u'], ['m4b_b1', 'b₁', 'b₁', 'u'], ['m4b_a2', 'a₂ = k·a₁', 'a₂ = k·a₁', 'u'], ['m4b_b2', 'b₂ = k·b₁', 'b₂ = k·b₁', 'u'],
+    ['m4b_S1', 'ក្រឡាផ្ទៃ S₁', 'Area S₁'], ['m4b_S2', 'ក្រឡាផ្ទៃ S₂', 'Area S₂'], ['m4b_rl', 'ផលធៀបជ្រុងត្រូវគ្នា', 'Ratio of corresponding sides'], ['m4b_rS', 'S₂ ÷ S₁', 'S₂ ÷ S₁']
   ];
   const SPEC_H = [
     ['m1_a', 'ជ្រុងឈម a = BC', 'Opposite side a = BC', 'u'], ['m1_b', 'ជ្រុងជាប់ b = CA', 'Adjacent side b = CA', 'u'], ['m1_c', 'អ៊ីប៉ូតេនុស c = AB', 'Hypotenuse c = AB', 'u'], ['m1_A', 'មុំ ∠A', 'Angle ∠A', 'd'],
@@ -468,7 +581,8 @@
         aria: 'សូលីត (អូសបង្វិលបាន)',
         ariaModes: ['ពីរ៉ាមីតនិយ័ត (អូសបង្វិលបាន)', 'កោណ (អូសបង្វិលបាន)', 'ស្វ៊ែរ (អូសបង្វិលបាន)', 'សូលីតដូចគ្នាពីរ (អូសបង្វិលបាន)'],
         modes: ['១. ពីរ៉ាមីតនិយ័ត', '២. កោណ', '៣. ស្វ៊ែរ', '៤. សូលីតដូចគ្នា'],
-        sliders: { c: 'ជ្រុងបាត c', h: 'កម្ពស់ h', R: 'កាំ R', k: 'ផលធៀបជ្រុង k', mu: 'ម៉ាសមាឌ μ' },
+        sliders: { c: 'ជ្រុងបាត c', h: 'កម្ពស់ h', R: 'កាំ R', k: 'ផលធៀបជ្រុង k', mu: 'ម៉ាសមាឌ μ', a1: 'ជ្រុង a₁', b1: 'ជ្រុង b₁' },
+        sub: ['សូលីត 3D (k³)', 'រូប 2D ដូចគ្នា (k²)'], aria2D: 'ចតុកោណកែងដូចគ្នាពីរ', netAria: 'រូបពន្លា 2D', netShow: 'ពន្លារូប (2D Net)', netHide: 'លាក់រូបពន្លា',
         baseNames: { square: 'បាតការ៉េ', triangle: 'បាតត្រីកោណសម័ង្ស' },
         toTriangle: 'ប្តូរទៅបាតត្រីកោណ', toSquare: 'ប្តូរទៅបាតការ៉េ', hideHeight: 'លាក់កម្ពស់ h', showHeight: 'បង្ហាញកម្ពស់ h',
         hideGrid: 'លាក់ខ្សែក្រឡា', showGrid: 'បង្ហាញខ្សែក្រឡា', hideRadius: 'លាក់ផ្ចិត និងកាំ R', showRadius: 'បង្ហាញផ្ចិត និងកាំ R',
@@ -504,7 +618,8 @@
           'របៀប ១៖ ជ្រើសបាតការ៉េ ឬបាតត្រីកោណសម័ង្ស ទាញ c និង h ហើយមើលអាប៉ូតែម a ក្រឡាផ្ទៃខាង S_L = ½pa ក្រឡាផ្ទៃសរុប S_T និងមាឌ V = ⅓S_B·h។',
           'របៀប ២៖ ទាញ R និង h នៃកោណ ហើយមើលជនេត្រ a = √(R² + h²), S_L = πRa, S_T = πR(a + R) និង V = ⅓πR²h។',
           'របៀប ៣៖ ទាញកាំ R នៃស្វ៊ែរ ហើយមើល S = 4πR² និង V = (4/3)πR³។',
-          'របៀប ៤៖ ទាញផលធៀបជ្រុង k ហើយផ្ទៀងផ្ទាត់ S₂ ÷ S₁ = k², V₂ ÷ V₁ = k³ និងម៉ាស m = μV (សូលីតទាំងពីរធ្វើពីសារធាតុដូចគ្នា)។'
+          'របៀប ៤៖ ទាញផលធៀបជ្រុង k ហើយផ្ទៀងផ្ទាត់ S₂ ÷ S₁ = k², V₂ ÷ V₁ = k³ និងម៉ាស m = μV (សូលីតទាំងពីរធ្វើពីសារធាតុដូចគ្នា)។ ក្នុងរបៀបរង «រូប 2D ដូចគ្នា» ផ្ទៀងផ្ទាត់ក្រឡាផ្ទៃចតុកោណកែងដូចគ្នា S₂ ÷ S₁ = k² ដោយឡែក។',
+          'ចុចប៊ូតុង «ពន្លារូប (2D Net)» ក្នុងរបៀប ១ និង ២ ដើម្បីមើលរូបពន្លា និងសម្រាយ S_L = 4 × ½ × c × a = ½pa (ពីរ៉ាមីត) ឬ S_L = πRa (កោណ)។'
         ],
         property: 'លក្ខណៈ៖ សូលីតដូចគ្នាដែលមានផលធៀបជ្រុង k មានផលធៀបក្រឡាផ្ទៃ k² និងផលធៀបមាឌ k³។',
         facts: [
@@ -513,13 +628,18 @@
           ['កោណ', 'a = √(R² + h²) · S_L = πRa · S_T = πR(a + R) · V = ⅓πR²h'],
           ['ស្វ៊ែរ', 'S = 4πR² · V = (4/3)πR³'],
           ['សូលីតដូចគ្នា (ផលធៀប k)', 'S₂ ÷ S₁ = k² · V₂ ÷ V₁ = k³'],
-          ['ម៉ាសមាឌ', 'μ = m ÷ V ⇒ m = μ × V']
+          ['ម៉ាសមាឌ', 'μ = m ÷ V ⇒ m = μ × V'],
+          ['រូបពន្លាពីរ៉ាមីត', 'S_L = n × ½ × c × a = ½ × p × a (n = 4 ឬ 3)'],
+          ['រូបពន្លាកោណ', 'ចម្រៀកថាសកាំ a ធ្នូ 2πR ⇒ S_L = ½ × a × 2πR = πRa · θ = 360° × R ÷ a'],
+          ['រូប 2D ដូចគ្នា', 'a₂ ÷ a₁ = b₂ ÷ b₁ = k ⇒ S₂ ÷ S₁ = k²']
         ],
         summary: [
           'ពីរ៉ាមីតបាតការ៉េ c = 6, h = 4៖ a = 5, S_L = ½ × 24 × 5 = 60, S_T = 96, V = 48។',
           'កោណ R = 3, h = 4៖ a = 5, S_L = 15π, S_T = 24π, V = 12π។',
           'ស្វ៊ែរ R = 3៖ S = 36π, V = 36π។',
-          'បើ k = 2៖ ក្រឡាផ្ទៃធំជាង ៤ ដង មាឌធំជាង ៨ ដង ហើយម៉ាសធំជាង ៨ ដង (សារធាតុដូចគ្នា)។'
+          'បើ k = 2៖ ក្រឡាផ្ទៃធំជាង ៤ ដង មាឌធំជាង ៨ ដង ហើយម៉ាសធំជាង ៨ ដង (សារធាតុដូចគ្នា)។',
+          'ចតុកោណកែង 3 × 2 ដូចគ្នា k = 1.5៖ 4.5 × 3 = 13.5 ហើយ 13.5 ÷ 6 = 2.25 = k²។',
+          'កោណ R = 3, a = 5៖ θ = 360° × 3 ÷ 5 = 216° ហើយ S_L = ½ × 5 × 6π = 15π។'
         ],
         realLife: 'ដំបូលពីរ៉ាមីត ផ្លែស្វាយក្រៀម (កោណ) និងបាល់ ប្រើរូបមន្តក្រឡាផ្ទៃ និងមាឌនេះ។ គំរូអគារតូចមានមាឌ k³ ធៀបនឹងអគារពិត ដូច្នេះម៉ាសក៏ប្តូរតាម k³ ដែរ។'
       }
@@ -578,7 +698,8 @@
         aria: 'Solids (drag to rotate)',
         ariaModes: ['Regular pyramid (drag to rotate)', 'Cone (drag to rotate)', 'Sphere (drag to rotate)', 'Two similar solids (drag to rotate)'],
         modes: ['1. Regular pyramid', '2. Cone', '3. Sphere', '4. Similar solids'],
-        sliders: { c: 'Base side c', h: 'Height h', R: 'Radius R', k: 'Scale factor k', mu: 'Density μ' },
+        sliders: { c: 'Base side c', h: 'Height h', R: 'Radius R', k: 'Scale factor k', mu: 'Density μ', a1: 'Side a₁', b1: 'Side b₁' },
+        sub: ['3D solids (k³)', 'Similar 2D shapes (k²)'], aria2D: 'Two similar rectangles', netAria: '2D net', netShow: 'Unfold (2D net)', netHide: 'Hide net',
         baseNames: { square: 'Square base', triangle: 'Equilateral triangle base' },
         toTriangle: 'Switch to triangular base', toSquare: 'Switch to square base', hideHeight: 'Hide height h', showHeight: 'Show height h',
         hideGrid: 'Hide grid lines', showGrid: 'Show grid lines', hideRadius: 'Hide centre and radius R', showRadius: 'Show centre and radius R',
@@ -611,7 +732,8 @@
         'Mode 1: choose a square or an equilateral-triangle base, move c and h and read the apothem a, the lateral area S_L = ½pa, the total area S_T and the volume V = ⅓S_B·h.',
         'Mode 2: move R and h of the cone and read the slant height a = √(R² + h²), S_L = πRa, S_T = πR(a + R) and V = ⅓πR²h.',
         'Mode 3: move the radius R of the sphere and read S = 4πR² and V = (4/3)πR³.',
-        'Mode 4: move the scale factor k and check S₂ ÷ S₁ = k², V₂ ÷ V₁ = k³ and the mass m = μV (both solids are made of the same material).'
+        'Mode 4: move the scale factor k and check S₂ ÷ S₁ = k², V₂ ÷ V₁ = k³ and the mass m = μV (both solids are made of the same material). In the sub-mode “Similar 2D shapes” check S₂ ÷ S₁ = k² for similar rectangles on its own.',
+        'Press “Unfold (2D net)” in modes 1 and 2 to see the net and the proof S_L = 4 × ½ × c × a = ½pa (pyramid) or S_L = πRa (cone).'
       ],
       property: 'Property: similar solids with scale factor k have area ratio k² and volume ratio k³.',
       facts: [
@@ -620,13 +742,18 @@
         ['Cone', 'a = √(R² + h²) · S_L = πRa · S_T = πR(a + R) · V = ⅓πR²h'],
         ['Sphere', 'S = 4πR² · V = (4/3)πR³'],
         ['Similar solids (scale factor k)', 'S₂ ÷ S₁ = k² · V₂ ÷ V₁ = k³'],
-        ['Density', 'μ = m ÷ V ⇒ m = μ × V']
+        ['Density', 'μ = m ÷ V ⇒ m = μ × V'],
+        ['Net of a pyramid', 'S_L = n × ½ × c × a = ½ × p × a (n = 4 or 3)'],
+        ['Net of a cone', 'a sector of radius a with arc 2πR ⇒ S_L = ½ × a × 2πR = πRa · θ = 360° × R ÷ a'],
+        ['Similar 2D shapes', 'a₂ ÷ a₁ = b₂ ÷ b₁ = k ⇒ S₂ ÷ S₁ = k²']
       ],
       summary: [
         'Square pyramid c = 6, h = 4: a = 5, S_L = ½ × 24 × 5 = 60, S_T = 96, V = 48.',
         'Cone R = 3, h = 4: a = 5, S_L = 15π, S_T = 24π, V = 12π.',
         'Sphere R = 3: S = 36π, V = 36π.',
-        'If k = 2: the area is 4 times larger, the volume 8 times larger and the mass 8 times larger (same material).'
+        'If k = 2: the area is 4 times larger, the volume 8 times larger and the mass 8 times larger (same material).',
+        'Similar 3 × 2 rectangles with k = 1.5: 4.5 × 3 = 13.5 and 13.5 ÷ 6 = 2.25 = k².',
+        'Cone R = 3, a = 5: θ = 360° × 3 ÷ 5 = 216° and S_L = ½ × 5 × 6π = 15π.'
       ],
       realLife: 'Pyramid roofs, ice-cream cones and balls all use these formulas. A scale model of a building has volume k³ compared with the real one, so its mass changes with k³ too.'
     }
