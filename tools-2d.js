@@ -182,12 +182,35 @@
       if (s.snapped) { snapRing.setAttribute('cx', s.x); snapRing.setAttribute('cy', s.y); }
     }
 
+    /* រូបដែកឈាន SVG: ជើងដែកស្រួចនៅ a, ជើងខ្មៅដៃនៅ b, ក្បាលតភ្ជាប់ H ជាកំពូលត្រីកោណសមបាត */
+    function drawVisualCompass(a, b) {
+      const r = dist(a, b);
+      const g = el('g', { class: 'visual-compass', 'pointer-events': 'none' }, gPrev);
+      const leg = Math.max(90, r * 0.6);                      // ប្រវែងជើង > r/2 ដើម្បី h > 0 ជានិច្ច
+      const h = Math.sqrt(leg * leg - (r * r) / 4);
+      let nx = r > 1e-6 ? (b.y - a.y) / r : 0, ny = r > 1e-6 ? -(b.x - a.x) / r : -1;
+      if (ny > 0) { nx = -nx; ny = -ny; }                     // ក្បាលនៅខាងលើជានិច្ច
+      const hx = (a.x + b.x) / 2 + nx * h, hy = (a.y + b.y) / 2 + ny * h;
+      const tip = (from, to, len) => {                        // ចំណុចលើជើង ចាប់ពី from ឆ្ពោះ to
+        const d = dist(from, to) || 1;
+        return { x: from.x + (to.x - from.x) / d * len, y: from.y + (to.y - from.y) / d * len };
+      };
+      const H = { x: hx, y: hy };
+      const ns = tip(a, H, 14), ps = tip(b, H, 14);
+      el('line', { x1: a.x, y1: a.y, x2: hx, y2: hy, stroke: '#6b7280', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+      el('line', { x1: b.x, y1: b.y, x2: hx, y2: hy, stroke: '#6b7280', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+      el('line', { x1: a.x, y1: a.y, x2: ns.x, y2: ns.y, stroke: '#111827', 'stroke-width': 2, 'stroke-linecap': 'round', 'data-part': 'needle' }, g);
+      el('line', { x1: b.x, y1: b.y, x2: ps.x, y2: ps.y, stroke: '#2563eb', 'stroke-width': 4, 'stroke-linecap': 'round', 'data-part': 'pencil' }, g);
+      el('circle', { cx: hx, cy: hy, r: 6, fill: '#374151', stroke: '#fff', 'stroke-width': 1.5, 'data-part': 'hinge' }, g);
+    }
+
     function drawPreview(a, b) {
       gPrev.innerHTML = '';
       if (mode === 'compass') {
         const r = dist(a, b);
         el('circle', { cx: a.x, cy: a.y, r, fill: 'none', stroke: '#f59e0b', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, gPrev);
         el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: '#f59e0b', 'stroke-width': 1.2 }, gPrev);
+        drawVisualCompass(a, b);
       } else if (dist(a, b) > 0.5) {
         const len = dist(a, b), ux = (b.x - a.x) / len, uy = (b.y - a.y) / len, L = 1000;
         el('line', { x1: a.x - ux * L, y1: a.y - uy * L, x2: a.x + ux * L, y2: a.y + uy * L, stroke: '#dc2626', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, gPrev);
@@ -357,8 +380,8 @@
       overlay,
       setMode(m) { if (m === 'compass' || m === 'line') { mode = m; endDrag(); listeners.forEach((fn) => fn(api)); } },
       getMode: () => mode,
-      undo() { if (!objects.length) return false; objects.pop(); changed(); return true; },
-      clear() { if (!objects.length) return false; objects = []; changed(); return true; },
+      undo() { endDrag(); if (!objects.length) return false; objects.pop(); changed(); return true; },
+      clear() { endDrag(); if (!objects.length) return false; objects = []; changed(); return true; },
       objects: () => objects.slice(),
       snapPoints: () => snapPoints().slice(),
       intersections: () => inter.slice(),
