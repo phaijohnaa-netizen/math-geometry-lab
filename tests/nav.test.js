@@ -16,7 +16,7 @@
   const ids = () => $$('#lesson-items button[data-lesson]').map((b) => b.dataset.lesson);
 
   try {
-    ok(total === 28, 'registry has 28 lessons: ' + total);
+    ok(total === 29, 'registry has 29 lessons: ' + total);
     ok($$('.dash-row').length === 2 && !!$('.dash-row-1 #grade-tabs') && !!$('.dash-row-2 #category-pills'), 'dashboard has 2 rows');
     ok($$('#grade-tabs button').length === 4 && !!$('.dash-row-1 #projector-btn') && !!$('.dash-row-1 .lang-switch') && !!$('.dash-row-1 #progress-reset'), 'row 1: 4 grade buttons + projector + lang + reset');
     ok($$('#category-pills button svg.ico').length === cats().length + 1, 'every topic chip has an SVG icon');

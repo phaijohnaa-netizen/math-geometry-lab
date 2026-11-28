@@ -1,0 +1,596 @@
+/* មេរៀនថ្នាក់ទី ៧ — Batch 1
+   មេរៀនទី ១២៖ សញ្ញាណដំបូងនៃរូបធរណីមាត្រ (geo-basics-g7) — ៤ របៀប:
+     ១) ចំណុច បន្ទាត់ កន្លះបន្ទាត់ អង្កត់ + ស្វ័យសត្យ ២
+     ២) ចំណុចកណ្តាល និងប្រៀបធៀបអង្កត់
+     ៣) ប្រមាណវិធីលើអង្កត់ (បូក ដក គុណ ចែក)
+     ៤) ប្លង់ និងកន្លះប្លង់
+   ត្រូវផ្ទុកក្រោម app.js (ប្រើ GeoLab, Construct2D.helpers, View3D.helpers) */
+(function () {
+  'use strict';
+
+  const { W, H: HT, el, text, clamp, drawGrid, attachDrag, makeHandle, unitVec } = Construct2D.helpers;
+  const UN = 25;                                           // 1 ឯកតា = 25 px
+  const D = Math.PI / 180;
+  const f1 = (x) => x.toFixed(1);
+  const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  const mid = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+  const round2 = (x) => Math.round(x * 100) / 100;
+  const fm = (api, v) => (api.fmt ? api.fmt(f1(v)) : f1(v));      // លេខក្នុងរូប (ខ្មែរ/អង់គ្លេស)
+
+  /* ---------- មុខងារសុទ្ធ (សម្រាប់តេស្ត) ---------- */
+  /** t > 0 ធំបំផុត ដែលចំណុច P + t·d នៅក្នុងស៊ុម [m, W−m] × [m, H−m] */
+  function exitT(P, d, w, h, m) {
+    const mg = m == null ? 8 : m, ww = w == null ? W : w, hh = h == null ? HT : h;
+    const tx = d.x > 1e-12 ? (ww - mg - P.x) / d.x : (d.x < -1e-12 ? (mg - P.x) / d.x : Infinity);
+    const ty = d.y > 1e-12 ? (hh - mg - P.y) / d.y : (d.y < -1e-12 ? (mg - P.y) / d.y : Infinity);
+    return Math.max(0, Math.min(tx, ty));
+  }
+  /** ចំហៀងនៃចំណុច P ធៀបបន្ទាត់ XY: +1 = កន្លះប្លង់ (I) (ខាងលើ), −1 = (II) (ខាងក្រោម), 0 = លើបន្ទាត់ (|ចម្ងាយ| ≤ tol) */
+  function sideOf(P, X, Y, tol) {
+    const dx = Y.x - X.x, dy = Y.y - X.y, len = Math.hypot(dx, dy);
+    const cr = dx * (P.y - X.y) - dy * (P.x - X.x);
+    if (len < 1e-9 || Math.abs(cr) / len <= (tol == null ? 5 : tol)) return 0;
+    return cr < 0 ? 1 : -1;
+  }
+  /** ប្រៀបធៀបប្រវែង (ជុំ ២ ខ្ទង់): 0 ស្មើ, 1 ធំជាង, −1 តូចជាង */
+  function cmpLen(a, b) {
+    const x = round2(a), y = round2(b);
+    return Math.abs(x - y) < 0.005 ? 0 : (x > y ? 1 : -1);
+  }
+  const midpoint = mid;
+
+  /* ---------- helper គូររូប ---------- */
+  function newSvg(stage, aria, h) {
+    const svg = el('svg', { viewBox: `0 0 ${W} ${h || HT}`, role: 'img', 'aria-label': aria || 'figure' });
+    svg.style.touchAction = 'none';
+    drawGrid(svg);
+    stage.appendChild(svg);
+    return svg;
+  }
+  const line = (svg, stroke, w, extra) => el('line', Object.assign({ stroke, 'stroke-width': w || 2.5, 'stroke-linecap': 'round' }, extra || {}), svg);
+  const dot = (svg, fill, r) => el('circle', { r: r || 4, fill }, svg);
+  const lbl = (svg, str, extra) => text(str, extra || {}, svg);
+  const valText = (svg, color, size) => text('', { 'font-size': size || 13, 'font-style': 'normal', fill: color, 'font-weight': 700, 'text-anchor': 'middle' }, svg);
+  const setLine = (l, p, q) => { l.setAttribute('x1', p.x); l.setAttribute('y1', p.y); l.setAttribute('x2', q.x); l.setAttribute('y2', q.y); };
+  const setPt = (c, p) => { c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); };
+  const place = (t, x, y) => { t.setAttribute('x', clamp(x, 12, W - 12)); t.setAttribute('y', y + 5); };
+  const setPoly = (n, pts) => n.setAttribute('points', pts.map((p) => `${p.x},${p.y}`).join(' '));
+  const vis = (n, on) => { n.style.display = on ? '' : 'none'; };
+  /** ក្បាលព្រួញនៅចុង tip តាមទិស u */
+  const arrowAt = (node, tip, u) => {
+    const nx = -u.y, ny = u.x;
+    setPoly(node, [tip, { x: tip.x - u.x * 11 + nx * 5, y: tip.y - u.y * 11 + ny * 5 }, { x: tip.x - u.x * 11 - nx * 5, y: tip.y - u.y * 11 - ny * 5 }]);
+  };
+  const tickAt = (node, p, u, h) => setLine(node, { x: p.x - u.y * h, y: p.y + u.x * h }, { x: p.x + u.y * h, y: p.y - u.x * h });
+  const resetBar = (L, onReset, extraBtns) => {
+    const bar = document.createElement('div');
+    bar.className = 'fig-controls';
+    (extraBtns || []).forEach((b) => bar.appendChild(b));
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn-reset'; b.textContent = L.reset || 'Reset';
+    b.addEventListener('click', onReset);
+    bar.appendChild(b);
+    return bar;
+  };
+  const mkBtn = (label, onClick) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label;
+    b.addEventListener('click', onClick);
+    return b;
+  };
+
+  /** ប៊ូតុងជ្រើសរបៀប (class mode-switch ដូចមេរៀនមានស្រាប់) + ម៉ាស៊ីនប្តូរបន្ទះតម្លៃ */
+  function makeSwitch(labels, onSelect) {
+    const sw = document.createElement('div');
+    sw.className = 'mode-switch'; sw.setAttribute('role', 'group');
+    const btns = labels.map((txt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.dataset.mode = String(i + 1);
+      b.addEventListener('click', () => onSelect(i));
+      sw.appendChild(b); return b;
+    });
+    return { sw, set: (i) => btns.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))) };
+  }
+  function withModes(modes) {
+    return function (container, hooks) {
+      const L = hooks.labels || {};
+      const names = L.modes || modes.map((m, i) => String(i + 1));
+      let cur = -1, cleanup = null;
+      const runCleanup = () => { const c = cleanup; cleanup = null; if (c) c(); };
+      const stage = document.createElement('div');
+      stage.className = 'mode-stage';
+      const api = {
+        fmt: hooks.fmtNum,
+        show(prefix) {
+          document.querySelectorAll('#text-pane .live [id^="v-"]').forEach((s) => {
+            const tr = s.closest('tr');
+            if (tr) tr.style.display = s.id.indexOf('v-' + prefix) === 0 ? '' : 'none';
+          });
+        },
+        emit(prefix, values, raw) {
+          if (!hooks.onUpdate) return;
+          const v = {};
+          Object.keys(values).forEach((k) => { v[prefix + k] = values[k]; });
+          hooks.onUpdate(v, Object.assign({ mode: cur + 1 }, raw || {}));
+        }
+      };
+      const S = makeSwitch(names, (i) => setMode(i));
+      function setMode(i) {
+        if (i === cur) return;
+        cur = i;
+        runCleanup();
+        stage.innerHTML = '';
+        S.set(i);
+        if (hooks.onMode) hooks.onMode('explore');
+        api.show('m' + (i + 1) + '_');
+        cleanup = modes[i](stage, api, L) || null;
+      }
+      Construct2D.cleanup = runCleanup;
+      container.append(S.sw, stage);
+      setMode(0);
+    };
+  }
+
+  /* =====================================================================
+     របៀប ១ — ចំណុច បន្ទាត់ កន្លះបន្ទាត់ អង្កត់ + ស្វ័យសត្យ
+     ===================================================================== */
+  const OFFS = [30, 60, 90, 120, 150, 15, 45, 75, 105, 135, 165];     // មុំបន្ថែម (°) ធៀបនឹង (AB) ដើម្បីគូសបន្ទាត់ឆ្លងកាត់ A
+  const B1 = { A: { x: 110, y: 205 }, B: { x: 270, y: 115 } };
+
+  function mountBasics(stage, api, L) {
+    let A = { ...B1.A }, B = { ...B1.B }, kind = 0, extra = 0;
+    const svg = newSvg(stage, L.aria);
+    const faint = line(svg, '#9ca3af', 1.5, { 'stroke-dasharray': '5 4' });
+    const extras = OFFS.map(() => line(svg, '#94a3b8', 1.8));
+    const bold = line(svg, '#2563eb', 3.5);
+    const arr1 = el('polygon', { fill: '#2563eb' }, svg), arr2 = el('polygon', { fill: '#2563eb' }, svg);
+    const tk1 = line(svg, '#2563eb', 3), tk2 = line(svg, '#2563eb', 3);
+    const lA = lbl(svg, 'A'), lB = lbl(svg, 'B');
+    const hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B');
+    hA.setAttribute('fill', '#2563eb'); hB.setAttribute('fill', '#dc2626');
+
+    function update() {
+      const u = unitVec(A, B), back = { x: -u.x, y: -u.y };
+      const P1 = { x: A.x + back.x * exitT(A, back), y: A.y + back.y * exitT(A, back) };
+      const P2 = { x: A.x + u.x * exitT(A, u), y: A.y + u.y * exitT(A, u) };
+      setLine(faint, P1, P2);
+      const base = Math.atan2(u.y, u.x);
+      extras.forEach((l, k) => {
+        vis(l, k < extra);
+        if (k >= extra) return;
+        const e = { x: Math.cos(base + OFFS[k] * D), y: Math.sin(base + OFFS[k] * D) }, eb = { x: -e.x, y: -e.y };
+        const t1 = exitT(A, eb), t2 = exitT(A, e);
+        setLine(l, { x: A.x + eb.x * t1, y: A.y + eb.y * t1 }, { x: A.x + e.x * t2, y: A.y + e.y * t2 });
+      });
+      if (kind === 0) {
+        setLine(bold, { x: P1.x + u.x * 8, y: P1.y + u.y * 8 }, { x: P2.x - u.x * 8, y: P2.y - u.y * 8 });
+        arrowAt(arr1, P1, back); arrowAt(arr2, P2, u);
+      } else if (kind === 1) {
+        setLine(bold, A, { x: P2.x - u.x * 8, y: P2.y - u.y * 8 });
+        arrowAt(arr2, P2, u); tickAt(tk1, A, u, 9);
+      } else {
+        setLine(bold, A, B);
+        tickAt(tk1, A, u, 9); tickAt(tk2, B, u, 9);
+      }
+      vis(arr1, kind === 0); vis(arr2, kind <= 1); vis(tk1, kind >= 1); vis(tk2, kind === 2);
+      const la = { x: A.x - u.x * 20 + u.y * 14, y: A.y - u.y * 20 - u.x * 14 }, lb = { x: B.x + u.x * 20 + u.y * 14, y: B.y + u.y * 20 - u.x * 14 };
+      place(lA, la.x, la.y); place(lB, lb.x, lb.y);
+      setPt(hA, A); setPt(hB, B);
+      const len = dist(A, B) / UN;
+      api.emit('m1_', {
+        len, kind: (L.kindNames || [])[kind] || String(kind),
+        nA: (L.nA || '{n}').replace('{n}', api.fmt ? api.fmt(extra + 1) : String(extra + 1)),
+        nAB: L.only || '1'
+      }, { kind, extra, len });
+    }
+    attachDrag(svg, hA, (p) => { if (dist(p, B) >= UN) { A = p; update(); } });
+    attachDrag(svg, hB, (p) => { if (dist(p, A) >= UN) { B = p; update(); } });
+
+    const kindBtns = (L.kinds || []).map((s, i) => mkBtn(s, () => { kind = i; sync(); update(); }));
+    const addBtn = mkBtn(L.addLine || '+', () => { if (extra < OFFS.length) { extra++; sync(); update(); } });
+    addBtn.dataset.act = 'add-line';
+    function sync() {
+      kindBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === kind)));
+      addBtn.disabled = extra >= OFFS.length;
+    }
+    stage.appendChild(resetBar(L, () => { A = { ...B1.A }; B = { ...B1.B }; kind = 0; extra = 0; sync(); update(); }, kindBtns.concat([addBtn])));
+    sync(); update();
+  }
+
+  /* =====================================================================
+     របៀប ២ — ចំណុចកណ្តាល និងប្រៀបធៀបអង្កត់
+     ===================================================================== */
+  const M2 = { A: { x: 60, y: 120 }, B: { x: 240, y: 70 }, C: { x: 20, y: 205 }, D: { x: 240, y: 205 }, MAXY: 165, MAXAB: 13.5, X0: 20 };
+  const snap5 = (v) => Math.round(v / (UN / 2)) * (UN / 2);
+
+  function mountMid(stage, api, L) {
+    const { C } = M2;
+    let A = { ...M2.A }, B = { ...M2.B }, Dp = { ...M2.D };
+    const svg = newSvg(stage, L.aria);
+    const seg = line(svg, '#1f2937', 3);
+    const tIA = line(svg, '#059669', 3), tIB = line(svg, '#059669', 3);       // សញ្ញាស្មើគ្នា IA = IB
+    const segCD = line(svg, '#dc2626', 3);
+    const axis = line(svg, '#6b7280', 1.5, {});
+    for (let k = 0; k <= 14; k++) setLine(line(svg, '#6b7280', 1.2), { x: M2.X0 + k * UN, y: 264 }, { x: M2.X0 + k * UN, y: 270 });
+    setLine(axis, { x: M2.X0, y: 264 }, { x: M2.X0 + 14 * UN, y: 264 });
+    const barAB = line(svg, '#2563eb', 5), barCD = line(svg, '#dc2626', 5);
+    const vAB = line(svg, '#2563eb', 1.2, { 'stroke-dasharray': '3 3' }), vCD = line(svg, '#dc2626', 1.2, { 'stroke-dasharray': '3 3' });
+    const I = dot(svg, '#059669', 5);
+    const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lI = lbl(svg, 'I', { fill: '#059669' }), lC = lbl(svg, 'C'), lD = lbl(svg, 'D');
+    const tHalf = valText(svg, '#059669');
+    const tAB = valText(svg, '#2563eb', 12), tCD = valText(svg, '#dc2626', 12), tCmp = valText(svg, '#7c3aed', 14);
+    const hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B'), hD = makeHandle(svg, 'D');
+    hA.setAttribute('fill', '#2563eb'); hB.setAttribute('fill', '#2563eb'); hD.setAttribute('fill', '#dc2626');
+    setLine(segCD, C, C);
+
+    function update() {
+      const Im = mid(A, B), u = unitVec(A, B);
+      setLine(seg, A, B); setPt(I, Im);
+      tickAt(tIA, mid(A, Im), u, 7); tickAt(tIB, mid(Im, B), u, 7);
+      const ab = dist(A, B) / UN, cd = dist(C, Dp) / UN, half = ab / 2;
+      const nrm = { x: u.y, y: -u.x };
+      place(lA, A.x - u.x * 18 + nrm.x * 8, A.y - u.y * 18 + nrm.y * 8); place(lB, B.x + u.x * 18 + nrm.x * 8, B.y + u.y * 18 + nrm.y * 8);
+      place(lI, Im.x - nrm.x * 18, Im.y - nrm.y * 18);
+      tHalf.textContent = `IA = IB = ${fm(api, half)}`; place(tHalf, Im.x + nrm.x * 20, Im.y + nrm.y * 20 - 6);
+      setLine(segCD, C, Dp);
+      place(lC, C.x, C.y - 20); place(lD, Dp.x, Dp.y - 20);
+      const lenAB = ab * UN, lenCD = cd * UN;
+      setLine(barAB, { x: M2.X0, y: 238 }, { x: M2.X0 + lenAB, y: 238 });
+      setLine(barCD, { x: M2.X0, y: 252 }, { x: M2.X0 + lenCD, y: 252 });
+      setLine(vAB, { x: M2.X0 + lenAB, y: 232 }, { x: M2.X0 + lenAB, y: 264 });
+      setLine(vCD, { x: M2.X0 + lenCD, y: 246 }, { x: M2.X0 + lenCD, y: 264 });
+      tAB.textContent = `AB = ${fm(api, ab)}`; place(tAB, Math.min(M2.X0 + lenAB + 38, 358), 232);
+      tCD.textContent = `CD = ${fm(api, cd)}`; place(tCD, Math.min(M2.X0 + lenCD + 38, 358), 252 + 12);
+      const c = cmpLen(ab, cd), sym = c === 0 ? '=' : (c > 0 ? '>' : '<');
+      tCmp.textContent = `AB ${sym} CD`; place(tCmp, 340, 188);
+      setPt(hA, A); setPt(hB, B); setPt(hD, Dp);
+      api.emit('m2_', {
+        AB: ab, IA: half, IB: half, half,
+        eq: `IA = IB = AB ÷ 2 = ${fm(api, half)}`, CD: cd,
+        cmp: (L.cmp || [])[c === 0 ? 0 : (c > 0 ? 1 : 2)] || sym
+      }, { AB: ab, IA: half, IB: half, CD: cd, cmp: c });
+    }
+    const moveAB = (key) => (p) => {
+      const q = { x: snap5(p.x), y: Math.min(snap5(p.y), M2.MAXY) };
+      const o = key === 'A' ? B : A;
+      if (dist(q, o) < UN || dist(q, o) / UN > M2.MAXAB) return;
+      if (key === 'A') A = q; else B = q;
+      update();
+    };
+    attachDrag(svg, hA, moveAB('A'));
+    attachDrag(svg, hB, moveAB('B'));
+    attachDrag(svg, hD, (p) => {
+      let x = clamp(C.x + Math.round((p.x - C.x) / (UN / 2)) * (UN / 2), C.x + UN, M2.X0 + 14 * UN);
+      const lenAB = dist(A, B);
+      if (Math.abs(x - C.x - lenAB) < 0.15 * UN && C.x + lenAB <= M2.X0 + 14 * UN) x = C.x + lenAB;   // ទាញជិតស្មើ → ស្ទាក់ឱ្យ CD = AB
+      Dp = { x, y: C.y }; update();
+    });
+    stage.appendChild(resetBar(L, () => { A = { ...M2.A }; B = { ...M2.B }; Dp = { ...M2.D }; update(); }));
+    update();
+  }
+
+  /* =====================================================================
+     របៀប ៣ — ប្រមាណវិធីលើអង្កត់
+     ===================================================================== */
+  const O3 = { X0: 25, Y1: 38, AB0: 8, AM0: 3, AB2: 2, N0: 3 };
+
+  function mountOps(stage, api, L) {
+    /* ---- ផ្នែក ក: បូក/ដក ---- */
+    let ab = O3.AB0, am = O3.AM0;
+    const svgA = newSvg(stage, L.aria, 125);
+    const segAM = line(svgA, '#2563eb', 4.5), segMB = line(svgA, '#dc2626', 4.5);
+    const br = (color) => ({ l: line(svgA, color, 2), a: line(svgA, color, 2), b: line(svgA, color, 2) });
+    const bAM = br('#2563eb'), bMB = br('#dc2626'), bAB = br('#6b7280');
+    const setBr = (b, x1, x2, y) => { setLine(b.l, { x: x1, y }, { x: x2, y }); setLine(b.a, { x: x1, y: y - 5 }, { x: x1, y: y + 5 }); setLine(b.b, { x: x2, y: y - 5 }, { x: x2, y: y + 5 }); };
+    const tAM = valText(svgA, '#2563eb'), tMB = valText(svgA, '#dc2626'), tAB = valText(svgA, '#374151');
+    const lA = lbl(svgA, 'A'), lM = lbl(svgA, 'M', { fill: '#7c3aed' }), lB = lbl(svgA, 'B');
+    const hB = makeHandle(svgA, 'B'), hM = makeHandle(svgA, 'M');
+    hB.setAttribute('fill', '#dc2626'); hM.setAttribute('fill', '#7c3aed');
+
+    function updateA() {
+      const xa = O3.X0, xm = xa + am * UN, xb = xa + ab * UN, y = O3.Y1, mb = ab - am;
+      setLine(segAM, { x: xa, y }, { x: xm, y }); setLine(segMB, { x: xm, y }, { x: xb, y });
+      setBr(bAM, xa, xm, 72); setBr(bMB, xm, xb, 72); setBr(bAB, xa, xb, 104);
+      tAM.textContent = `AM = ${fm(api, am)}`; place(tAM, (xa + xm) / 2, 60);
+      tMB.textContent = `MB = ${fm(api, mb)}`; place(tMB, (xm + xb) / 2, 60);
+      tAB.textContent = `AB = AM + MB = ${fm(api, ab)}`; place(tAB, (xa + xb) / 2, 92);
+      place(lA, xa, y - 22); place(lM, xm, y - 22); place(lB, xb, y - 22);
+      setPt(hB, { x: xb, y }); setPt(hM, { x: xm, y });
+      api.emit('m3_', {
+        AM: am, MB: mb, AB: ab, sum: am + mb, dif: ab - mb,
+        eq1: `AM + MB = ${fm(api, am)} + ${fm(api, mb)} = ${fm(api, am + mb)} = AB`,
+        eq2: `AM = AB − MB = ${fm(api, ab)} − ${fm(api, mb)} = ${fm(api, ab - mb)}`
+      }, { AM: am, MB: mb, AB: ab });
+    }
+    attachDrag(svgA, hB, (p) => {
+      ab = clamp(Math.round((p.x - O3.X0) / (UN / 2)) / 2, 2, 13);
+      am = clamp(am, 0.5, ab - 0.5); updateA();
+    });
+    attachDrag(svgA, hM, (p) => { am = clamp(Math.round((p.x - O3.X0) / (UN / 2)) / 2, 0.5, ab - 0.5); updateA(); });
+
+    /* ---- ផ្នែក ខ: គុណ/ចែក ---- */
+    let ub = O3.AB2, n = O3.N0;
+    const svgB = newSvg(stage, L.aria, 215);
+    const Y1 = 40, Y2 = 150, cols = ['#2563eb', '#7c3aed'];
+    const copies = [0, 1, 2, 3, 4].map((k) => line(svgB, cols[k % 2], 5));
+    const ticks1 = [0, 1, 2, 3, 4, 5].map(() => line(svgB, '#1f2937', 1.8));
+    const pq = line(svgB, '#6b7280', 5);
+    const parts = [0, 1, 2, 3, 4].map((k) => line(svgB, k === 0 ? '#2563eb' : '#9ca3af', 5));
+    const ticks2 = [0, 1, 2, 3, 4, 5].map(() => line(svgB, '#1f2937', 1.8));
+    const lA2 = lbl(svgB, 'A'), lB2 = lbl(svgB, 'B'), lF = lbl(svgB, 'F'), lP = lbl(svgB, 'P'), lQ = lbl(svgB, 'Q');
+    const tMul = valText(svgB, '#7c3aed'), tDiv = valText(svgB, '#2563eb');
+    const hB2 = makeHandle(svgB, 'B'); hB2.setAttribute('fill', '#dc2626');
+    let sl = null;
+
+    function updateB() {
+      n = sl ? sl.values().n : n;
+      const x0 = O3.X0, w = ub * UN, tot = n * w;
+      copies.forEach((c, k) => { vis(c, k < n); if (k < n) setLine(c, { x: x0 + k * w, y: Y1 }, { x: x0 + (k + 1) * w, y: Y1 }); });
+      ticks1.forEach((t, k) => { vis(t, k <= n); if (k <= n) setLine(t, { x: x0 + k * w, y: Y1 - 8 }, { x: x0 + k * w, y: Y1 + 8 }); });
+      place(lA2, x0, Y1 - 24); place(lB2, x0 + w, Y1 - 24); place(lF, x0 + tot + 2, Y1 - 24);
+      lB2.style.display = n > 1 ? '' : 'none';
+      tMul.textContent = `AF = n × AB = ${fm(api, n)} × ${fm(api, ub)} = ${fm(api, n * ub)}`; place(tMul, 200, Y1 + 32);
+      setLine(pq, { x: x0, y: Y2 }, { x: x0 + tot, y: Y2 });
+      parts.forEach((c, k) => { vis(c, k < n); if (k < n) setLine(c, { x: x0 + k * w, y: Y2 }, { x: x0 + (k + 1) * w, y: Y2 }); });
+      ticks2.forEach((t, k) => { vis(t, k <= n); if (k <= n) setLine(t, { x: x0 + k * w, y: Y2 - 8 }, { x: x0 + k * w, y: Y2 + 8 }); });
+      place(lP, x0, Y2 - 24); place(lQ, x0 + tot + 2, Y2 - 24);
+      const pqv = n * ub;
+      tDiv.textContent = `AB = PQ ÷ n = ${fm(api, pqv)} ÷ ${fm(api, n)} = ${fm(api, pqv / n)}`; place(tDiv, 200, Y2 + 34);
+      setPt(hB2, { x: x0 + w, y: Y1 });
+      api.emit('m3_', {
+        n, AB2: ub, AF: n * ub, PQ: pqv, div: pqv / n,
+        eq3: `AF = n × AB = ${fm(api, n * ub)}`, eq4: `AB = PQ ÷ n = ${fm(api, pqv / n)}`
+      }, { n, ab: ub, AF: n * ub, PQ: pqv });
+    }
+    attachDrag(svgB, hB2, (p) => { ub = clamp(Math.round((p.x - O3.X0) / (UN / 2)) / 2, 1, 2.5); updateB(); });
+    sl = View3D.helpers.buildSliders(stage, [{ key: 'n', min: 2, max: 5, value: O3.N0 }], () => updateB(), { n: L.slN || 'n' });
+
+    stage.appendChild(resetBar(L, () => { ab = O3.AB0; am = O3.AM0; ub = O3.AB2; sl.reset(); updateA(); updateB(); }));
+    updateA(); updateB();
+  }
+
+  /* =====================================================================
+     របៀប ៤ — ប្លង់ និងកន្លះប្លង់
+     ===================================================================== */
+  const PL = { O: { x: 60, y: 235 }, U: { x: 240, y: 0 }, V: { x: 70, y: -140 } };
+  const planePt = (u, v) => ({ x: PL.O.x + u * PL.U.x + v * PL.V.x, y: PL.O.y + v * PL.V.y });
+  const uvOf = (p) => { const v = (PL.O.y - p.y) / 140; return { u: (p.x - PL.O.x - v * PL.V.x) / PL.U.x, v }; };
+  const P4 = { X: planePt(0, 0.45), Y: planePt(1, 0.55) };
+
+  function mountPlane(stage, api, L) {
+    const { X, Y } = P4;
+    const INIT = { s: 0.4, N: planePt(0.25, 0.8), K: planePt(0.7, 0.2) };
+    let s = INIT.s, N = { ...INIT.N }, K = { ...INIT.K };
+    const svg = newSvg(stage, L.aria);
+    const hp1 = el('polygon', { fill: 'rgba(37,99,235,.10)', stroke: 'none' }, svg);
+    const hp2 = el('polygon', { fill: 'rgba(245,158,11,.14)', stroke: 'none' }, svg);
+    setPoly(hp1, [X, Y, planePt(1, 1), planePt(0, 1)]);
+    setPoly(hp2, [X, Y, planePt(1, 0), planePt(0, 0)]);
+    el('polygon', { fill: 'none', stroke: '#1f2937', 'stroke-width': 2.5, 'stroke-linejoin': 'round', points: [planePt(0, 0), planePt(1, 0), planePt(1, 1), planePt(0, 1)].map((p) => `${p.x},${p.y}`).join(' ') }, svg);
+    const uXY = unitVec(X, Y);
+    setLine(line(svg, '#059669', 3), { x: X.x - uXY.x * 12, y: X.y - uXY.y * 12 }, { x: Y.x + uXY.x * 12, y: Y.y + uXY.y * 12 });
+    const nk = line(svg, '#16a34a', 2.5, { 'stroke-dasharray': '6 4' });
+    const H = dot(svg, '#dc2626', 4.5);
+    const lP = lbl(svg, 'P', { 'font-size': 20 }), lX = lbl(svg, 'x'), lY = lbl(svg, 'y'), lD = lbl(svg, 'd', { fill: '#059669' });
+    const lM = lbl(svg, 'M', { fill: '#dc2626' }), lN = lbl(svg, 'N', { fill: '#2563eb' }), lK = lbl(svg, 'K', { fill: '#7c3aed' }), lH = lbl(svg, 'H', { fill: '#dc2626' });
+    const l1 = lbl(svg, '(I)', { 'font-size': 18, fill: '#2563eb' }), l2 = lbl(svg, '(II)', { 'font-size': 18, fill: '#b45309' });
+    const hM = makeHandle(svg, 'M'), hN = makeHandle(svg, 'N'), hK = makeHandle(svg, 'K');
+    hM.setAttribute('fill', '#dc2626'); hN.setAttribute('fill', '#2563eb'); hK.setAttribute('fill', '#7c3aed');
+    const nrm = { x: -uXY.y, y: uXY.x };
+    place(lP, planePt(0.07, 0.1).x, planePt(0.07, 0.1).y); place(lX, X.x - uXY.x * 24, X.y - uXY.y * 24); place(lY, Y.x + uXY.x * 24, Y.y + uXY.y * 24);
+    place(lD, planePt(0.84, 0.6).x, planePt(0.84, 0.6).y - 4);
+    place(l1, planePt(0.1, 0.86).x, planePt(0.1, 0.86).y); place(l2, planePt(0.85, 0.12).x, planePt(0.85, 0.12).y);
+
+    const sideName = (sd) => (L.sides || [])[sd === 1 ? 0 : (sd === -1 ? 1 : 2)] || String(sd);
+    function update() {
+      const Mp = { x: X.x + (Y.x - X.x) * s, y: X.y + (Y.y - X.y) * s };
+      setPt(hM, Mp); place(lM, Mp.x - nrm.x * 20, Mp.y - nrm.y * 20);
+      setPt(hN, N); setPt(hK, K);
+      place(lN, N.x + 16, N.y - 12); place(lK, K.x + 16, K.y - 12);
+      const sN = sideOf(N, X, Y), sK = sideOf(K, X, Y);
+      const rel = sN === 0 || sK === 0 ? 2 : (sN === sK ? 0 : 1), cross = rel === 1;
+      setLine(nk, N, K);
+      nk.setAttribute('stroke', cross ? '#dc2626' : '#16a34a');
+      vis(H, cross); vis(lH, cross);
+      if (cross) {
+        const dx = Y.x - X.x, dy = Y.y - X.y, d1 = dx * (N.y - X.y) - dy * (N.x - X.x), d2 = dx * (K.y - X.y) - dy * (K.x - X.x), w = d1 / (d1 - d2);
+        const Hp = { x: N.x + (K.x - N.x) * w, y: N.y + (K.y - N.y) * w };
+        setPt(H, Hp); place(lH, Hp.x + 14, Hp.y + 14);
+      }
+      api.emit('m4_', {
+        M: L.mIn || 'M ∈ d ⇒ M ∈ P', sN: sideName(sN), sK: sideName(sK),
+        rel: (L.rel || [])[rel] || '', cut: (L.cut || [])[rel] || ''
+      }, { sN, sK, rel, cross, same: rel === 0 });
+    }
+    attachDrag(svg, hM, (p) => {
+      const dx = Y.x - X.x, dy = Y.y - X.y;
+      s = clamp(((p.x - X.x) * dx + (p.y - X.y) * dy) / (dx * dx + dy * dy), 0.03, 0.97); update();
+    });
+    const inPlane = (setter) => (p) => {
+      const { u, v } = uvOf(p);
+      setter(planePt(clamp(u, 0.04, 0.96), clamp(v, 0.04, 0.96))); update();
+    };
+    attachDrag(svg, hN, inPlane((q) => { N = q; }));
+    attachDrag(svg, hK, inPlane((q) => { K = q; }));
+    stage.appendChild(resetBar(L, () => { s = INIT.s; N = { ...INIT.N }; K = { ...INIT.K }; update(); }));
+    update();
+  }
+
+  /* ---------- ចុះឈ្មោះសំណង់ ---------- */
+  Construct2D.register('geo-basics-g7', withModes([mountBasics, mountMid, mountOps, mountPlane]));
+
+  window.Grade7B1 = { exitT, sideOf, cmpLen, midpoint, planePt, uvOf };
+
+  /* =====================================================================
+     ភាសាខ្មែរ
+     ===================================================================== */
+  const KM_UNIT = ' ឯកតា';
+  const ID = 'geo-basics-g7';
+  GeoLab.extendI18n('km', {
+    figAria: { [ID]: 'សញ្ញាណដំបូងនៃរូបធរណីមាត្រ៖ បន្ទាត់ កន្លះបន្ទាត់ អង្កត់ ចំណុចកណ្តាល ប្រមាណវិធីលើអង្កត់ ប្លង់ និងកន្លះប្លង់' },
+    figToggle: {
+      [ID]: {
+        modes: ['១. ចំណុច បន្ទាត់ កន្លះបន្ទាត់ អង្កត់', '២. ចំណុចកណ្តាល និងប្រៀបធៀបអង្កត់', '៣. ប្រមាណវិធីលើអង្កត់', '៤. ប្លង់ និងកន្លះប្លង់'],
+        kinds: ['បន្ទាត់ (AB)', 'កន្លះបន្ទាត់ [AB)', 'អង្កត់ [AB]'],
+        kindNames: ['បន្ទាត់ (AB)', 'កន្លះបន្ទាត់ [AB)', 'អង្កត់ [AB]'],
+        addLine: 'បន្ថែមបន្ទាត់ឆ្លងកាត់ A',
+        nA: 'រាប់មិនអស់ (បានគូស {n})', only: 'មួយគត់',
+        cmp: ['AB = CD (អង្កត់ស្មើគ្នា)', 'AB > CD (AB វែងជាង)', 'AB < CD (AB ខ្លីជាង)'],
+        slN: 'n',
+        sides: ['កន្លះប្លង់ (I)', 'កន្លះប្លង់ (II)', 'នៅលើបន្ទាត់ xy'],
+        rel: ['នៅម្ខាងដូចគ្នានៃ xy', 'នៅម្ខាងផ្ទុយគ្នានៃ xy', 'មានចំណុចមួយនៅលើ xy'],
+        cut: ['[NK] មិនកាត់បន្ទាត់ xy', '[NK] កាត់បន្ទាត់ xy នៅ H', 'ចំណុចមួយនៅលើ xy (មិនចែកចេញពីគ្នា)'],
+        mIn: 'M ∈ d ⇒ M ∈ P'
+      }
+    },
+    quiz: {
+      [ID]: { q: 'ចំណុច I ជាចំណុចកណ្តាលនៃអង្កត់ $[AB]$ ដែល $AB = 10$។ តើ $IA$ ស្មើប៉ុន្មាន?', options: ['$10$', '$5$', '$20$'], answer: 1, explain: '$IA = IB = \\frac{AB}{2} = \\frac{10}{2} = 5$។' }
+    }
+  });
+
+  GeoLab.registerLesson({
+    id: ID, section: '2d', category: 'lines-angles', grade: { from: 7, to: 7 },
+    track: 'core', revealTheory: true,
+    challenges: [
+      { text: { km: 'ក្នុងរបៀប ១ ចុចប៊ូតុង «បន្ថែមបន្ទាត់ឆ្លងកាត់ A» ឱ្យបានយ៉ាងតិច ៥ បន្ទាត់បន្ថែម ហើយសង្កេតថាតាម A និង B មានបន្ទាត់តែ ១' }, test: (r) => r.mode === 1 && r.extra >= 5 },
+      { text: { km: 'ក្នុងរបៀប ២ ទាញ D ឱ្យ $CD = AB$ ហើយមើលសញ្ញា $AB = CD$ នៅលើអ័ក្សរង្វាស់' }, test: (r) => r.mode === 2 && r.cmp === 0 },
+      { text: { km: 'ក្នុងរបៀប ៣ ដាក់ slider $n = 4$ ហើយអាន $AF = 4 \\times AB$' }, test: (r) => r.mode === 3 && r.n === 4 },
+      { text: { km: 'ក្នុងរបៀប ៤ ទាញ N និង K ឱ្យនៅម្ខាងផ្ទុយគ្នានៃបន្ទាត់ $xy$ ហើយមើលចំណុច H' }, test: (r) => r.mode === 4 && r.cross === true }
+    ],
+    live: {
+      km: {
+        heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: 'ចាប់ទាញចំណុចពណ៌លើរូប ហើយមើលតម្លៃខាងក្រោមប្រែប្រួលភ្លាមៗ (ជួរតម្លៃប្តូរតាមរបៀបដែលបានជ្រើស)',
+        rows: [
+          { key: 'm1_len', label: 'ប្រវែង $AB$', unit: KM_UNIT }, { key: 'm1_kind', label: 'កំពុងបង្ហាញ' },
+          { key: 'm1_nA', label: 'ចំនួនបន្ទាត់ឆ្លងកាត់ $A$' }, { key: 'm1_nAB', label: 'ចំនួនបន្ទាត់ឆ្លងកាត់ $A$ និង $B$' },
+          { key: 'm2_AB', label: '$AB$', unit: KM_UNIT }, { key: 'm2_IA', label: '$IA$', unit: KM_UNIT }, { key: 'm2_IB', label: '$IB$', unit: KM_UNIT },
+          { key: 'm2_half', label: '$\\frac{AB}{2}$', unit: KM_UNIT }, { key: 'm2_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm2_CD', label: '$CD$', unit: KM_UNIT }, { key: 'm2_cmp', label: 'ប្រៀបធៀប $AB$ និង $CD$' },
+          { key: 'm3_AM', label: '$AM$', unit: KM_UNIT }, { key: 'm3_MB', label: '$MB$', unit: KM_UNIT }, { key: 'm3_AB', label: '$AB$', unit: KM_UNIT },
+          { key: 'm3_sum', label: '$AM + MB$', unit: KM_UNIT }, { key: 'm3_dif', label: '$AB - MB$', unit: KM_UNIT },
+          { key: 'm3_eq1', label: 'ផ្ទៀងផ្ទាត់ ១' }, { key: 'm3_eq2', label: 'ផ្ទៀងផ្ទាត់ ២' },
+          { key: 'm3_n', label: 'ចំនួនដង $n$' }, { key: 'm3_AB2', label: '$AB$', unit: KM_UNIT }, { key: 'm3_AF', label: '$AF = n \\times AB$', unit: KM_UNIT },
+          { key: 'm3_PQ', label: '$PQ$', unit: KM_UNIT }, { key: 'm3_div', label: '$\\frac{PQ}{n}$', unit: KM_UNIT },
+          { key: 'm3_eq3', label: 'ផ្ទៀងផ្ទាត់ ៣' }, { key: 'm3_eq4', label: 'ផ្ទៀងផ្ទាត់ ៤' },
+          { key: 'm4_M', label: 'ចំណុច $M$' }, { key: 'm4_sN', label: 'ចំណុច $N$ នៅ' }, { key: 'm4_sK', label: 'ចំណុច $K$ នៅ' },
+          { key: 'm4_rel', label: 'ទីតាំង $N$ និង $K$' }, { key: 'm4_cut', label: 'អង្កត់ $[NK]$' }
+        ]
+      }
+    },
+    text: {
+      km: {
+        title: 'សញ្ញាណដំបូងនៃរូបធរណីមាត្រ (មេរៀនទី ១២)',
+        intro: 'មេរៀននេះណែនាំសញ្ញាណដំបូងនៃរូបធរណីមាត្រ៖ ចំណុច បន្ទាត់ កន្លះបន្ទាត់ អង្កត់ ចំណុចកណ្តាល ប្រមាណវិធីលើអង្កត់ ប្លង់ និងកន្លះប្លង់។ ជ្រើសរបៀបនីមួយៗ ទាញចំណុចពណ៌ ហើយសង្កេតតម្លៃខាងក្រោម។',
+        stepsTitle: 'របៀបសង្កេត',
+        steps: [
+          'របៀប ១៖ ទាញ $A, B$ ហើយប្តូរប៊ូតុងរវាងបន្ទាត់ $(AB)$ កន្លះបន្ទាត់ $[AB)$ និងអង្កត់ $[AB]$។ ចុច «បន្ថែមបន្ទាត់ឆ្លងកាត់ A» ដើម្បីឃើញថាតាមចំណុចមួយគូសបន្ទាត់បានរាប់មិនអស់ តែតាមចំណុចពីរ $A, B$ មានបន្ទាត់តែមួយគត់។',
+          'របៀប ២៖ ទាញ $A, B$ ហើយមើលចំណុចកណ្តាល $I$ ដែល $IA = IB = \\frac{AB}{2}$។ ទាញ $D$ ដើម្បីប្រៀបធៀប $[AB]$ និង $[CD]$ លើអ័ក្សរង្វាស់។',
+          'របៀប ៣៖ ទាញ $M$ លើ $[AB]$ ដើម្បីផ្ទៀងផ្ទាត់ $AM + MB = AB$។ អូស slider $n$ ពី $2$ ដល់ $5$ ដើម្បីមើល $AF = n \\times AB$ និង $AB = \\frac{PQ}{n}$។',
+          'របៀប ៤៖ ទាញ $M$ តាមបន្ទាត់ $d$ ក្នុងប្លង់ $P$។ ទាញ $N, K$ ហើយមើលថាវានៅម្ខាងដូចគ្នា ឬផ្ទុយគ្នានៃបន្ទាត់ $xy$។'
+        ],
+        property: 'លក្ខណៈ៖ តាមចំណុចពីរខុសគ្នាគូសបានបន្ទាត់តែមួយគត់។ បើ $I$ ជាចំណុចកណ្តាលនៃ $[AB]$ នោះ $IA = IB = \\frac{AB}{2}$។ បន្ទាត់មួយក្នុងប្លង់ ចែកប្លង់នោះជាពីរកន្លះប្លង់។',
+        facts: [
+          ['ស្វ័យសត្យ ១', 'តាមចំណុចមួយ គូសបន្ទាត់បានរាប់មិនអស់'],
+          ['ស្វ័យសត្យ ២', 'តាមចំណុចពីរខុសគ្នា $A, B$ គូសបានបន្ទាត់តែមួយគត់ $(AB)$'],
+          ['សញ្ញាណ', '$(AB)$ បន្ទាត់ · $[AB)$ កន្លះបន្ទាត់ · $[AB]$ អង្កត់'],
+          ['ចំណុចកណ្តាល', '$IA = IB = \\frac{AB}{2}$'],
+          ['បូក និងដកអង្កត់', '$AM + MB = AB \\cdot AM = AB - MB$'],
+          ['គុណ និងចែកអង្កត់', '$AF = n \\times AB \\cdot AB = \\frac{PQ}{n}$'],
+          ['ប្លង់', '$M \\in d,\\ d \\subset P \\Rightarrow M \\in P$'],
+          ['កន្លះប្លង់', 'បន្ទាត់ $xy$ ចែកប្លង់ $P$ ជាកន្លះប្លង់ $(I)$ និង $(II)$']
+        ],
+        summary: [
+          'ចំណុច $A, B$ ខុសគ្នា ឱ្យបន្ទាត់ $(AB)$ តែមួយ ក្នុងចំណោមបន្ទាត់រាប់មិនអស់ដែលឆ្លងកាត់ $A$។',
+          'បើ $AB = 8$ នោះចំណុចកណ្តាល $I$ ឱ្យ $IA = IB = 4$។',
+          'បើ $AB = 8,\\ MB = 5$ នោះ $AM = AB - MB = 3$។',
+          'បើ $AB = 2$ ហើយ $n = 4$ នោះ $AF = 4 \\times 2 = 8$ ហើយ $\\frac{PQ}{n} = \\frac{8}{4} = 2 = AB$។',
+          'ចំណុច $N, K$ នៅម្ខាងផ្ទុយគ្នានៃ $xy$ លុះត្រាតែ $[NK]$ កាត់បន្ទាត់ $xy$។'
+        ],
+        realLife: 'ជាងឈើវាស់ក្តារពាក់កណ្តាលដើម្បីរកចំណុចកណ្តាល ហើយជញ្ជាំងនៃបន្ទប់ជាប្លង់ដែលបន្ទាត់ក្តារ ឬខ្សែចែកវាជាពីរផ្នែក។'
+      }
+    }
+  });
+
+  /* =====================================================================
+     English (EN) — គ្មានអក្សរខ្មែរ
+     ===================================================================== */
+  const U = ' units';
+  GeoLab.extendI18n('en', {
+    figAria: { [ID]: 'First notions of geometry: lines, rays, segments, midpoint, segment operations, planes and half-planes' },
+    figToggle: {
+      [ID]: {
+        modes: ['1. Points, lines, rays, segments', '2. Midpoint and comparing segments', '3. Segment operations', '4. Planes and half-planes'],
+        kinds: ['Line (AB)', 'Ray [AB)', 'Segment [AB]'],
+        kindNames: ['Line (AB)', 'Ray [AB)', 'Segment [AB]'],
+        addLine: 'Add a line through A',
+        nA: 'infinitely many ({n} drawn)', only: 'exactly one',
+        cmp: ['AB = CD (equal segments)', 'AB > CD (AB is longer)', 'AB < CD (AB is shorter)'],
+        slN: 'n',
+        sides: ['Half-plane (I)', 'Half-plane (II)', 'On the line xy'],
+        rel: ['On the same side of xy', 'On opposite sides of xy', 'One point lies on xy'],
+        cut: ['[NK] does not cross line xy', '[NK] crosses line xy at H', 'One point lies on xy (not separated)'],
+        mIn: 'M ∈ d ⇒ M ∈ P'
+      }
+    },
+    quiz: {
+      [ID]: { q: 'The point I is the midpoint of segment $[AB]$ with $AB = 10$. What is $IA$?', options: ['$10$', '$5$', '$20$'], answer: 1, explain: '$IA = IB = \\frac{AB}{2} = \\frac{10}{2} = 5$.' }
+    }
+  });
+
+  GeoLab.extendLesson('en', ID, {
+    challenges: [
+      'In mode 1 press “Add a line through A” at least 5 times, and notice that only one line passes through both A and B',
+      'In mode 2 drag D so that $CD = AB$ and look at the sign $AB = CD$ on the measuring axis',
+      'In mode 3 set the slider $n = 4$ and read $AF = 4 \\times AB$',
+      'In mode 4 drag N and K to opposite sides of the line $xy$ and look at the point H'
+    ],
+    live: {
+      heading: 'Values change as you drag', hint: 'Drag the coloured points on the figure and watch the values below update instantly (the rows change with the selected mode)',
+      rows: [
+        { key: 'm1_len', label: 'Length $AB$', unit: U }, { key: 'm1_kind', label: 'Showing' },
+        { key: 'm1_nA', label: 'Lines through $A$' }, { key: 'm1_nAB', label: 'Lines through $A$ and $B$' },
+        { key: 'm2_AB', label: '$AB$', unit: U }, { key: 'm2_IA', label: '$IA$', unit: U }, { key: 'm2_IB', label: '$IB$', unit: U },
+        { key: 'm2_half', label: '$\\frac{AB}{2}$', unit: U }, { key: 'm2_eq', label: 'Check' },
+        { key: 'm2_CD', label: '$CD$', unit: U }, { key: 'm2_cmp', label: 'Compare $AB$ and $CD$' },
+        { key: 'm3_AM', label: '$AM$', unit: U }, { key: 'm3_MB', label: '$MB$', unit: U }, { key: 'm3_AB', label: '$AB$', unit: U },
+        { key: 'm3_sum', label: '$AM + MB$', unit: U }, { key: 'm3_dif', label: '$AB - MB$', unit: U },
+        { key: 'm3_eq1', label: 'Check 1' }, { key: 'm3_eq2', label: 'Check 2' },
+        { key: 'm3_n', label: 'Multiplier $n$' }, { key: 'm3_AB2', label: '$AB$', unit: U }, { key: 'm3_AF', label: '$AF = n \\times AB$', unit: U },
+        { key: 'm3_PQ', label: '$PQ$', unit: U }, { key: 'm3_div', label: '$\\frac{PQ}{n}$', unit: U },
+        { key: 'm3_eq3', label: 'Check 3' }, { key: 'm3_eq4', label: 'Check 4' },
+        { key: 'm4_M', label: 'Point $M$' }, { key: 'm4_sN', label: 'Point $N$ lies in' }, { key: 'm4_sK', label: 'Point $K$ lies in' },
+        { key: 'm4_rel', label: 'Position of $N$ and $K$' }, { key: 'm4_cut', label: 'Segment $[NK]$' }
+      ]
+    },
+    text: {
+      title: 'First notions of geometry (Lesson 12)',
+      intro: 'This lesson introduces the first notions of geometry: points, lines, rays, segments, the midpoint, operations on segments, planes and half-planes. Choose each mode, drag the coloured points and watch the values below.',
+      stepsTitle: 'How to observe',
+      steps: [
+        'Mode 1: drag $A, B$ and switch between the line $(AB)$, the ray $[AB)$ and the segment $[AB]$. Press “Add a line through A” to see that infinitely many lines pass through one point, but only one line passes through the two points $A, B$.',
+        'Mode 2: drag $A, B$ and watch the midpoint $I$ with $IA = IB = \\frac{AB}{2}$. Drag $D$ to compare $[AB]$ and $[CD]$ on the measuring axis.',
+        'Mode 3: drag $M$ on $[AB]$ to check $AM + MB = AB$. Move the slider $n$ from $2$ to $5$ to see $AF = n \\times AB$ and $AB = \\frac{PQ}{n}$.',
+        'Mode 4: drag $M$ along the line $d$ in the plane $P$. Drag $N, K$ and see whether they lie on the same side or on opposite sides of the line $xy$.'
+      ],
+      property: 'Property: exactly one line passes through two distinct points. If $I$ is the midpoint of $[AB]$ then $IA = IB = \\frac{AB}{2}$. A line in a plane divides that plane into two half-planes.',
+      facts: [
+        ['Axiom 1', 'Infinitely many lines pass through one point'],
+        ['Axiom 2', 'Exactly one line $(AB)$ passes through two distinct points $A, B$'],
+        ['Notation', '$(AB)$ line · $[AB)$ ray · $[AB]$ segment'],
+        ['Midpoint', '$IA = IB = \\frac{AB}{2}$'],
+        ['Adding and subtracting segments', '$AM + MB = AB \\cdot AM = AB - MB$'],
+        ['Multiplying and dividing segments', '$AF = n \\times AB \\cdot AB = \\frac{PQ}{n}$'],
+        ['Plane', '$M \\in d,\\ d \\subset P \\Rightarrow M \\in P$'],
+        ['Half-planes', 'The line $xy$ divides the plane $P$ into half-planes $(I)$ and $(II)$']
+      ],
+      summary: [
+        'Two distinct points $A, B$ give one line $(AB)$ among the infinitely many lines through $A$.',
+        'If $AB = 8$ then the midpoint $I$ gives $IA = IB = 4$.',
+        'If $AB = 8,\\ MB = 5$ then $AM = AB - MB = 3$.',
+        'If $AB = 2$ and $n = 4$ then $AF = 4 \\times 2 = 8$ and $\\frac{PQ}{n} = \\frac{8}{4} = 2 = AB$.',
+        'The points $N, K$ lie on opposite sides of $xy$ exactly when $[NK]$ crosses the line $xy$.'
+      ],
+      realLife: 'A carpenter folds a board in half to find its midpoint, and a wall of a room is a plane that a board edge or a string divides into two parts.'
+    }
+  });
+})();
