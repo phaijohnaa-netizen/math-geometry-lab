@@ -219,7 +219,7 @@
     { const m = G.triMetrics({ x: 50, y: 50 }, { x: 50, y: 50 }, { x: 80, y: 90 }); ok(isFinite(m.h) && isFinite(m.S), 'pure: degenerate base → finite'); }
     const les = GeoLab.lessons.find((l) => l.id === PID);
     ok(!!les && les.grade.from === 7 && les.grade.to === 7 && les.section === '2d' && les.track === 'core' && les.category === 'polygons', 'perimeter-area-g7 registered: 2D · grade 7 · core · polygons');
-    ok(les.challenges.length === 4 && GeoLab.lessons.length === 32, '4 challenges, 32 lessons in total');
+    ok(les.challenges.length === 4 && GeoLab.lessons.length === 33, '4 challenges, 33 lessons in total');
     openLesson(PID);
     $('#grade-tabs button[data-grade="g7"]').click(); ok(!!$(`#lesson-list button[data-lesson="${PID}"]`), 'PA: appears under Grade 7 filter'); openLesson(PID);
     ok($$('#figure-pane > .mode-switch > button').length === 4, 'PA: 4 tabs');
@@ -292,7 +292,7 @@
     ok(near(G.chordLen(3, 180), 6) && near(G.chordLen(3, 60), 3) && G.angDiff(350, 10) === 20 && G.angDiff(10, 350) === -20 && G.angDiff(0, 180) === 180, 'pure: chord length, angDiff');
     const les = GeoLab.lessons.find((l) => l.id === PID);
     ok(!!les && les.grade.from === 7 && les.grade.to === 7 && les.section === '2d' && les.track === 'core' && les.category === 'circles', 'circle-basics-g7 registered: 2D · grade 7 · core · circles');
-    ok(les.challenges.length === 4 && GeoLab.lessons.length === 32 && !!GeoLab.lessons.find((l) => l.id === 'circle-angles'), '4 challenges, existing circle lessons kept, 32 lessons');
+    ok(les.challenges.length === 4 && GeoLab.lessons.length === 33 && !!GeoLab.lessons.find((l) => l.id === 'circle-angles'), '4 challenges, existing circle lessons kept, 33 lessons');
     openLesson(PID);
     $('#grade-tabs button[data-grade="g7"]').click(); ok(!!$(`#lesson-list button[data-lesson="${PID}"]`), 'CB: appears under Grade 7 filter'); openLesson(PID);
     ok($$('#figure-pane > .mode-switch > button').length === 4, 'CB: 4 tabs');
@@ -358,7 +358,7 @@
     ok(G.cubeSL(3) === 36 && G.cubeST(3) === 54 && G.cubeV(3) === 27 && G.boxSL(4, 3, 2) === 28 && G.boxST(4, 3, 2) === 52 && G.boxV(4, 3, 2) === 24 && near(G.cylSL(3, 4), 24 * PI) && near(G.cylST(3, 4), 42 * PI) && near(G.cylV(3, 4), 36 * PI), 'pure: cube, cuboid, cylinder formulas');
     const les = GeoLab.lessons.find((l) => l.id === PID);
     ok(!!les && les.grade.from === 7 && les.grade.to === 7 && les.section === '2d' && les.track === 'core', 'solids-basics-g7 registered: grade 7 · core');
-    ok(les.challenges.length === 4 && GeoLab.lessons.length === 32 && ['cuboid', 'cylinder', 'cone'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), '4 challenges, existing solid lessons kept, 32 lessons');
+    ok(les.challenges.length === 4 && GeoLab.lessons.length === 33 && ['cuboid', 'cylinder', 'cone'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), '4 challenges, existing solid lessons kept, 33 lessons');
     openLesson(PID);
     $('#grade-tabs button[data-grade="g7"]').click(); ok(!!$(`#lesson-list button[data-lesson="${PID}"]`), 'SB: appears under Grade 7 filter'); openLesson(PID);
     ok($$('#figure-pane > .mode-switch > button').length === 4, 'SB: 4 tabs');
@@ -398,6 +398,74 @@
       ok(opts().length === 3, 'SB quiz: 3 options'); opts()[1].click(); ok(!!$('#text-pane .quiz-bad'), 'SB quiz: wrong → hint'); opts()[0].click();
       ok(!!$('#text-pane .quiz-ok') && /60/.test($('#text-pane .quiz-ok').textContent) && !/\$/.test($('#text-pane .quiz-ok').textContent), 'SB quiz: correct → explanation');
       $('#projector-btn').click(); ok(document.body.classList.contains('projector') && handles().length >= 2, 'SB projector: figure + handles'); fuzz('SB projector', 20); $('#projector-exit').click();
+      $('.lang-switch button[data-lang="km"]').click(); openLesson(PID); setMode(1); }
+  }
+
+  /* ====================== មេរៀនទី ១៩: reflection-basics-g7 ====================== */
+  { const PID = 'reflection-basics-g7';
+    const val = (k) => { const n = document.getElementById('v-' + k); return n ? (n.dataset.plain != null ? n.dataset.plain : n.textContent).replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d)) : null; };
+    const num = (k) => parseFloat(val(k));
+    const xy = (k) => (val(k).match(/-?[\d.]+/g) || []).map(Number);
+    const RC = { x: 200, y: 150 };
+    const RL = G.reflLine, RP = G.reflPt;
+    ok(near(RL({ x: 100, y: 100 }, RC, 45).x, 250) && near(RL({ x: 100, y: 100 }, RC, 45).y, 250) && near(RL({ x: 300, y: 150 }, RC, 90).x, 100) && RP({ x: 1, y: 2 }, { x: 3, y: 3 }).x === 5 && near(G.angleAt({ x: 0, y: 0 }, { x: 5, y: 0 }, { x: 0, y: 5 }), 90) && G.angleAt({ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 1, y: 1 }) === 0, 'pure: point/line reflection, angle');
+    ok(G.SYM.slice(0, 4).map((s) => s.axes.length).join() === '1,2,3,4' && G.SYM.slice(0, 4).every((s) => s.axes.every((a) => G.symFits(s, a))) && !G.symFits(G.SYM[3], 20) && !G.symFits(G.SYM[0], 0), 'pure: axes count 1,2,3,4 and each axis fits (a wrong line does not)');
+    const les = GeoLab.lessons.find((l) => l.id === PID);
+    ok(!!les && les.grade.from === 7 && les.grade.to === 7 && les.section === '2d' && les.track === 'core', 'reflection-basics-g7 registered: grade 7 · core');
+    ok(les.challenges.length === 4 && GeoLab.lessons.length === 33 && !!GeoLab.lessons.find((l) => l.id === 'geo-transforms'), '4 challenges, geo-transforms kept, 33 lessons');
+    openLesson(PID);
+    $('#grade-tabs button[data-grade="g7"]').click(); ok(!!$(`#lesson-list button[data-lesson="${PID}"]`), 'RF: appears under Grade 7 filter'); openLesson(PID);
+    ok($$('#figure-pane > .mode-switch > button').length === 4, 'RF: 4 tabs');
+    for (let m = 1; m <= 4; m++) {
+      setMode(m);
+      ok(visibleRows().length >= 4 && handles().length >= 1 && handles().every((h) => h.style.touchAction === 'none') && $$('#figure-pane svg').every((s) => s.style.touchAction === 'none'), `RF tab ${m}: ${visibleRows().length} rows, ${handles().length} touch handles`);
+      noBad(`RF tab ${m}`); fuzz(`RF tab ${m}`, 150); ok(inView(), `RF tab ${m}: handles inside viewBox`);
+      $('#figure-pane .btn-reset').click(); noBad(`RF tab ${m} reset`); ok(nanSvg() === 0, `RF tab ${m}: no NaN attrs`);
+      ok(!/\$/.test($('#text-pane .live').textContent), `RF tab ${m}: no raw $ in readouts`);
+    }
+    setMode(1);
+    { const hs = handles(); // [O, M]
+      dragTo(hs[1], { x: 275, y: 150 });
+      ok(num('m1_OM') === 3 && num('m1_OMp') === 3 && val('m1_O') === '(8, 6)' && val('m1_M') === '(11, 6)' && val('m1_Mp') === '(5, 6)', `RF1: OM=${val('m1_OM')}=OM'=${val('m1_OMp')}, M'=${val('m1_Mp')}`);
+      dragTo(hs[0], { x: 200, y: 25 }); const o = xy('m1_O'), mp = xy('m1_Mp');
+      ok(o[1] * 25 <= 300 - 100 + 1e-6 && mp[1] >= 0.9 && mp[1] <= 11.1, `RF1: O clamped so M' stays in view (O=${val('m1_O')}, M'=${val('m1_Mp')})`);
+      dragTo(hs[1], { x: 399, y: 0 }); ok(num('m1_OM') === num('m1_OMp') && inView() && xy('m1_Mp').every((v) => v >= 0.9 && v <= 15.1), 'RF1: M clamped, OM = OM\' always'); }
+    setMode(2);
+    { const hs = handles(); // [O, A, B, y]
+      ok(near(num('m2_AB'), 3.16, 0.01) && num('m2_AB') === num('m2_ABp'), `RF2 segment: AB=${val('m2_AB')}=A'B'=${val('m2_ABp')}`);
+      const vb = $$('#figure-pane .fig-controls')[0].querySelectorAll('button'); ok(vb.length === 2, 'RF2: 2 view buttons (segment / angle)');
+      dragTo(hs[2], { x: 225, y: 50 }); ok(num('m2_AB') === num('m2_ABp'), 'RF2: drag B keeps A\'B\' = AB');
+      dragTo(hs[0], { x: 200, y: 150 }); vb[1].click();
+      dragTo(hs[2], { x: 150, y: 100 }); dragTo(hs[3], { x: 100, y: 50 });
+      ok(near(num('m2_ang'), 90, 0.01) && near(num('m2_angp'), 90, 0.01) && val('m2_ang') === '90°', `RF2 angle: ∠xAy=${val('m2_ang')}, ∠x'A'y'=${val('m2_angp')}`);
+      dragTo(hs[3], { x: 100, y: 100 }); noBad('RF2 degenerate angle'); ok(num('m2_ang') === 0 && nanSvg() === 0, 'RF2: y on A → angle 0, no NaN');
+      dragTo(hs[0], { x: 399, y: 299 }); ok(inView() && nanSvg() === 0, 'RF2: O clamped'); vb[0].click(); }
+    setMode(3);
+    { const hs = handles(); // [A, d]
+      dragTo(hs[1], { x: 200 + 110 * Math.SQRT1_2, y: 150 - 110 * Math.SQRT1_2 });
+      ok(val('m3_deg') === '45°' && near(num('m3_AH'), 4.24, 0.01) && num('m3_AH') === num('m3_HAp') && val('m3_perp') === '90°' && val('m3_Ap') === '(10, 2)', `RF3: (d) 45°, AH=${val('m3_AH')}=HA'=${val('m3_HAp')}, A'=${val('m3_Ap')}`);
+      dragTo(hs[1], { x: 200, y: 20 }); dragTo(hs[0], { x: 399, y: 299 });
+      ok(val('m3_deg') === '90°' && xy('m3_Ap').every((v, i) => v >= 0.4 && v <= (i ? 11.6 : 15.6)), `RF3: vertical (d), A clamped so A' in view (A'=${val('m3_Ap')})`);
+      dragTo(hs[0], { x: 200, y: 150 }); ok(num('m3_AH') === 0 && val('m3_perp') !== '90°' && nanSvg() === 0, 'RF3: A on (d) → degenerate handled'); }
+    setMode(4);
+    { const bars = $$('#figure-pane .fig-controls'), sb = bars[0].querySelectorAll('button'), xb = bars[1].querySelectorAll('button'), hD = handles()[0];
+      ok(sb.length === 5 && xb.length === 3, 'RF4: 5 figure buttons + (fold, next, reset)');
+      const cnt = [1, 2, 3, 4]; sb.forEach((b, i) => { if (i < 4) { b.click(); ok(num('m4_count') === cnt[i], `RF4: figure ${i + 1} → ${val('m4_count')} axes`); } });
+      sb[3].click(); xb[0].click(); ok(val('m4_fit') === 'ត្រួតគ្នាពិតប្រាកដ' && val('m4_axis') === '0°', 'RF4: square fold → coincides (axis ' + val('m4_axis') + ')');
+      const seen = []; for (let i = 0; i < 4; i++) { xb[1].click(); seen.push(val('m4_axis')); }
+      ok(seen.join() === '90°,45°,135°,0°', 'RF4: next axis cycles through 4 axes: ' + seen.join());
+      dragTo(hD, { x: 200 + 120 * Math.cos(50 * Math.PI / 180), y: 150 - 120 * Math.sin(50 * Math.PI / 180) }); ok(val('m4_axis') === '45°', 'RF4: handle snaps to nearest axis (45°)');
+      sb[4].click(); ok(val('m4_count') === 'ច្រើនរាប់មិនអស់', 'RF4: circle → infinitely many axes');
+      dragTo(handles()[0], { x: 200 + 100 * Math.cos(40 * Math.PI / 180), y: 150 - 100 * Math.sin(40 * Math.PI / 180) }); ok(val('m4_axis') === '45°' && val('m4_fit') === 'ត្រួតគ្នាពិតប្រាកដ', 'RF4: circle axis free (15° steps)');
+      sb[1].click(); ok(num('m4_count') === 2, 'RF4: rectangle 2 axes'); }
+    { const checkRF = (lang) => { ok($$('#text-pane .katex').length >= 8 && $$('#text-pane .katex-error, #figure-pane .katex-error').length === 0 && !/\$/.test($('#text-pane').textContent + $('#figure-pane').textContent) && !/NaN|undefined|Infinity/.test($('#text-pane').textContent + $('#figure-pane').textContent), `RF ${lang}: KaTeX ok, no raw $/NaN`); };
+      openLesson(PID); for (let m = 1; m <= 4; m++) { setMode(m); checkRF('KM tab ' + m); }
+      $('.lang-switch button[data-lang="en"]').click(); openLesson(PID);
+      for (let m = 1; m <= 4; m++) { setMode(m); ok(!KH.test($('#text-pane').textContent) && !KH.test($('#figure-pane').textContent), `RF EN tab ${m}: no Khmer`); checkRF('EN tab ' + m); noBad('RF EN tab ' + m); }
+      const opts = () => $$('#quiz-box .quiz-opt, #text-pane .quiz-opt');
+      ok(opts().length === 3, 'RF quiz: 3 options'); opts()[0].click(); ok(!!$('#text-pane .quiz-bad'), 'RF quiz: wrong → hint'); opts()[1].click();
+      ok(!!$('#text-pane .quiz-ok') && /2/.test($('#text-pane .quiz-ok').textContent) && !/\$/.test($('#text-pane .quiz-ok').textContent), 'RF quiz: correct → explanation');
+      $('#projector-btn').click(); ok(document.body.classList.contains('projector') && handles().length >= 1, 'RF projector: figure + handles'); fuzz('RF projector', 20); $('#projector-exit').click();
       $('.lang-switch button[data-lang="km"]').click(); openLesson(PID); setMode(1); }
   }
 

@@ -6,7 +6,8 @@
      ៤) ប្លង់ និងកន្លះប្លង់
    មេរៀនទី ១៦៖ បរិមាត្រ និងផ្ទៃក្រឡាពហុកោណ (perimeter-area-g7) — ៤ របៀប
    មេរៀនទី ១៧៖ រង្វង់ (circle-basics-g7) — ៤ របៀប
-   មេរៀនទី ១៨៖ មាឌ និងផ្ទៃក្រឡានៃសូលីត (solids-basics-g7) — ៤ របៀប (ចុងឯកសារ)
+   មេរៀនទី ១៨៖ មាឌ និងផ្ទៃក្រឡានៃសូលីត (solids-basics-g7) — ៤ របៀប
+   មេរៀនទី ១៩៖ ភាពឆ្លុះ (reflection-basics-g7) — ៤ របៀប (ចុងឯកសារ)
    ត្រូវផ្ទុកក្រោម app.js (ប្រើ GeoLab, Construct2D.helpers, View3D.helpers) */
 (function () {
   'use strict';
@@ -1503,6 +1504,393 @@
         'Areas are measured in square units and volumes in cubic units.'
       ],
       realLife: 'A cardboard box is a cuboid and a water tank is a cylinder; the volume tells how much water it can hold.'
+    }
+  });
+
+  /* =====================================================================
+     មេរៀនទី ១៩៖ ភាពឆ្លុះ (reflection-basics-g7) — ៤ របៀប:
+       ១) ឆ្លុះធៀបនឹងចំណុច  ២) អង្កត់ និងមុំឆ្លុះ  ៣) ឆ្លុះធៀបនឹងបន្ទាត់  ៤) អ័ក្សឆ្លុះនៃរូប
+     ===================================================================== */
+  const RG = 25, RM = 25, RC = { x: 200, y: 150 }, SYM_R = 85;
+  const reflPt = (P, O) => ({ x: 2 * O.x - P.x, y: 2 * O.y - P.y });
+  /** ឆ្លុះចំណុច P ធៀបបន្ទាត់កាត់ C ទិស deg (អង្កត់ខាងលើ = វិជ្ជមាន) */
+  function reflLine(P, C, deg) {
+    const c = Math.cos(deg * D), s = -Math.sin(deg * D), vx = P.x - C.x, vy = P.y - C.y, k = 2 * (vx * c + vy * s);
+    return { x: C.x + k * c - vx, y: C.y + k * s - vy };
+  }
+  function angleAt(A, X, Y) {
+    const ux = X.x - A.x, uy = X.y - A.y, vx = Y.x - A.x, vy = Y.y - A.y, lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
+    if (lu < 1e-9 || lv < 1e-9) return 0;
+    return Math.acos(clamp((ux * vx + uy * vy) / (lu * lv), -1, 1)) / D;
+  }
+  const SYM = [
+    { id: 'iso', axes: [90], verts: [{ x: 200, y: 55 }, { x: 125, y: 235 }, { x: 275, y: 235 }] },
+    { id: 'rect', axes: [0, 90], verts: [{ x: 110, y: 95 }, { x: 290, y: 95 }, { x: 290, y: 205 }, { x: 110, y: 205 }] },
+    { id: 'eq', axes: [90, 30, 150], verts: [90, 210, 330].map((a) => ({ x: RC.x + 100 * Math.cos(a * D), y: RC.y - 100 * Math.sin(a * D) })) },
+    { id: 'sq', axes: [0, 90, 45, 135], verts: [{ x: 130, y: 80 }, { x: 270, y: 80 }, { x: 270, y: 220 }, { x: 130, y: 220 }] },
+    { id: 'circ', axes: null, verts: [] }
+  ];
+  /** រូបឆ្លុះធៀបអ័ក្ស deg ត្រួតគ្នាលើរូបដើមឬទេ */
+  function symFits(sh, deg) {
+    if (!sh.axes) return true;
+    return sh.verts.every((v) => { const r = reflLine(v, RC, deg); return sh.verts.some((w) => dist(r, w) < 0.5); });
+  }
+  const snapG = (v) => Math.round(v / RG) * RG;
+  const snapP = (p) => ({ x: clamp(snapG(p.x), RM, W - RM), y: clamp(snapG(p.y), RM, HT - RM) });
+  /** ចំណុច P (កំណត់ដោយ O) ដែលរូបឆ្លុះ 2O−P នៅក្នុងស៊ុម */
+  const clampAbout = (p, O) => {
+    const q = snapP(p);
+    return { x: clamp(q.x, Math.max(RM, 2 * O.x - (W - RM)), Math.min(W - RM, 2 * O.x - RM)), y: clamp(q.y, Math.max(RM, 2 * O.y - (HT - RM)), Math.min(HT - RM, 2 * O.y - RM)) };
+  };
+  /** ផ្ចិត O ដែលរូបឆ្លុះនៃចំណុចទាំងអស់ក្នុង pts នៅក្នុងស៊ុម */
+  const clampCenter = (p, pts) => {
+    const q = snapP(p); let xl = RM, xh = W - RM, yl = RM, yh = HT - RM;
+    pts.forEach((P) => { xl = Math.max(xl, (P.x + RM) / 2); xh = Math.min(xh, (P.x + W - RM) / 2); yl = Math.max(yl, (P.y + RM) / 2); yh = Math.min(yh, (P.y + HT - RM) / 2); });
+    const cl = (v, lo, hi) => { const a = Math.ceil(lo / RG) * RG, b = Math.floor(hi / RG) * RG; return a > b ? (lo + hi) / 2 : clamp(v, a, b); };
+    return { x: cl(q.x, xl, xh), y: cl(q.y, yl, yh) };
+  };
+  const inFrame = (p) => p.x >= 10 && p.x <= W - 10 && p.y >= 10 && p.y <= HT - 10;
+  /** ទាញ p ទៅរក C រហូតរូបឆ្លុះធៀបបន្ទាត់ deg នៅក្នុងស៊ុម */
+  const fitLine = (p, deg) => {
+    for (let t = 1; t >= 0; t -= 0.02) {
+      const q = snapP({ x: RC.x + (p.x - RC.x) * t, y: RC.y + (p.y - RC.y) * t });
+      if (inFrame(reflLine(q, RC, deg))) return q;
+    }
+    return { x: RC.x, y: RC.y };
+  };
+  const dirOf = (deg) => ({ x: Math.cos(deg * D), y: -Math.sin(deg * D) });
+  const fullLine = (l, deg) => {
+    const d = dirOf(deg), t1 = exitT(RC, d, W, HT, 8), t2 = exitT(RC, { x: -d.x, y: -d.y }, W, HT, 8);
+    setLine(l, { x: RC.x + d.x * t1, y: RC.y + d.y * t1 }, { x: RC.x - d.x * t2, y: RC.y - d.y * t2 });
+  };
+  const mkTicks = (svg, c) => [line(svg, c, 2.2), line(svg, c, 2.2)];
+  const eqTicks = (ts, p, q) => {
+    const m = mid(p, q), l = dist(p, q);
+    if (l < 1e-6) { ts.forEach((t) => vis(t, false)); return; }
+    const u = { x: (q.x - p.x) / l, y: (q.y - p.y) / l };
+    ts.forEach((t, i) => { vis(t, true); tickAt(t, { x: m.x + u.x * (i ? 3.5 : -3.5), y: m.y + u.y * (i ? 3.5 : -3.5) }, u, 7); });
+  };
+  const lab = (t, p, dx, dy) => place(t, p.x + dx, clamp(p.y + dy, 16, HT - 10));
+  const mkLab = (svg, str, col) => lbl(svg, str, { 'font-size': 15, 'font-weight': 700, fill: col, 'text-anchor': 'middle', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' });
+  const toU = (p) => ({ x: p.x / UN, y: (HT - p.y) / UN });
+  const pstr = (api, p) => { const u = toU(p); return `(${fm2(api, u.x)}, ${fm2(api, u.y)})`; };
+  const BLUE = '#2563eb', GREEN = '#16a34a', RED = '#dc2626', PURP = '#7c3aed';
+
+  /* ---- របៀប ១ (ឆ្លុះធៀបនឹងចំណុច) ---- */
+  function mountRF1(stage, api, L) {
+    const INIT = { O: { x: 200, y: 150 }, M: { x: 125, y: 100 } };
+    let O = { ...INIT.O }, M = { ...INIT.M };
+    const svg = newSvg(stage, L.aria);
+    const link = line(svg, '#64748b', 1.8, { 'stroke-dasharray': '6 4' });
+    const s1 = line(svg, BLUE, 3.5), s2 = line(svg, GREEN, 3.5);
+    const t1 = mkTicks(svg, RED), t2 = mkTicks(svg, RED);
+    const dMp = dot(svg, GREEN, 7);
+    const tM = mkLab(svg, 'M', BLUE), tMp = mkLab(svg, 'M′', GREEN), tO = mkLab(svg, 'O', RED);
+    const hO = makeHandle(svg, 'O'), hM = makeHandle(svg, 'M');
+    hO.setAttribute('fill', RED); hM.setAttribute('fill', BLUE);
+    function update() {
+      const Mp = reflPt(M, O), a = dist(O, M) / UN, b = dist(O, Mp) / UN;
+      setPt(hO, O); setPt(hM, M); setPt(dMp, Mp);
+      setLine(link, M, Mp); setLine(s1, O, M); setLine(s2, O, Mp);
+      eqTicks(t1, O, M); eqTicks(t2, O, Mp);
+      lab(tM, M, 14, -12); lab(tMp, Mp, 14, -12); lab(tO, O, -14, 22);
+      const n = (v) => fm2(api, v);
+      api.emit('m1_', { M: pstr(api, M), Mp: pstr(api, Mp), O: pstr(api, O), OM: n(a), OMp: n(b) }, { OM: round2(a), OMp: round2(b), Mx: toU(M).x, My: toU(M).y, Ox: toU(O).x, Oy: toU(O).y });
+    }
+    attachDrag(svg, hM, (p) => { M = clampAbout(p, O); update(); });
+    attachDrag(svg, hO, (p) => { O = clampCenter(p, [M]); update(); });
+    stage.appendChild(resetBar(L, () => { O = { ...INIT.O }; M = { ...INIT.M }; update(); }));
+    update();
+  }
+
+  /* ---- របៀប ២ (អង្កត់ និងមុំឆ្លុះ) ---- */
+  const rfArcD = (P, u1, u2, r) => {
+    const a1 = Math.atan2(u1.y, u1.x), a2 = Math.atan2(u2.y, u2.x); let d = a2 - a1;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d <= -Math.PI) d += 2 * Math.PI;
+    return `M ${P.x + r * Math.cos(a1)} ${P.y + r * Math.sin(a1)} A ${r} ${r} 0 0 ${d > 0 ? 1 : 0} ${P.x + r * Math.cos(a2)} ${P.y + r * Math.sin(a2)}`;
+  };
+  function mountRF2(stage, api, L) {
+    const INIT = { O: { x: 200, y: 175 }, A: { x: 100, y: 100 }, B: { x: 175, y: 75 }, Y: { x: 150, y: 150 }, view: 0 };
+    let O = { ...INIT.O }, A = { ...INIT.A }, B = { ...INIT.B }, Y = { ...INIT.Y }, view = INIT.view;
+    const svg = newSvg(stage, L.aria);
+    const links = [0, 1, 2].map(() => line(svg, '#94a3b8', 1.5, { 'stroke-dasharray': '5 4' }));
+    const sAB = line(svg, BLUE, 3.5), sApBp = line(svg, GREEN, 3.5);
+    const tAB = mkTicks(svg, RED), tApBp = mkTicks(svg, RED);
+    const rX = line(svg, BLUE, 3), rY = line(svg, BLUE, 3), rXp = line(svg, GREEN, 3), rYp = line(svg, GREEN, 3);
+    const arc = el('path', { fill: 'rgba(37,99,235,.15)', stroke: BLUE, 'stroke-width': 2.5 }, svg), arcP = el('path', { fill: 'rgba(22,163,74,.15)', stroke: GREEN, 'stroke-width': 2.5 }, svg);
+    const vA = valText(svg, BLUE, 13), vAp = valText(svg, GREEN, 13);
+    const dAp = dot(svg, GREEN, 7), dBp = dot(svg, GREEN, 7), dYp = dot(svg, GREEN, 7);
+    const tA = mkLab(svg, 'A', BLUE), tB = mkLab(svg, 'B', BLUE), tY = mkLab(svg, 'y', BLUE), tO = mkLab(svg, 'O', RED);
+    const tAp = mkLab(svg, 'A′', GREEN), tBp = mkLab(svg, 'B′', GREEN), tYp = mkLab(svg, 'y′', GREEN);
+    const hO = makeHandle(svg, 'O'), hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B'), hY = makeHandle(svg, 'y');
+    hO.setAttribute('fill', RED); hA.setAttribute('fill', BLUE); hB.setAttribute('fill', BLUE); hY.setAttribute('fill', BLUE);
+    const ray = (l, P, Q) => {
+      const len = dist(P, Q);
+      if (len < 1e-9) { vis(l, false); return null; }
+      const d = { x: (Q.x - P.x) / len, y: (Q.y - P.y) / len };
+      vis(l, true); setLine(l, P, { x: P.x + d.x * exitT(P, d, W, HT, 8), y: P.y + d.y * exitT(P, d, W, HT, 8) });
+      return d;
+    };
+    function update() {
+      const Ap = reflPt(A, O), Bp = reflPt(B, O), Yp = reflPt(Y, O);
+      const seg = view === 0, ang = angleAt(A, B, Y), angp = angleAt(Ap, Bp, Yp);
+      setPt(hO, O); setPt(hA, A); setPt(hB, B); setPt(hY, Y); setPt(dAp, Ap); setPt(dBp, Bp); setPt(dYp, Yp);
+      vis(hY, !seg); vis(dYp, !seg); vis(tY, !seg); vis(tYp, !seg);
+      setLine(links[0], A, Ap); setLine(links[1], B, Bp); setLine(links[2], Y, Yp); vis(links[2], !seg);
+      vis(sAB, seg); vis(sApBp, seg); setLine(sAB, A, B); setLine(sApBp, Ap, Bp);
+      if (seg) { eqTicks(tAB, A, B); eqTicks(tApBp, Ap, Bp); } else { [tAB, tApBp].forEach((ts) => ts.forEach((t) => vis(t, false))); }
+      const ux = seg ? null : ray(rX, A, B), uy = seg ? null : ray(rY, A, Y);
+      if (seg) [rX, rY, rXp, rYp].forEach((l) => vis(l, false));
+      else { ray(rXp, Ap, Bp); ray(rYp, Ap, Yp); }
+      const okA = !seg && ux && uy;
+      vis(arc, !!okA); vis(arcP, !!okA); vis(vA, !!okA); vis(vAp, !!okA);
+      if (okA) {
+        arc.setAttribute('d', rfArcD(A, ux, uy, 22)); arcP.setAttribute('d', rfArcD(Ap, { x: -ux.x, y: -ux.y }, { x: -uy.x, y: -uy.y }, 22));
+        const bx = ux.x + uy.x, by = ux.y + uy.y, bl = Math.hypot(bx, by) || 1;
+        vA.textContent = fm(api, ang) + '°'; vAp.textContent = fm(api, angp) + '°';
+        lab(vA, { x: A.x + (bx / bl) * 46, y: A.y + (by / bl) * 46 }, 0, 0);
+        lab(vAp, { x: Ap.x - (bx / bl) * 46, y: Ap.y - (by / bl) * 46 }, 0, 0);
+      }
+      tB.textContent = seg ? 'B' : 'x'; tBp.textContent = seg ? 'B′' : 'x′';
+      lab(tA, A, -14, -10); lab(tB, B, 14, -12); lab(tY, Y, 14, -12); lab(tO, O, -14, 22);
+      lab(tAp, Ap, -14, -10); lab(tBp, Bp, 14, -12); lab(tYp, Yp, 14, -12);
+      const n = (v) => fm2(api, v), ab = dist(A, B) / UN, abp = dist(Ap, Bp) / UN;
+      api.emit('m2_', { AB: n(ab), ABp: n(abp), ang: n(ang) + '°', angp: n(angp) + '°', O: pstr(api, O), show: (L.views || [])[view] || '' },
+        { view, AB: round2(ab), ABp: round2(abp), ang: round2(ang), angp: round2(angp) });
+    }
+    const allPts = () => [A, B, Y];
+    attachDrag(svg, hA, (p) => { A = clampAbout(p, O); update(); });
+    attachDrag(svg, hB, (p) => { B = clampAbout(p, O); update(); });
+    attachDrag(svg, hY, (p) => { Y = clampAbout(p, O); update(); });
+    attachDrag(svg, hO, (p) => { O = clampCenter(p, allPts()); update(); });
+    const bar = document.createElement('div'); bar.className = 'fig-controls';
+    const vb = (L.views || []).map((t, i) => mkBtn(t, () => { view = i; sync(); update(); }));
+    vb.forEach((b) => bar.appendChild(b));
+    const sync = () => vb.forEach((b, i) => b.setAttribute('aria-pressed', String(i === view)));
+    stage.appendChild(bar);
+    stage.appendChild(resetBar(L, () => { O = { ...INIT.O }; A = { ...INIT.A }; B = { ...INIT.B }; Y = { ...INIT.Y }; view = INIT.view; sync(); update(); }));
+    sync(); update();
+  }
+
+  /* ---- របៀប ៣ (ឆ្លុះធៀបនឹងបន្ទាត់) ---- */
+  function mountRF3(stage, api, L) {
+    const INIT = { A: { x: 100, y: 100 }, deg: 30 };
+    let A = { ...INIT.A }, deg = INIT.deg;
+    const svg = newSvg(stage, L.aria);
+    const ld = line(svg, PURP, 3.5);
+    const link = line(svg, '#64748b', 1.8, { 'stroke-dasharray': '6 4' });
+    const t1 = mkTicks(svg, RED), t2 = mkTicks(svg, RED);
+    const rt = mkRight(svg);
+    const dH = dot(svg, '#64748b', 4), dAp = dot(svg, GREEN, 7);
+    const tA = mkLab(svg, 'A', BLUE), tAp = mkLab(svg, 'A′', GREEN), tD = mkLab(svg, '(d)', PURP), tH = mkLab(svg, 'H', '#475569');
+    const hA = makeHandle(svg, 'A'), hD = makeHandle(svg, 'd');
+    hA.setAttribute('fill', BLUE); hD.setAttribute('fill', PURP);
+    function update() {
+      const Ap = reflLine(A, RC, deg), H = mid(A, Ap), d = dirOf(deg);
+      const ah = dist(A, H) / UN, off = ah * UN < 0.5;
+      setPt(hA, A); setPt(dAp, Ap); setPt(dH, H); fullLine(ld, deg);
+      const D3 = { x: RC.x + d.x * 110, y: RC.y + d.y * 110 }; setPt(hD, D3);
+      vis(link, !off); vis(dH, !off); vis(rt, !off); vis(tH, !off); vis(dAp, !off); vis(tAp, !off);
+      if (!off) {
+        setLine(link, A, Ap); eqTicks(t1, A, H); eqTicks(t2, H, Ap);
+        const L1 = dist(A, Ap), v = { x: (A.x - Ap.x) / L1, y: (A.y - Ap.y) / L1 };
+        rightMark(rt, H, d, v, 11);
+      } else { t1.forEach((t) => vis(t, false)); t2.forEach((t) => vis(t, false)); }
+      lab(tA, A, 14, -12); lab(tAp, Ap, 14, -12); lab(tH, H, 14, 20); lab(tD, D3, 18, -14);
+      const n = (v) => fm2(api, v);
+      api.emit('m3_', { deg: n(deg) + '°', A: pstr(api, A), Ap: pstr(api, Ap), AH: n(ah), HAp: n(ah), perp: off ? (L.onLine || '') : '90°' }, { deg, AH: round2(ah), HAp: round2(ah), onLine: off });
+    }
+    attachDrag(svg, hA, (p) => { A = fitLine(p, deg); update(); });
+    attachDrag(svg, hD, (p) => {
+      if (dist(p, RC) < 10) return;
+      const a = ((Math.atan2(-(p.y - RC.y), p.x - RC.x) / D) % 180 + 180) % 180;
+      deg = (Math.round(a / 15) * 15) % 180; A = fitLine(A, deg); update();
+    });
+    stage.appendChild(resetBar(L, () => { A = { ...INIT.A }; deg = INIT.deg; update(); }));
+    update();
+  }
+
+  /* ---- របៀប ៤ (អ័ក្សឆ្លុះនៃរូបធរណីមាត្រ) ---- */
+  function mountRF4(stage, api, L) {
+    const INIT = () => ({ shape: 0, axis: 0, theta: 90, fold: false });
+    let s = INIT();
+    const svg = newSvg(stage, L.aria);
+    const polyF = el('polygon', { fill: 'rgba(37,99,235,.18)', stroke: BLUE, 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
+    const circF = el('circle', { cx: RC.x, cy: RC.y, r: SYM_R, fill: 'rgba(37,99,235,.18)', stroke: BLUE, 'stroke-width': 3 }, svg);
+    const ghost = el('polygon', { fill: 'rgba(22,163,74,.14)', stroke: GREEN, 'stroke-width': 2.5, 'stroke-dasharray': '7 4', 'stroke-linejoin': 'round' }, svg);
+    const faint = [0, 1, 2, 3, 4, 5].map(() => line(svg, '#a78bfa', 1.5, { 'stroke-dasharray': '5 4' }));
+    const axL = line(svg, PURP, 3.5);
+    const link = line(svg, '#64748b', 1.6, { 'stroke-dasharray': '4 3' });
+    const mk = dot(svg, '#f59e0b', 6), mkI = dot(svg, GREEN, 6);
+    const hD = makeHandle(svg, 'axis'); hD.setAttribute('fill', PURP);
+    const theta = () => { const sh = SYM[s.shape]; return sh.axes ? sh.axes[s.axis] : s.theta; };
+    function update() {
+      const sh = SYM[s.shape], th = theta(), circ = !sh.axes;
+      vis(polyF, !circ); vis(circF, circ); vis(ghost, s.fold && !circ);
+      if (!circ) { setPoly(polyF, sh.verts); if (s.fold) setPoly(ghost, sh.verts.map((v) => reflLine(v, RC, th))); }
+      const list = circ ? [0, 30, 60, 90, 120, 150] : sh.axes;
+      faint.forEach((l, i) => { if (i < list.length) { vis(l, true); fullLine(l, list[i]); } else vis(l, false); });
+      fullLine(axL, th);
+      const d = dirOf(th); setPt(hD, { x: RC.x + d.x * 120, y: RC.y + d.y * 120 });
+      const m0 = circ ? { x: RC.x + SYM_R * Math.cos(40 * D), y: RC.y - SYM_R * Math.sin(40 * D) } : { x: sh.verts[0].x * 0.65 + sh.verts[1].x * 0.35, y: sh.verts[0].y * 0.65 + sh.verts[1].y * 0.35 };
+      const mi = reflLine(m0, RC, th);
+      setPt(mk, m0); setPt(mkI, mi); setLine(link, m0, mi); vis(mkI, s.fold); vis(link, s.fold);
+      const fits = symFits(sh, th), n = (v) => fm2(api, v), count = circ ? 0 : sh.axes.length;
+      api.emit('m4_', { shape: (L.shapes || [])[s.shape] || '', count: circ ? (L.many || '') : n(count), axis: n(th) + '°', fit: s.fold ? (fits ? (L.yes || '') : (L.no || '')) : (L.idle || '') },
+        { shape: s.shape, count, inf: circ, theta: th, fold: s.fold, fits });
+      syncBtns();
+    }
+    attachDrag(svg, hD, (p) => {
+      if (dist(p, RC) < 10) return;
+      const sh = SYM[s.shape], a = ((Math.atan2(-(p.y - RC.y), p.x - RC.x) / D) % 180 + 180) % 180;
+      if (sh.axes) {
+        let best = 0, bd = 1e9;
+        sh.axes.forEach((t, i) => { const df = Math.abs(a - t), dd = Math.min(df, 180 - df); if (dd < bd) { bd = dd; best = i; } });
+        s.axis = best;
+      } else s.theta = (Math.round(a / 15) * 15) % 180;
+      update();
+    });
+    const bar = document.createElement('div'); bar.className = 'fig-controls';
+    const sb = (L.shapes || []).map((t, i) => mkBtn(t, () => { s.shape = i; s.axis = 0; update(); }));
+    sb.forEach((b) => bar.appendChild(b));
+    const fb = mkBtn(L.fold || 'Fold', () => { s.fold = !s.fold; update(); });
+    const nb = mkBtn(L.nextAxis || 'Next', () => { const sh = SYM[s.shape]; if (sh.axes) s.axis = (s.axis + 1) % sh.axes.length; else s.theta = (s.theta + 15) % 180; update(); });
+    function syncBtns() { sb.forEach((b, i) => b.setAttribute('aria-pressed', String(i === s.shape))); fb.setAttribute('aria-pressed', String(s.fold)); }
+    stage.appendChild(bar);
+    stage.appendChild(resetBar(L, () => { s = INIT(); update(); }, [fb, nb]));
+    update();
+  }
+
+  Construct2D.register('reflection-basics-g7', withModes([mountRF1, mountRF2, mountRF3, mountRF4]));
+  Object.assign(window.Grade7B1, { reflPt, reflLine, angleAt, symFits, SYM });
+
+  /* ---------- ភាសាខ្មែរ (មេរៀនទី ១៩) ---------- */
+  const RID = 'reflection-basics-g7';
+  GeoLab.extendI18n('km', {
+    figAria: { [RID]: 'ភាពឆ្លុះ៖ ឆ្លុះធៀបនឹងចំណុច ឆ្លុះធៀបនឹងបន្ទាត់ និងអ័ក្សឆ្លុះនៃរូបធរណីមាត្រ' },
+    figToggle: {
+      [RID]: {
+        modes: ['១. ឆ្លុះធៀបនឹងចំណុច', '២. អង្កត់ និងមុំឆ្លុះ', '៣. ឆ្លុះធៀបនឹងបន្ទាត់', '៤. អ័ក្សឆ្លុះនៃរូប'],
+        views: ['អង្កត់ AB', 'មុំ xAy'],
+        shapes: ['ត្រីកោណសមបាត', 'ចតុកោណកែង', 'ត្រីកោណសម័ង្ស', 'ការេ', 'រង្វង់'],
+        fold: 'បត់/ឆ្លុះរូប', nextAxis: 'អ័ក្សបន្ទាប់', yes: 'ត្រួតគ្នាពិតប្រាកដ', no: 'មិនត្រួតគ្នា', idle: 'ចុច «បត់/ឆ្លុះរូប»',
+        many: 'ច្រើនរាប់មិនអស់', onLine: 'ចំណុចនៅលើបន្ទាត់'
+      }
+    },
+    quiz: {
+      [RID]: { q: 'ចតុកោណកែងមួយ (មិនមែនការេ) មានអ័ក្សឆ្លុះប៉ុន្មាន?', options: ['$1$', '$2$', '$4$'], answer: 1, explain: 'ចតុកោណកែងមានអ័ក្សឆ្លុះ $2$ គឺបន្ទាត់កណ្តាលទាំងពីរដែលកែងនឹងជ្រុង។ អង្កត់ទ្រូងមិនមែនអ័ក្សឆ្លុះទេ លើកលែងតែការេ។' }
+    }
+  });
+  GeoLab.registerLesson({
+    id: RID, section: '2d', category: 'transformations', grade: { from: 7, to: 7 },
+    track: 'core', revealTheory: true,
+    challenges: [
+      { text: { km: 'ក្នុង Tab ១ ទាញ $M$ ឱ្យ $OM = 3$ ឯកតា ហើយអាន $OM\' = 3$' }, test: (r) => r.mode === 1 && r.OM === 3 && r.OMp === 3 },
+      { text: { km: 'ក្នុង Tab ២ ជ្រើស «មុំ xAy» ហើយកំណត់មុំឱ្យស្មើ $90^\\circ$ ដើម្បីឃើញមុំឆ្លុះក៏ $90^\\circ$ ដែរ' }, test: (r) => r.mode === 2 && r.view === 1 && Math.abs(r.ang - 90) < 0.5 && Math.abs(r.angp - 90) < 0.5 },
+      { text: { km: 'ក្នុង Tab ៣ បង្វិលបន្ទាត់ $(d)$ ទៅ $45^\\circ$ ហើយមើលបន្ទាត់ $(d)$ កែងត្រង់ចំណុចកណ្តាលនៃ $[AA\']$' }, test: (r) => r.mode === 3 && r.deg === 45 && !r.onLine },
+      { text: { km: 'ក្នុង Tab ៤ ជ្រើសការេ ហើយចុចបត់/ឆ្លុះរូបតាមអ័ក្សទាំង ៤' }, test: (r) => r.mode === 4 && r.shape === 3 && r.fold && r.fits }
+    ],
+    live: {
+      km: {
+        heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: 'ចាប់ទាញចំណុចពណ៌លើរូប ហើយមើលតម្លៃខាងក្រោមប្រែប្រួលភ្លាមៗ (ជួរតម្លៃប្តូរតាម Tab ដែលបានជ្រើស)',
+        rows: [
+          { key: 'm1_M', label: 'ចំណុច $M$' }, { key: 'm1_Mp', label: 'ចំណុចឆ្លុះ $M\'$' }, { key: 'm1_O', label: 'ផ្ចិតឆ្លុះ $O$' },
+          { key: 'm1_OM', label: '$OM$', unit: KM_UNIT }, { key: 'm1_OMp', label: '$OM\'$', unit: KM_UNIT },
+          { key: 'm2_show', label: 'កំពុងបង្ហាញ' }, { key: 'm2_AB', label: '$AB$', unit: KM_UNIT }, { key: 'm2_ABp', label: '$A\'B\'$', unit: KM_UNIT },
+          { key: 'm2_ang', label: '$\\angle xAy$' }, { key: 'm2_angp', label: '$\\angle x\'A\'y\'$' }, { key: 'm2_O', label: 'ផ្ចិតឆ្លុះ $O$' },
+          { key: 'm3_deg', label: 'ទិសបន្ទាត់ $(d)$' }, { key: 'm3_A', label: 'ចំណុច $A$' }, { key: 'm3_Ap', label: 'ចំណុចឆ្លុះ $A\'$' },
+          { key: 'm3_AH', label: '$AH$', unit: KM_UNIT }, { key: 'm3_HAp', label: '$HA\'$', unit: KM_UNIT }, { key: 'm3_perp', label: 'មុំរវាង $(d)$ និង $[AA\']$' },
+          { key: 'm4_shape', label: 'រូប' }, { key: 'm4_count', label: 'ចំនួនអ័ក្សឆ្លុះ' }, { key: 'm4_axis', label: 'ទិសអ័ក្សដែលជ្រើស' }, { key: 'm4_fit', label: 'ឆ្លុះរួចត្រួតលើរូបដើម' }
+        ]
+      }
+    },
+    text: {
+      km: {
+        title: 'ភាពឆ្លុះ៖ ធៀបនឹងចំណុច ធៀបនឹងបន្ទាត់ និងអ័ក្សឆ្លុះ (មេរៀនទី ១៩)',
+        intro: 'មេរៀននេះសិក្សាភាពឆ្លុះធៀបនឹងចំណុច $O$ (ភាពឆ្លុះផ្ចិត) ភាពឆ្លុះធៀបនឹងបន្ទាត់ $(d)$ (ភាពឆ្លុះអ័ក្ស) និងរកអ័ក្សឆ្លុះនៃរូបធរណីមាត្រ។',
+        stepsTitle: 'របៀបសង្កេត',
+        steps: [
+          'Tab ១៖ ទាញ $M$ ឬ $O$ ហើយមើលថា $O$ ជាចំណុចកណ្តាលនៃ $[MM\']$ ពោលគឺ $OM = OM\'$។',
+          'Tab ២៖ ជ្រើសអង្កត់ ឬមុំ ហើយទាញចំណុចដើម និង $O$។ អង្កត់ $[A\'B\']$ ស្របនឹង និងប៉ុន $[AB]$ ហើយ $\\angle x\'A\'y\' = \\angle xAy$។',
+          'Tab ៣៖ ទាញ $A$ ឬបង្វិលបន្ទាត់ $(d)$ ហើយមើលថា $(d)$ កែងត្រង់ចំណុចកណ្តាល $H$ នៃ $[AA\']$ ពោលគឺ $AH = HA\'$។',
+          'Tab ៤៖ ជ្រើសរូប ទាញចំណុចពណ៌ស្វាយលើអ័ក្ស ហើយចុចបត់/ឆ្លុះរូប ដើម្បីឃើញរូបឆ្លុះត្រួតលើរូបដើម។'
+        ],
+        property: 'លក្ខណៈ៖ ភាពឆ្លុះរក្សាប្រវែង និងមុំ ($A\'B\' = AB$ និង $\\angle x\'A\'y\' = \\angle xAy$) ហើយរូបឆ្លុះមានទំហំស្មើរូបដើម។',
+        facts: [
+          ['ឆ្លុះធៀបនឹងចំណុច $O$', '$O$ ជាចំណុចកណ្តាលនៃ $[MM\']$ ដូច្នេះ $OM = OM\'$'],
+          ['ឆ្លុះធៀបនឹងបន្ទាត់ $(d)$', '$(d) \\perp [AA\']$ ត្រង់ចំណុចកណ្តាលនៃ $[AA\']$'],
+          ['ចំនួនអ័ក្សឆ្លុះ', 'ត្រីកោណសមបាត $1$, ចតុកោណកែង $2$, ត្រីកោណសម័ង្ស $3$, ការេ $4$, រង្វង់ $\\infty$']
+        ],
+        summary: [
+          'បើ $OM = 3$ នោះ $OM\' = 3$ ហើយ $M, O, M\'$ ស្ថិតលើបន្ទាត់តែមួយ។',
+          'ភាពឆ្លុះធៀបនឹងចំណុចបំលែងអង្កត់ $[AB]$ ទៅជា $[A\'B\']$ ស្រប និងស្មើ $[AB]$។',
+          'ភាពឆ្លុះធៀបនឹងបន្ទាត់ $(d)$៖ $AH = HA\'$ និង $(d) \\perp [AA\']$។',
+          'អ័ក្សឆ្លុះជាបន្ទាត់ដែលបត់រូបឱ្យពាក់កណ្តាលទាំងពីរត្រួតគ្នាបានពិតប្រាកដ។'
+        ],
+        realLife: 'រូបខ្លួនអ្នកក្នុងកញ្ចក់ជាភាពឆ្លុះធៀបនឹងបន្ទាត់ ហើយស្លឹកឈើ ឬស្លាបមេអំបៅមានអ័ក្សឆ្លុះ។'
+      }
+    }
+  });
+
+  /* ---------- English (មេរៀនទី ១៩) ---------- */
+  GeoLab.extendI18n('en', {
+    figAria: { [RID]: 'Symmetry: point reflection, line reflection and axes of symmetry of geometric figures' },
+    figToggle: {
+      [RID]: {
+        modes: ['1. Point reflection', '2. Segment & angle', '3. Line reflection', '4. Axes of symmetry'],
+        views: ['Segment AB', 'Angle xAy'],
+        shapes: ['Isosceles triangle', 'Rectangle', 'Equilateral triangle', 'Square', 'Circle'],
+        fold: 'Fold / reflect', nextAxis: 'Next axis', yes: 'Coincides exactly', no: 'Does not coincide', idle: 'Press "Fold / reflect"',
+        many: 'Infinitely many', onLine: 'Point is on the line'
+      }
+    },
+    quiz: {
+      [RID]: { q: 'How many axes of symmetry does a rectangle (that is not a square) have?', options: ['$1$', '$2$', '$4$'], answer: 1, explain: 'A rectangle has $2$ axes of symmetry: the two midlines perpendicular to its sides. The diagonals are not axes of symmetry unless the rectangle is a square.' }
+    }
+  });
+  GeoLab.extendLesson('en', RID, {
+    challenges: [
+      'In Tab 1 drag $M$ so that $OM = 3$ units and read $OM\' = 3$',
+      'In Tab 2 choose "Angle xAy" and set the angle to $90^\\circ$ to see that the reflected angle is also $90^\\circ$',
+      'In Tab 3 turn the line $(d)$ to $45^\\circ$ and see that $(d)$ is perpendicular to $[AA\']$ at its midpoint',
+      'In Tab 4 choose the square and fold/reflect it over each of its 4 axes'
+    ],
+    live: {
+      heading: 'Values change as you drag', hint: 'Drag the coloured points on the figure and watch the values below update instantly (the rows change with the selected tab)',
+      rows: [
+        { key: 'm1_M', label: 'Point $M$' }, { key: 'm1_Mp', label: 'Image $M\'$' }, { key: 'm1_O', label: 'Centre $O$' },
+        { key: 'm1_OM', label: '$OM$', unit: U }, { key: 'm1_OMp', label: '$OM\'$', unit: U },
+        { key: 'm2_show', label: 'Showing' }, { key: 'm2_AB', label: '$AB$', unit: U }, { key: 'm2_ABp', label: '$A\'B\'$', unit: U },
+        { key: 'm2_ang', label: '$\\angle xAy$' }, { key: 'm2_angp', label: '$\\angle x\'A\'y\'$' }, { key: 'm2_O', label: 'Centre $O$' },
+        { key: 'm3_deg', label: 'Direction of $(d)$' }, { key: 'm3_A', label: 'Point $A$' }, { key: 'm3_Ap', label: 'Image $A\'$' },
+        { key: 'm3_AH', label: '$AH$', unit: U }, { key: 'm3_HAp', label: '$HA\'$', unit: U }, { key: 'm3_perp', label: 'Angle between $(d)$ and $[AA\']$' },
+        { key: 'm4_shape', label: 'Figure' }, { key: 'm4_count', label: 'Number of axes' }, { key: 'm4_axis', label: 'Selected axis direction' }, { key: 'm4_fit', label: 'Image fits the figure' }
+      ]
+    },
+    text: {
+      title: 'Symmetry: point reflection, line reflection and axes (Lesson 19)',
+      intro: 'This lesson studies reflection in a point $O$ (central symmetry), reflection in a line $(d)$ (axial symmetry) and finds the axes of symmetry of geometric figures.',
+      stepsTitle: 'How to observe',
+      steps: [
+        'Tab 1: drag $M$ or $O$ and see that $O$ is the midpoint of $[MM\']$, i.e. $OM = OM\'$.',
+        'Tab 2: choose the segment or the angle and drag the original points and $O$. Segment $[A\'B\']$ is parallel and equal to $[AB]$, and $\\angle x\'A\'y\' = \\angle xAy$.',
+        'Tab 3: drag $A$ or turn the line $(d)$ and see that $(d)$ is perpendicular to $[AA\']$ at its midpoint $H$, i.e. $AH = HA\'$.',
+        'Tab 4: choose a figure, drag the handle along the axes and press Fold / reflect to see the image coincide with the figure.'
+      ],
+      property: 'Property: reflections keep lengths and angles ($A\'B\' = AB$ and $\\angle x\'A\'y\' = \\angle xAy$), so the image has the same size as the original.',
+      facts: [
+        ['Reflection in a point $O$', '$O$ is the midpoint of $[MM\']$, so $OM = OM\'$'],
+        ['Reflection in a line $(d)$', '$(d) \\perp [AA\']$ at the midpoint of $[AA\']$'],
+        ['Number of axes', 'Isosceles triangle $1$, rectangle $2$, equilateral triangle $3$, square $4$, circle $\\infty$']
+      ],
+      summary: [
+        'If $OM = 3$ then $OM\' = 3$ and $M, O, M\'$ lie on one line.',
+        'Reflection in a point sends segment $[AB]$ to $[A\'B\']$, parallel and equal to $[AB]$.',
+        'Reflection in a line $(d)$: $AH = HA\'$ and $(d) \\perp [AA\']$.',
+        'An axis of symmetry is a line that folds the figure so both halves coincide exactly.'
+      ],
+      realLife: 'Your image in a mirror is a reflection in a line, and a leaf or a butterfly wing has an axis of symmetry.'
     }
   });
 })();
