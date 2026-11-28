@@ -57,7 +57,7 @@
   function attachDrag(svg, h, tryMove) {
     h.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      h.setPointerCapture(e.pointerId);
+      try { h.setPointerCapture(e.pointerId); } catch (err) { /* pointer สังเคราะห์/ផុតកំណត់ */ }
       h.setAttribute('cursor', 'grabbing');
       const move = (ev) => {
         const p = toSvg(svg, ev);
@@ -78,7 +78,34 @@
   function makeHandle(svg, key) {
     const h = el('circle', { r: 11, fill: '#2563eb', 'fill-opacity': 0.9, stroke: '#fff', 'stroke-width': 2, cursor: 'grab', tabindex: 0, 'aria-label': key }, svg);
     h.style.touchAction = 'none';
+    registerHandle(svg, h);
     return h;
+  }
+
+  /** ផ្ទៃប៉ះធំសម្រាប់ម្រាមដៃ: ប៉ះ/ប៊ិចក្នុងកាំ TOUCH_R px (លើអេក្រង់) ជុំវិញចំណុច → ចាប់ចំណុចជិតបំផុត (គ្មានរូបធំជ្រុលលើកុំព្យូទ័រ) */
+  const TOUCH_R = 22;
+  function registerHandle(svg, h) {
+    svg.style.touchAction = 'none';
+    if (!svg.__handles) {
+      svg.__handles = [];
+      svg.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' || e.__forwarded || e.target.closest('.tool-overlays')) return;
+        if (svg.__handles.indexOf(e.target) >= 0) return;
+        let best = null, bd = TOUCH_R;
+        svg.__handles.forEach((c) => {
+          if (!c.isConnected || !c.getClientRects().length) return;
+          const r = c.getBoundingClientRect();
+          const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+          if (d <= bd) { bd = d; best = c; }
+        });
+        if (!best) return;
+        e.preventDefault();
+        const ev = new PointerEvent('pointerdown', { pointerId: e.pointerId, pointerType: e.pointerType, clientX: e.clientX, clientY: e.clientY, isPrimary: e.isPrimary, bubbles: true, cancelable: true });
+        ev.__forwarded = true;
+        best.dispatchEvent(ev);
+      });
+    }
+    svg.__handles.push(h);
   }
 
   /** ប៊ូតុង «បង្ហាញ/លាក់ធ្នូ» និង «កំណត់ទីតាំងដើម» */

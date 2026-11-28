@@ -229,6 +229,19 @@
     $('.lang-switch button[data-lang="km"]').click();
     ok(window.__errors.length === err0, 'tc: no JS errors');
   }
+  {
+    openLesson(IDS[0]); await wait(100);
+    const svg = stageSvg(), h = handles()[0];
+    ok(getComputedStyle(svg).touchAction === 'none' && getComputedStyle(h).touchAction === 'none', 'touch: SVG + handle have touch-action: none');
+    const rc = h.getBoundingClientRect(), cx = rc.left + rc.width / 2, cy = rc.top + rc.height / 2;
+    const tev = (t, x, y, tgt) => (tgt || svg).dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true }));
+    const x0 = h.getAttribute('cx');
+    tev('pointerdown', cx + 60, cy + 60); tev('pointermove', cx + 70, cy + 70, h); tev('pointerup', cx + 70, cy + 70, h);
+    ok(h.getAttribute('cx') === x0, 'touch: far tap (60px) does not grab the point');
+    tev('pointerdown', cx + 16, cy); tev('pointermove', cx + 40, cy + 20, h); tev('pointerup', cx + 40, cy + 20, h);
+    ok(h.getAttribute('cx') !== x0, 'touch: finger 16px off the point still grabs and drags it (enlarged hit area)');
+    ok(!nanAttr(), 'touch: no NaN after touch drag');
+  }
   ok(window.__errors.length === 0, 'no uncaught JS errors: ' + window.__errors.join(' | '));
   const pre = document.createElement('pre'); pre.id = '__result';
   pre.textContent = out.join('\n') + `\nSUMMARY: ${out.length - fails}/${out.length} passed, ${fails} failed`;
