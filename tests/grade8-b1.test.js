@@ -57,7 +57,7 @@
   /* ---------- ចុះឈ្មោះ + រចនាសម្ព័ន្ធ ---------- */
   const les = GeoLab.lessons.find((l) => l.id === ID);
   ok(!!les && les.grade.from === 8 && les.grade.to === 8 && les.section === '2d' && les.track === 'core', 'pythagoras-g8 registered: 2D · grade 8 · core');
-  ok(les.challenges.length === 4 && GeoLab.lessons.length === 34, '4 challenges, 34 lessons in total');
+  ok(les.challenges.length === 4 && GeoLab.lessons.length === 35, '4 challenges, 35 lessons in total');
   ok(['angle-bisector', 'circumcircle', 'geo-basics-g7', 'reflection-basics-g7'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'older lessons kept');
   openLesson(ID);
   $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID}"]`), 'appears under Grade 8 filter'); openLesson(ID);
@@ -160,6 +160,129 @@
     for (let m = 1; m <= 4; m++) { setMode(m); checkText('KM tab ' + m); noBad('KM tab ' + m); }
     ok(opts().length === 3, 'quiz KM: 3 options'); opts()[2].click(); opts()[0].click();
     ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane').textContent), 'quiz KM: correct answer ✓'); }
+
+  /* =====================================================================
+     មេរៀនទី ១៣ — triangle-congruence-g8
+     ===================================================================== */
+  {
+    const ID2 = 'triangle-congruence-g8', D = Math.PI / 180;
+    const visArcs = () => $$('#figure-pane svg path[stroke]').filter((p) => p.style.display !== 'none').length;
+    const visTicks = () => $$('#figure-pane svg > line[stroke-width="2"]').filter((p) => p.style.display !== 'none').length;
+    const visRight = () => $$('#figure-pane svg polygon[fill="none"]').filter((p) => p.style.display !== 'none').length;
+    $('.lang-switch button[data-lang="km"]').click();
+    const T = window.Grade8B1;
+    ok(near(T.ang3({ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }), 90) && T.ang3({ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 1, y: 1 }) === 0, 'pure: ang3 = 90°, never NaN for coincident points');
+    { const c = T.apexASA(30, 170, 255, 60, 60); ok(near(c.x, 100, 1e-6) && near(255 - c.y, 70 * Math.tan(60 * D), 1e-6), 'pure: apexASA 60°/60° → isosceles apex'); }
+    ok(T.snapK(1.03) === 1 && T.snapK(0.97) === 1 && T.snapK(5) === 1.5 && T.snapK(-3) === 0.5 && T.snapK(1.26) === 1.25 && T.snapK(0.5) === 0.5, 'pure: snapK sticks at 1, clamps to [0.5, 1.5]');
+    const les2 = GeoLab.lessons.find((l) => l.id === ID2);
+    ok(!!les2 && les2.grade.from === 8 && les2.grade.to === 8 && les2.section === '2d' && les2.track === 'core' && les2.challenges.length === 4, 'triangle-congruence-g8 registered: 2D · grade 8 · core · 4 challenges');
+    openLesson(ID2);
+    $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID2}"]`), 'congruence: appears under Grade 8 filter'); openLesson(ID2);
+    ok($$('#figure-pane > .mode-switch > button').length === 4, 'congruence: 4 tabs');
+
+    /* Tab 1 */
+    setMode(1);
+    ok(handles().length === 3 && handles().every((h) => h.style.touchAction === 'none') && $$('#figure-pane svg').every((s) => s.style.touchAction === 'none') && btns().length === 2, 'c-tab1: 3 handles + touch-action none + 2 rule buttons');
+    ok(/BC = 7 · B′C′ = 7/.test(val('m1_a')) && visArcs() === 6 && visTicks() === 12, `c-tab1: SSS → 3 side ticks + 3 angle arcs on both (${val('m1_a')}, arcs ${visArcs()}, ticks ${visTicks()})`);
+    btns()[1].click(); ok(visArcs() === 2 && visTicks() === 10 && /SAS|ជ\.ម\.ជ/.test(val('m1_rule')), `c-tab1: SAS → 2 sides + included angle only (arcs ${visArcs()}, ticks ${visTicks()})`);
+    { const hs = handles();
+      dragTo(hs[0], { x: 60, y: 100 }); dragTo(hs[1], { x: 60, y: 240 }); dragTo(hs[2], { x: 160, y: 100 });
+      ok(/∠A = 90° · ∠A′ = 90°/.test(val('m1_ang')) && /AB = 7 · A′B′ = 7/.test(val('m1_c')) && /CA = 5 · C′A′ = 5/.test(val('m1_b')), 'c-tab1: A=(60,100) → ∠A = ∠A′ = 90°, AB = 7, AC = 5 (' + val('m1_ang') + ')');
+      dragTo(hs[0], { x: 395, y: 395 }); ok(cxy(hs[0]).x === 180 && cxy(hs[0]).y === 270, 'c-tab1: vertex clamped inside left half'); noBad('c-tab1'); }
+    fuzz('c-tab1 SAS', 200, true); btns()[0].click(); fuzz('c-tab1 SSS', 200, true);
+    $('#figure-pane .btn-reset').click(); ok(/BC = 7/.test(val('m1_a')) && visArcs() === 6, 'c-tab1: reset → SSS default');
+
+    /* Tab 2 */
+    setMode(2);
+    ok(handles().length === 4 && btns().length === 0 && !/\$/.test(val('m2_angA') + val('m2_res')), 'c-tab2: 4 handles (A, B, α, β), plain-text readouts');
+    ok(/∠A = 50° · ∠A′ = 50°/.test(val('m2_angA')) && /∠B = 70° · ∠B′ = 70°/.test(val('m2_angB')) && /AB = 7 · A′B′ = 7/.test(val('m2_base')) && /∠C = 60° · ∠C′ = 60°/.test(val('m2_angC')), 'c-tab2: default α = 50°, β = 70° → ∠C = 60° (' + val('m2_angC') + ')');
+    ok(visArcs() === 6 && visTicks() === 2, `c-tab2: arcs (1 at A, 2 at B) + base tick on both (arcs ${visArcs()}, ticks ${visTicks()})`);
+    { const hs = handles();   // A, B, α, β
+      dragTo(hs[2], { x: 30 + 42 * Math.cos(60 * D), y: 255 - 42 * Math.sin(60 * D) }); dragTo(hs[3], { x: 170 - 42 * Math.cos(60 * D), y: 255 - 42 * Math.sin(60 * D) });
+      ok(/∠A = 60°/.test(val('m2_angA')) && /∠B = 60°/.test(val('m2_angB')) && /∠C = 60° · ∠C′ = 60°/.test(val('m2_angC')), 'c-tab2: α = β = 60° → ∠C = 60° (' + val('m2_angC') + ')');
+      dragTo(hs[1], { x: 100, y: 255 }); ok(/AB = 3\.5/.test(val('m2_base')), 'c-tab2: drag B → base AB = 3.5 (' + val('m2_base') + ')');
+      dragTo(hs[2], { x: 30 + 2, y: 255 - 40 }); ok(/∠A = 80°/.test(val('m2_angA')), 'c-tab2: α clamped to 80°');
+      dragTo(hs[2], { x: 300, y: 255 }); ok(/∠A = 20°/.test(val('m2_angA')), 'c-tab2: α clamped to 20°');
+      dragTo(hs[0], { x: 5, y: 255 }); ok(cxy(hs[0]).x === 20, 'c-tab2: A clamped to x = 20'); noBad('c-tab2'); }
+    fuzz('c-tab2', 300, true);
+    $('#figure-pane .btn-reset').click(); ok(/∠A = 50°/.test(val('m2_angA')), 'c-tab2: reset');
+
+    /* Tab 3 */
+    setMode(3);
+    ok(handles().length === 2 && btns().length === 2 && visRight() === 2 && visArcs() === 2 && visTicks() === 4, `c-tab3: HA → right angle on both, hypotenuse ticks, 1 acute arc (right ${visRight()}, arcs ${visArcs()}, ticks ${visTicks()})`);
+    ok(/AC = 5 · A′C′ = 5/.test(val('m3_hyp')) && /BC = 4 · B′C′ = 4/.test(val('m3_leg')) && /AB = 3 · A′B′ = 3/.test(val('m3_other')) && /∠C = 36\.87° · ∠C′ = 36\.87°/.test(val('m3_acute')), 'c-tab3: default legs 4, 3 → hyp 5, ∠C = 36.87° (' + val('m3_acute') + ')');
+    btns()[1].click(); ok(visArcs() === 0 && visRight() === 2 && visTicks() === 3 + 3, `c-tab3: HL → leg tick + hypotenuse ticks, no acute arc (arcs ${visArcs()}, ticks ${visTicks()})`);
+    { const hs = handles();
+      dragTo(hs[1], { x: 40 + 60, y: 255 }); dragTo(hs[0], { x: 40, y: 255 - 80 });
+      ok(/BC = 3/.test(val('m3_leg')) && /AB = 4/.test(val('m3_other')) && /AC = 5 · A′C′ = 5/.test(val('m3_hyp')), 'c-tab3: HL legs 3, 4 → hyp 5');
+      dragTo(hs[1], { x: 395, y: 255 }); dragTo(hs[0], { x: 40, y: 5 });
+      ok(/BC = 7/.test(val('m3_leg')) && /AB = 9/.test(val('m3_other')), 'c-tab3: legs clamped to 7 and 9');
+      ok(cxy(hs[0]).x === 40 && cxy(hs[1]).y === 255, 'c-tab3: right angle at B preserved (A above B, C right of B)'); noBad('c-tab3'); }
+    fuzz('c-tab3 HL', 200, true); btns()[0].click(); fuzz('c-tab3 HA', 200, true);
+    $('#figure-pane .btn-reset').click(); ok(/BC = 4/.test(val('m3_leg')) && /AB = 3/.test(val('m3_other')), 'c-tab3: reset');
+
+    /* Tab 4 */
+    setMode(4);
+    ok(handles().length === 1 && handles()[0].style.touchAction === 'none' && btns().length === 0, 'c-tab4: 1 slider handle');
+    ok(num('m4_k') === 1.25 && /∼/.test(val('m4_rel')) && !/≅/.test($$('#figure-pane svg text').map((t) => t.textContent).join('')), 'c-tab4: default k = 1.25 → similar ∼ (' + val('m4_rel') + ')');
+    ok(num('m4_area') === 1.56, 'c-tab4: area ratio k² = 1.56 (' + val('m4_area') + ')');
+    { const h = handles()[0], X = (k) => 60 + (k - 0.5) * 280;
+      dragTo(h, { x: X(1.02), y: 268 }); ok(num('m4_k') === 1 && /≅/.test(val('m4_rel')) && visTicks() === 15 && /≅/.test($$('#figure-pane svg text').map((t) => t.textContent).join('')), 'c-tab4: near k = 1 snaps to 1 → congruent ≅ (' + val('m4_rel') + ', ticks ' + visTicks() + ')');
+      dragTo(h, { x: X(0.5), y: 268 }); ok(num('m4_k') === 0.5, 'c-tab4: k = 0.5');
+      dragTo(h, { x: 395, y: 268 }); ok(num('m4_k') === 1.5, 'c-tab4: k clamped to 1.5');
+      dragTo(h, { x: 5, y: 268 }); ok(num('m4_k') === 0.5, 'c-tab4: k clamped to 0.5');
+      dragTo(h, { x: X(1.5), y: 268 }); ok(visTicks() === 3 && shapesInView() && nanSvg() === 0, 'c-tab4: k = 1.5 → no side ticks (only 3 slider marks), figure inside viewBox');
+      ok(/∠A = ∠A′ = 60\.46°/.test(val('m4_ang')), 'c-tab4: angles stay equal for every k (' + val('m4_ang') + ')');
+      noBad('c-tab4'); }
+    fuzz('c-tab4', 150, true);
+    $('#figure-pane .btn-reset').click(); ok(num('m4_k') === 1.25, 'c-tab4: reset');
+
+    /* Challenges */
+    { openLesson(ID2);
+      const done = () => !!$('#challenge-box .challenge-ok'), next = () => $('#challenge-box [data-challenge-next]').click();
+      setMode(1); ok(!done(), 'c-challenge 1: not done initially'); btns()[1].click(); let hs = handles();
+      dragTo(hs[0], { x: 60, y: 100 }); dragTo(hs[1], { x: 60, y: 240 }); dragTo(hs[2], { x: 160, y: 100 }); ok(done(), 'c-challenge 1 completes (SAS, ∠A = 90°)'); next();
+      setMode(2); hs = handles(); ok(!done(), 'c-challenge 2: not done initially');
+      dragTo(hs[2], { x: 30 + 42 * Math.cos(60 * D), y: 255 - 42 * Math.sin(60 * D) }); dragTo(hs[3], { x: 170 - 42 * Math.cos(60 * D), y: 255 - 42 * Math.sin(60 * D) }); ok(done(), 'c-challenge 2 completes (α = β = 60°)'); next();
+      setMode(3); hs = handles(); ok(!done(), 'c-challenge 3: not done initially'); btns()[1].click();
+      dragTo(hs[1], { x: 100, y: 255 }); dragTo(hs[0], { x: 40, y: 175 }); ok(done(), 'c-challenge 3 completes (HL, BC = 3, AB = 4)'); next();
+      setMode(4); ok(!done(), 'c-challenge 4: not done initially'); dragTo(handles()[0], { x: 200, y: 268 }); ok(done() && !!$('#challenge-box .challenge-all'), 'c-challenge 4 completes (k = 1) — all done'); }
+
+    /* Projector + rapid tab switching */
+    { openLesson(ID2); setMode(1); $('#projector-btn').click();
+      ok(document.body.classList.contains('projector') && !document.querySelector('.pane-figure').hidden && handles().length === 3, 'c-projector: figure + handles visible');
+      fuzz('c-projector', 20, true); setMode(3); noBad('c-projector tab 3'); setMode(4); noBad('c-projector tab 4');
+      ok($$('#text-pane .katex').length > 5, 'c-projector: KaTeX formulas kept');
+      $('#projector-exit').click(); ok(!document.body.classList.contains('projector'), 'c-projector off'); }
+    for (let r = 0; r < 3; r++) for (let m = 1; m <= 4; m++) setMode(m);
+    ok(nanSvg() === 0 && $$('#figure-pane .mode-stage').length === 1, 'c-rapid tab switching: single stage, no NaN');
+
+    /* KM / EN + KaTeX + Quiz */
+    const checkText2 = (lang) => {
+      const pane = $('#text-pane'), fig = $('#figure-pane');
+      ok($$('#text-pane .katex').length >= 10 && $$('#text-pane .katex-error, #figure-pane .katex-error').length === 0, `${lang}: KaTeX rendered (${$$('#text-pane .katex').length} formulas), 0 .katex-error`);
+      ok(!/\$/.test(pane.textContent) && !/\$/.test(fig.textContent), `${lang}: no raw $ in text pane / figure`);
+      ok(!/NaN|undefined|Infinity/.test(pane.textContent + fig.textContent), `${lang}: no NaN/undefined/Infinity in text`);
+    };
+    { openLesson(ID2); checkText2('c-KM');
+      ok(KH.test($('#text-pane').textContent) && KH.test($$('#figure-pane > .mode-switch')[0].textContent), 'c-KM: Khmer title/intro and tab names');
+      for (let m = 1; m <= 4; m++) { setMode(m); checkText2('c-KM tab ' + m); noBad('c-KM tab ' + m); }
+      const kmTitle = $('#text-pane h2').textContent;
+      $('.lang-switch button[data-lang="en"]').click(); openLesson(ID2);
+      for (let m = 1; m <= 4; m++) { setMode(m); ok(!KH.test($('#text-pane').textContent) && !KH.test($('#figure-pane').textContent), `c-EN tab ${m}: no Khmer characters`); checkText2('c-EN tab ' + m); noBad('c-EN tab ' + m); }
+      ok(!KH.test($(`#lesson-list button[data-lesson="${ID2}"]`).textContent), 'c-EN: lesson list entry has no Khmer');
+      ok($('#text-pane h2').textContent !== kmTitle && /congruence/i.test($('#text-pane h2').textContent), 'c-EN: title: ' + $('#text-pane h2').textContent);
+      ok($$('#figure-pane > .mode-switch > button').map((b) => b.textContent).join('|') === '1. SSS and SAS|2. ASA|3. Right triangles HA / HL|4. Congruent vs similar', 'c-EN: tab names');
+      setMode(1); ok(btns().map((b) => b.textContent).join('|') === 'SSS (3 sides)|SAS (2 sides and included angle)', 'c-EN: tab1 buttons');
+      setMode(3); ok(btns().map((b) => b.textContent).join('|') === 'HA (hypotenuse and acute angle)|HL (hypotenuse and leg)', 'c-EN: tab3 buttons');
+      const opts = () => $$('#quiz-box .quiz-opt, #text-pane .quiz-opt');
+      ok(opts().length === 3, 'c-quiz: 3 options'); opts()[1].click();
+      ok(!!$('#text-pane .quiz-bad'), 'c-quiz: wrong answer shows hint'); opts()[0].click();
+      ok(!!$('#text-pane .quiz-ok') && /SAS/.test($('#text-pane .quiz-ok').textContent) && !/\$/.test($('#text-pane .quiz-ok').textContent), 'c-quiz: correct answer shows explanation');
+      $('.lang-switch button[data-lang="km"]').click(); openLesson(ID2);
+      ok(opts().length === 3, 'c-quiz KM: 3 options'); opts()[2].click(); opts()[0].click();
+      ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane').textContent), 'c-quiz KM: correct answer ✓'); }
+  }
 
   ok(window.__errors.length === 0, 'no uncaught JS errors: ' + window.__errors.join(' | '));
   const pre = document.createElement('pre'); pre.id = '__result';

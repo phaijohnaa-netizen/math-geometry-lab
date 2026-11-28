@@ -465,4 +465,355 @@
       realLife: 'Carpenters use the ratio $3 : 4 : 5$ to check that a wall corner is truly square, and the theorem gives the length of a ladder leaning on a wall.'
     }
   });
+
+  /* =====================================================================
+     មេរៀនទី ១៣៖ ការប្រៀបធៀបត្រីកោណ (triangle-congruence-g8) — ៤ របៀប:
+       ១) ជ.ជ.ជ / ជ.ម.ជ  ២) ម.ជ.ម  ៣) ត្រីកោណកែង អ.ម / អ.ជ  ៤) ប៉ុនគ្នា ≅ ធៀប ដូចគ្នា ∼
+     ត្រីកោណ A′B′C′ គឺជារូបឆ្លុះ (mirror) នៃ ABC ជានិច្ច ដូច្នេះប៉ុនគ្នាពិត
+     ===================================================================== */
+  const ID2 = 'triangle-congruence-g8';
+  const UN = 20, VC = [RED, BLUE, GREEN];
+  const snapN = (v, n) => Math.round(v / n) * n;
+  const mir = (p) => ({ x: W - p.x, y: p.y });
+  /** មុំត្រង់ P រវាង PQ និង PR (ដឺក្រេ) — atan2 មិនចេញ NaN ទោះចំណុចត្រូវគ្នា */
+  const ang3 = (P, Q, R) => {
+    const ux = Q.x - P.x, uy = Q.y - P.y, vx = R.x - P.x, vy = R.y - P.y;
+    return Math.atan2(Math.abs(ux * vy - uy * vx), ux * vx + uy * vy) / D;
+  };
+  /** កំពូល C នៃត្រីកោណដែលមានបាត AB=(ax→bx, y=Y) និងមុំ α, β (0<α,β<90) — សម្រាប់ ម.ជ.ម */
+  const apexASA = (ax, bx, Y, al, be) => {
+    const ta = Math.tan(al * D), tb = Math.tan(be * D), cx = (bx - ax) * tb / (ta + tb);
+    return { x: ax + cx, y: Y - cx * ta };
+  };
+  /** មេគុណសមាមាត្រ k ∈ [0.5, 1.5] ជំហាន 0.05 ស្ទាក់ត្រង់ 1 */
+  const snapK = (k) => { const c = clamp(k, 0.5, 1.5); return Math.abs(c - 1) < 0.04 ? 1 : clamp(Math.round(c * 20) / 20, 0.5, 1.5); };
+  const arcD = (V, P, Q, r) => {
+    const lp = Math.hypot(P.x - V.x, P.y - V.y) || 1, lq = Math.hypot(Q.x - V.x, Q.y - V.y) || 1;
+    const u = { x: (P.x - V.x) / lp, y: (P.y - V.y) / lp }, w = { x: (Q.x - V.x) / lq, y: (Q.y - V.y) / lq };
+    const sweep = u.x * w.y - u.y * w.x > 0 ? 1 : 0;
+    return `M ${V.x + u.x * r} ${V.y + u.y * r} A ${r} ${r} 0 0 ${sweep} ${V.x + w.x * r} ${V.y + w.y * r}`;
+  };
+  /** ឆូតជ្រុង PQ ចំនួន n (0–3) */
+  function setTicks(set, P, Q, n) {
+    const dx = Q.x - P.x, dy = Q.y - P.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, mx = (P.x + Q.x) / 2, my = (P.y + Q.y) / 2;
+    set.forEach((t, i) => {
+      vis(t, i < n);
+      if (i < n) { const o = (i - (n - 1) / 2) * 6; setLine(t, { x: mx + ux * o - uy * 6, y: my + uy * o + ux * 6 }, { x: mx + ux * o + uy * 6, y: my + uy * o - ux * 6 }); }
+    });
+  }
+  /** ត្រីកោណមួយ + ឆូតជ្រុង (ជ្រុង i ទល់កំពូល i) + ធ្នូមុំ (១–២ ធ្នូ) + សញ្ញាមុំកែង */
+  function triView(svg, names, fill) {
+    const pg = poly(svg, fill, '#1f2937', 3);
+    const rt = poly(svg, 'none', '#1f2937', 1.8);
+    const ticks = [0, 1, 2].map(() => [0, 1, 2].map(() => line(svg, '#1f2937', 2)));
+    const arcs = [0, 1, 2].map((i) => [0, 1].map(() => el('path', { fill: 'none', stroke: VC[i], 'stroke-width': 2.4 }, svg)));
+    const labs = names.map((n) => lbl(svg, n, { 'font-weight': 700 }));
+    return {
+      set(P, o) {
+        o = o || {};
+        setPoly(pg, P);
+        const G = { x: (P[0].x + P[1].x + P[2].x) / 3, y: (P[0].y + P[1].y + P[2].y) / 3 };
+        for (let i = 0; i < 3; i++) {
+          const V = P[i], U = P[(i + 1) % 3], X = P[(i + 2) % 3];
+          setTicks(ticks[i], U, X, (o.ticks || [])[i] || 0);
+          const na = (o.arcs || [])[i] || 0;
+          arcs[i].forEach((a, j) => { vis(a, j < na); if (j < na) a.setAttribute('d', arcD(V, U, X, 20 + j * 5)); });
+          const gl = Math.hypot(V.x - G.x, V.y - G.y) || 1;
+          place(labs[i], V.x + ((V.x - G.x) / gl) * 16, V.y + ((V.y - G.y) / gl) * 16);
+        }
+        const r = o.right == null ? -1 : o.right;
+        vis(rt, r >= 0);
+        if (r >= 0) {
+          const V = P[r], U = P[(r + 1) % 3], X = P[(r + 2) % 3];
+          const lu = dist(V, U) || 1, lx = dist(V, X) || 1;
+          rt.setAttribute('points', rightMark(V, { x: (U.x - V.x) / lu, y: (U.y - V.y) / lu }, { x: (X.x - V.x) / lx, y: (X.y - V.y) / lx }, 10));
+        }
+      }
+    };
+  }
+  const sides3 = (R) => [dist(R[1], R[2]), dist(R[2], R[0]), dist(R[0], R[1])].map((v) => v / UN);
+  const midLine = (svg) => { const m = line(svg, '#94a3b8', 1.5, { 'stroke-dasharray': '5 4' }); setLine(m, { x: W / 2, y: 20 }, { x: W / 2, y: HT - 20 }); return m; };
+
+  /* ---------- របៀប ១ — ជ.ជ.ជ និង ជ.ម.ជ ---------- */
+  function mountTc1(stage, api, L) {
+    const INIT = [{ x: 90, y: 90 }, { x: 30, y: 240 }, { x: 170, y: 240 }];
+    let P = INIT.map((p) => ({ ...p })), rule = 0;
+    const f = (v) => fm2(api, v);
+    const svg = newSvg(stage, L.aria);
+    midLine(svg);
+    const T1 = triView(svg, ['A', 'B', 'C'], 'rgba(250,204,21,.30)'), T2 = triView(svg, ['A′', 'B′', 'C′'], 'rgba(37,99,235,.14)');
+    const hs = ['A', 'B', 'C'].map((n, i) => {
+      const h = makeHandle(svg, n); h.setAttribute('fill', VC[i]);
+      attachDrag(svg, h, (p) => { P[i] = { x: clamp(snapN(p.x, 10), 20, 180), y: clamp(snapN(p.y, 10), 40, 270) }; update(); });
+      return h;
+    });
+    function update() {
+      const Q = P.map(mir), s = sides3(P), s2 = sides3(Q), a1 = ang3(P[0], P[1], P[2]), a2 = ang3(Q[0], Q[1], Q[2]);
+      const o = rule === 0 ? { ticks: [1, 2, 3], arcs: [1, 1, 1] } : { ticks: [0, 2, 3], arcs: [1, 0, 0] };
+      T1.set(P, o); T2.set(Q, o);
+      hs.forEach((h, i) => setPt(h, P[i]));
+      api.emit('m1_', {
+        rule: (L.rules1 || [])[rule] || '',
+        a: `BC = ${f(s[0])} · B′C′ = ${f(s2[0])}`, b: `CA = ${f(s[1])} · C′A′ = ${f(s2[1])}`, c: `AB = ${f(s[2])} · A′B′ = ${f(s2[2])}`,
+        ang: `∠A = ${f(a1)}° · ∠A′ = ${f(a2)}°`, res: (L.res1 || [])[rule] || ''
+      }, { rule, a: round2(s[0]), b: round2(s[1]), c: round2(s[2]), angA: round2(a1), angA2: round2(a2) });
+      cb.sync(rule);
+    }
+    const cb = choiceBar(L.rules1 || ['1', '2'], (i) => { rule = i; update(); });
+    stage.appendChild(cb.bar);
+    stage.appendChild(resetBar(L, () => { P = INIT.map((p) => ({ ...p })); rule = 0; update(); }));
+    update();
+  }
+
+  /* ---------- របៀប ២ — ម.ជ.ម (មុំ α, β និងជ្រុង AB ចន្លោះ) ---------- */
+  function mountTc2(stage, api, L) {
+    const Y = 255, R = 42, HMAX = 215, INIT = { ax: 30, bx: 170, al: 50, be: 70 };
+    let st = { ...INIT };
+    const f = (v) => fm2(api, v);
+    const apex = (s) => apexASA(s.ax, s.bx, Y, s.al, s.be);
+    const valid = (s) => s.bx - s.ax >= 40 && Y - apex(s).y <= HMAX;
+    const svg = newSvg(stage, L.aria);
+    midLine(svg);
+    const T1 = triView(svg, ['A', 'B', 'C'], 'rgba(250,204,21,.30)'), T2 = triView(svg, ['A′', 'B′', 'C′'], 'rgba(37,99,235,.14)');
+    const hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B'), hAl = makeHandle(svg, 'alpha'), hBe = makeHandle(svg, 'beta');
+    hA.setAttribute('fill', RED); hB.setAttribute('fill', BLUE); hAl.setAttribute('fill', ORANGE); hBe.setAttribute('fill', ORANGE);
+    const tryApply = (cand) => { if (valid(cand)) { st = cand; } update(); };
+    attachDrag(svg, hA, (p) => tryApply({ ...st, ax: clamp(snapN(p.x, 10), 20, st.bx - 40) }));
+    attachDrag(svg, hB, (p) => tryApply({ ...st, bx: clamp(snapN(p.x, 10), st.ax + 40, 180) }));
+    attachDrag(svg, hAl, (p) => {
+      const c = { ...st, al: clamp(snapN(Math.atan2(Y - p.y, p.x - st.ax) / D, 5), 20, 80) };
+      while (!valid(c) && c.al > 20) c.al -= 5;
+      tryApply(c);
+    });
+    attachDrag(svg, hBe, (p) => {
+      const c = { ...st, be: clamp(snapN(Math.atan2(Y - p.y, st.bx - p.x) / D, 5), 20, 80) };
+      while (!valid(c) && c.be > 20) c.be -= 5;
+      tryApply(c);
+    });
+    function update() {
+      const A = { x: st.ax, y: Y }, B = { x: st.bx, y: Y }, C = apex(st), P = [A, B, C], Q = P.map(mir);
+      const o = { ticks: [0, 0, 1], arcs: [1, 2, 0] };
+      T1.set(P, o); T2.set(Q, o);
+      setPt(hA, A); setPt(hB, B);
+      setPt(hAl, { x: A.x + R * Math.cos(st.al * D), y: Y - R * Math.sin(st.al * D) });
+      setPt(hBe, { x: B.x - R * Math.cos(st.be * D), y: Y - R * Math.sin(st.be * D) });
+      const s = sides3(P), s2 = sides3(Q), aC = ang3(C, A, B), aC2 = ang3(Q[2], Q[0], Q[1]);
+      api.emit('m2_', {
+        base: `AB = ${f(s[2])} · A′B′ = ${f(s2[2])}`,
+        angA: `∠A = ${f(st.al)}° · ∠A′ = ${f(ang3(Q[0], Q[1], Q[2]))}°`, angB: `∠B = ${f(st.be)}° · ∠B′ = ${f(ang3(Q[1], Q[2], Q[0]))}°`,
+        sides: `BC = ${f(s[0])} · CA = ${f(s[1])} (B′C′ = ${f(s2[0])} · C′A′ = ${f(s2[1])})`,
+        angC: `∠C = ${f(aC)}° · ∠C′ = ${f(aC2)}°`, res: L.res2 || ''
+      }, { al: st.al, be: st.be, base: round2(s[2]), angC: round2(aC) });
+    }
+    stage.appendChild(resetBar(L, () => { st = { ...INIT }; update(); }));
+    update();
+  }
+
+  /* ---------- របៀប ៣ — ត្រីកោណកែង អ.ម / អ.ជ (មុំកែងត្រង់ B ជានិច្ច) ---------- */
+  function mountTc3(stage, api, L) {
+    const B = { x: 40, y: 255 };
+    let b = 4, c = 3, rule = 0;      // b = BC (ដេក), c = AB (ឈរ)
+    const f = (v) => fm2(api, v);
+    const svg = newSvg(stage, L.aria);
+    midLine(svg);
+    const T1 = triView(svg, ['A', 'B', 'C'], 'rgba(250,204,21,.30)'), T2 = triView(svg, ['A′', 'B′', 'C′'], 'rgba(37,99,235,.14)');
+    const hA = makeHandle(svg, 'A'), hC = makeHandle(svg, 'C');
+    hA.setAttribute('fill', GREEN); hC.setAttribute('fill', BLUE);
+    attachDrag(svg, hA, (p) => { c = clamp(Math.round((B.y - p.y) / UN), 1, 9); update(); });
+    attachDrag(svg, hC, (p) => { b = clamp(Math.round((p.x - B.x) / UN), 1, 7); update(); });
+    function update() {
+      const A = { x: B.x, y: B.y - c * UN }, C = { x: B.x + b * UN, y: B.y }, P = [A, B, C], Q = P.map(mir);
+      const o = rule === 0 ? { ticks: [0, 2, 0], arcs: [0, 0, 1], right: 1 } : { ticks: [1, 2, 0], arcs: [0, 0, 0], right: 1 };
+      T1.set(P, o); T2.set(Q, o);
+      setPt(hA, A); setPt(hC, C);
+      const h = hyp(b, c), aC = ang3(C, A, B), aC2 = ang3(Q[2], Q[0], Q[1]);
+      api.emit('m3_', {
+        rule: (L.rules3 || [])[rule] || '',
+        hyp: `AC = ${f(h)} · A′C′ = ${f(dist(Q[0], Q[2]) / UN)}`, leg: `BC = ${f(b)} · B′C′ = ${f(dist(Q[1], Q[2]) / UN)}`,
+        other: `AB = ${f(c)} · A′B′ = ${f(dist(Q[0], Q[1]) / UN)}`, acute: `∠C = ${f(aC)}° · ∠C′ = ${f(aC2)}°`,
+        res: (L.res3 || [])[rule] || ''
+      }, { rule, b, c, hyp: round2(h), angC: round2(aC) });
+      cb.sync(rule);
+    }
+    const cb = choiceBar(L.rules3 || ['1', '2'], (i) => { rule = i; update(); });
+    stage.appendChild(cb.bar);
+    stage.appendChild(resetBar(L, () => { b = 4; c = 3; rule = 0; update(); }));
+    update();
+  }
+
+  /* ---------- របៀប ៤ — ប៉ុនគ្នា ≅ ធៀប ដូចគ្នា ∼ ---------- */
+  function mountTc4(stage, api, L) {
+    const X0 = 30, X1 = 210, Y0 = 215, TX0 = 60, TX1 = 340, TY = 268, K0 = 1.25;
+    const BASE = [{ x: 40, y: -100 }, { x: 0, y: 0 }, { x: 120, y: 0 }];     // A, B, C
+    let k = K0;
+    const f = (v) => fm2(api, v);
+    const svg = newSvg(stage, L.aria);
+    midLine(svg);
+    line(svg, '#64748b', 4, { x1: TX0, y1: TY, x2: TX1, y2: TY });
+    [0.5, 1, 1.5].forEach((v) => {
+      const x = TX0 + (v - 0.5) * (TX1 - TX0);
+      line(svg, '#475569', 2, { x1: x, y1: TY - 7, x2: x, y2: TY + 7 });
+      const t = lbl(svg, f(v), { 'text-anchor': 'middle', 'font-size': 12 }); place(t, x, TY + 16);
+    });
+    const banner = valText(svg, '#1f2937', 17); banner.setAttribute('x', W / 2); banner.setAttribute('y', 26);
+    const T1 = triView(svg, ['A', 'B', 'C'], 'rgba(250,204,21,.30)'), T2 = triView(svg, ['A′', 'B′', 'C′'], 'rgba(37,99,235,.14)');
+    const kT = valText(svg, PURP, 13);
+    const hK = makeHandle(svg, 'k'); hK.setAttribute('fill', PURP);
+    attachDrag(svg, hK, (p) => { k = snapK(0.5 + (p.x - TX0) / (TX1 - TX0)); update(); });
+    function update() {
+      const P = BASE.map((r) => ({ x: X0 + r.x, y: Y0 + r.y })), Q = BASE.map((r) => ({ x: X1 + r.x * k, y: Y0 + r.y * k }));
+      const same = k === 1, o = { ticks: same ? [1, 2, 3] : [0, 0, 0], arcs: [1, 1, 1] };
+      T1.set(P, o); T2.set(Q, o);
+      banner.textContent = `△ABC ${same ? '≅' : '∼'} △A′B′C′`; banner.setAttribute('fill', same ? GREEN : ORANGE);
+      const hx = TX0 + (k - 0.5) * (TX1 - TX0);
+      setPt(hK, { x: hx, y: TY }); kT.textContent = `k = ${f(k)}`; place(kT, hx, TY - 22);
+      const s = sides3(P), s2 = sides3(Q), A = [ang3(P[0], P[1], P[2]), ang3(P[1], P[2], P[0]), ang3(P[2], P[0], P[1])], A2 = [ang3(Q[0], Q[1], Q[2]), ang3(Q[1], Q[2], Q[0]), ang3(Q[2], Q[0], Q[1])];
+      api.emit('m4_', {
+        k: f(k), rel: (L.rels || [])[same ? 0 : 1] || '',
+        sides: `BC ${f(s[0])} → ${f(s2[0])} · CA ${f(s[1])} → ${f(s2[1])} · AB ${f(s[2])} → ${f(s2[2])}`,
+        ang: `∠A = ∠A′ = ${f(A[0])}° · ∠B = ∠B′ = ${f(A[1])}° · ∠C = ∠C′ = ${f(A[2])}°`,
+        area: f(k * k)
+      }, { k, same, angEq: A.every((v, i) => Math.abs(v - A2[i]) < 1e-6), ratio: round2(s2[0] / s[0]) });
+    }
+    stage.appendChild(resetBar(L, () => { k = K0; update(); }));
+    update();
+  }
+
+  Construct2D.register(ID2, withModes([mountTc1, mountTc2, mountTc3, mountTc4]));
+  Object.assign(window.Grade8B1, { ang3, apexASA, snapK, snapN });
+
+  /* ---------- ភាសាខ្មែរ ---------- */
+  GeoLab.extendI18n('km', {
+    figAria: { [ID2]: 'ការប្រៀបធៀបត្រីកោណ៖ ជ.ជ.ជ ជ.ម.ជ ម.ជ.ម អ.ម អ.ជ និងភាពខុសគ្នារវាងប៉ុនគ្នា និងដូចគ្នា' },
+    figToggle: {
+      [ID2]: {
+        modes: ['១. ជ.ជ.ជ និង ជ.ម.ជ', '២. ម.ជ.ម', '៣. ត្រីកោណកែង អ.ម / អ.ជ', '៤. ប៉ុនគ្នា ធៀប ដូចគ្នា'],
+        rules1: ['ជ.ជ.ជ (៣ ជ្រុង)', 'ជ.ម.ជ (២ ជ្រុង និងមុំចន្លោះ)'],
+        rules3: ['អ.ម (អ៊ីប៉ូតេនុស និងមុំស្រួច)', 'អ.ជ (អ៊ីប៉ូតេនុស និងជ្រុងមុំកែង)'],
+        res1: ['ជ្រុងទាំង ៣ ប៉ុនគ្នា ⇒ ត្រីកោណប៉ុនគ្នា (ជ.ជ.ជ)', 'ជ្រុង ២ និងមុំចន្លោះប៉ុនគ្នា ⇒ ត្រីកោណប៉ុនគ្នា (ជ.ម.ជ)'],
+        res2: 'មុំ ២ និងជ្រុងចន្លោះប៉ុនគ្នា ⇒ ត្រីកោណប៉ុនគ្នា (ម.ជ.ម)',
+        res3: ['អ៊ីប៉ូតេនុស និងមុំស្រួច ១ ប៉ុនគ្នា ⇒ ត្រីកោណកែងប៉ុនគ្នា (អ.ម)', 'អ៊ីប៉ូតេនុស និងជ្រុងមុំកែង ១ ប៉ុនគ្នា ⇒ ត្រីកោណកែងប៉ុនគ្នា (អ.ជ)'],
+        rels: ['ប៉ុនគ្នា ≅ (មុំប៉ុនគ្នា និងជ្រុងប៉ុនគ្នា)', 'ដូចគ្នា ∼ (មុំប៉ុនគ្នា តែជ្រុងសមាមាត្រគ្នា)']
+      }
+    },
+    quiz: {
+      [ID2]: { q: 'ត្រីកោណពីរមាន $AB = A^{\\prime}B^{\\prime}$, $AC = A^{\\prime}C^{\\prime}$ និង $\\angle A = \\angle A^{\\prime}$។ តើត្រីកោណទាំងពីរប៉ុនគ្នាតាមករណីណា?', options: ['ជ.ម.ជ', 'ជ.ជ.ជ', 'ម.ជ.ម'], answer: 0, explain: 'ជ្រុងពីរ និងមុំចន្លោះប៉ុនគ្នា ដូច្នេះប៉ុនគ្នាតាមករណី ជ.ម.ជ។ ករណី ជ.ជ.ជ ត្រូវការជ្រុងទាំងបី។' }
+    }
+  });
+  GeoLab.registerLesson({
+    id: ID2, section: '2d', category: 'triangles', grade: { from: 8, to: 8 },
+    track: 'core', revealTheory: true,
+    challenges: [
+      { text: { km: 'ក្នុង Tab ១ ជ្រើស ជ.ម.ជ ហើយទាញកំពូល $A, B, C$ ឱ្យ $\\angle A = 90^\\circ$' }, test: (r) => r.mode === 1 && r.rule === 1 && Math.abs(r.angA - 90) < 1 },
+      { text: { km: 'ក្នុង Tab ២ ទាញចំណុចមុំពណ៌ទឹកក្រូច ឱ្យ $\\angle A = 60^\\circ$ និង $\\angle B = 60^\\circ$ ហើយអាន $\\angle C$' }, test: (r) => r.mode === 2 && r.al === 60 && r.be === 60 },
+      { text: { km: 'ក្នុង Tab ៣ ជ្រើស អ.ជ ហើយទាញឱ្យ $BC = 3$ និង $AB = 4$ (អ៊ីប៉ូតេនុស $= 5$)' }, test: (r) => r.mode === 3 && r.rule === 1 && r.b === 3 && r.c === 4 },
+      { text: { km: 'ក្នុង Tab ៤ ទាញ $k$ ទៅ $1$ ដើម្បីឱ្យត្រីកោណទាំងពីរប៉ុនគ្នា ($\\cong$)' }, test: (r) => r.mode === 4 && r.k === 1 && r.same }
+    ],
+    live: {
+      km: {
+        heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: 'ចាប់ទាញចំណុចពណ៌លើរូប ហើយមើលតម្លៃខាងក្រោមប្រែប្រួលភ្លាមៗ (ជួរតម្លៃប្តូរតាម Tab ដែលបានជ្រើស)',
+        rows: [
+          { key: 'm1_rule', label: 'ករណីដែលកំពុងប្រើ' }, { key: 'm1_a', label: 'ជ្រុង ១ (១ ឆូត)' }, { key: 'm1_b', label: 'ជ្រុង ២ (២ ឆូត)' }, { key: 'm1_c', label: 'ជ្រុង ៣ (៣ ឆូត)' },
+          { key: 'm1_ang', label: 'មុំ $A$' }, { key: 'm1_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm2_base', label: 'ជ្រុងចន្លោះ $AB$' }, { key: 'm2_angA', label: 'មុំ $A$' }, { key: 'm2_angB', label: 'មុំ $B$' },
+          { key: 'm2_angC', label: 'មុំ $C$ (ត្រូវគ្នាដោយឯកឯង)' }, { key: 'm2_sides', label: 'ជ្រុងដែលនៅសល់' }, { key: 'm2_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm3_rule', label: 'ករណីដែលកំពុងប្រើ' }, { key: 'm3_hyp', label: 'អ៊ីប៉ូតេនុស (២ ឆូត)' }, { key: 'm3_leg', label: 'ជ្រុង $BC$ (១ ឆូត)' },
+          { key: 'm3_other', label: 'ជ្រុងមុំកែង $AB$' }, { key: 'm3_acute', label: 'មុំស្រួច $C$' }, { key: 'm3_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm4_k', label: 'មេគុណសមាមាត្រ $k$' }, { key: 'm4_rel', label: 'ទំនាក់ទំនង' }, { key: 'm4_sides', label: 'ជ្រុង (ដើម → ថ្មី)' },
+          { key: 'm4_ang', label: 'មុំ' }, { key: 'm4_area', label: 'អត្រាក្រឡាផ្ទៃ $k^2$' }
+        ]
+      }
+    },
+    text: {
+      km: {
+        title: 'ការប្រៀបធៀបត្រីកោណ (មេរៀនទី ១៣)',
+        intro: 'ត្រីកោណពីរប៉ុនគ្នា ($\\cong$) ពេលអាចដាក់ត្រួតគ្នាបានស្រួលបួល។ មេរៀននេះសិក្សាករណីប៉ុនគ្នា ជ.ជ.ជ, ជ.ម.ជ, ម.ជ.ម សម្រាប់ត្រីកោណទូទៅ អ.ម និង អ.ជ សម្រាប់ត្រីកោណកែង ហើយបែងចែកភាពប៉ុនគ្នា ($\\cong$) ពីភាពដូចគ្នា ($\\sim$)។',
+        stepsTitle: 'របៀបសង្កេត',
+        steps: [
+          'Tab ១៖ ជ្រើស ជ.ជ.ជ ឬ ជ.ម.ជ រួចទាញកំពូល $A, B, C$ ហើយមើល $\\triangle A^{\\prime}B^{\\prime}C^{\\prime}$ ប្រែតាម ដោយជ្រុងឆូតស្មើគ្នា និងធ្នូមុំស្មើគ្នា។',
+          'Tab ២៖ ទាញចុង $A, B$ នៃបាត និងចំណុចមុំពណ៌ទឹកក្រូច ដើម្បីកំណត់មុំពីរ និងជ្រុងចន្លោះ (ម.ជ.ម)។',
+          'Tab ៣៖ ជ្រើស អ.ម ឬ អ.ជ រួចទាញ $A$ និង $C$ ដោយមុំកែងត្រង់ $B$ នៅតែថេរ។',
+          'Tab ៤៖ ទាញ $k$ ពី $0.5$ ដល់ $1.5$។ ត្រង់ $k = 1$ ត្រីកោណប៉ុនគ្នា ($\\cong$); បើ $k \\neq 1$ គ្រាន់តែដូចគ្នា ($\\sim$)។'
+        ],
+        property: 'ត្រីកោណប៉ុនគ្នាបើ ជ.ជ.ជ (ជ្រុងទាំងបី), ជ.ម.ជ (ជ្រុងពីរ និងមុំចន្លោះ) ឬ ម.ជ.ម (មុំពីរ និងជ្រុងចន្លោះ) ប៉ុនគ្នា។ ត្រីកោណកែងប៉ុនគ្នាបើ អ.ម ឬ អ.ជ។ ត្រីកោណដូចគ្នាមានមុំប៉ុនគ្នា តែជ្រុងសមាមាត្រតាម $k$។',
+        facts: [
+          ['ជ.ជ.ជ', '$AB = A^{\\prime}B^{\\prime},\\ BC = B^{\\prime}C^{\\prime},\\ CA = C^{\\prime}A^{\\prime}$'],
+          ['ជ.ម.ជ', '$AB = A^{\\prime}B^{\\prime},\\ \\angle A = \\angle A^{\\prime},\\ AC = A^{\\prime}C^{\\prime}$'],
+          ['ម.ជ.ម', '$\\angle A = \\angle A^{\\prime},\\ AB = A^{\\prime}B^{\\prime},\\ \\angle B = \\angle B^{\\prime}$'],
+          ['ដូចគ្នា', '$\\triangle A^{\\prime}B^{\\prime}C^{\\prime} \\sim \\triangle ABC$ ដោយមេគុណ $k$; ប៉ុនគ្នា ពេល $k = 1$']
+        ],
+        summary: [
+          'ជ.ជ.ជ៖ ជ្រុងទាំងបីប៉ុនគ្នា ⇒ ត្រីកោណប៉ុនគ្នា។',
+          'ជ.ម.ជ៖ មុំត្រូវនៅចន្លោះជ្រុងទាំងពីរ ទើបប៉ុនគ្នា។',
+          'ម.ជ.ម៖ ជ្រុងត្រូវនៅចន្លោះមុំទាំងពីរ ទើបប៉ុនគ្នា។',
+          'ត្រីកោណកែង៖ អ.ម ឬ អ.ជ ។ ដូចគ្នា ($\\sim$) មិនមែនប៉ុនគ្នា ($\\cong$) ទេ លុះត្រាតែ $k = 1$។'
+        ],
+        realLife: 'ជាងសាងសង់ធ្វើប្រទាក់ដែកទ្រដំបូលឱ្យប៉ុនគ្នាទាំងអស់ ដោយវាស់តែជ្រុង ឬមុំមួយចំនួនប៉ុណ្ណោះ ហើយផែនទីតូចគឺជាត្រីកោណដូចគ្នានឹងដីពិត។'
+      }
+    }
+  });
+  /* ---------- English ---------- */
+  GeoLab.extendI18n('en', {
+    figAria: { [ID2]: 'Triangle congruence: SSS, SAS, ASA, HA, HL and the difference between congruent and similar triangles' },
+    figToggle: {
+      [ID2]: {
+        modes: ['1. SSS and SAS', '2. ASA', '3. Right triangles HA / HL', '4. Congruent vs similar'],
+        rules1: ['SSS (3 sides)', 'SAS (2 sides and included angle)'],
+        rules3: ['HA (hypotenuse and acute angle)', 'HL (hypotenuse and leg)'],
+        res1: ['All 3 sides equal ⇒ triangles congruent (SSS)', '2 sides and the included angle equal ⇒ triangles congruent (SAS)'],
+        res2: '2 angles and the included side equal ⇒ triangles congruent (ASA)',
+        res3: ['Hypotenuse and one acute angle equal ⇒ right triangles congruent (HA)', 'Hypotenuse and one leg equal ⇒ right triangles congruent (HL)'],
+        rels: ['Congruent ≅ (equal angles and equal sides)', 'Similar ∼ (equal angles but proportional sides)']
+      }
+    },
+    quiz: {
+      [ID2]: { q: 'Two triangles have $AB = A^{\\prime}B^{\\prime}$, $AC = A^{\\prime}C^{\\prime}$ and $\\angle A = \\angle A^{\\prime}$. By which criterion are they congruent?', options: ['SAS', 'SSS', 'ASA'], answer: 0, explain: 'Two sides and the included angle are equal, so the triangles are congruent by SAS. SSS needs all three sides.' }
+    }
+  });
+  GeoLab.extendLesson('en', ID2, {
+    challenges: [
+      'In Tab 1 choose SAS and drag the vertices $A, B, C$ so that $\\angle A = 90^\\circ$',
+      'In Tab 2 drag the orange angle points so that $\\angle A = 60^\\circ$ and $\\angle B = 60^\\circ$, then read $\\angle C$',
+      'In Tab 3 choose HL and drag so that $BC = 3$ and $AB = 4$ (hypotenuse $= 5$)',
+      'In Tab 4 drag $k$ to $1$ so that the two triangles become congruent ($\\cong$)'
+    ],
+    live: {
+      heading: 'Values change as you drag', hint: 'Drag the coloured points on the figure and watch the values below update instantly (the rows change with the selected tab)',
+      rows: [
+        { key: 'm1_rule', label: 'Criterion in use' }, { key: 'm1_a', label: 'Side 1 (1 tick)' }, { key: 'm1_b', label: 'Side 2 (2 ticks)' }, { key: 'm1_c', label: 'Side 3 (3 ticks)' },
+        { key: 'm1_ang', label: 'Angle $A$' }, { key: 'm1_res', label: 'Conclusion' },
+        { key: 'm2_base', label: 'Included side $AB$' }, { key: 'm2_angA', label: 'Angle $A$' }, { key: 'm2_angB', label: 'Angle $B$' },
+        { key: 'm2_angC', label: 'Angle $C$ (follows automatically)' }, { key: 'm2_sides', label: 'Remaining sides' }, { key: 'm2_res', label: 'Conclusion' },
+        { key: 'm3_rule', label: 'Criterion in use' }, { key: 'm3_hyp', label: 'Hypotenuse (2 ticks)' }, { key: 'm3_leg', label: 'Side $BC$ (1 tick)' },
+        { key: 'm3_other', label: 'Other leg $AB$' }, { key: 'm3_acute', label: 'Acute angle $C$' }, { key: 'm3_res', label: 'Conclusion' },
+        { key: 'm4_k', label: 'Scale factor $k$' }, { key: 'm4_rel', label: 'Relationship' }, { key: 'm4_sides', label: 'Sides (original → new)' },
+        { key: 'm4_ang', label: 'Angles' }, { key: 'm4_area', label: 'Area ratio $k^2$' }
+      ]
+    },
+    text: {
+      title: 'Triangle congruence (Lesson 13)',
+      intro: 'Two triangles are congruent ($\\cong$) when one fits exactly on top of the other. This lesson studies the criteria SSS, SAS and ASA for general triangles, HA and HL for right triangles, and the difference between congruent ($\\cong$) and similar ($\\sim$) triangles.',
+      stepsTitle: 'How to observe',
+      steps: [
+        'Tab 1: choose SSS or SAS, drag the vertices $A, B, C$ and watch $\\triangle A^{\\prime}B^{\\prime}C^{\\prime}$ follow, with equal side ticks and equal angle arcs.',
+        'Tab 2: drag the base ends $A, B$ and the orange angle points to set two angles and the included side (ASA).',
+        'Tab 3: choose HA or HL and drag $A$ and $C$; the right angle at $B$ always stays.',
+        'Tab 4: drag $k$ from $0.5$ to $1.5$. At $k = 1$ the triangles are congruent ($\\cong$); if $k \\neq 1$ they are only similar ($\\sim$).'
+      ],
+      property: 'Triangles are congruent if SSS (three sides), SAS (two sides and the included angle) or ASA (two angles and the included side) are equal. Right triangles are congruent by HA or HL. Similar triangles have equal angles but sides in the ratio $k$.',
+      facts: [
+        ['SSS', '$AB = A^{\\prime}B^{\\prime},\\ BC = B^{\\prime}C^{\\prime},\\ CA = C^{\\prime}A^{\\prime}$'],
+        ['SAS', '$AB = A^{\\prime}B^{\\prime},\\ \\angle A = \\angle A^{\\prime},\\ AC = A^{\\prime}C^{\\prime}$'],
+        ['ASA', '$\\angle A = \\angle A^{\\prime},\\ AB = A^{\\prime}B^{\\prime},\\ \\angle B = \\angle B^{\\prime}$'],
+        ['Similar', '$\\triangle A^{\\prime}B^{\\prime}C^{\\prime} \\sim \\triangle ABC$ with factor $k$; congruent when $k = 1$']
+      ],
+      summary: [
+        'SSS: all three sides equal ⇒ congruent triangles.',
+        'SAS: the angle must lie between the two equal sides.',
+        'ASA: the side must lie between the two equal angles.',
+        'Right triangles: HA or HL. Similar ($\\sim$) is not congruent ($\\cong$) unless $k = 1$.'
+      ],
+      realLife: 'Builders make identical roof trusses by measuring only a few sides or angles, and a small map is a triangle similar to the real land.'
+    }
+  });
 })();
