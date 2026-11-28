@@ -260,8 +260,8 @@
     id: 'geo-transforms', section: '2d', category: 'transformations', grade: { from: 7, to: 9 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ប្តូរទៅ «បង្វិលជុំវិញផ្ចិត O» រួចជ្រើសមុំ 180°' }, test: (r) => r.mode === 'rotate' && r.rot === 180 },
-      { text: { km: 'ប្តូរទៅ «ឆ្លុះធៀបអ័ក្ស y» រួចអូស A ឱ្យប៉ះអ័ក្សឆ្លុះ ដើម្បីសង្កេត A = A′' }, test: (r) => r.mode === 'reflect' && Math.abs(r.Ax - GT.O.x) <= 3 }
+      { text: { km: 'ប្តូរទៅ «បង្វិលជុំវិញផ្ចិត O» រួចជ្រើសមុំ $180^{\\circ}$' }, test: (r) => r.mode === 'rotate' && r.rot === 180 },
+      { text: { km: 'ប្តូរទៅ «ឆ្លុះធៀបអ័ក្ស y» រួចអូស A ឱ្យប៉ះអ័ក្សឆ្លុះ ដើម្បីសង្កេត $A = A\'$' }, test: (r) => r.mode === 'reflect' && Math.abs(r.Ax - GT.O.x) <= 3 }
     ],
     live: {
       km: {
@@ -270,7 +270,7 @@
         rows: [
           { key: 'mode', label: 'ការបំលែង' },
           { key: 'mA', label: 'ចំណុច A' }, { key: 'mB', label: 'ចំណុច B' }, { key: 'mC', label: 'ចំណុច C' },
-          { key: 'sAB', label: 'AB → A′B′' }, { key: 'sBC', label: 'BC → B′C′' }, { key: 'sCA', label: 'CA → C′A′' },
+          { key: 'sAB', label: '$AB \\to A\'B\'$' }, { key: 'sBC', label: '$BC \\to B\'C\'$' }, { key: 'sCA', label: '$CA \\to C\'A\'$' },
           { key: 'iso', label: 'ទំហំ' }
         ],
         notes: ['ការឆ្លុះ ការរំកិល និងការបង្វិល រក្សាប្រវែង និងមុំ (Isometry) ជានិច្ច']
@@ -282,22 +282,22 @@
         intro: 'ការបំលែងធរណីមាត្រ ផ្លាស់ប្តូរទីតាំងរូបមួយទៅរូបភាពថ្មី។ ការឆ្លុះ ការរំកិល និងការបង្វិល រក្សាទំហំ និងរាងរូប។ ចូរទាញកំពូល ហើយប្តូររបៀប។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
-          'របៀបឆ្លុះ៖ A′ ជារូបភាពនៃ A ធៀបអ័ក្ស y (x, y) → (−x, y) ហើយ AA′ កែងនឹងអ័ក្សឆ្លុះ។',
-          'របៀបរំកិល៖ ចំណុចនីមួយៗរំកិលដោយវ៉ិចទ័រ v = (4, 2) ដូចគ្នា។',
-          'របៀបបង្វិល៖ ជ្រើសមុំ 90°, 180° ឬ 270° ច្រាសទ្រនិចនាឡិកាជុំវិញ O ហើយប្រៀបធៀបប្រវែងជ្រុងដើម និងរូបភាព។'
+          'របៀបឆ្លុះ៖ A′ ជារូបភាពនៃ A ធៀបអ័ក្ស $y\\ (x,\\ y) \\to (-x,\\ y)$ ហើយ AA′ កែងនឹងអ័ក្សឆ្លុះ។',
+          'របៀបរំកិល៖ ចំណុចនីមួយៗរំកិលដោយវ៉ិចទ័រ $v = (4,\\ 2)$ ដូចគ្នា។',
+          'របៀបបង្វិល៖ ជ្រើសមុំ $90^{\\circ},\\ 180^{\\circ}$ ឬ $270^{\\circ}$ ច្រាសទ្រនិចនាឡិកាជុំវិញ O ហើយប្រៀបធៀបប្រវែងជ្រុងដើម និងរូបភាព។'
         ],
         property: 'លក្ខណៈ៖ ការឆ្លុះ ការរំកិល និងការបង្វិល ជា Isometry គឺរក្សាប្រវែងជ្រុង និងរង្វាស់មុំ ដូច្នេះរូបភាពស្មើនឹងរូបដើម។',
         facts: [
-          ['ឆ្លុះធៀបអ័ក្ស y', '(x, y) → (−x, y)'],
-          ['រំកិលតាម v = (a, b)', '(x, y) → (x + a, y + b)'],
-          ['បង្វិល 90° (ច្រាសទ្រនិចនាឡិកា)', '(x, y) → (−y, x)'],
-          ['បង្វិល 180°', '(x, y) → (−x, −y)'],
-          ['បង្វិល 270°', '(x, y) → (y, −x)']
+          ['ឆ្លុះធៀបអ័ក្ស y', '$(x,\\ y) \\to (-x,\\ y)$'],
+          ['រំកិលតាម $v = (a,\\ b)$', '$(x,\\ y) \\to (x + a,\\ y + b)$'],
+          ['បង្វិល $90^{\\circ}$ (ច្រាសទ្រនិចនាឡិកា)', '$(x,\\ y) \\to (-y,\\ x)$'],
+          ['បង្វិល $180^{\\circ}$', '$(x,\\ y) \\to (-x,\\ -y)$'],
+          ['បង្វិល $270^{\\circ}$', '$(x,\\ y) \\to (y,\\ -x)$']
         ],
         summary: [
-          'ចំណុចនៅលើអ័ក្សឆ្លុះ ស្មើនឹងរូបភាពរបស់វា (A = A′)។',
-          'ចំណុចផ្ចិតបង្វិល O ស្ថិតនៅថេរ ហើយ OA = OA′។',
-          'ឧទាហរណ៍ ចំណុច (3, 2)៖ ឆ្លុះ → (−3, 2) · រំកិល v = (4, 2) → (7, 4) · បង្វិល 180° → (−3, −2)។'
+          'ចំណុចនៅលើអ័ក្សឆ្លុះ ស្មើនឹងរូបភាពរបស់វា $(A = A\')$។',
+          'ចំណុចផ្ចិតបង្វិល O ស្ថិតនៅថេរ ហើយ $OA = OA\'$។',
+          'ឧទាហរណ៍ ចំណុច (3, 2)៖ ឆ្លុះ → $(-3,\\ 2)$ · រំកិល $v = (4,\\ 2) \\to (7,\\ 4)$ · បង្វិល $180^{\\circ} \\to (-3,\\ -2)$។'
         ],
         realLife: 'កញ្ចក់ឆ្លុះរូបអ្នក (ឆ្លុះ) ជណ្តើរយន្ត (រំកិល) និងកង់ដែលវិល (បង្វិល) សុទ្ធតែជាការបំលែងធរណីមាត្រ។'
       }
@@ -308,8 +308,8 @@
     id: 'bearings', section: '2d', category: 'transformations', grade: { from: 8, to: 10 },
     track: 'extension', revealTheory: true,
     challenges: [
-      { text: { km: 'ទាញ B ឱ្យបានទិសដៅ 090° (ទិសខាងកើត ±2°)' }, test: (r) => Math.abs(r.brg - 90) <= 2 },
-      { text: { km: 'ទាញ B ឱ្យបានទិសដៅ 225° (ទិសនិរតី ±2°) ហើយសង្កេតទិសដៅត្រឡប់ 045°' }, test: (r) => Math.abs(r.brg - 225) <= 2 }
+      { text: { km: 'ទាញ B ឱ្យបានទិសដៅ $090^{\\circ}$ (ទិសខាងកើត $\\pm 2^{\\circ}$)' }, test: (r) => Math.abs(r.brg - 90) <= 2 },
+      { text: { km: 'ទាញ B ឱ្យបានទិសដៅ $225^{\\circ}$ (ទិសនិរតី $\\pm 2^{\\circ}$) ហើយសង្កេតទិសដៅត្រឡប់ $045^{\\circ}$' }, test: (r) => Math.abs(r.brg - 225) <= 2 }
     ],
     live: {
       km: {
@@ -319,28 +319,28 @@
           { key: 'brg', label: 'ទិសដៅពី A ទៅ B' }, { key: 'back', label: 'ទិសដៅត្រឡប់ពី B ទៅ A' },
           { key: 'rule', label: 'ទំនាក់ទំនង' }, { key: 'dist', label: 'ចម្ងាយ AB', unit: ' ឯកតា' }, { key: 'dirName', label: 'ទិសសំខាន់' }
         ],
-        notes: ['ទិសដៅត្រឡប់ = ទិសដៅដើម ± 180° ជានិច្ច']
+        notes: ['ទិសដៅត្រឡប់ = ទិសដៅដើម $\\pm 180^{\\circ}$ ជានិច្ច']
       }
     },
     text: {
       km: {
         title: 'មុំទិសដៅ (Bearings)',
-        intro: 'មុំទិសដៅ ជាមុំវាស់តាមទ្រនិចនាឡិកាចាប់ពីទិសខាងជើង (N) រហូតដល់បន្ទាត់ទៅកាន់គោលដៅ ហើយសរសេរជាលេខ ៣ ខ្ទង់ ឧ. 045°។ ចូរទាញ B ជុំវិញ A។',
+        intro: 'មុំទិសដៅ ជាមុំវាស់តាមទ្រនិចនាឡិកាចាប់ពីទិសខាងជើង (N) រហូតដល់បន្ទាត់ទៅកាន់គោលដៅ ហើយសរសេរជាលេខ ៣ ខ្ទង់ ឧ. $045^{\\circ}$។ ចូរទាញ B ជុំវិញ A។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'ចាប់ទាញ B ជុំវិញ A ហើយអានទិសដៅពី A ទៅ B ដែលវាស់ពីព្រួញ N ត្រង់ A តាមទ្រនិចនាឡិកា។',
           'អានទិសដៅត្រឡប់ពី B ទៅ A ដែលវាស់ពីព្រួញ N ត្រង់ B។',
-          'ប្រៀបធៀបទិសដៅពីរ៖ ផលខុសគ្នាស្មើ 180° ជានិច្ច។'
+          'ប្រៀបធៀបទិសដៅពីរ៖ ផលខុសគ្នាស្មើ $180^{\\circ}$ ជានិច្ច។'
         ],
-        property: 'លក្ខណៈ៖ ទិសដៅត្រឡប់ = ទិសដៅដើម + 180° (បើទិសដៅដើម < 180°) ឬ − 180° (បើទិសដៅដើម ≥ 180°)។',
+        property: 'លក្ខណៈ៖ ទិសដៅត្រឡប់ = ទិសដៅដើម + $180^{\\circ}$ (បើទិសដៅដើម $< 180^{\\circ}$) ឬ − $180^{\\circ}$ (បើទិសដៅដើម $\\ge 180^{\\circ}$)។',
         facts: [
-          ['ជើង (N)', '000°'], ['កើត (E)', '090°'], ['ត្បូង (S)', '180°'], ['លិច (W)', '270°'],
-          ['ឦសាន (NE)', '045°'], ['និរតី (SW)', '225°']
+          ['ជើង (N)', '$000^{\\circ}$'], ['កើត (E)', '$090^{\\circ}$'], ['ត្បូង (S)', '$180^{\\circ}$'], ['លិច (W)', '$270^{\\circ}$'],
+          ['ឦសាន (NE)', '$045^{\\circ}$'], ['និរតី (SW)', '$225^{\\circ}$']
         ],
         summary: [
-          'ទិសដៅវាស់តាមទ្រនិចនាឡិកាពីទិសខាងជើង ហើយសរសេរ ៣ ខ្ទង់ (000° ដល់ 359°)។',
-          'ទិសដៅត្រឡប់ពី B ទៅ A = ទិសដៅពី A ទៅ B ± 180°។',
-          'ឧទាហរណ៍ ទិសដៅពី A ទៅ B = 045° នោះទិសដៅត្រឡប់ = 225°។'
+          'ទិសដៅវាស់តាមទ្រនិចនាឡិកាពីទិសខាងជើង ហើយសរសេរ ៣ ខ្ទង់ ($000^{\\circ}$ ដល់ $359^{\\circ}$)។',
+          'ទិសដៅត្រឡប់ពី B ទៅ A = ទិសដៅពី A ទៅ $B \\pm 180^{\\circ}$។',
+          'ឧទាហរណ៍ ទិសដៅពី A ទៅ $B = 045^{\\circ}$ នោះទិសដៅត្រឡប់ = $225^{\\circ}$។'
         ],
         realLife: 'ទូកនាវា យន្តហោះ និងអ្នកដើរព្រៃ ប្រើមុំទិសដៅពីត្រីវិស័យ ដើម្បីប្រាប់ទិសទៅកាន់គោលដៅ។'
       }
@@ -366,8 +366,8 @@
 
   GeoLab.extendLesson('en', 'geo-transforms', {
     challenges: [
-      'Switch to “Rotate about O” and choose the angle 180°',
-      'Switch to “Reflect in the y-axis” and drag A onto the mirror line to observe A = A′'
+      'Switch to “Rotate about O” and choose the angle $180^{\\circ}$',
+      'Switch to “Reflect in the y-axis” and drag A onto the mirror line to observe $A = A\'$'
     ],
     live: {
       heading: 'Values change as you drag',
@@ -375,7 +375,7 @@
       rows: [
         { key: 'mode', label: 'Transformation' },
         { key: 'mA', label: 'Point A' }, { key: 'mB', label: 'Point B' }, { key: 'mC', label: 'Point C' },
-        { key: 'sAB', label: 'AB → A′B′' }, { key: 'sBC', label: 'BC → B′C′' }, { key: 'sCA', label: 'CA → C′A′' },
+        { key: 'sAB', label: '$AB \\to A\'B\'$' }, { key: 'sBC', label: '$BC \\to B\'C\'$' }, { key: 'sCA', label: '$CA \\to C\'A\'$' },
         { key: 'iso', label: 'Size' }
       ],
       notes: ['Reflections, translations and rotations always preserve lengths and angles (isometries)']
@@ -385,22 +385,22 @@
       intro: 'A geometric transformation moves a figure to a new position called its image. Reflections, translations and rotations preserve the size and shape of the figure. Drag the vertices and change the mode.',
       stepsTitle: 'How to observe',
       steps: [
-        'Reflection mode: A′ is the image of A in the y-axis (x, y) → (−x, y), and AA′ is perpendicular to the mirror line.',
-        'Translation mode: every point moves by the same vector v = (4, 2).',
-        'Rotation mode: choose 90°, 180° or 270° anticlockwise about O and compare the side lengths of the original and the image.'
+        'Reflection mode: A′ is the image of A in the y-axis $(x,\\ y) \\to (-x,\\ y)$, and AA′ is perpendicular to the mirror line.',
+        'Translation mode: every point moves by the same vector $v = (4,\\ 2)$.',
+        'Rotation mode: choose $90^{\\circ},\\ 180^{\\circ}$ or $270^{\\circ}$ anticlockwise about O and compare the side lengths of the original and the image.'
       ],
       property: 'Property: reflections, translations and rotations are isometries: they preserve side lengths and angle measures, so the image is congruent to the original.',
       facts: [
-        ['Reflect in the y-axis', '(x, y) → (−x, y)'],
-        ['Translate by v = (a, b)', '(x, y) → (x + a, y + b)'],
-        ['Rotate 90° (anticlockwise)', '(x, y) → (−y, x)'],
-        ['Rotate 180°', '(x, y) → (−x, −y)'],
-        ['Rotate 270°', '(x, y) → (y, −x)']
+        ['Reflect in the y-axis', '$(x,\\ y) \\to (-x,\\ y)$'],
+        ['Translate by $v = (a,\\ b)$', '$(x,\\ y) \\to (x + a,\\ y + b)$'],
+        ['Rotate $90^{\\circ}$ (anticlockwise)', '$(x,\\ y) \\to (-y,\\ x)$'],
+        ['Rotate $180^{\\circ}$', '$(x,\\ y) \\to (-x,\\ -y)$'],
+        ['Rotate $270^{\\circ}$', '$(x,\\ y) \\to (y,\\ -x)$']
       ],
       summary: [
-        'A point on the mirror line equals its image (A = A′).',
-        'The centre of rotation O stays fixed and OA = OA′.',
-        'Example the point (3, 2): reflection → (−3, 2) · translation by v = (4, 2) → (7, 4) · rotation 180° → (−3, −2).'
+        'A point on the mirror line equals its image $(A = A\')$.',
+        'The centre of rotation O stays fixed and $OA = OA\'$.',
+        'Example the point (3, 2): reflection → $(-3,\\ 2)$ · translation by $v = (4,\\ 2) \\to (7,\\ 4)$ · rotation $180^{\\circ} \\to (-3,\\ -2)$.'
       ],
       realLife: 'The mirror image of yourself (reflection), an escalator (translation) and a turning wheel (rotation) are all geometric transformations.'
     }
@@ -408,8 +408,8 @@
 
   GeoLab.extendLesson('en', 'bearings', {
     challenges: [
-      'Drag B to obtain the bearing 090° (due East, ±2°)',
-      'Drag B to obtain the bearing 225° (South-west, ±2°) and observe the back bearing 045°'
+      'Drag B to obtain the bearing $090^{\\circ}$ (due East, $\\pm 2^{\\circ}$)',
+      'Drag B to obtain the bearing $225^{\\circ}$ (South-west, $\\pm 2^{\\circ}$) and observe the back bearing $045^{\\circ}$'
     ],
     live: {
       heading: 'Values change as you drag',
@@ -418,26 +418,26 @@
         { key: 'brg', label: 'Bearing of B from A' }, { key: 'back', label: 'Back bearing of A from B' },
         { key: 'rule', label: 'Relationship' }, { key: 'dist', label: 'Distance AB', unit: ' units' }, { key: 'dirName', label: 'Main direction' }
       ],
-      notes: ['The back bearing = the original bearing ± 180° always']
+      notes: ['The back bearing = the original bearing $\\pm 180^{\\circ}$ always']
     },
     text: {
       title: 'Bearings',
-      intro: 'A bearing is an angle measured clockwise from North (N) to the line towards the destination, written with three digits, for example 045°. Drag B around A.',
+      intro: 'A bearing is an angle measured clockwise from North (N) to the line towards the destination, written with three digits, for example $045^{\\circ}$. Drag B around A.',
       stepsTitle: 'How to observe',
       steps: [
         'Drag B around A and read the bearing from A to B, measured clockwise from the N arrow at A.',
         'Read the back bearing from B to A, measured from the N arrow at B.',
-        'Compare the two bearings: they always differ by 180°.'
+        'Compare the two bearings: they always differ by $180^{\\circ}$.'
       ],
-      property: 'Property: the back bearing = the original bearing + 180° (if the original bearing is < 180°) or − 180° (if it is ≥ 180°).',
+      property: 'Property: the back bearing = the original bearing + $180^{\\circ}$ (if the original bearing is $< 180^{\\circ}$) or − $180^{\\circ}$ (if it is $\\ge 180^{\\circ}$).',
       facts: [
-        ['North (N)', '000°'], ['East (E)', '090°'], ['South (S)', '180°'], ['West (W)', '270°'],
-        ['North-east (NE)', '045°'], ['South-west (SW)', '225°']
+        ['North (N)', '$000^{\\circ}$'], ['East (E)', '$090^{\\circ}$'], ['South (S)', '$180^{\\circ}$'], ['West (W)', '$270^{\\circ}$'],
+        ['North-east (NE)', '$045^{\\circ}$'], ['South-west (SW)', '$225^{\\circ}$']
       ],
       summary: [
-        'Bearings are measured clockwise from North and written with 3 digits (000° to 359°).',
-        'The back bearing from B to A = the bearing from A to B ± 180°.',
-        'Example: if the bearing from A to B is 045°, the back bearing is 225°.'
+        'Bearings are measured clockwise from North and written with 3 digits ($000^{\\circ}$ to $359^{\\circ}$).',
+        'The back bearing from B to A = the bearing from A to $B \\pm 180^{\\circ}$.',
+        'Example: if the bearing from A to B is $045^{\\circ}$, the back bearing is $225^{\\circ}$.'
       ],
       realLife: 'Ships, aircraft and hikers use bearings from a compass to give the direction to their destination.'
     }

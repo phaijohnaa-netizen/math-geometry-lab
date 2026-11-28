@@ -17,7 +17,7 @@
   }
   const setMode = (i) => $$('#figure-pane > .mode-switch > button')[i - 1].click();
   const visibleRows = () => $$('#text-pane .live [id^="v-"]').filter((s) => s.closest('tr').style.display !== 'none');
-  const val = (k) => { const n = document.getElementById('v-' + k); return n ? n.textContent : null; };
+  const val = (k) => { const n = document.getElementById('v-' + k); return n ? (n.dataset.plain != null ? n.dataset.plain : n.textContent) : null; };   // KaTeX: data-plain = អត្ថបទធម្មតា
   const num = (k) => parseFloat(val(k));
   const pair = (k) => val(k).split(' = ').map(parseFloat);
   function toClient(svg, p) { const pt = svg.createSVGPoint(); pt.x = p.x; pt.y = p.y; return pt.matrixTransform(svg.getScreenCTM()); }

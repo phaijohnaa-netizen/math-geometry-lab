@@ -393,8 +393,8 @@
     id: 'triangle-types', section: '2d', category: 'triangles', grade: { from: 7, to: 8 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ទាញកំពូលឱ្យបានត្រីកោណកែង (មានមុំ 90° ±2°)' }, test: (r) => r.ang === 'right' },
-      { text: { km: 'ទាញកំពូលឱ្យបានត្រីកោណទាល (មានមុំធំជាង 92°)' }, test: (r) => r.ang === 'obtuse' },
+      { text: { km: 'ទាញកំពូលឱ្យបានត្រីកោណកែង (មានមុំ $90^{\\circ} \\pm 2^{\\circ}$)' }, test: (r) => r.ang === 'right' },
+      { text: { km: 'ទាញកំពូលឱ្យបានត្រីកោណទាល (មានមុំធំជាង $92^{\\circ}$)' }, test: (r) => r.ang === 'obtuse' },
       { text: { km: 'ទាញកំពូលឱ្យបានត្រីកោណសមបាត (មានជ្រុងពីរស្មើគ្នា)' }, test: (r) => r.side === 'isosceles' || r.side === 'equilateral' }
     ],
     live: {
@@ -403,11 +403,11 @@
         hint: 'ចាប់ទាញកំពូល A, B ឬ C លើរូប',
         rows: [
           { key: 'sBC', label: 'ជ្រុង BC', unit: ' ឯកតា' }, { key: 'sCA', label: 'ជ្រុង CA', unit: ' ឯកតា' }, { key: 'sAB', label: 'ជ្រុង AB', unit: ' ឯកតា' },
-          { key: 'angA', label: '∠A', unit: '°' }, { key: 'angB', label: '∠B', unit: '°' }, { key: 'angC', label: '∠C', unit: '°' },
-          { key: 'sum', label: '∠A + ∠B + ∠C', unit: '°' },
+          { key: 'angA', label: '$\\angle A$', unit: '°' }, { key: 'angB', label: '$\\angle B$', unit: '°' }, { key: 'angC', label: '$\\angle C$', unit: '°' },
+          { key: 'sum', label: '$\\angle A + \\angle B + \\angle C$', unit: '°' },
           { key: 'sideType', label: 'តាមជ្រុង' }, { key: 'angType', label: 'តាមមុំ' }
         ],
-        notes: ['∠A + ∠B + ∠C = 180° ជានិច្ច មិនថាទាញត្រីកោណយ៉ាងណាទេ']
+        notes: ['$\\angle A + \\angle B + \\angle C = 180^{\\circ}$ ជានិច្ច មិនថាទាញត្រីកោណយ៉ាងណាទេ']
       }
     },
     text: {
@@ -417,22 +417,22 @@
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'ចាប់ទាញកំពូលណាមួយ ហើយមើលប្រវែងជ្រុង BC, CA, AB ក្នុងប្រអប់តម្លៃ។',
-          'អានរង្វាស់មុំ ∠A, ∠B, ∠C រួចបូកវា។ ផលបូកតែងតែស្មើ 180°។',
-          'ទាញឱ្យជ្រុងពីរស្មើគ្នា ឬមុំមួយស្មើ 90° ឬលើស 90° ហើយមើលឈ្មោះប្រភេទប្តូរ។'
+          'អានរង្វាស់មុំ $\\angle A,\\ \\angle B,\\ \\angle C$ រួចបូកវា។ ផលបូកតែងតែស្មើ $180^{\\circ}$។',
+          'ទាញឱ្យជ្រុងពីរស្មើគ្នា ឬមុំមួយស្មើ $90^{\\circ}$ ឬលើស $90^{\\circ}$ ហើយមើលឈ្មោះប្រភេទប្តូរ។'
         ],
-        property: 'លក្ខណៈ៖ ផលបូកមុំក្នុងនៃត្រីកោណណាមួយស្មើ 180°។',
+        property: 'លក្ខណៈ៖ ផលបូកមុំក្នុងនៃត្រីកោណណាមួយស្មើ $180^{\\circ}$។',
         facts: [
-          ['ត្រីកោណសម័ង្ស', 'ជ្រុងទាំង ៣ ស្មើគ្នា (មុំនីមួយៗ 60°)'],
+          ['ត្រីកោណសម័ង្ស', 'ជ្រុងទាំង ៣ ស្មើគ្នា (មុំនីមួយៗ $60^{\\circ}$)'],
           ['ត្រីកោណសមបាត', 'មានជ្រុងពីរស្មើគ្នា (មុំនៅបាតស្មើគ្នា)'],
           ['ត្រីកោណសម័ញ្ញ', 'ជ្រុងទាំង ៣ ខុសគ្នា'],
-          ['ត្រីកោណស្រួច', 'មុំទាំង ៣ តូចជាង 90°'],
-          ['ត្រីកោណកែង', 'មានមុំមួយស្មើ 90°'],
-          ['ត្រីកោណទាល', 'មានមុំមួយធំជាង 90°']
+          ['ត្រីកោណស្រួច', 'មុំទាំង ៣ តូចជាង $90^{\\circ}$'],
+          ['ត្រីកោណកែង', 'មានមុំមួយស្មើ $90^{\\circ}$'],
+          ['ត្រីកោណទាល', 'មានមុំមួយធំជាង $90^{\\circ}$']
         ],
         summary: [
-          '∠A + ∠B + ∠C = 180°។',
+          '$\\angle A + \\angle B + \\angle C = 180^{\\circ}$។',
           'ត្រីកោណមួយមានមុំកែង ឬមុំទាលបានតែមួយប៉ុណ្ណោះ។',
-          'ឧទាហរណ៍ ∠A = 50° និង ∠B = 60° ដូច្នេះ ∠C = 180° − 50° − 60° = 70°។'
+          'ឧទាហរណ៍ $\\angle A = 50^{\\circ}$ និង $\\angle B = 60^{\\circ}$ ដូច្នេះ $\\angle C = 180^{\\circ} - 50^{\\circ} - 60^{\\circ} = 70^{\\circ}$។'
         ],
         realLife: 'គ្រោងដំបូលផ្ទះ និងស្ពានដែកប្រើរាងត្រីកោណ ព្រោះត្រីកោណមានរាងរឹងមាំមិនបិទបែនងាយ។'
       }
@@ -443,8 +443,8 @@
     id: 'triangle-centers', section: '2d', category: 'triangles', grade: { from: 8, to: 9 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ក្នុងរបៀបកម្ពស់៖ ទាញត្រីកោណឱ្យមានមុំទាល (ធំជាង 95°) ដើម្បីសង្កេតអរតូសង់ H នៅក្រៅត្រីកោណ' }, test: (r) => r.mode === 'altitude' && r.obtuse },
-      { text: { km: 'ក្នុងរបៀបកម្ពស់៖ ទាញត្រីកោណឱ្យមានមុំកែង (90° ±2°) ហើយសង្កេតថា H ត្រូវនឹងកំពូលមុំកែង' }, test: (r) => r.mode === 'altitude' && r.rightAt }
+      { text: { km: 'ក្នុងរបៀបកម្ពស់៖ ទាញត្រីកោណឱ្យមានមុំទាល (ធំជាង $95^{\\circ}$) ដើម្បីសង្កេតអរតូសង់ H នៅក្រៅត្រីកោណ' }, test: (r) => r.mode === 'altitude' && r.obtuse },
+      { text: { km: 'ក្នុងរបៀបកម្ពស់៖ ទាញត្រីកោណឱ្យមានមុំកែង $(90^{\\circ} \\pm 2^{\\circ})$ ហើយសង្កេតថា H ត្រូវនឹងកំពូលមុំកែង' }, test: (r) => r.mode === 'altitude' && r.rightAt }
     ],
     live: {
       km: {
@@ -464,20 +464,20 @@
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'របៀបកម្ពស់៖ បន្ទាត់កែងពីកំពូលទៅជ្រុងទល់មុខ កាត់គ្នាត្រង់អរតូសង់ H។',
-          'របៀបមេដ្យាន៖ បន្ទាត់ពីកំពូលទៅចំណុចកណ្តាលជ្រុងទល់មុខ កាត់គ្នាត្រង់ទីប្រជុំទម្ងន់ G ហើយ AG : GM = 2 : 1។',
+          'របៀបមេដ្យាន៖ បន្ទាត់ពីកំពូលទៅចំណុចកណ្តាលជ្រុងទល់មុខ កាត់គ្នាត្រង់ទីប្រជុំទម្ងន់ G ហើយ $AG : GM = 2 : 1$។',
           'របៀបពុះមុំ៖ បន្ទាត់ពុះមុំកាត់គ្នាត្រង់ I ជាផ្ចិតរង្វង់ចារឹកក្នុង (ចម្ងាយពី I ដល់ជ្រុងទាំង ៣ ស្មើគ្នា)។'
         ],
         property: 'លក្ខណៈ៖ G និង I នៅក្នុងត្រីកោណជានិច្ច ហើយ H នៅក្នុងត្រីកោណពេលស្រួច ត្រង់កំពូលពេលមុំកែង និងនៅក្រៅពេលមុំទាល។',
         facts: [
           ['កម្ពស់', 'កែងពីកំពូលទៅជ្រុងទល់មុខ → អរតូសង់ H'],
           ['មេដ្យាន', 'ពីកំពូលទៅចំណុចកណ្តាលជ្រុងទល់មុខ → G'],
-          ['ទីប្រជុំទម្ងន់ G', 'AG : GM = 2 : 1'],
+          ['ទីប្រជុំទម្ងន់ G', '$AG : GM = 2 : 1$'],
           ['បន្ទាត់ពុះមុំ', 'ចែកមុំជាពីរស្មើគ្នា → I'],
           ['រង្វង់ចារឹកក្នុង', 'ផ្ចិត I កាំ r = ក្រឡាផ្ទៃ ÷ កន្លះបរិមាត្រ']
         ],
         summary: [
           'កម្ពស់ទាំង ៣ កាត់គ្នាត្រង់ H។',
-          'មេដ្យានទាំង ៣ កាត់គ្នាត្រង់ G ហើយ G ចែកមេដ្យាននីមួយៗជាសមាមាត្រ 2 : 1 ពីកំពូល។',
+          'មេដ្យានទាំង ៣ កាត់គ្នាត្រង់ G ហើយ G ចែកមេដ្យាននីមួយៗជាសមាមាត្រ $2 : 1$ ពីកំពូល។',
           'បន្ទាត់ពុះមុំទាំង ៣ កាត់គ្នាត្រង់ I ដែលមានចម្ងាយស្មើគ្នាពីជ្រុងទាំង ៣។'
         ],
         realLife: 'ចំណុចលំនឹង G៖ បើកាត់ក្រដាសរាងត្រីកោណ អ្នកអាចទប់វាឱ្យលំនឹងលើចុងខ្មៅដៃត្រង់ទីប្រជុំទម្ងន់ G ។'
@@ -489,43 +489,43 @@
     id: 'pythagoras', section: '2d', category: 'triangles', grade: { from: 8, to: 9 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ទាញ A និង B ឱ្យបានត្រីកោណពីតាហ្គ័រ 3–4–5 (c = 5)' }, test: (r) => r.c2 === 25 },
-      { text: { km: 'ទាញឱ្យបានត្រីកោណកែងសមបាត (a = b) ហើយសង្កេតតម្លៃ c' }, test: (r) => r.a === r.b }
+      { text: { km: 'ទាញ A និង B ឱ្យបានត្រីកោណពីតាហ្គ័រ 3–4–5 $(c = 5)$' }, test: (r) => r.c2 === 25 },
+      { text: { km: 'ទាញឱ្យបានត្រីកោណកែងសមបាត $(a = b)$ ហើយសង្កេតតម្លៃ c' }, test: (r) => r.a === r.b }
     ],
     live: {
       km: {
         heading: 'តម្លៃប្រែប្រួលតាមការទាញ',
         hint: 'ចាប់ទាញ A (ឡើង/ចុះ) ដើម្បីប្តូរ b និងទាញ B (ឆ្វេង/ស្តាំ) ដើម្បីប្តូរ a',
         rows: [
-          { key: 'a', label: 'a = BC' }, { key: 'b', label: 'b = CA' }, { key: 'c', label: 'c = AB' },
-          { key: 'a2', label: 'a²' }, { key: 'b2', label: 'b²' }, { key: 'sum', label: 'a² + b²' }, { key: 'c2', label: 'c²' },
+          { key: 'a', label: '$a = BC$' }, { key: 'b', label: '$b = CA$' }, { key: 'c', label: '$c = AB$' },
+          { key: 'a2', label: '$a^2$' }, { key: 'b2', label: '$b^2$' }, { key: 'sum', label: '$a^2 + b^2$' }, { key: 'c2', label: '$c^2$' },
           { key: 'eq', label: 'ផ្ទៀងផ្ទាត់' }
         ],
-        notes: ['a² + b² = c² ពិតជានិច្ច ក្នុងត្រីកោណកែងត្រង់ C']
+        notes: ['$a^2 + b^2 = c^2$ ពិតជានិច្ច ក្នុងត្រីកោណកែងត្រង់ C']
       }
     },
     text: {
       km: {
-        title: 'ទ្រឹស្តីបទពីតាហ្គ័រ (a² + b² = c²)',
-        intro: 'ក្នុងត្រីកោណកែង ABC កែងត្រង់ C ជ្រុង c = AB ជាអ៊ីប៉ូតេនុស ហើយ a = BC, b = CA ជាជ្រុងកែង។ ចូរទាញ A និង B ដើម្បីប្តូរ b និង a ហើយប្រៀបធៀបក្រឡាផ្ទៃការ៉េលើជ្រុងទាំងបី។',
+        title: 'ទ្រឹស្តីបទពីតាហ្គ័រ $(a^2 + b^2 = c^2)$',
+        intro: 'ក្នុងត្រីកោណកែង ABC កែងត្រង់ C ជ្រុង $c = AB$ ជាអ៊ីប៉ូតេនុស ហើយ $a = BC,\\ b = CA$ ជាជ្រុងកែង។ ចូរទាញ A និង B ដើម្បីប្តូរ b និង a ហើយប្រៀបធៀបក្រឡាផ្ទៃការ៉េលើជ្រុងទាំងបី។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'ទាញ B ទៅឆ្វេង/ស្តាំ ដើម្បីប្តូរ a ហើយទាញ A ឡើង/ចុះ ដើម្បីប្តូរ b។',
-          'អានក្រឡាផ្ទៃ a², b² និង c² ដែលសរសេរក្នុងការ៉េពណ៌ ហើយមើលក្នុងប្រអប់តម្លៃ។',
-          'បូក a² + b² រួចប្រៀបធៀបជាមួយ c²។ ពួកវាតែងតែស្មើគ្នា។'
+          'អានក្រឡាផ្ទៃ $a^2,\\ b^2$ និង $c^2$ ដែលសរសេរក្នុងការ៉េពណ៌ ហើយមើលក្នុងប្រអប់តម្លៃ។',
+          'បូក $a^2 + b^2$ រួចប្រៀបធៀបជាមួយ $c^2$។ ពួកវាតែងតែស្មើគ្នា។'
         ],
-        property: 'លក្ខណៈ៖ ក្នុងត្រីកោណកែង ការ៉េនៃអ៊ីប៉ូតេនុសស្មើនឹងផលបូកការ៉េនៃជ្រុងកែងទាំងពីរ៖ a² + b² = c²។',
+        property: 'លក្ខណៈ៖ ក្នុងត្រីកោណកែង ការ៉េនៃអ៊ីប៉ូតេនុសស្មើនឹងផលបូកការ៉េនៃជ្រុងកែងទាំងពីរ៖ $a^2 + b^2 = c^2$។',
         facts: [
           ['a, b', 'ជ្រុងកែង (កែងត្រង់ C)'],
           ['c', 'អ៊ីប៉ូតេនុស (ជ្រុងទល់មុខមុំកែង)'],
-          ['c', '√(a² + b²)'],
-          ['ត្រីកោណ 3–4–5', '3² + 4² = 9 + 16 = 25 = 5²'],
-          ['ត្រីកោណកែងសមបាត', 'a = b ⇒ c = a√2']
+          ['c', '$\\sqrt{a^2 + b^2}$'],
+          ['ត្រីកោណ 3–4–5', '$3^2 + 4^2 = 9 + 16 = 25 = 5^2$'],
+          ['ត្រីកោណកែងសមបាត', '$a = b \\Rightarrow c = a\\sqrt{2}$']
         ],
         summary: [
-          'a² + b² = c² ហើយ c = √(a² + b²)។',
-          'ជ្រុង a = √(c² − b²) និង b = √(c² − a²)។',
-          'ឧទាហរណ៍ a = 3, b = 4៖ c² = 9 + 16 = 25 ដូច្នេះ c = 5។'
+          '$a^2 + b^2 = c^2$ ហើយ $c = \\sqrt{a^2 + b^2}$។',
+          'ជ្រុង $a = \\sqrt{c^2 - b^2}$ និង $b = \\sqrt{c^2 - a^2}$។',
+          'ឧទាហរណ៍ $a = 3,\\ b = 4$៖ $c^2 = 9 + 16 = 25$ ដូច្នេះ $c = 5$។'
         ],
         realLife: 'ជាងសំណង់ប្រើច្បាប់ 3-4-5៖ វាស់ 3 ម និង 4 ម ពីជ្រុងមួយ បើចម្ងាយប្រសព្វ 5 ម នោះជ្រុងនោះកែងពិត។'
       }
@@ -558,8 +558,8 @@
 
   GeoLab.extendLesson('en', 'triangle-types', {
     challenges: [
-      'Drag the vertices to make a right-angled triangle (an angle of 90° ±2°)',
-      'Drag the vertices to make an obtuse triangle (an angle greater than 92°)',
+      'Drag the vertices to make a right-angled triangle (an angle of $90^{\\circ} \\pm 2^{\\circ}$)',
+      'Drag the vertices to make an obtuse triangle (an angle greater than $92^{\\circ}$)',
       'Drag the vertices to make an isosceles triangle (two equal sides)'
     ],
     live: {
@@ -567,34 +567,34 @@
       hint: 'Drag vertex A, B or C on the figure',
       rows: [
         { key: 'sBC', label: 'Side BC', unit: ' units' }, { key: 'sCA', label: 'Side CA', unit: ' units' }, { key: 'sAB', label: 'Side AB', unit: ' units' },
-        { key: 'angA', label: '∠A', unit: '°' }, { key: 'angB', label: '∠B', unit: '°' }, { key: 'angC', label: '∠C', unit: '°' },
-        { key: 'sum', label: '∠A + ∠B + ∠C', unit: '°' },
+        { key: 'angA', label: '$\\angle A$', unit: '°' }, { key: 'angB', label: '$\\angle B$', unit: '°' }, { key: 'angC', label: '$\\angle C$', unit: '°' },
+        { key: 'sum', label: '$\\angle A + \\angle B + \\angle C$', unit: '°' },
         { key: 'sideType', label: 'By sides' }, { key: 'angType', label: 'By angles' }
       ],
-      notes: ['∠A + ∠B + ∠C = 180° always, however the triangle is dragged']
+      notes: ['$\\angle A + \\angle B + \\angle C = 180^{\\circ}$ always, however the triangle is dragged']
     },
     text: {
-      title: 'Types of triangle and the 180° angle sum',
+      title: 'Types of triangle and the $180^{\\circ}$ angle sum',
       intro: 'A triangle has 3 sides and 3 angles. Drag vertices A, B and C and watch the side lengths, the angle measures and the name of the triangle type change in real time.',
       stepsTitle: 'How to observe',
       steps: [
         'Drag any vertex and read the lengths of BC, CA and AB in the values box.',
-        'Read the angles ∠A, ∠B and ∠C and add them up. The sum is always 180°.',
-        'Make two sides equal, or one angle equal to or greater than 90°, and watch the type name change.'
+        'Read the angles $\\angle A,\\ \\angle B$ and $\\angle C$ and add them up. The sum is always $180^{\\circ}$.',
+        'Make two sides equal, or one angle equal to or greater than $90^{\\circ}$, and watch the type name change.'
       ],
-      property: 'Property: the interior angles of any triangle add up to 180°.',
+      property: 'Property: the interior angles of any triangle add up to $180^{\\circ}$.',
       facts: [
-        ['Equilateral triangle', 'all 3 sides equal (each angle 60°)'],
+        ['Equilateral triangle', 'all 3 sides equal (each angle $60^{\\circ}$)'],
         ['Isosceles triangle', 'two equal sides (equal base angles)'],
         ['Scalene triangle', 'all 3 sides different'],
-        ['Acute triangle', 'all 3 angles less than 90°'],
-        ['Right triangle', 'one angle equal to 90°'],
-        ['Obtuse triangle', 'one angle greater than 90°']
+        ['Acute triangle', 'all 3 angles less than $90^{\\circ}$'],
+        ['Right triangle', 'one angle equal to $90^{\\circ}$'],
+        ['Obtuse triangle', 'one angle greater than $90^{\\circ}$']
       ],
       summary: [
-        '∠A + ∠B + ∠C = 180°.',
+        '$\\angle A + \\angle B + \\angle C = 180^{\\circ}$.',
         'A triangle can have only one right angle or one obtuse angle.',
-        'Example ∠A = 50° and ∠B = 60°, so ∠C = 180° − 50° − 60° = 70°.'
+        'Example $\\angle A = 50^{\\circ}$ and $\\angle B = 60^{\\circ}$, so $\\angle C = 180^{\\circ} - 50^{\\circ} - 60^{\\circ} = 70^{\\circ}$.'
       ],
       realLife: 'The frames of house roofs and steel bridges are triangular, because a triangle is a rigid shape that does not deform easily.'
     }
@@ -602,8 +602,8 @@
 
   GeoLab.extendLesson('en', 'triangle-centers', {
     challenges: [
-      'In altitude mode: drag the triangle to have an obtuse angle (greater than 95°) and see the orthocentre H outside the triangle',
-      'In altitude mode: drag the triangle to have a right angle (90° ±2°) and see that H coincides with the right-angled vertex'
+      'In altitude mode: drag the triangle to have an obtuse angle (greater than $95^{\\circ}$) and see the orthocentre H outside the triangle',
+      'In altitude mode: drag the triangle to have a right angle $(90^{\\circ} \\pm 2^{\\circ})$ and see that H coincides with the right-angled vertex'
     ],
     live: {
       heading: 'Values change as you drag',
@@ -620,20 +620,20 @@
       stepsTitle: 'How to observe',
       steps: [
         'Altitude mode: the perpendiculars from the vertices to the opposite sides meet at the orthocentre H.',
-        'Median mode: the lines from the vertices to the midpoints of the opposite sides meet at the centroid G, and AG : GM = 2 : 1.',
+        'Median mode: the lines from the vertices to the midpoints of the opposite sides meet at the centroid G, and $AG : GM = 2 : 1$.',
         'Angle-bisector mode: the bisectors meet at I, the centre of the inscribed circle (I is equidistant from the three sides).'
       ],
       property: 'Property: G and I are always inside the triangle, while H is inside for an acute triangle, at the vertex for a right angle, and outside for an obtuse angle.',
       facts: [
         ['Altitude', 'perpendicular from a vertex to the opposite side → orthocentre H'],
         ['Median', 'from a vertex to the midpoint of the opposite side → G'],
-        ['Centroid G', 'AG : GM = 2 : 1'],
+        ['Centroid G', '$AG : GM = 2 : 1$'],
         ['Angle bisector', 'divides an angle into two equal angles → I'],
         ['Inscribed circle', 'centre I, radius r = area ÷ semi-perimeter']
       ],
       summary: [
         'The 3 altitudes meet at H.',
-        'The 3 medians meet at G, and G divides each median in the ratio 2 : 1 from the vertex.',
+        'The 3 medians meet at G, and G divides each median in the ratio $2 : 1$ from the vertex.',
         'The 3 angle bisectors meet at I, which is equidistant from the 3 sides.'
       ],
       realLife: 'The balance point G: a cardboard triangle balances on the tip of a pencil placed at its centroid G.'
@@ -642,40 +642,40 @@
 
   GeoLab.extendLesson('en', 'pythagoras', {
     challenges: [
-      'Drag A and B to make the 3–4–5 Pythagorean triangle (c = 5)',
-      'Drag to make an isosceles right triangle (a = b) and observe the value of c'
+      'Drag A and B to make the 3–4–5 Pythagorean triangle $(c = 5)$',
+      'Drag to make an isosceles right triangle $(a = b)$ and observe the value of c'
     ],
     live: {
       heading: 'Values change as you drag',
       hint: 'Drag A (up/down) to change b and drag B (left/right) to change a',
       rows: [
-        { key: 'a', label: 'a = BC' }, { key: 'b', label: 'b = CA' }, { key: 'c', label: 'c = AB' },
-        { key: 'a2', label: 'a²' }, { key: 'b2', label: 'b²' }, { key: 'sum', label: 'a² + b²' }, { key: 'c2', label: 'c²' },
+        { key: 'a', label: '$a = BC$' }, { key: 'b', label: '$b = CA$' }, { key: 'c', label: '$c = AB$' },
+        { key: 'a2', label: '$a^2$' }, { key: 'b2', label: '$b^2$' }, { key: 'sum', label: '$a^2 + b^2$' }, { key: 'c2', label: '$c^2$' },
         { key: 'eq', label: 'Check' }
       ],
-      notes: ['a² + b² = c² always holds in a triangle with a right angle at C']
+      notes: ['$a^2 + b^2 = c^2$ always holds in a triangle with a right angle at C']
     },
     text: {
-      title: 'Pythagoras’ theorem (a² + b² = c²)',
-      intro: 'In the right-angled triangle ABC with the right angle at C, side c = AB is the hypotenuse, and a = BC and b = CA are the legs. Drag A and B to change b and a, and compare the areas of the squares on the three sides.',
+      title: 'Pythagoras’ theorem $(a^2 + b^2 = c^2)$',
+      intro: 'In the right-angled triangle ABC with the right angle at C, side $c = AB$ is the hypotenuse, and $a = BC$ and $b = CA$ are the legs. Drag A and B to change b and a, and compare the areas of the squares on the three sides.',
       stepsTitle: 'How to observe',
       steps: [
         'Drag B left or right to change a, and drag A up or down to change b.',
-        'Read the areas a², b² and c² written in the coloured squares and look at the values box.',
-        'Add a² + b² and compare it with c². They are always equal.'
+        'Read the areas $a^2,\\ b^2$ and $c^2$ written in the coloured squares and look at the values box.',
+        'Add $a^2 + b^2$ and compare it with $c^2$. They are always equal.'
       ],
-      property: 'Property: in a right-angled triangle, the square of the hypotenuse equals the sum of the squares of the two legs: a² + b² = c².',
+      property: 'Property: in a right-angled triangle, the square of the hypotenuse equals the sum of the squares of the two legs: $a^2 + b^2 = c^2$.',
       facts: [
         ['a, b', 'the legs (perpendicular at C)'],
         ['c', 'the hypotenuse (opposite the right angle)'],
-        ['c', '√(a² + b²)'],
-        ['3–4–5 triangle', '3² + 4² = 9 + 16 = 25 = 5²'],
-        ['Isosceles right triangle', 'a = b ⇒ c = a√2']
+        ['c', '$\\sqrt{a^2 + b^2}$'],
+        ['3–4–5 triangle', '$3^2 + 4^2 = 9 + 16 = 25 = 5^2$'],
+        ['Isosceles right triangle', '$a = b \\Rightarrow c = a\\sqrt{2}$']
       ],
       summary: [
-        'a² + b² = c² and c = √(a² + b²).',
-        'a = √(c² − b²) and b = √(c² − a²).',
-        'Example a = 3, b = 4: c² = 9 + 16 = 25, so c = 5.'
+        '$a^2 + b^2 = c^2$ and $c = \\sqrt{a^2 + b^2}$.',
+        '$a = \\sqrt{c^2 - b^2}$ and $b = \\sqrt{c^2 - a^2}$.',
+        'Example $a = 3,\\ b = 4$: $c^2 = 9 + 16 = 25$, so $c = 5$.'
       ],
       realLife: 'Builders use the 3-4-5 rule: measure 3 m and 4 m from a corner, and if the distance between the marks is 5 m the corner is exactly square.'
     }

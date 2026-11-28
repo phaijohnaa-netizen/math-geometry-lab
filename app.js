@@ -23,25 +23,25 @@
       projector: { enter: 'បញ្ចាំងពេញអេក្រង់', exit: 'ចេញពីរបៀបបញ្ចាំង (Esc)' },
       quiz: {
         'perp-bisector': { q: 'ចំណុចណាមួយលើមេដ្យាទ័រនៃអង្កត់ AB មានលក្ខណៈអ្វី?', options: ['ចម្ងាយពី A និង B ស្មើគ្នា', 'ចម្ងាយពី A ធំជាងចម្ងាយពី B', 'នៅលើអង្កត់ AB តែប៉ុណ្ណោះ'], answer: 0, explain: 'មេដ្យាទ័រជាសំណុំចំណុចដែលមានចម្ងាយស្មើគ្នាពី A និង B។' },
-        'angle-bisector': { q: 'កន្លះបន្ទាត់ពុះមុំ ABC ចែកមុំ ABC ជាអ្វី?', options: ['ពីរមុំស្មើគ្នា', 'មុំកែងពីរ', 'មុំរាបមួយ'], answer: 0, explain: '∠ABD = ∠DBC = ½ ∠ABC។' },
+        'angle-bisector': { q: 'កន្លះបន្ទាត់ពុះមុំ ABC ចែកមុំ ABC ជាអ្វី?', options: ['ពីរមុំស្មើគ្នា', 'មុំកែងពីរ', 'មុំរាបមួយ'], answer: 0, explain: '$\\angle ABD = \\angle DBC = \\frac{1}{2}\\ \\angle ABC$។' },
         'circumcircle': { q: 'ផ្ចិតរង្វង់ចារឹកក្រៅត្រីកោណ ជាចំណុចប្រសព្វនៃអ្វី?', options: ['កម្ពស់ទាំងបី', 'មេដ្យាទ័រនៃជ្រុងទាំងបី', 'មេដ្យានទាំងបី'], answer: 1, explain: 'O នៅលើមេដ្យាទ័រនៃគ្រប់ជ្រុង ដូច្នេះ OA = OB = OC។' },
         'cube-view': { q: 'គូបមានមុខ ជ្រុង និងកំពូលប៉ុន្មាន?', options: ['៦ មុខ ១២ ជ្រុង ៨ កំពូល', '៤ មុខ ៦ ជ្រុង ៤ កំពូល', '៨ មុខ ១២ ជ្រុង ៦ កំពូល'], answer: 0, explain: 'កំពូល − ជ្រុង + មុខ = 8 − 12 + 6 = 2។' },
-        'pyramid-view': { q: 'ពីរ៉ាមីតមានមាឌ V ស្មើអ្វី?', options: ['ក្រឡាផ្ទៃបាត × កម្ពស់', '½ × ក្រឡាផ្ទៃបាត × កម្ពស់', '⅓ × ក្រឡាផ្ទៃបាត × កម្ពស់'], answer: 2, explain: 'V = ⅓ × S_បាត × h។' },
-        'sphere-view': { q: 'ស្វ៊ែរកាំ R មានក្រឡាផ្ទៃ S ស្មើអ្វី?', options: ['πR²', '(4/3)πR³', '4πR²'], answer: 2, explain: 'S = 4πR² ហើយ V = (4/3)πR³។' },
-        'angle-types': { q: 'មុំ 120° ជាមុំប្រភេទអ្វី?', options: ['មុំស្រួច', 'មុំទាល', 'មុំលើសរាប'], answer: 1, explain: 'មុំទាលធំជាង 90° ប៉ុន្តែតូចជាង 180°។' },
-        'parallel-transversal': { q: 'ពេល d₁ ∥ d₂ មុំឆ្លាស់ក្នុងមានទំនាក់ទំនងអ្វី?', options: ['មានផលបូក 180°', 'ស្មើគ្នា', 'មានផលបូក 90°'], answer: 1, explain: 'មុំឆ្លាស់ក្នុងស្មើគ្នា ពេលបន្ទាត់ទាំងពីរស្រប។' },
-        'triangle-types': { q: 'ក្នុងត្រីកោណ ∠A = 50° និង ∠B = 60° នោះ ∠C ស្មើប៉ុន្មាន?', options: ['80°', '70°', '90°'], answer: 1, explain: '∠C = 180° − 50° − 60° = 70°។' },
+        'pyramid-view': { q: 'ពីរ៉ាមីតមានមាឌ V ស្មើអ្វី?', options: ['ក្រឡាផ្ទៃបាត × កម្ពស់', '$\\frac{1}{2}$ × ក្រឡាផ្ទៃបាត × កម្ពស់', '$\\frac{1}{3}$ × ក្រឡាផ្ទៃបាត × កម្ពស់'], answer: 2, explain: '$V = \\frac{1}{3} \\times S$_បាត × h។' },
+        'sphere-view': { q: 'ស្វ៊ែរកាំ R មានក្រឡាផ្ទៃ S ស្មើអ្វី?', options: ['$\\pi R^2$', '(4/3)πR³', '4πR²'], answer: 2, explain: 'S = 4πR² ហើយ V = (4/3)πR³។' },
+        'angle-types': { q: 'មុំ $120^{\\circ}$ ជាមុំប្រភេទអ្វី?', options: ['មុំស្រួច', 'មុំទាល', 'មុំលើសរាប'], answer: 1, explain: 'មុំទាលធំជាង $90^{\\circ}$ ប៉ុន្តែតូចជាង $180^{\\circ}$។' },
+        'parallel-transversal': { q: 'ពេល $d_{1} \\parallel d_{2}$ មុំឆ្លាស់ក្នុងមានទំនាក់ទំនងអ្វី?', options: ['មានផលបូក $180^{\\circ}$', 'ស្មើគ្នា', 'មានផលបូក $90^{\\circ}$'], answer: 1, explain: 'មុំឆ្លាស់ក្នុងស្មើគ្នា ពេលបន្ទាត់ទាំងពីរស្រប។' },
+        'triangle-types': { q: 'ក្នុងត្រីកោណ ∠A = 50° និង ∠B = 60° នោះ ∠C ស្មើប៉ុន្មាន?', options: ['$80^{\\circ}$', '70°', '90°'], answer: 1, explain: '∠C = 180° − 50° − 60° = 70°។' },
         'triangle-centers': { q: 'មេដ្យានទាំង ៣ ក្នុងត្រីកោណកាត់គ្នាត្រង់ចំណុចអ្វី?', options: ['អរតូសង់ H', 'ផ្ចិតរង្វង់ចារឹកក្នុង I', 'ទីប្រជុំទម្ងន់ G'], answer: 2, explain: 'G ចែកមេដ្យាននីមួយៗតាមសមាមាត្រ 2 : 1 ពីកំពូល។' },
-        'pythagoras': { q: 'ត្រីកោណកែងមាន a = 6 និង b = 8 នោះអ៊ីប៉ូតេនុស c ស្មើប៉ុន្មាន?', options: ['9', '10', '14'], answer: 1, explain: 'c² = 6² + 8² = 100 ដូច្នេះ c = 10។' },
+        'pythagoras': { q: 'ត្រីកោណកែងមាន $a = 6$ និង $b = 8$ នោះអ៊ីប៉ូតេនុស c ស្មើប៉ុន្មាន?', options: ['9', '10', '14'], answer: 1, explain: '$c^2 = 6^2 + 8^2 = 100$ ដូច្នេះ $c = 10$។' },
         'quad-types': { q: 'ចតុកោណមួយមានជ្រុងទាំង ៤ ស្មើគ្នា ហើយអង្កត់ទ្រូងកែងគ្នា។ វាជារូបអ្វី?', options: ['ចតុកោណកែង (មិនមែនការ៉េ)', 'ចតុកោណស្មើ', 'ចតុកោណព្នាយ'], answer: 1, explain: 'ចតុកោណស្មើមានជ្រុង ៤ ស្មើ ហើយអង្កត់ទ្រូងកែងគ្នា។' },
-        'regular-polygon': { q: 'ឆកោណនិយ័តមានមុំក្នុងនីមួយៗស្មើប៉ុន្មាន?', options: ['108°', '135°', '120°'], answer: 2, explain: '(6 − 2) × 180° ÷ 6 = 120°។' },
-        'circle-angles': { q: 'មុំផ្ចិត ∠AOB = 80° នោះមុំចារឹក ∠APB (ឆ្លុះមើលធ្នូដូចគ្នា) ស្មើប៉ុន្មាន?', options: ['160°', '80°', '40°'], answer: 2, explain: '∠APB = ½ ∠AOB = 40°។' },
-        'circle-tangent': { q: 'បន្ទាត់ប៉ះរង្វង់ត្រង់ A ធៀបនឹងកាំ OA?', options: ['ស្រប', 'កែង', 'ធ្វើមុំ 45°'], answer: 1, explain: 'បន្ទាត់ប៉ះកែងនឹងកាំត្រង់ចំណុចប៉ះ។' },
+        'regular-polygon': { q: 'ឆកោណនិយ័តមានមុំក្នុងនីមួយៗស្មើប៉ុន្មាន?', options: ['$108^{\\circ}$', '$135^{\\circ}$', '$120^{\\circ}$'], answer: 2, explain: '$(6 - 2) \\times \\frac{180^{\\circ}}{6} = 120^{\\circ}$។' },
+        'circle-angles': { q: 'មុំផ្ចិត ∠AOB = 80° នោះមុំចារឹក ∠APB (ឆ្លុះមើលធ្នូដូចគ្នា) ស្មើប៉ុន្មាន?', options: ['$160^{\\circ}$', '$80^{\\circ}$', '$40^{\\circ}$'], answer: 2, explain: '∠APB = ½ ∠AOB = 40°។' },
+        'circle-tangent': { q: 'បន្ទាត់ប៉ះរង្វង់ត្រង់ A ធៀបនឹងកាំ OA?', options: ['ស្រប', 'កែង', 'ធ្វើមុំ $45^{\\circ}$'], answer: 1, explain: 'បន្ទាត់ប៉ះកែងនឹងកាំត្រង់ចំណុចប៉ះ។' },
         'geo-transforms': { q: 'ចំណុច (3, 2) ឆ្លុះធៀបអ័ក្ស y ទៅជាចំណុចអ្វី?', options: ['(3, −2)', '(−3, −2)', '(−3, 2)'], answer: 2, explain: 'ការឆ្លុះធៀបអ័ក្ស y ប្តូរ (x, y) → (−x, y)។' },
-        'bearings': { q: 'ទិសដៅពី A ទៅ B គឺ 045° នោះទិសដៅត្រឡប់ពី B ទៅ A ស្មើប៉ុន្មាន?', options: ['135°', '225°', '315°'], answer: 1, explain: '045° + 180° = 225°។' },
-        'cuboid': { q: 'ប្រលេឡេពីប៉ែតកែងមាន l = 4, w = 3, h = 2 នោះមាឌ V ស្មើប៉ុន្មាន?', options: ['9', '52', '24'], answer: 2, explain: 'V = l × w × h = 4 × 3 × 2 = 24។' },
-        'cylinder': { q: 'ស៊ីឡាំងកាំ R កម្ពស់ h មានមាឌ V ស្មើអ្វី?', options: ['2πRh', '⅓πR²h', 'πR²h'], answer: 2, explain: 'V = ក្រឡាផ្ទៃបាត × កម្ពស់ = πR²h។' },
-        'cone': { q: 'កោណមាន R = 3 និង h = 4 នោះទ្រនុង g ស្មើប៉ុន្មាន?', options: ['7', '5', '12'], answer: 1, explain: 'g = √(3² + 4²) = 5។' }
+        'bearings': { q: 'ទិសដៅពី A ទៅ B គឺ 045° នោះទិសដៅត្រឡប់ពី B ទៅ A ស្មើប៉ុន្មាន?', options: ['135°', '$225^{\\circ}$', '315°'], answer: 1, explain: '045° + 180° = 225°។' },
+        'cuboid': { q: 'ប្រលេឡេពីប៉ែតកែងមាន $l = 4,\\ w = 3,\\ h = 2$ នោះមាឌ V ស្មើប៉ុន្មាន?', options: ['9', '52', '24'], answer: 2, explain: '$V = l \\times w \\times h = 4 \\times 3 \\times 2 = 24$។' },
+        'cylinder': { q: 'ស៊ីឡាំងកាំ R កម្ពស់ h មានមាឌ V ស្មើអ្វី?', options: ['$2\\pi Rh$', '$\\frac{1}{3}\\pi R^2h$', '$\\pi R^2h$'], answer: 2, explain: 'V = ក្រឡាផ្ទៃបាត × កម្ពស់ = πR²h។' },
+        'cone': { q: 'កោណមាន $R = 3$ និង $h = 4$ នោះទ្រនុង g ស្មើប៉ុន្មាន?', options: ['7', '5', '12'], answer: 1, explain: '$g = \\sqrt{3^2 + 4^2} = 5$។' }
       },
       tracks: { core: 'ស្នូល · ក្រសួង', extension: 'បន្ថែម · អន្តរជាតិ' },
       challenge: {
@@ -74,9 +74,9 @@
       liveAngle: {
         heading: 'រង្វាស់មុំប្រែប្រួលតាមការទាញ',
         unit: '°',
-        ABC: '∠ABC (មុំទាំងមូល)', ABD: '∠ABD', DBC: '∠DBC',
-        equal: '∠ABD = ∠DBC (កន្លះបន្ទាត់ BD ចែកមុំជាពីរស្មើគ្នា)',
-        half: '∠ABD = ∠DBC = ½ ∠ABC ជានិច្ច',
+        ABC: '$\\angle ABC$ (មុំទាំងមូល)', ABD: '$\\angle ABD$', DBC: '$\\angle DBC$',
+        equal: '$\\angle ABD = \\angle DBC$ (កន្លះបន្ទាត់ BD ចែកមុំជាពីរស្មើគ្នា)',
+        half: '$\\angle ABD = \\angle DBC = \\frac{1}{2}\\ \\angle ABC$ ជានិច្ច',
         hint: 'ចាប់ទាញចំណុច A, B ឬ C លើរូប'
       },
       liveCircle: {
@@ -180,25 +180,25 @@
       projector: { enter: 'Projector mode', exit: 'Exit projector mode (Esc)' },
       quiz: {
         'perp-bisector': { q: 'What is true of any point on the perpendicular bisector of segment AB?', options: ['It is equidistant from A and B', 'It is farther from A than from B', 'It lies on segment AB only'], answer: 0, explain: 'The perpendicular bisector is the set of points equidistant from A and B.' },
-        'angle-bisector': { q: 'Into what does the bisector of angle ABC divide the angle?', options: ['Two equal angles', 'Two right angles', 'One straight angle'], answer: 0, explain: '∠ABD = ∠DBC = ½ ∠ABC.' },
+        'angle-bisector': { q: 'Into what does the bisector of angle ABC divide the angle?', options: ['Two equal angles', 'Two right angles', 'One straight angle'], answer: 0, explain: '$\\angle ABD = \\angle DBC = \\frac{1}{2}\\ \\angle ABC$.' },
         'circumcircle': { q: 'The centre of the circumcircle of a triangle is the intersection of which lines?', options: ['The three altitudes', 'The perpendicular bisectors of the three sides', 'The three medians'], answer: 1, explain: 'O lies on the perpendicular bisector of every side, so OA = OB = OC.' },
         'cube-view': { q: 'How many faces, edges and vertices does a cube have?', options: ['6 faces, 12 edges, 8 vertices', '4 faces, 6 edges, 4 vertices', '8 faces, 12 edges, 6 vertices'], answer: 0, explain: 'Vertices − edges + faces = 8 − 12 + 6 = 2.' },
-        'pyramid-view': { q: 'What is the volume V of a pyramid?', options: ['Base area × height', '½ × base area × height', '⅓ × base area × height'], answer: 2, explain: 'V = ⅓ × base area × h.' },
-        'sphere-view': { q: 'What is the surface area S of a sphere of radius R?', options: ['πR²', '(4/3)πR³', '4πR²'], answer: 2, explain: 'S = 4πR² and V = (4/3)πR³.' },
-        'angle-types': { q: 'What type of angle is 120°?', options: ['Acute angle', 'Obtuse angle', 'Reflex angle'], answer: 1, explain: 'An obtuse angle is greater than 90° but less than 180°.' },
-        'parallel-transversal': { q: 'When d₁ ∥ d₂, what is true of alternate interior angles?', options: ['They add up to 180°', 'They are equal', 'They add up to 90°'], answer: 1, explain: 'Alternate interior angles are equal when the two lines are parallel.' },
-        'triangle-types': { q: 'In a triangle, ∠A = 50° and ∠B = 60°. What is ∠C?', options: ['80°', '70°', '90°'], answer: 1, explain: '∠C = 180° − 50° − 60° = 70°.' },
+        'pyramid-view': { q: 'What is the volume V of a pyramid?', options: ['Base area × height', '$\\frac{1}{2}$ × base area × height', '$\\frac{1}{3}$ × base area × height'], answer: 2, explain: '$V = \\frac{1}{3}$ × base area × h.' },
+        'sphere-view': { q: 'What is the surface area S of a sphere of radius R?', options: ['$\\pi R^2$', '(4/3)πR³', '4πR²'], answer: 2, explain: 'S = 4πR² and V = (4/3)πR³.' },
+        'angle-types': { q: 'What type of angle is $120^{\\circ}$?', options: ['Acute angle', 'Obtuse angle', 'Reflex angle'], answer: 1, explain: 'An obtuse angle is greater than $90^{\\circ}$ but less than $180^{\\circ}$.' },
+        'parallel-transversal': { q: 'When $d_{1} \\parallel d_{2}$, what is true of alternate interior angles?', options: ['They add up to $180^{\\circ}$', 'They are equal', 'They add up to $90^{\\circ}$'], answer: 1, explain: 'Alternate interior angles are equal when the two lines are parallel.' },
+        'triangle-types': { q: 'In a triangle, ∠A = 50° and ∠B = 60°. What is ∠C?', options: ['$80^{\\circ}$', '70°', '90°'], answer: 1, explain: '∠C = 180° − 50° − 60° = 70°.' },
         'triangle-centers': { q: 'At which point do the three medians of a triangle meet?', options: ['The orthocentre H', 'The incentre I', 'The centroid G'], answer: 2, explain: 'G divides each median in the ratio 2 : 1 from the vertex.' },
-        'pythagoras': { q: 'A right-angled triangle has legs a = 6 and b = 8. What is the hypotenuse c?', options: ['9', '10', '14'], answer: 1, explain: 'c² = 6² + 8² = 100, so c = 10.' },
+        'pythagoras': { q: 'A right-angled triangle has legs $a = 6$ and $b = 8$. What is the hypotenuse c?', options: ['9', '10', '14'], answer: 1, explain: '$c^2 = 6^2 + 8^2 = 100$, so $c = 10$.' },
         'quad-types': { q: 'A quadrilateral has four equal sides and perpendicular diagonals. What is it?', options: ['A rectangle (not a square)', 'A rhombus', 'A trapezium'], answer: 1, explain: 'A rhombus has four equal sides and its diagonals are perpendicular.' },
-        'regular-polygon': { q: 'What is each interior angle of a regular hexagon?', options: ['108°', '135°', '120°'], answer: 2, explain: '(6 − 2) × 180° ÷ 6 = 120°.' },
-        'circle-angles': { q: 'The central angle ∠AOB = 80°. What is the inscribed angle ∠APB on the same arc?', options: ['160°', '80°', '40°'], answer: 2, explain: '∠APB = ½ ∠AOB = 40°.' },
-        'circle-tangent': { q: 'How is a tangent at A related to the radius OA?', options: ['Parallel', 'Perpendicular', 'At 45°'], answer: 1, explain: 'A tangent is perpendicular to the radius at the point of contact.' },
+        'regular-polygon': { q: 'What is each interior angle of a regular hexagon?', options: ['$108^{\\circ}$', '$135^{\\circ}$', '$120^{\\circ}$'], answer: 2, explain: '$(6 - 2) \\times \\frac{180^{\\circ}}{6} = 120^{\\circ}$.' },
+        'circle-angles': { q: 'The central angle ∠AOB = 80°. What is the inscribed angle ∠APB on the same arc?', options: ['$160^{\\circ}$', '$80^{\\circ}$', '$40^{\\circ}$'], answer: 2, explain: '∠APB = ½ ∠AOB = 40°.' },
+        'circle-tangent': { q: 'How is a tangent at A related to the radius OA?', options: ['Parallel', 'Perpendicular', 'At $45^{\\circ}$'], answer: 1, explain: 'A tangent is perpendicular to the radius at the point of contact.' },
         'geo-transforms': { q: 'Reflecting the point (3, 2) in the y-axis gives which point?', options: ['(3, −2)', '(−3, −2)', '(−3, 2)'], answer: 2, explain: 'Reflection in the y-axis maps (x, y) → (−x, y).' },
-        'bearings': { q: 'The bearing of B from A is 045°. What is the bearing of A from B?', options: ['135°', '225°', '315°'], answer: 1, explain: '045° + 180° = 225°.' },
-        'cuboid': { q: 'A cuboid has l = 4, w = 3, h = 2. What is its volume V?', options: ['9', '52', '24'], answer: 2, explain: 'V = l × w × h = 4 × 3 × 2 = 24.' },
-        'cylinder': { q: 'What is the volume V of a cylinder of radius R and height h?', options: ['2πRh', '⅓πR²h', 'πR²h'], answer: 2, explain: 'V = base area × height = πR²h.' },
-        'cone': { q: 'A cone has R = 3 and h = 4. What is the slant height g?', options: ['7', '5', '12'], answer: 1, explain: 'g = √(3² + 4²) = 5.' }
+        'bearings': { q: 'The bearing of B from A is 045°. What is the bearing of A from B?', options: ['135°', '$225^{\\circ}$', '315°'], answer: 1, explain: '045° + 180° = 225°.' },
+        'cuboid': { q: 'A cuboid has $l = 4,\\ w = 3,\\ h = 2$. What is its volume V?', options: ['9', '52', '24'], answer: 2, explain: '$V = l \\times w \\times h = 4 \\times 3 \\times 2 = 24$.' },
+        'cylinder': { q: 'What is the volume V of a cylinder of radius R and height h?', options: ['$2\\pi Rh$', '$\\frac{1}{3}\\pi R^2h$', '$\\pi R^2h$'], answer: 2, explain: 'V = base area × height = πR²h.' },
+        'cone': { q: 'A cone has $R = 3$ and $h = 4$. What is the slant height g?', options: ['7', '5', '12'], answer: 1, explain: '$g = \\sqrt{3^2 + 4^2} = 5$.' }
       },
       theoryOpen: 'Show the conclusion',
       realLifeHeading: 'Real-life example',
@@ -220,15 +220,15 @@
         unit: 'units',
         AM: 'AM', MB: 'MB', AB: 'AB',
         equal: 'AM = MB (M is the midpoint)',
-        perp: 'The bisector ⟂ AB at M, always 90°',
+        perp: 'The bisector ⟂ AB at M, always $90^{\\circ}$',
         hint: 'Drag point A or B on the figure'
       },
       liveAngle: {
         heading: 'Angle measures change as you drag',
         unit: '°',
-        ABC: '∠ABC (whole angle)', ABD: '∠ABD', DBC: '∠DBC',
-        equal: '∠ABD = ∠DBC (ray BD divides the angle into two equal parts)',
-        half: '∠ABD = ∠DBC = ½ ∠ABC always',
+        ABC: '$\\angle ABC$ (whole angle)', ABD: '$\\angle ABD$', DBC: '$\\angle DBC$',
+        equal: '$\\angle ABD = \\angle DBC$ (ray BD divides the angle into two equal parts)',
+        half: '$\\angle ABD = \\angle DBC = \\frac{1}{2}\\ \\angle ABC$ always',
         hint: 'Drag point A, B or C on the figure'
       },
       liveCircle: {
@@ -341,7 +341,7 @@
             'ធ្វើផ្ចិត P រួចផ្ចិត Q គូរធ្នូពីរដែលមានកាំស្មើគ្នា ឱ្យកាត់គ្នាត្រង់ចំណុច D នៅក្នុងមុំ។',
             'គូរកន្លះបន្ទាត់ BD គឺជាកន្លះបន្ទាត់ពុះមុំ ABC។'
           ],
-          property: 'លក្ខណៈ៖ ∠ABD = ∠DBC = ½ ∠ABC ហើយគ្រប់ចំណុចលើកន្លះបន្ទាត់ BD មានចម្ងាយស្មើគ្នាពីកាំ BA និង BC។'
+          property: 'លក្ខណៈ៖ $\\angle ABD = \\angle DBC = \\frac{1}{2}\\ \\angle ABC$ ហើយគ្រប់ចំណុចលើកន្លះបន្ទាត់ BD មានចម្ងាយស្មើគ្នាពីកាំ BA និង BC។'
         }
       }
     },
@@ -364,7 +364,7 @@
     {
       id: 'cube-view', section: '3d', category: 'prism', grade: { from: 10, to: 12 },
       live: { km: { heading: 'តម្លៃប្រែប្រួលតាមស្លាយឌើរ', hint: 'អូសស្លាយឌើរ a ដើម្បីប្តូរទំហំគូប', rows: [
-        { key: 'a', label: 'ជ្រុង a', unit: ' ឯកតា' }, { key: 'S', label: 'ក្រឡាផ្ទៃសរុប S = 6a²' }, { key: 'V', label: 'មាឌ V = a³' }
+        { key: 'a', label: 'ជ្រុង a', unit: ' ឯកតា' }, { key: 'S', label: 'ក្រឡាផ្ទៃសរុប $S = 6a^2$' }, { key: 'V', label: 'មាឌ $V = a^3$' }
       ] } },
       text: {
         km: {
@@ -381,13 +381,13 @@
             ['ចំនួនមុខ', '៦ (ការ៉េ)'],
             ['ចំនួនជ្រុង', '១២'],
             ['ចំនួនកំពូល', '៨'],
-            ['អង្កត់ទ្រូងនៃមុខ', 'a√2'],
-            ['អង្កត់ទ្រូងនៃគូប', 'a√3']
+            ['អង្កត់ទ្រូងនៃមុខ', '$a\\sqrt{2}$'],
+            ['អង្កត់ទ្រូងនៃគូប', '$a\\sqrt{3}$']
           ],
           summary: [
-            'ក្រឡាផ្ទៃសរុប S = 6a² (a ជាប្រវែងជ្រុង)។',
-            'ក្រឡាផ្ទៃខាង (៤ មុខ) S = 4a²។',
-            'មាឌ V = a³។',
+            'ក្រឡាផ្ទៃសរុប $S = 6a^2$ (a ជាប្រវែងជ្រុង)។',
+            'ក្រឡាផ្ទៃខាង (៤ មុខ) $S = 4a^2$។',
+            'មាឌ $V = a^3$។',
             'ទំនាក់ទំនងអយល័រ៖ កំពូល − ជ្រុង + មុខ = 8 − 12 + 6 = 2។'
           ]
         }
@@ -397,7 +397,7 @@
       id: 'pyramid-view', section: '3d', category: 'pyramid', grade: { from: 10, to: 12 },
       live: { km: { heading: 'តម្លៃប្រែប្រួលតាមស្លាយឌើរ (ពីរ៉ាមីតបាតការ៉េ)', hint: 'អូសស្លាយឌើរ a, h ដើម្បីប្តូរទំហំ (ស្លាយឌើរបាត់ ពេលជ្រើសបាតត្រីកោណ)', rows: [
         { key: 'a', label: 'ជ្រុងបាត a', unit: ' ឯកតា' }, { key: 'h', label: 'កម្ពស់ h', unit: ' ឯកតា' },
-        { key: 's', label: 'កម្ពស់ផ្ទៃខាង s' }, { key: 'S', label: 'ក្រឡាផ្ទៃសរុប S = a² + 2as' }, { key: 'V', label: 'មាឌ V = ⅓a²h' }
+        { key: 's', label: 'កម្ពស់ផ្ទៃខាង s' }, { key: 'S', label: 'ក្រឡាផ្ទៃសរុប $S = a^2 + 2$as' }, { key: 'V', label: 'មាឌ $V = \\frac{1}{3}a^2h$' }
       ] } },
       text: {
         km: {
@@ -418,10 +418,10 @@
             ['ពីរ៉ាមីតបាត n ជ្រុង', 'មុខ n+1 · ជ្រុង 2n · កំពូល n+1']
           ],
           summary: [
-            'មាឌ V = ⅓ × S_បាត × h (S_បាត ជាក្រឡាផ្ទៃបាត)។',
+            'មាឌ $V = \\frac{1}{3} \\times S$_បាត × h (S_បាត ជាក្រឡាផ្ទៃបាត)។',
             'ក្រឡាផ្ទៃសរុប = ក្រឡាផ្ទៃបាត + ក្រឡាផ្ទៃខាង (ផលបូកក្រឡាផ្ទៃមុខខាង)។',
-            'បាតការ៉េជ្រុង a៖ V = ⅓a²h ហើយក្រឡាផ្ទៃសរុប S = a² + 2al (l ជាកម្ពស់នៃមុខខាងត្រីកោណ)។',
-            'បាតត្រីកោណសម័ង្សជ្រុង a៖ ក្រឡាផ្ទៃបាត = (√3/4)a² ដូច្នេះ V = (√3/12)a²h។',
+            'បាតការ៉េជ្រុង a៖ $V = \\frac{1}{3}a^2h$ ហើយក្រឡាផ្ទៃសរុប $S = a^2 + 2al$ (l ជាកម្ពស់នៃមុខខាងត្រីកោណ)។',
+            'បាតត្រីកោណសម័ង្សជ្រុង a៖ ក្រឡាផ្ទៃបាត = $\\frac{\\sqrt{3}}{4}a^2$ ដូច្នេះ $V = \\frac{\\sqrt{3}}{12}a^2h$។',
             'ទំនាក់ទំនងអយល័រ៖ បាតការ៉េ 5 − 8 + 5 = 2 ហើយបាតត្រីកោណ 4 − 6 + 4 = 2។'
           ]
         }
@@ -430,7 +430,7 @@
     {
       id: 'sphere-view', section: '3d', category: 'revolution', grade: { from: 10, to: 12 },
       live: { km: { heading: 'តម្លៃប្រែប្រួលតាមស្លាយឌើរ', hint: 'អូសស្លាយឌើរ R ដើម្បីប្តូរទំហំស្វ៊ែរ', rows: [
-        { key: 'R', label: 'កាំ R', unit: ' ឯកតា' }, { key: 'S', label: 'ក្រឡាផ្ទៃ S = 4πR²' }, { key: 'V', label: 'មាឌ V = (4/3)πR³' }
+        { key: 'R', label: 'កាំ R', unit: ' ឯកតា' }, { key: 'S', label: 'ក្រឡាផ្ទៃ $S = 4\\pi R^2$' }, { key: 'V', label: 'មាឌ $V = \\frac{4}{3}\\pi R^3$' }
       ] } },
       text: {
         km: {
@@ -448,14 +448,14 @@
             ['កាំ R', 'OP ដែល P ជាចំណុចលើផ្ទៃ'],
             ['អង្កត់ផ្ចិត', 'PP′ = 2R (កាត់ផ្ចិត O)'],
             ['ប្លង់កាត់ឆ្លងផ្ចិត', 'រង្វង់ធំ កាំ R'],
-            ['ប្លង់កាត់មិនឆ្លងផ្ចិត', 'រង្វង់តូច កាំ r = √(R² − h²) (h ជាចម្ងាយពី O ដល់ប្លង់)'],
-            ['ប្រវែងរង្វង់ធំ', '2πR']
+            ['ប្លង់កាត់មិនឆ្លងផ្ចិត', 'រង្វង់តូច កាំ $r = \\sqrt{R^2 - h^2}$ (h ជាចម្ងាយពី O ដល់ប្លង់)'],
+            ['ប្រវែងរង្វង់ធំ', '$2\\pi R$']
           ],
           summary: [
-            'ក្រឡាផ្ទៃស្វ៊ែរ S = 4πR²។',
-            'មាឌ V = (4/3)πR³។',
-            'ក្រឡាផ្ទៃស្វ៊ែរស្មើ ៤ ដងនៃក្រឡាផ្ទៃរង្វង់ធំ (πR²)។',
-            'ឧទាហរណ៍ R = 3៖ S = 4π × 9 = 36π ហើយ V = (4/3)π × 27 = 36π។'
+            'ក្រឡាផ្ទៃស្វ៊ែរ $S = 4\\pi R^2$។',
+            'មាឌ $V = \\frac{4}{3}\\pi R^3$។',
+            'ក្រឡាផ្ទៃស្វ៊ែរស្មើ ៤ ដងនៃក្រឡាផ្ទៃរង្វង់ធំ $(\\pi R^2)$។',
+            'ឧទាហរណ៍ $R = 3$៖ $S = 4\\pi \\times 9 = 36\\pi$ ហើយ $V = \\frac{4}{3}\\pi \\times 27 = 36\\pi$។'
           ]
         }
       }
@@ -547,7 +547,7 @@
           'With centres P and then Q, draw two arcs of equal radius that meet at a point D inside the angle.',
           'Draw ray BD. It is the bisector of angle ABC.'
         ],
-        property: 'Property: ∠ABD = ∠DBC = ½ ∠ABC, and every point on ray BD is equidistant from rays BA and BC.'
+        property: 'Property: $\\angle ABD = \\angle DBC = \\frac{1}{2}\\ \\angle ABC$, and every point on ray BD is equidistant from rays BA and BC.'
       }
     }],
     ['circumcircle', {
@@ -573,24 +573,24 @@
           'Dashed edges are hidden behind the solid. Try hiding or showing them.',
           'Count the faces, edges and vertices (A to H) and check that vertices − edges + faces = 2.'
         ],
-        property: 'Property: the 6 faces are equal squares, the 12 edges are equal, and adjacent faces meet at 90°.',
+        property: 'Property: the 6 faces are equal squares, the 12 edges are equal, and adjacent faces meet at $90^{\\circ}$.',
         facts: [
           ['Number of faces', '6 (squares)'],
           ['Number of edges', '12'],
           ['Number of vertices', '8'],
-          ['Face diagonal', 'a√2'],
-          ['Space diagonal', 'a√3']
+          ['Face diagonal', '$a\\sqrt{2}$'],
+          ['Space diagonal', '$a\\sqrt{3}$']
         ],
         summary: [
-          'Total surface area S = 6a² (a is the edge length).',
-          'Lateral surface area (4 faces) S = 4a².',
-          'Volume V = a³.',
+          'Total surface area $S = 6a^2$ (a is the edge length).',
+          'Lateral surface area (4 faces) $S = 4a^2$.',
+          'Volume $V = a^3$.',
           "Euler's relation: vertices − edges + faces = 8 − 12 + 6 = 2."
         ]
       },
       live: {
         heading: 'Values change with the slider', hint: 'Drag slider a to change the size of the cube',
-        rows: [{ key: 'a', label: 'Edge a', unit: ' units' }, { key: 'S', label: 'Total surface area S = 6a²' }, { key: 'V', label: 'Volume V = a³' }]
+        rows: [{ key: 'a', label: 'Edge a', unit: ' units' }, { key: 'S', label: 'Total surface area $S = 6a^2$' }, { key: 'V', label: 'Volume $V = a^3$' }]
       }
     }],
     ['pyramid-view', {
@@ -612,10 +612,10 @@
           ['Pyramid with n-gon base', 'faces n+1 · edges 2n · vertices n+1']
         ],
         summary: [
-          'Volume V = ⅓ × base area × h.',
+          'Volume $V = \\frac{1}{3}$ × base area × h.',
           'Total surface area = base area + lateral area (the sum of the areas of the side faces).',
-          'Square base of side a: V = ⅓a²h and total surface area S = a² + 2as (s is the slant height of a side face).',
-          'Equilateral triangle base of side a: base area = (√3/4)a², so V = (√3/12)a²h.',
+          'Square base of side a: $V = \\frac{1}{3}a^2h$ and total surface area $S = a^2 + 2$as (s is the slant height of a side face).',
+          'Equilateral triangle base of side a: base area = $\\frac{\\sqrt{3}}{4}a^2$, so $V = \\frac{\\sqrt{3}}{12}a^2h$.',
           "Euler's relation: square base 5 − 8 + 5 = 2 and triangular base 4 − 6 + 4 = 2."
         ]
       },
@@ -623,7 +623,7 @@
         heading: 'Values change with the sliders (square-based pyramid)', hint: 'Drag sliders a and h to change the size (the sliders disappear when the triangular base is selected)',
         rows: [
           { key: 'a', label: 'Base side a', unit: ' units' }, { key: 'h', label: 'Height h', unit: ' units' },
-          { key: 's', label: 'Slant height s' }, { key: 'S', label: 'Total surface area S = a² + 2as' }, { key: 'V', label: 'Volume V = ⅓a²h' }
+          { key: 's', label: 'Slant height s' }, { key: 'S', label: 'Total surface area $S = a^2 + 2$as' }, { key: 'V', label: 'Volume $V = \\frac{1}{3}a^2h$' }
         ]
       }
     }],
@@ -643,19 +643,19 @@
           ['Radius R', 'OP, where P is a point on the surface'],
           ['Diameter', 'PP′ = 2R (through the centre O)'],
           ['Plane through the centre', 'great circle of radius R'],
-          ['Plane not through the centre', 'small circle of radius r = √(R² − h²) (h is the distance from O to the plane)'],
-          ['Circumference of a great circle', '2πR']
+          ['Plane not through the centre', 'small circle of radius $r = \\sqrt{R^2 - h^2}$ (h is the distance from O to the plane)'],
+          ['Circumference of a great circle', '$2\\pi R$']
         ],
         summary: [
-          'Surface area of a sphere S = 4πR².',
-          'Volume V = (4/3)πR³.',
-          'The surface area of a sphere is 4 times the area of a great circle (πR²).',
-          'Example R = 3: S = 4π × 9 = 36π and V = (4/3)π × 27 = 36π.'
+          'Surface area of a sphere $S = 4\\pi R^2$.',
+          'Volume $V = \\frac{4}{3}\\pi R^3$.',
+          'The surface area of a sphere is 4 times the area of a great circle $(\\pi R^2)$.',
+          'Example $R = 3$: $S = 4\\pi \\times 9 = 36\\pi$ and $V = \\frac{4}{3}\\pi \\times 27 = 36\\pi$.'
         ]
       },
       live: {
         heading: 'Values change with the slider', hint: 'Drag slider R to change the size of the sphere',
-        rows: [{ key: 'R', label: 'Radius R', unit: ' units' }, { key: 'S', label: 'Surface area S = 4πR²' }, { key: 'V', label: 'Volume V = (4/3)πR³' }]
+        rows: [{ key: 'R', label: 'Radius R', unit: ' units' }, { key: 'S', label: 'Surface area $S = 4\\pi R^2$' }, { key: 'V', label: 'Volume $V = \\frac{4}{3}\\pi R^3$' }]
       }
     }]
   ].forEach(([id, b]) => window.GeoLab.extendLesson('en', id, b));
@@ -722,6 +722,39 @@
     }).join('');
   }
 
+  /** KaTeX Auto-Render: បំប្លែង $...$ (inline) និង $$...$$ (display) ក្នុង text node ទាំងអស់នៃ el ជា KaTeX — មិនប៉ះអក្សរខ្មែរខាងក្រៅ $ */
+  const MATH_RE = /\$\$([^$]+?)\$\$|\$([^$\n]+?)\$/g;
+  function renderMathInContainer(root) {
+    if (!root || !window.renderMathTex) return root;
+    const nodes = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.nodeValue.indexOf('$') >= 0 && !(n.parentElement && n.parentElement.closest('.katex, .math-tex, script, style, textarea, option'))
+        ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
+    });
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((n) => {
+      const src = n.nodeValue, frag = document.createDocumentFragment();
+      let last = 0, m, any = false;
+      MATH_RE.lastIndex = 0;
+      while ((m = MATH_RE.exec(src))) {
+        any = true;
+        if (m.index > last) frag.appendChild(document.createTextNode(src.slice(last, m.index)));
+        const display = m[1] !== undefined, tex = (display ? m[1] : m[2]).trim();
+        const span = document.createElement('span');
+        span.className = display ? 'math-tex math-display' : 'math-tex';
+        span.dataset.tex = tex;
+        span.innerHTML = window.renderMathTex(tex, display);
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (!any) return;
+      if (last < src.length) frag.appendChild(document.createTextNode(src.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
+    return root;
+  }
+  window.renderMathInContainer = renderMathInContainer;
+
   function renderList() {
     const items = inCategory();
     $('lesson-list').innerHTML =
@@ -734,6 +767,7 @@
             `<span class="lesson-name">${esc(ltext(l).title)}` +
             (done.has(l.id) ? `<span class="done-mark" role="img" aria-label="${esc(t().progress.doneAria)}">✓</span>` : '') + `</span></button>`).join('')
         : `<p class="soon-note">${esc(t().soon.list)}</p>`);
+    renderMathInContainer($('lesson-list'));
   }
 
   function renderSoon() {                         // ក្រុមគ្មានមេរៀន: បង្ហាញ «ឆាប់ៗនេះ» ដោយមិនមាន error
@@ -787,6 +821,7 @@
       live +
       `<h3>${esc(tx.stepsTitle || t().stepsHeading)}</h3><ol class="steps">${tx.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` +
       theory + realLife + quizHTML(lesson.id);
+    renderMathInContainer($('text-pane'));
 
     // ផ្នែករូប
     const fig = $('figure-pane');
@@ -826,7 +861,7 @@
       if (fresh) { saveDone(); renderList(); updateProgress(); }
     } else quizSel = { wrong: i };
     const box = $('quiz-box');
-    if (box) box.innerHTML = quizInner(id);
+    if (box) { box.innerHTML = quizInner(id); renderMathInContainer(box); }
   }
 
   /* ---------- សូចនាករវឌ្ឍនភាព ---------- */
@@ -886,7 +921,7 @@
     if (!ok) return;
     chal.done = true;
     const box = $('challenge-box');
-    if (box) box.innerHTML = challengeInner();
+    if (box) { box.innerHTML = challengeInner(); renderMathInContainer(box); }
   }
 
   function liveHTML(id) {
@@ -910,7 +945,7 @@
       const row = (name, k, u) => `<tr><th>${name}</th><td><span id="v-${k}"></span>${u}</td></tr>`;
       return `<div class="live" aria-live="polite"><h3>${esc(L.heading)}</h3><p class="hint">${esc(L.hint)}</p>` +
         `<p class="sub">${esc(L.sides)}</p><table>${row('BC', 'sBC', '')}${row('CA', 'sCA', '')}${row('AB', 'sAB', '')}</table>` +
-        `<p class="sub">${esc(L.angles)}</p><table>${row('∠A', 'angA', '°')}${row('∠B', 'angB', '°')}${row('∠C', 'angC', '°')}</table>` +
+        `<p class="sub">${esc(L.angles)}</p><table>${row('$\\angle A$', 'angA', '°')}${row('$\\angle B$', 'angB', '°')}${row('$\\angle C$', 'angC', '°')}</table>` +
         `<p class="sub">${esc(L.radii)}</p><table>${row('OA', 'OA', '')}${row('OB', 'OB', '')}${row('OC', 'OC', '')}${row('R', 'R', '')}</table>` +
         `<p class="ok">✓ ${esc(L.equal)}</p><p class="ok">✓ ${esc(L.note)}</p></div>`;
     }
@@ -933,8 +968,10 @@
       if (x && typeof x === 'object' && typeof x.tex === 'string' && window.renderMathTex) {   // {tex, plain} = បង្ហាញជា KaTeX; plain ទុកសម្រាប់ផ្ទៀងផ្ទាត់
         n.innerHTML = window.renderMathTex(x.tex); n.dataset.plain = x.plain == null ? '' : String(x.plain);
       } else {
-        n.textContent = typeof x === 'number' ? x.toFixed(1) : String(x);   // string = lesson ធ្វើទ្រង់ទ្រាយខ្លួនឯង
-        delete n.dataset.plain;
+        const str = typeof x === 'number' ? x.toFixed(1) : String(x);   // string = lesson ធ្វើទ្រង់ទ្រាយខ្លួនឯង
+        const tex = typeof x === 'number' || !window.MathTexify ? str : window.MathTexify.convert(str);   // កន្សោមគណិតវិទ្យាក្នុងតម្លៃ → $...$ → KaTeX
+        n.textContent = tex;
+        if (tex !== str) { n.dataset.plain = str; renderMathInContainer(n); } else delete n.dataset.plain;
       }
     });
   }
@@ -944,7 +981,7 @@
     const qb = e.target.closest('button[data-quiz-opt]');
     if (qb) { answerQuiz(+qb.dataset.quizOpt); return; }
     if (!e.target.closest('button[data-challenge-next]') || !chal || !chal.done) return;
-    if (chal.i < chal.list.length - 1) { chal.i++; chal.done = false; $('challenge-box').innerHTML = challengeInner(); }
+    if (chal.i < chal.list.length - 1) { chal.i++; chal.done = false; $('challenge-box').innerHTML = challengeInner(); renderMathInContainer($('challenge-box')); }
   });
   document.querySelector('.lang-switch').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-lang]');
@@ -964,7 +1001,7 @@
     clearDone();
     renderList(); updateProgress();
     const box = $('quiz-box');
-    if (box) box.innerHTML = quizInner(box.dataset.lesson);
+    if (box) { box.innerHTML = quizInner(box.dataset.lesson); renderMathInContainer(box); }
   });
   $('projector-btn').addEventListener('click', () => setProjector(!document.body.classList.contains('projector')));
   $('projector-exit').addEventListener('click', () => setProjector(false));

@@ -1068,9 +1068,9 @@
       }
     },
     quiz: {
-      'pyth-apps': { q: 'ត្រីកោណមានជ្រុង 6, 8 និង 10 ជាប្រភេទត្រីកោណអ្វី?', options: ['ត្រីកោណស្រួច', 'ត្រីកោណកែង', 'ត្រីកោណយ៉ាង'], answer: 1, explain: '6² + 8² = 36 + 64 = 100 = 10² ដូច្នេះតាមទ្រឹស្តីបទច្រាសនៃពីតាហ្គ័រ វាជាត្រីកោណកែង។' },
-      'circle-lines': { q: 'ពីចំណុច A ក្រៅរង្វង់ គូសបន្ទាត់ប៉ះ AB និង AC។ បើ AB = 7 នោះ AC ស្មើប៉ុន្មាន?', options: ['7', '14', '3.5'], answer: 0, explain: 'បន្ទាត់ប៉ះពីរពីចំណុចតែមួយក្រៅរង្វង់មានប្រវែងស្មើគ្នា ដូច្នេះ AC = AB = 7។' },
-      'circle-arcs': { q: 'មុំផ្ចិត ∠AOB = 80° នោះមុំចារឹក ∠ACB ដែលស្ទាក់ធ្នូ AB តូចដូចគ្នា ស្មើប៉ុន្មាន?', options: ['160°', '80°', '40°'], answer: 2, explain: 'មុំចារឹកស្មើកន្លះមុំផ្ចិត៖ ∠ACB = 80° ÷ 2 = 40°។' }
+      'pyth-apps': { q: 'ត្រីកោណមានជ្រុង 6, 8 និង 10 ជាប្រភេទត្រីកោណអ្វី?', options: ['ត្រីកោណស្រួច', 'ត្រីកោណកែង', 'ត្រីកោណយ៉ាង'], answer: 1, explain: '$6^2 + 8^2 = 36 + 64 = 100 = 10^2$ ដូច្នេះតាមទ្រឹស្តីបទច្រាសនៃពីតាហ្គ័រ វាជាត្រីកោណកែង។' },
+      'circle-lines': { q: 'ពីចំណុច A ក្រៅរង្វង់ គូសបន្ទាត់ប៉ះ AB និង AC។ បើ $AB = 7$ នោះ AC ស្មើប៉ុន្មាន?', options: ['7', '14', '3.5'], answer: 0, explain: 'បន្ទាត់ប៉ះពីរពីចំណុចតែមួយក្រៅរង្វង់មានប្រវែងស្មើគ្នា ដូច្នេះ $AC = AB = 7$។' },
+      'circle-arcs': { q: 'មុំផ្ចិត $\\angle AOB = 80^{\\circ}$ នោះមុំចារឹក $\\angle ACB$ ដែលស្ទាក់ធ្នូ AB តូចដូចគ្នា ស្មើប៉ុន្មាន?', options: ['$160^{\\circ}$', '$80^{\\circ}$', '$40^{\\circ}$'], answer: 2, explain: 'មុំចារឹកស្មើកន្លះមុំផ្ចិត៖ $\\angle ACB = \\frac{80^{\\circ}}{2} = 40^{\\circ}$។' }
     }
   });
 
@@ -1079,50 +1079,50 @@
     id: 'pyth-apps', section: '2d', category: 'triangles', grade: { from: 9, to: 9 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ក្នុងរបៀប ១ ទាញ C ឱ្យមុំ ∠C ជាមុំយ៉ាង (≥ 100°) ហើយសង្កេត a² + b² < c²' }, test: (r) => r.mode === 1 && r.angC >= 100 },
-      { text: { km: 'ក្នុងរបៀប ២ កំណត់ជ្រុងការេ a = 6 ឯកតា ហើយអានអង្កត់ទ្រូង d ≈ 8.5' }, test: (r) => r.mode === 2 && Math.abs(r.a - 6) < 0.05 }
+      { text: { km: 'ក្នុងរបៀប ១ ទាញ C ឱ្យមុំ $\\angle C$ ជាមុំយ៉ាង $(\\ge 100^{\\circ})$ ហើយសង្កេត $a^2 + b^2 < c^2$' }, test: (r) => r.mode === 1 && r.angC >= 100 },
+      { text: { km: 'ក្នុងរបៀប ២ កំណត់ជ្រុងការេ $a = 6$ ឯកតា ហើយអានអង្កត់ទ្រូង $d \\approx 8.5$' }, test: (r) => r.mode === 2 && Math.abs(r.a - 6) < 0.05 }
     ],
     live: {
       km: {
         heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: KM_LIVE_HINT,
         rows: [
-          { key: 'm1_a2', label: 'a² = BC²', unit: KM_UNIT2 }, { key: 'm1_b2', label: 'b² = CA²', unit: KM_UNIT2 }, { key: 'm1_c2', label: 'c² = AB²', unit: KM_UNIT2 },
-          { key: 'm1_sum', label: 'a² + b²', unit: KM_UNIT2 }, { key: 'm1_ang', label: 'មុំ ∠C', unit: '°' }, { key: 'm1_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm2_a', label: 'ជ្រុងការេ a', unit: KM_UNIT }, { key: 'm2_d', label: 'អង្កត់ទ្រូង d', unit: KM_UNIT }, { key: 'm2_f', label: 'a√2', unit: KM_UNIT }, { key: 'm2_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm3_a', label: 'ជ្រុង a', unit: KM_UNIT }, { key: 'm3_h', label: 'កម្ពស់ h', unit: KM_UNIT }, { key: 'm3_f', label: 'a√3 ÷ 2', unit: KM_UNIT }, { key: 'm3_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm1_a2', label: '$a^2 = BC^2$', unit: KM_UNIT2 }, { key: 'm1_b2', label: '$b^2 = CA^2$', unit: KM_UNIT2 }, { key: 'm1_c2', label: '$c^2 = AB^2$', unit: KM_UNIT2 },
+          { key: 'm1_sum', label: '$a^2 + b^2$', unit: KM_UNIT2 }, { key: 'm1_ang', label: 'មុំ $\\angle C$', unit: '°' }, { key: 'm1_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm2_a', label: 'ជ្រុងការេ a', unit: KM_UNIT }, { key: 'm2_d', label: 'អង្កត់ទ្រូង d', unit: KM_UNIT }, { key: 'm2_f', label: '$a\\sqrt{2}$', unit: KM_UNIT }, { key: 'm2_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm3_a', label: 'ជ្រុង a', unit: KM_UNIT }, { key: 'm3_h', label: 'កម្ពស់ h', unit: KM_UNIT }, { key: 'm3_f', label: '$\\frac{a\\sqrt{3}}{2}$', unit: KM_UNIT }, { key: 'm3_eq', label: 'ផ្ទៀងផ្ទាត់' },
           { key: 'm4_l', label: 'បណ្តោយ l', unit: KM_UNIT }, { key: 'm4_w', label: 'ទទឹង w', unit: KM_UNIT }, { key: 'm4_d', label: 'អង្កត់ទ្រូង d', unit: KM_UNIT }, { key: 'm4_eq', label: 'ផ្ទៀងផ្ទាត់' },
           { key: 'm5_x', label: 'បណ្តោយ x', unit: KM_UNIT }, { key: 'm5_y', label: 'ទទឹង y', unit: KM_UNIT }, { key: 'm5_z', label: 'កម្ពស់ z', unit: KM_UNIT },
-          { key: 'm5_e', label: 'អង្កត់ទ្រូងបាត e' }, { key: 'm5_d', label: 'អង្កត់ទ្រូងលំហ d' }, { key: 'm5_chk', label: 'ផ្ទៀងផ្ទាត់ d² = e² + z²' }
+          { key: 'm5_e', label: 'អង្កត់ទ្រូងបាត e' }, { key: 'm5_d', label: 'អង្កត់ទ្រូងលំហ d' }, { key: 'm5_chk', label: 'ផ្ទៀងផ្ទាត់ $d^2 = e^2 + z^2$' }
         ]
       }
     },
     text: {
       km: {
         title: 'ទ្រឹស្តីបទច្រាស និងអនុវត្តន៍ពីតាហ្គ័រ',
-        intro: 'ទ្រឹស្តីបទពីតាហ្គ័រប្រាប់ថា ក្នុងត្រីកោណកែង a² + b² = c²។ ទ្រឹស្តីបទច្រាសប្រាប់ថា បើ a² + b² = c² នោះត្រីកោណនោះជាត្រីកោណកែង។ ចូរជ្រើសរបៀបនីមួយៗ ទាញចំណុច ហើយសង្កេតលទ្ធផល។',
+        intro: 'ទ្រឹស្តីបទពីតាហ្គ័រប្រាប់ថា ក្នុងត្រីកោណកែង $a^2 + b^2 = c^2$។ ទ្រឹស្តីបទច្រាសប្រាប់ថា បើ $a^2 + b^2 = c^2$ នោះត្រីកោណនោះជាត្រីកោណកែង។ ចូរជ្រើសរបៀបនីមួយៗ ទាញចំណុច ហើយសង្កេតលទ្ធផល។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
-          'របៀប ១៖ ទាញ C ហើយប្រៀបធៀប a² + b² នឹង c²។ ពេលស្មើគ្នា មុំ ∠C = 90° (មានសញ្ញាមុំកែង)។',
-          'របៀប ២៖ ទាញជ្រុងការេ a ហើយមើលអង្កត់ទ្រូង d = a√2។',
-          'របៀប ៣៖ ទាញជ្រុង a នៃត្រីកោណសម័ង្ស ហើយមើលកម្ពស់ h = a√3 ÷ 2។',
-          'របៀប ៤៖ ទាញជ្រុងចតុកោណកែង l និង w ហើយមើលអង្កត់ទ្រូង d = √(l² + w²)។',
-          'របៀប ៥៖ អូស slider x, y, z នៃប្រលេពីប៉ែតកែង ហើយមើលអង្កត់ទ្រូងបាត e = √(x² + y²) និងអង្កត់ទ្រូងលំហ d = √(x² + y² + z²)។'
+          'របៀប ១៖ ទាញ C ហើយប្រៀបធៀប $a^2 + b^2$ នឹង $c^2$។ ពេលស្មើគ្នា មុំ $\\angle C = 90^{\\circ}$ (មានសញ្ញាមុំកែង)។',
+          'របៀប ២៖ ទាញជ្រុងការេ a ហើយមើលអង្កត់ទ្រូង $d = a\\sqrt{2}$។',
+          'របៀប ៣៖ ទាញជ្រុង a នៃត្រីកោណសម័ង្ស ហើយមើលកម្ពស់ $h = \\frac{a\\sqrt{3}}{2}$។',
+          'របៀប ៤៖ ទាញជ្រុងចតុកោណកែង l និង w ហើយមើលអង្កត់ទ្រូង $d = \\sqrt{l^2 + w^2}$។',
+          'របៀប ៥៖ អូស slider x, y, z នៃប្រលេពីប៉ែតកែង ហើយមើលអង្កត់ទ្រូងបាត $e = \\sqrt{x^2 + y^2}$ និងអង្កត់ទ្រូងលំហ $d = \\sqrt{x^2 + y^2 + z^2}$។'
         ],
-        property: 'លក្ខណៈ៖ បើ a² + b² = c² នោះ ∠C = 90°។ បើ a² + b² > c² នោះ ∠C ជាមុំស្រួច ហើយបើ a² + b² < c² នោះ ∠C ជាមុំយ៉ាង (c ជាជ្រុងវែងបំផុត)។',
+        property: 'លក្ខណៈ៖ បើ $a^2 + b^2 = c^2$ នោះ $\\angle C = 90^{\\circ}$។ បើ $a^2 + b^2 > c^2$ នោះ $\\angle C$ ជាមុំស្រួច ហើយបើ $a^2 + b^2 < c^2$ នោះ $\\angle C$ ជាមុំយ៉ាង (c ជាជ្រុងវែងបំផុត)។',
         facts: [
-          ['ទ្រឹស្តីបទច្រាស', 'a² + b² = c² ⇒ ត្រីកោណកែងត្រង់ C'],
-          ['អង្កត់ទ្រូងការេ', 'd = a√2'],
-          ['កម្ពស់ត្រីកោណសម័ង្ស', 'h = a√3 ÷ 2'],
-          ['អង្កត់ទ្រូងចតុកោណកែង', 'd = √(l² + w²)'],
-          ['អង្កត់ទ្រូងប្រលេពីប៉ែតកែង', 'e = √(x² + y²) · d = √(x² + y² + z²)'],
-          ['ត្រីកោណកែងពេញនិយម', '3-4-5 · 5-12-13 · 6-8-10']
+          ['ទ្រឹស្តីបទច្រាស', '$a^2 + b^2 = c^2$ ⇒ ត្រីកោណកែងត្រង់ C'],
+          ['អង្កត់ទ្រូងការេ', '$d = a\\sqrt{2}$'],
+          ['កម្ពស់ត្រីកោណសម័ង្ស', '$h = \\frac{a\\sqrt{3}}{2}$'],
+          ['អង្កត់ទ្រូងចតុកោណកែង', '$d = \\sqrt{l^2 + w^2}$'],
+          ['អង្កត់ទ្រូងប្រលេពីប៉ែតកែង', '$e = \\sqrt{x^2 + y^2} \\cdot d = \\sqrt{x^2 + y^2 + z^2}$'],
+          ['ត្រីកោណកែងពេញនិយម', '$3\\text{-}4\\text{-}5 \\cdot 5\\text{-}12\\text{-}13 \\cdot 6\\text{-}8\\text{-}10$']
         ],
         summary: [
-          'ការផ្ទៀងផ្ទាត់ត្រីកោណកែង៖ ជ្រុង 3, 4, 5 → 9 + 16 = 25 ✓។',
-          'ការេជ្រុង 5៖ d = 5√2 ≈ 7.07។',
-          'ត្រីកោណសម័ង្សជ្រុង 6៖ h = 6√3 ÷ 2 = 3√3 ≈ 5.20។',
-          'ចតុកោណកែង 8 × 6៖ d = √(64 + 36) = 10។',
-          'ប្រលេពីប៉ែតកែង 3 × 4 × 12៖ e = 5 ហើយ d = √(9 + 16 + 144) = 13។'
+          'ការផ្ទៀងផ្ទាត់ត្រីកោណកែង៖ ជ្រុង 3, 4, $5 \\to 9 + 16 = 25$ ✓។',
+          'ការេជ្រុង 5៖ $d = 5\\sqrt{2} \\approx 7.07$។',
+          'ត្រីកោណសម័ង្សជ្រុង 6៖ $h = \\frac{6\\sqrt{3}}{2} = 3\\sqrt{3} \\approx 5.20$។',
+          'ចតុកោណកែង $8 \\times 6$៖ $d = \\sqrt{64 + 36} = 10$។',
+          'ប្រលេពីប៉ែតកែង $3 \\times 4 \\times 12$៖ $e = 5$ ហើយ $d = \\sqrt{9 + 16 + 144} = 13$។'
         ],
         realLife: 'ជាងឈើពិនិត្យជ្រុងផ្ទះឱ្យកែងដោយវាស់ 3-4-5 និងវាស់អង្កត់ទ្រូងបង្អួច ឬអេក្រង់ទូរទស្សន៍ពីបណ្តោយ និងទទឹង។'
       }
@@ -1133,7 +1133,7 @@
     id: 'circle-lines', section: '2d', category: 'circles', grade: { from: 9, to: 9 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ក្នុងរបៀប ២ ទាញ A ឱ្យ OA = 2R ហើយសង្កេត ∠BAC = 60° (±1.5°)' }, test: (r) => r.mode === 2 && Math.abs(r.bac - 60) <= 1.5 },
+      { text: { km: 'ក្នុងរបៀប ២ ទាញ A ឱ្យ $OA = 2R$ ហើយសង្កេត $\\angle BAC = 60^{\\circ}\\ (\\pm 1.5^{\\circ})$' }, test: (r) => r.mode === 2 && Math.abs(r.bac - 60) <= 1.5 },
       { text: { km: 'ក្នុងរបៀប ៤ ទាញ O′ ឱ្យរង្វង់ពីរប៉ះគ្នាពីខាងក្រៅ ហើយអានចំនួនបន្ទាត់ប៉ះរួម = 3' }, test: (r) => r.mode === 4 && r.n === 3 }
     ],
     live: {
@@ -1144,15 +1144,15 @@
           { key: 'm1_OM', label: 'ចម្ងាយ OM (ពីផ្ចិតទៅ AB)', unit: KM_UNIT }, { key: 'm1_ON', label: 'ចម្ងាយ ON (ពីផ្ចិតទៅ CD)', unit: KM_UNIT },
           { key: 'm1_AM', label: 'AM', unit: KM_UNIT }, { key: 'm1_MB', label: 'MB', unit: KM_UNIT }, { key: 'm1_eq', label: 'ផ្ទៀងផ្ទាត់' },
           { key: 'm2_AB', label: 'AB', unit: KM_UNIT }, { key: 'm2_AC', label: 'AC', unit: KM_UNIT },
-          { key: 'm2_OBA', label: '∠OBA', unit: '°' }, { key: 'm2_OCA', label: '∠OCA', unit: '°' },
-          { key: 'm2_BAO', label: '∠BAO', unit: '°' }, { key: 'm2_OAC', label: '∠OAC', unit: '°' },
-          { key: 'm2_BAC', label: '∠BAC', unit: '°' }, { key: 'm2_BOC', label: '∠BOC', unit: '°' }, { key: 'm2_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm2_OBA', label: '$\\angle OBA$', unit: '°' }, { key: 'm2_OCA', label: '$\\angle OCA$', unit: '°' },
+          { key: 'm2_BAO', label: '$\\angle BAO$', unit: '°' }, { key: 'm2_OAC', label: '$\\angle OAC$', unit: '°' },
+          { key: 'm2_BAC', label: '$\\angle BAC$', unit: '°' }, { key: 'm2_BOC', label: '$\\angle BOC$', unit: '°' }, { key: 'm2_eq', label: 'ផ្ទៀងផ្ទាត់' },
           { key: 'm3_AB', label: 'AB', unit: KM_UNIT }, { key: 'm3_BC', label: 'BC', unit: KM_UNIT }, { key: 'm3_CD', label: 'CD', unit: KM_UNIT }, { key: 'm3_DA', label: 'DA', unit: KM_UNIT },
-          { key: 'm3_s1', label: 'AB + CD', unit: KM_UNIT }, { key: 'm3_s2', label: 'AD + BC', unit: KM_UNIT }, { key: 'm3_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm4_r', label: 'កាំ r', unit: KM_UNIT }, { key: 'm4_r2', label: 'កាំ r′', unit: KM_UNIT }, { key: 'm4_d', label: 'ចម្ងាយ d = OO′', unit: KM_UNIT },
-          { key: 'm4_sum', label: 'r + r′', unit: KM_UNIT }, { key: 'm4_diff', label: '|r − r′|', unit: KM_UNIT },
+          { key: 'm3_s1', label: '$AB + CD$', unit: KM_UNIT }, { key: 'm3_s2', label: '$AD + BC$', unit: KM_UNIT }, { key: 'm3_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm4_r', label: 'កាំ r', unit: KM_UNIT }, { key: 'm4_r2', label: 'កាំ r′', unit: KM_UNIT }, { key: 'm4_d', label: 'ចម្ងាយ $d = OO\'$', unit: KM_UNIT },
+          { key: 'm4_sum', label: '$r + r\'$', unit: KM_UNIT }, { key: 'm4_diff', label: '|$r - r\'$|', unit: KM_UNIT },
           { key: 'm4_case', label: 'ទីតាំង' }, { key: 'm4_n', label: 'ចំនួនបន្ទាត់ប៉ះរួម' },
-          { key: 'm5_arcAC', label: 'ធ្នូ AC (∠AOC)', unit: '°' }, { key: 'm5_arcBC', label: 'ធ្នូ BC (∠BOC)', unit: '°' },
+          { key: 'm5_arcAC', label: 'ធ្នូ $AC\\ (\\angle AOC)$', unit: '°' }, { key: 'm5_arcBC', label: 'ធ្នូ $BC\\ (\\angle BOC)$', unit: '°' },
           { key: 'm5_AM', label: 'AM', unit: KM_UNIT }, { key: 'm5_MB', label: 'MB', unit: KM_UNIT }, { key: 'm5_OM', label: 'ចម្ងាយ OM', unit: KM_UNIT },
           { key: 'm5_par', label: 'មុំរវាង EF និង AB' }, { key: 'm5_perp', label: 'មុំរវាង OC និង EF' }, { key: 'm5_eq', label: 'ផ្ទៀងផ្ទាត់' }
         ]
@@ -1164,28 +1164,28 @@
         intro: 'មេរៀននេះសិក្សាអង្កត់ធ្នូ បន្ទាត់ប៉ះរង្វង់ ចតុកោណចារឹកក្រៅរង្វង់ និងទីតាំងនៃរង្វង់ពីរ។ ជ្រើសរបៀបនីមួយៗ ទាញចំណុច ហើយសង្កេតទំនាក់ទំនង។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
-          'របៀប ១៖ ទាញ A, B, C, D លើរង្វង់។ កាំ OM កែងនឹង AB ត្រង់ M ដូច្នេះ AM = MB។ ពេល AB = CD នោះ OM = ON (មានជាប់បន្តិច)។',
-          'របៀប ២៖ ទាញ A ក្រៅរង្វង់។ សង្កេត AB = AC, OB ⟂ AB, OC ⟂ AC និង AO ពុះមុំ ∠BAC និង ∠BOC។',
-          'របៀប ៣៖ ទាញចំណុចប៉ះ P, Q, R, S ហើយផ្ទៀងផ្ទាត់ AB + CD = AD + BC ជានិច្ច។',
-          'របៀប ៤៖ ទាញ O′ ប្តូរចម្ងាយ d ធៀប r + r′ និង |r − r′| ហើយមើលចំនួនបន្ទាត់ប៉ះរួម។',
-          'របៀប ៥៖ ទាញ C ជុំវិញរង្វង់ និងទាញ M ឡើងចុះតាម OC ដើម្បីរំកិលអង្កត់ធ្នូ AB។ EF ប៉ះត្រង់ C ហើយ EF ∥ AB, OC ⟂ EF ដូច្នេះធ្នូ AC = ធ្នូ BC ជានិច្ច។'
+          'របៀប ១៖ ទាញ A, B, C, D លើរង្វង់។ កាំ OM កែងនឹង AB ត្រង់ M ដូច្នេះ $AM = MB$។ ពេល $AB = CD$ នោះ $OM = ON$ (មានជាប់បន្តិច)។',
+          'របៀប ២៖ ទាញ A ក្រៅរង្វង់។ សង្កេត $AB = AC,\\ OB \\perp AB,\\ OC \\perp AC$ និង AO ពុះមុំ $\\angle BAC$ និង $\\angle BOC$។',
+          'របៀប ៣៖ ទាញចំណុចប៉ះ P, Q, R, S ហើយផ្ទៀងផ្ទាត់ $AB + CD = AD + BC$ ជានិច្ច។',
+          'របៀប ៤៖ ទាញ O′ ប្តូរចម្ងាយ d ធៀប $r + r\'$ និង |$r - r\'$| ហើយមើលចំនួនបន្ទាត់ប៉ះរួម។',
+          'របៀប ៥៖ ទាញ C ជុំវិញរង្វង់ និងទាញ M ឡើងចុះតាម OC ដើម្បីរំកិលអង្កត់ធ្នូ AB។ EF ប៉ះត្រង់ C ហើយ $EF \\parallel AB,\\ OC \\perp EF$ ដូច្នេះធ្នូ AC = ធ្នូ BC ជានិច្ច។'
         ],
         property: 'លក្ខណៈ៖ កាំកែងនឹងអង្កត់ធ្នូ ពុះអង្កត់ធ្នូជាពីរស្មើគ្នា។ បន្ទាត់ប៉ះកែងនឹងកាំត្រង់ចំណុចប៉ះ ហើយបន្ទាត់ប៉ះពីរពីចំណុចតែមួយក្រៅរង្វង់ស្មើគ្នា។',
         facts: [
-          ['OM ⟂ AB', 'AM = MB (កាំកែងអង្កត់ធ្នូ ពុះអង្កត់ធ្នូជាពីរស្មើ)'],
-          ['AB = CD', 'OM = ON (អង្កត់ធ្នូស្មើគ្នា មានចម្ងាយស្មើគ្នាពីផ្ចិត)'],
-          ['បន្ទាត់ប៉ះពី A', 'AB = AC · OB ⟂ AB · OC ⟂ AC · ∠BAC + ∠BOC = 180°'],
-          ['ចតុកោណចារឹកក្រៅរង្វង់', 'AB + CD = AD + BC'],
-          ['d > r + r′', 'ក្រៅគ្នា · បន្ទាត់ប៉ះរួម ៤'],
-          ['d = r + r′', 'ប៉ះក្រៅ · បន្ទាត់ប៉ះរួម ៣'],
-          ['|r − r′| < d < r + r′', 'កាត់គ្នា · បន្ទាត់ប៉ះរួម ២'],
-          ['d = |r − r′|', 'ប៉ះក្នុង · បន្ទាត់ប៉ះរួម ១'],
-          ['d < |r − r′|', 'ស្ថិតក្នុងគ្នា · បន្ទាត់ប៉ះរួម ០'],
-          ['បន្ទាត់ប៉ះស្របអង្កត់ធ្នូ', 'EF ប៉ះត្រង់ C, EF ∥ AB ⇒ OC ⟂ AB ⇒ ធ្នូ AC = ធ្នូ BC']
+          ['$OM \\perp AB$', '$AM = MB$ (កាំកែងអង្កត់ធ្នូ ពុះអង្កត់ធ្នូជាពីរស្មើ)'],
+          ['$AB = CD$', '$OM = ON$ (អង្កត់ធ្នូស្មើគ្នា មានចម្ងាយស្មើគ្នាពីផ្ចិត)'],
+          ['បន្ទាត់ប៉ះពី A', '$AB = AC \\cdot OB \\perp AB \\cdot OC \\perp AC \\cdot \\angle BAC + \\angle BOC = 180^{\\circ}$'],
+          ['ចតុកោណចារឹកក្រៅរង្វង់', '$AB + CD = AD + BC$'],
+          ['$d > r + r\'$', 'ក្រៅគ្នា · បន្ទាត់ប៉ះរួម ៤'],
+          ['$d = r + r\'$', 'ប៉ះក្រៅ · បន្ទាត់ប៉ះរួម ៣'],
+          ['|$r - r\'$| $< d < r + r\'$', 'កាត់គ្នា · បន្ទាត់ប៉ះរួម ២'],
+          ['d = |$r - r\'$|', 'ប៉ះក្នុង · បន្ទាត់ប៉ះរួម ១'],
+          ['d < |$r - r\'$|', 'ស្ថិតក្នុងគ្នា · បន្ទាត់ប៉ះរួម ០'],
+          ['បន្ទាត់ប៉ះស្របអង្កត់ធ្នូ', 'EF ប៉ះត្រង់ C, $EF \\parallel AB \\Rightarrow OC \\perp AB$ ⇒ ធ្នូ AC = ធ្នូ BC']
         ],
         summary: [
-          'ចម្ងាយពីផ្ចិតទៅអង្កត់ធ្នូ៖ OM² = R² − (AB ÷ 2)²។',
-          'ពីចំណុច A ក្រៅរង្វង់៖ AB² = OA² − R² ហើយ OA ជាអ័ក្សឆ្លុះនៃរូប។',
+          'ចម្ងាយពីផ្ចិតទៅអង្កត់ធ្នូ៖ $OM^2 = R^2 - \\frac{AB}{2}^2$។',
+          'ពីចំណុច A ក្រៅរង្វង់៖ $AB^2 = OA^2 - R^2$ ហើយ OA ជាអ័ក្សឆ្លុះនៃរូប។',
           'ចតុកោណចារឹកក្រៅរង្វង់៖ ផលបូកជ្រុងឈមគ្នាពីរគូស្មើគ្នា។',
           'រង្វង់ពីរ (r, r′) មានបន្ទាត់ប៉ះរួម ៤, ៣, ២, ១ ឬ ០ តាមតម្លៃ d។'
         ],
@@ -1198,29 +1198,29 @@
     id: 'circle-arcs', section: '2d', category: 'circles', grade: { from: 9, to: 9 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ក្នុងរបៀប ១ ទាញ A, B ឱ្យមុំផ្ចិត ∠AOB = 100° (±2°) ហើយសង្កេតធ្នូ AB = 100° (រួចមើលរបៀប ២ ឃើញមុំចារឹក 50°)' }, test: (r) => r.mode === 1 && Math.abs(r.aob - 100) <= 2 },
-      { text: { km: 'ក្នុងរបៀប ៩ កំណត់ r = 3 ឯកតា និង α = 120° ហើយអានក្រឡាផ្ទៃចម្រៀកថាស ≈ 9.4' }, test: (r) => r.mode === 9 && Math.abs(r.r - 3) < 0.05 && Math.abs(r.al - 120) < 0.5 }
+      { text: { km: 'ក្នុងរបៀប ១ ទាញ A, B ឱ្យមុំផ្ចិត $\\angle AOB = 100^{\\circ}\\ (\\pm 2^{\\circ})$ ហើយសង្កេតធ្នូ $AB = 100^{\\circ}$ (រួចមើលរបៀប ២ ឃើញមុំចារឹក $50^{\\circ}$)' }, test: (r) => r.mode === 1 && Math.abs(r.aob - 100) <= 2 },
+      { text: { km: 'ក្នុងរបៀប ៩ កំណត់ $r = 3$ ឯកតា និង $\\alpha = 120^{\\circ}$ ហើយអានក្រឡាផ្ទៃចម្រៀកថាស $\\approx 9.4$' }, test: (r) => r.mode === 9 && Math.abs(r.r - 3) < 0.05 && Math.abs(r.al - 120) < 0.5 }
     ],
     live: {
       km: {
         heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: KM_LIVE_HINT,
         rows: [
-          { key: 'm1_aob', label: 'មុំផ្ចិត ∠AOB', unit: '°' }, { key: 'm1_arc', label: 'ធ្នូ AB', unit: '°' }, { key: 'm1_chord', label: 'អង្កត់ធ្នូ AB', unit: KM_UNIT }, { key: 'm1_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm2_aob', label: 'មុំផ្ចិត ∠AOB', unit: '°' }, { key: 'm2_acb', label: 'មុំចារឹក ∠ACB', unit: '°' }, { key: 'm2_adb', label: 'មុំចារឹក ∠ADB', unit: '°' },
-          { key: 'm2_twice', label: '2 × ∠ACB', unit: '°' }, { key: 'm2_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm1b_aob', label: 'មុំផ្ចិត ∠AOB', unit: '°' }, { key: 'm1b_cod', label: 'មុំផ្ចិត ∠COD', unit: '°' },
+          { key: 'm1_aob', label: 'មុំផ្ចិត $\\angle AOB$', unit: '°' }, { key: 'm1_arc', label: 'ធ្នូ AB', unit: '°' }, { key: 'm1_chord', label: 'អង្កត់ធ្នូ AB', unit: KM_UNIT }, { key: 'm1_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm2_aob', label: 'មុំផ្ចិត $\\angle AOB$', unit: '°' }, { key: 'm2_acb', label: 'មុំចារឹក $\\angle ACB$', unit: '°' }, { key: 'm2_adb', label: 'មុំចារឹក $\\angle ADB$', unit: '°' },
+          { key: 'm2_twice', label: '$2 \\times \\angle ACB$', unit: '°' }, { key: 'm2_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm1b_aob', label: 'មុំផ្ចិត $\\angle AOB$', unit: '°' }, { key: 'm1b_cod', label: 'មុំផ្ចិត $\\angle COD$', unit: '°' },
           { key: 'm1b_arcAB', label: 'ធ្នូ AB', unit: '°' }, { key: 'm1b_arcCD', label: 'ធ្នូ CD', unit: '°' },
           { key: 'm1b_AB', label: 'អង្កត់ធ្នូ AB', unit: KM_UNIT }, { key: 'm1b_CD', label: 'អង្កត់ធ្នូ CD', unit: KM_UNIT }, { key: 'm1b_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm3_apb', label: 'មុំចារឹក ∠APB', unit: '°' }, { key: 'm3_aqb', label: 'មុំចារឹក ∠AQB', unit: '°' }, { key: 'm3_arc', label: 'ធ្នូ AB', unit: '°' }, { key: 'm3_half', label: '½ ធ្នូ AB', unit: '°' }, { key: 'm3_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm4_acb', label: '∠ACB', unit: '°' }, { key: 'm4_cab', label: '∠CAB', unit: '°' }, { key: 'm4_cba', label: '∠CBA', unit: '°' },
-          { key: 'm4_sum', label: '∠CAB + ∠CBA', unit: '°' }, { key: 'm4_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm5_A', label: '∠A', unit: '°' }, { key: 'm5_B', label: '∠B', unit: '°' }, { key: 'm5_C', label: '∠C', unit: '°' }, { key: 'm5_D', label: '∠D', unit: '°' },
-          { key: 'm5_AC', label: '∠A + ∠C', unit: '°' }, { key: 'm5_BD', label: '∠B + ∠D', unit: '°' }, { key: 'm5_ext', label: 'មុំក្រៅ ∠DCE', unit: '°' },
-          { key: 'm6_bc', label: 'ធ្នូ BC', unit: '°' }, { key: 'm6_ad', label: 'ធ្នូ AD', unit: '°' }, { key: 'm6_half', label: '½(ធ្នូ BC + ធ្នូ AD)', unit: '°' }, { key: 'm6_ang', label: 'មុំក្នុង ∠BPC', unit: '°' }, { key: 'm6_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm7_far', label: 'ធ្នូឆ្ងាយ AB', unit: '°' }, { key: 'm7_near', label: 'ធ្នូជិត CD', unit: '°' }, { key: 'm7_half', label: '½(ធ្នូ AB − ធ្នូ CD)', unit: '°' }, { key: 'm7_ang', label: 'មុំក្រៅ ∠APB', unit: '°' }, { key: 'm7_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm8_arc', label: 'ធ្នូ AB', unit: '°' }, { key: 'm8_tab', label: '∠TAB (បន្ទាត់ប៉ះ-អង្កត់ធ្នូ)', unit: '°' }, { key: 'm8_acb', label: '∠ACB (មុំចារឹក)', unit: '°' }, { key: 'm8_eq', label: 'ផ្ទៀងផ្ទាត់' },
-          { key: 'm9_r', label: 'កាំ r', unit: KM_UNIT }, { key: 'm9_al', label: 'មុំ α', unit: '°' }, { key: 'm9_frac', label: 'ប្រភាគ α ÷ 360' },
-          { key: 'm9_len', label: 'ប្រវែងធ្នូ = 2πr·α/360', unit: KM_UNIT }, { key: 'm9_area', label: 'ក្រឡាផ្ទៃចម្រៀកថាស = πr²·α/360', unit: KM_UNIT2 }
+          { key: 'm3_apb', label: 'មុំចារឹក $\\angle APB$', unit: '°' }, { key: 'm3_aqb', label: 'មុំចារឹក $\\angle AQB$', unit: '°' }, { key: 'm3_arc', label: 'ធ្នូ AB', unit: '°' }, { key: 'm3_half', label: '$\\frac{1}{2}$ ធ្នូ AB', unit: '°' }, { key: 'm3_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm4_acb', label: '$\\angle ACB$', unit: '°' }, { key: 'm4_cab', label: '$\\angle CAB$', unit: '°' }, { key: 'm4_cba', label: '$\\angle CBA$', unit: '°' },
+          { key: 'm4_sum', label: '$\\angle CAB + \\angle CBA$', unit: '°' }, { key: 'm4_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm5_A', label: '$\\angle A$', unit: '°' }, { key: 'm5_B', label: '$\\angle B$', unit: '°' }, { key: 'm5_C', label: '$\\angle C$', unit: '°' }, { key: 'm5_D', label: '$\\angle D$', unit: '°' },
+          { key: 'm5_AC', label: '$\\angle A + \\angle C$', unit: '°' }, { key: 'm5_BD', label: '$\\angle B + \\angle D$', unit: '°' }, { key: 'm5_ext', label: 'មុំក្រៅ $\\angle DCE$', unit: '°' },
+          { key: 'm6_bc', label: 'ធ្នូ BC', unit: '°' }, { key: 'm6_ad', label: 'ធ្នូ AD', unit: '°' }, { key: 'm6_half', label: '$\\frac{1}{2}$(ធ្នូ BC + ធ្នូ AD)', unit: '°' }, { key: 'm6_ang', label: 'មុំក្នុង $\\angle BPC$', unit: '°' }, { key: 'm6_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm7_far', label: 'ធ្នូឆ្ងាយ AB', unit: '°' }, { key: 'm7_near', label: 'ធ្នូជិត CD', unit: '°' }, { key: 'm7_half', label: '$\\frac{1}{2}$(ធ្នូ AB − ធ្នូ CD)', unit: '°' }, { key: 'm7_ang', label: 'មុំក្រៅ $\\angle APB$', unit: '°' }, { key: 'm7_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm8_arc', label: 'ធ្នូ AB', unit: '°' }, { key: 'm8_tab', label: '$\\angle TAB$ (បន្ទាត់ប៉ះ-អង្កត់ធ្នូ)', unit: '°' }, { key: 'm8_acb', label: '$\\angle ACB$ (មុំចារឹក)', unit: '°' }, { key: 'm8_eq', label: 'ផ្ទៀងផ្ទាត់' },
+          { key: 'm9_r', label: 'កាំ r', unit: KM_UNIT }, { key: 'm9_al', label: 'មុំ $\\alpha$', unit: '°' }, { key: 'm9_frac', label: 'ប្រភាគ $\\frac{\\alpha}{360}$' },
+          { key: 'm9_len', label: 'ប្រវែងធ្នូ = $2\\pi r \\cdot \\frac{\\alpha}{360}$', unit: KM_UNIT }, { key: 'm9_area', label: 'ក្រឡាផ្ទៃចម្រៀកថាស = $\\pi r^2 \\cdot \\frac{\\alpha}{360}$', unit: KM_UNIT2 }
         ]
       }
     },
@@ -1230,36 +1230,36 @@
         intro: 'មេរៀននេះសិក្សាមុំផ្ចិត មុំចារឹក ចតុកោណចារឹកក្នុងរង្វង់ មុំក្នុង មុំក្រៅ មុំបន្ទាត់ប៉ះ-អង្កត់ធ្នូ ព្រមទាំងប្រវែងធ្នូ និងក្រឡាផ្ទៃចម្រៀកថាស។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
-          'របៀប ១៖ ទាញ A, B ហើយមើល ∠AOB = ធ្នូ AB។ ចុចប៊ូតុង «មុំផ្ចិតពីរស្មើគ្នា» រួចទាញ ∠AOB និង ∠COD ឱ្យស្មើគ្នា (មានជាប់បន្តិច) ដើម្បីផ្ទៀងផ្ទាត់ ធ្នូ AB = ធ្នូ CD ⇔ ∠AOB = ∠COD។',
-          'របៀប ២៖ ទាញ A, B, C, D ហើយប្រៀបធៀប ∠ACB = ½ ធ្នូ AB និង ∠AOB = 2 × ∠ACB។',
-          'របៀប ៣៖ ទាញ P, Q លើធ្នូធំ ហើយសង្កេត ∠APB = ∠AQB ជានិច្ច ព្រោះស្ទាក់ធ្នូ AB តែមួយ។',
-          'របៀប ៤៖ ទាញ C លើរង្វង់ ហើយសង្កេត ∠ACB = 90° ជានិច្ច ព្រោះ AB ជាអង្កត់ផ្ចិត។',
-          'របៀប ៥៖ ទាញកំពូលទាំងបួន ហើយផ្ទៀងផ្ទាត់ ∠A + ∠C = 180°, ∠B + ∠D = 180° ។ ជ្រុង BC ត្រូវបានពន្លាយទៅ E ដើម្បីបង្ហាញមុំក្រៅ ∠DCE = ∠A។',
-          'របៀប ៦៖ ទាញកំពូលលើរង្វង់ ហើយផ្ទៀងផ្ទាត់ មុំក្នុង = ½(ធ្នូ BC + ធ្នូ AD) ដែលអង្កត់ធ្នូពីរកាត់គ្នាត្រង់ P។',
-          'របៀប ៧៖ ទាញ P ក្រៅរង្វង់ ហើយផ្ទៀងផ្ទាត់ មុំក្រៅ = ½(ធ្នូឆ្ងាយ AB − ធ្នូជិត CD)។',
-          'របៀប ៨៖ ទាញចំណុចលើរង្វង់ ហើយផ្ទៀងផ្ទាត់ ∠TAB = ∠ACB = ½ ធ្នូ AB ដែល AT ជាបន្ទាត់ប៉ះ។',
-          'របៀប ៩៖ ទាញកាំ r និងមុំ α ហើយមើលប្រវែងធ្នូ និងក្រឡាផ្ទៃចម្រៀកថាស។'
+          'របៀប ១៖ ទាញ A, B ហើយមើល $\\angle AOB$ = ធ្នូ AB។ ចុចប៊ូតុង «មុំផ្ចិតពីរស្មើគ្នា» រួចទាញ $\\angle AOB$ និង $\\angle COD$ ឱ្យស្មើគ្នា (មានជាប់បន្តិច) ដើម្បីផ្ទៀងផ្ទាត់ ធ្នូ AB = ធ្នូ $CD \\Leftrightarrow \\angle AOB = \\angle COD$។',
+          'របៀប ២៖ ទាញ A, B, C, D ហើយប្រៀបធៀប $\\angle ACB = \\frac{1}{2}$ ធ្នូ AB និង $\\angle AOB = 2 \\times \\angle ACB$។',
+          'របៀប ៣៖ ទាញ P, Q លើធ្នូធំ ហើយសង្កេត $\\angle APB = \\angle AQB$ ជានិច្ច ព្រោះស្ទាក់ធ្នូ AB តែមួយ។',
+          'របៀប ៤៖ ទាញ C លើរង្វង់ ហើយសង្កេត $\\angle ACB = 90^{\\circ}$ ជានិច្ច ព្រោះ AB ជាអង្កត់ផ្ចិត។',
+          'របៀប ៥៖ ទាញកំពូលទាំងបួន ហើយផ្ទៀងផ្ទាត់ $\\angle A + \\angle C = 180^{\\circ},\\ \\angle B + \\angle D = 180^{\\circ}$ ។ ជ្រុង BC ត្រូវបានពន្លាយទៅ E ដើម្បីបង្ហាញមុំក្រៅ $\\angle DCE = \\angle A$។',
+          'របៀប ៦៖ ទាញកំពូលលើរង្វង់ ហើយផ្ទៀងផ្ទាត់ មុំក្នុង = $\\frac{1}{2}$(ធ្នូ BC + ធ្នូ AD) ដែលអង្កត់ធ្នូពីរកាត់គ្នាត្រង់ P។',
+          'របៀប ៧៖ ទាញ P ក្រៅរង្វង់ ហើយផ្ទៀងផ្ទាត់ មុំក្រៅ = $\\frac{1}{2}$(ធ្នូឆ្ងាយ AB − ធ្នូជិត CD)។',
+          'របៀប ៨៖ ទាញចំណុចលើរង្វង់ ហើយផ្ទៀងផ្ទាត់ $\\angle TAB = \\angle ACB = \\frac{1}{2}$ ធ្នូ AB ដែល AT ជាបន្ទាត់ប៉ះ។',
+          'របៀប ៩៖ ទាញកាំ r និងមុំ $\\alpha$ ហើយមើលប្រវែងធ្នូ និងក្រឡាផ្ទៃចម្រៀកថាស។'
         ],
-        property: 'លក្ខណៈ៖ មុំចារឹកស្មើកន្លះរង្វាស់ធ្នូដែលវាស្ទាក់ ហើយមុំចារឹកស្ទាក់កន្លះរង្វង់ស្មើ 90°។',
+        property: 'លក្ខណៈ៖ មុំចារឹកស្មើកន្លះរង្វាស់ធ្នូដែលវាស្ទាក់ ហើយមុំចារឹកស្ទាក់កន្លះរង្វង់ស្មើ $90^{\\circ}$។',
         facts: [
-          ['មុំផ្ចិត', '∠AOB = ធ្នូ AB'],
-          ['មុំផ្ចិតពីរស្មើគ្នា', 'ធ្នូ AB = ធ្នូ CD ⇔ ∠AOB = ∠COD (ហើយអង្កត់ធ្នូ AB = CD)'],
-          ['មុំចារឹក', '∠ACB = ½ ធ្នូ AB = ½ ∠AOB'],
-          ['មុំចារឹកស្ទាក់ធ្នូតែមួយ', '∠APB = ∠AQB = ½ ធ្នូ AB'],
-          ['មុំចារឹកស្ទាក់កន្លះរង្វង់', '∠ACB = 90°'],
-          ['ចតុកោណចារឹកក្នុងរង្វង់', '∠A + ∠C = 180° · ∠B + ∠D = 180° · មុំក្រៅ = មុំក្នុងឈម'],
-          ['មុំក្នុងរង្វង់', '½(ធ្នូ AD + ធ្នូ BC)'],
-          ['មុំក្រៅរង្វង់', '½(ធ្នូឆ្ងាយ AB − ធ្នូជិត CD)'],
-          ['មុំបន្ទាត់ប៉ះ-អង្កត់ធ្នូ', '∠TAB = ∠ACB = ½ ធ្នូ AB'],
-          ['ប្រវែងធ្នូ', 'ធ្នូ AB = 2πr × α ÷ 360'],
-          ['ក្រឡាផ្ទៃចម្រៀកថាស', 'S = πr² × α ÷ 360']
+          ['មុំផ្ចិត', '$\\angle AOB$ = ធ្នូ AB'],
+          ['មុំផ្ចិតពីរស្មើគ្នា', 'ធ្នូ AB = ធ្នូ $CD \\Leftrightarrow \\angle AOB = \\angle COD$ (ហើយអង្កត់ធ្នូ $AB = CD$)'],
+          ['មុំចារឹក', '$\\angle ACB = \\frac{1}{2}$ ធ្នូ $AB = \\frac{1}{2}\\ \\angle AOB$'],
+          ['មុំចារឹកស្ទាក់ធ្នូតែមួយ', '$\\angle APB = \\angle AQB = \\frac{1}{2}$ ធ្នូ AB'],
+          ['មុំចារឹកស្ទាក់កន្លះរង្វង់', '$\\angle ACB = 90^{\\circ}$'],
+          ['ចតុកោណចារឹកក្នុងរង្វង់', '$\\angle A + \\angle C = 180^{\\circ} \\cdot \\angle B + \\angle D = 180^{\\circ}$ · មុំក្រៅ = មុំក្នុងឈម'],
+          ['មុំក្នុងរង្វង់', '$\\frac{1}{2}$(ធ្នូ AD + ធ្នូ BC)'],
+          ['មុំក្រៅរង្វង់', '$\\frac{1}{2}$(ធ្នូឆ្ងាយ AB − ធ្នូជិត CD)'],
+          ['មុំបន្ទាត់ប៉ះ-អង្កត់ធ្នូ', '$\\angle TAB = \\angle ACB = \\frac{1}{2}$ ធ្នូ AB'],
+          ['ប្រវែងធ្នូ', 'ធ្នូ $AB = 2\\pi r \\times \\frac{\\alpha}{360}$'],
+          ['ក្រឡាផ្ទៃចម្រៀកថាស', '$S = \\pi r^2 \\times \\frac{\\alpha}{360}$']
         ],
         summary: [
-          'ឧទាហរណ៍ ∠AOB = 100° នោះ ∠ACB = 50° ហើយមុំចារឹកណាក៏ដោយស្ទាក់ធ្នូ AB នោះស្មើ 50° ដែរ។',
-          'បើ ∠AOB = ∠COD = 70° នោះ ធ្នូ AB = ធ្នូ CD = 70° និង AB = CD។',
-          'ចតុកោណចារឹកក្នុងរង្វង់៖ មុំឈមគ្នាបូកគ្នាស្មើ 180°។',
-          'ឧទាហរណ៍ r = 3, α = 120°៖ ប្រវែងធ្នូ = 2π × 3 × 120 ÷ 360 = 2π ≈ 6.28។',
-          'ក្រឡាផ្ទៃចម្រៀកថាស = π × 9 × 120 ÷ 360 = 3π ≈ 9.42។'
+          'ឧទាហរណ៍ $\\angle AOB = 100^{\\circ}$ នោះ $\\angle ACB = 50^{\\circ}$ ហើយមុំចារឹកណាក៏ដោយស្ទាក់ធ្នូ AB នោះស្មើ $50^{\\circ}$ ដែរ។',
+          'បើ $\\angle AOB = \\angle COD = 70^{\\circ}$ នោះ ធ្នូ AB = ធ្នូ $CD = 70^{\\circ}$ និង $AB = CD$។',
+          'ចតុកោណចារឹកក្នុងរង្វង់៖ មុំឈមគ្នាបូកគ្នាស្មើ $180^{\\circ}$។',
+          'ឧទាហរណ៍ $r = 3,\\ \\alpha = 120^{\\circ}$៖ ប្រវែងធ្នូ = $2\\pi \\times 3 \\times \\frac{120}{360} = 2\\pi \\approx 6.28$។',
+          'ក្រឡាផ្ទៃចម្រៀកថាស = $\\pi \\times 9 \\times \\frac{120}{360} = 3\\pi \\approx 9.42$។'
         ],
         realLife: 'ការគណនាប្រវែងខ្សែរង្វេរបត់ជុំវិញរង្វង់មូល និងការកាត់ចម្រៀកនំភីហ្សា គឺប្រើប្រវែងធ្នូ និងក្រឡាផ្ទៃចម្រៀកថាស។'
       }
@@ -1294,56 +1294,56 @@
       }
     },
     quiz: {
-      'pyth-apps': { q: 'What type of triangle has sides 6, 8 and 10?', options: ['An acute triangle', 'A right-angled triangle', 'An obtuse triangle'], answer: 1, explain: '6² + 8² = 36 + 64 = 100 = 10², so by the converse of Pythagoras’ theorem it is right-angled.' },
-      'circle-lines': { q: 'From a point A outside a circle, tangents AB and AC are drawn. If AB = 7, what is AC?', options: ['7', '14', '3.5'], answer: 0, explain: 'Two tangents from the same external point are equal in length, so AC = AB = 7.' },
-      'circle-arcs': { q: 'The central angle ∠AOB = 80°. What is the inscribed angle ∠ACB standing on the same minor arc AB?', options: ['160°', '80°', '40°'], answer: 2, explain: 'An inscribed angle is half the central angle: ∠ACB = 80° ÷ 2 = 40°.' }
+      'pyth-apps': { q: 'What type of triangle has sides 6, 8 and 10?', options: ['An acute triangle', 'A right-angled triangle', 'An obtuse triangle'], answer: 1, explain: '$6^2 + 8^2 = 36 + 64 = 100 = 10^2$, so by the converse of Pythagoras’ theorem it is right-angled.' },
+      'circle-lines': { q: 'From a point A outside a circle, tangents AB and AC are drawn. If $AB = 7$, what is AC?', options: ['7', '14', '3.5'], answer: 0, explain: 'Two tangents from the same external point are equal in length, so $AC = AB = 7$.' },
+      'circle-arcs': { q: 'The central angle $\\angle AOB = 80^{\\circ}$. What is the inscribed angle $\\angle ACB$ standing on the same minor arc AB?', options: ['$160^{\\circ}$', '$80^{\\circ}$', '$40^{\\circ}$'], answer: 2, explain: 'An inscribed angle is half the central angle: $\\angle ACB = \\frac{80^{\\circ}}{2} = 40^{\\circ}$.' }
     }
   });
 
   const U = ' units', U2 = ' units²';
   GeoLab.extendLesson('en', 'pyth-apps', {
     challenges: [
-      'In mode 1, drag C so that ∠C is obtuse (≥ 100°) and observe a² + b² < c²',
-      'In mode 2, set the square side a = 6 units and read the diagonal d ≈ 8.5'
+      'In mode 1, drag C so that $\\angle C$ is obtuse $(\\ge 100^{\\circ})$ and observe $a^2 + b^2 < c^2$',
+      'In mode 2, set the square side $a = 6$ units and read the diagonal $d \\approx 8.5$'
     ],
     live: {
       heading: 'Values change as you drag', hint: EN_HINT,
       rows: [
-        { key: 'm1_a2', label: 'a² = BC²', unit: U2 }, { key: 'm1_b2', label: 'b² = CA²', unit: U2 }, { key: 'm1_c2', label: 'c² = AB²', unit: U2 },
-        { key: 'm1_sum', label: 'a² + b²', unit: U2 }, { key: 'm1_ang', label: 'Angle ∠C', unit: '°' }, { key: 'm1_eq', label: 'Check' },
-        { key: 'm2_a', label: 'Square side a', unit: U }, { key: 'm2_d', label: 'Diagonal d', unit: U }, { key: 'm2_f', label: 'a√2', unit: U }, { key: 'm2_eq', label: 'Check' },
-        { key: 'm3_a', label: 'Side a', unit: U }, { key: 'm3_h', label: 'Height h', unit: U }, { key: 'm3_f', label: 'a√3 ÷ 2', unit: U }, { key: 'm3_eq', label: 'Check' },
+        { key: 'm1_a2', label: '$a^2 = BC^2$', unit: U2 }, { key: 'm1_b2', label: '$b^2 = CA^2$', unit: U2 }, { key: 'm1_c2', label: '$c^2 = AB^2$', unit: U2 },
+        { key: 'm1_sum', label: '$a^2 + b^2$', unit: U2 }, { key: 'm1_ang', label: 'Angle $\\angle C$', unit: '°' }, { key: 'm1_eq', label: 'Check' },
+        { key: 'm2_a', label: 'Square side a', unit: U }, { key: 'm2_d', label: 'Diagonal d', unit: U }, { key: 'm2_f', label: '$a\\sqrt{2}$', unit: U }, { key: 'm2_eq', label: 'Check' },
+        { key: 'm3_a', label: 'Side a', unit: U }, { key: 'm3_h', label: 'Height h', unit: U }, { key: 'm3_f', label: '$\\frac{a\\sqrt{3}}{2}$', unit: U }, { key: 'm3_eq', label: 'Check' },
         { key: 'm4_l', label: 'Length l', unit: U }, { key: 'm4_w', label: 'Width w', unit: U }, { key: 'm4_d', label: 'Diagonal d', unit: U }, { key: 'm4_eq', label: 'Check' },
         { key: 'm5_x', label: 'Length x', unit: U }, { key: 'm5_y', label: 'Width y', unit: U }, { key: 'm5_z', label: 'Height z', unit: U },
-        { key: 'm5_e', label: 'Base diagonal e' }, { key: 'm5_d', label: 'Space diagonal d' }, { key: 'm5_chk', label: 'Check d² = e² + z²' }
+        { key: 'm5_e', label: 'Base diagonal e' }, { key: 'm5_d', label: 'Space diagonal d' }, { key: 'm5_chk', label: 'Check $d^2 = e^2 + z^2$' }
       ]
     },
     text: {
       title: 'Converse of Pythagoras and its applications',
-      intro: 'Pythagoras’ theorem says that in a right-angled triangle a² + b² = c². Its converse says that if a² + b² = c², the triangle is right-angled. Choose each mode, drag the points and observe.',
+      intro: 'Pythagoras’ theorem says that in a right-angled triangle $a^2 + b^2 = c^2$. Its converse says that if $a^2 + b^2 = c^2$, the triangle is right-angled. Choose each mode, drag the points and observe.',
       stepsTitle: 'How to observe',
       steps: [
-        'Mode 1: drag C and compare a² + b² with c². When they are equal, ∠C = 90° (a right-angle mark appears).',
-        'Mode 2: drag the side a of the square and read the diagonal d = a√2.',
-        'Mode 3: drag the side a of the equilateral triangle and read the height h = a√3 ÷ 2.',
-        'Mode 4: drag the sides l and w of the rectangle and read the diagonal d = √(l² + w²).',
-        'Mode 5: move the sliders x, y, z of the cuboid and read the base diagonal e = √(x² + y²) and the space diagonal d = √(x² + y² + z²).'
+        'Mode 1: drag C and compare $a^2 + b^2$ with $c^2$. When they are equal, $\\angle C = 90^{\\circ}$ (a right-angle mark appears).',
+        'Mode 2: drag the side a of the square and read the diagonal $d = a\\sqrt{2}$.',
+        'Mode 3: drag the side a of the equilateral triangle and read the height $h = \\frac{a\\sqrt{3}}{2}$.',
+        'Mode 4: drag the sides l and w of the rectangle and read the diagonal $d = \\sqrt{l^2 + w^2}$.',
+        'Mode 5: move the sliders x, y, z of the cuboid and read the base diagonal $e = \\sqrt{x^2 + y^2}$ and the space diagonal $d = \\sqrt{x^2 + y^2 + z^2}$.'
       ],
-      property: 'Property: if a² + b² = c² then ∠C = 90°. If a² + b² > c² then ∠C is acute, and if a² + b² < c² then ∠C is obtuse (c is the longest side).',
+      property: 'Property: if $a^2 + b^2 = c^2$ then $\\angle C = 90^{\\circ}$. If $a^2 + b^2 > c^2$ then $\\angle C$ is acute, and if $a^2 + b^2 < c^2$ then $\\angle C$ is obtuse (c is the longest side).',
       facts: [
-        ['Converse', 'a² + b² = c² ⇒ right angle at C'],
-        ['Diagonal of a square', 'd = a√2'],
-        ['Height of an equilateral triangle', 'h = a√3 ÷ 2'],
-        ['Diagonal of a rectangle', 'd = √(l² + w²)'],
-        ['Diagonal of a cuboid', 'e = √(x² + y²) · d = √(x² + y² + z²)'],
-        ['Common right-angled triples', '3-4-5 · 5-12-13 · 6-8-10']
+        ['Converse', '$a^2 + b^2 = c^2$ ⇒ right angle at C'],
+        ['Diagonal of a square', '$d = a\\sqrt{2}$'],
+        ['Height of an equilateral triangle', '$h = \\frac{a\\sqrt{3}}{2}$'],
+        ['Diagonal of a rectangle', '$d = \\sqrt{l^2 + w^2}$'],
+        ['Diagonal of a cuboid', '$e = \\sqrt{x^2 + y^2} \\cdot d = \\sqrt{x^2 + y^2 + z^2}$'],
+        ['Common right-angled triples', '$3\\text{-}4\\text{-}5 \\cdot 5\\text{-}12\\text{-}13 \\cdot 6\\text{-}8\\text{-}10$']
       ],
       summary: [
-        'Testing for a right angle: sides 3, 4, 5 → 9 + 16 = 25 ✓.',
-        'Square of side 5: d = 5√2 ≈ 7.07.',
-        'Equilateral triangle of side 6: h = 6√3 ÷ 2 = 3√3 ≈ 5.20.',
-        'Rectangle 8 × 6: d = √(64 + 36) = 10.',
-        'Cuboid 3 × 4 × 12: e = 5 and d = √(9 + 16 + 144) = 13.'
+        'Testing for a right angle: sides 3, 4, $5 \\to 9 + 16 = 25$ ✓.',
+        'Square of side 5: $d = 5\\sqrt{2} \\approx 7.07$.',
+        'Equilateral triangle of side 6: $h = \\frac{6\\sqrt{3}}{2} = 3\\sqrt{3} \\approx 5.20$.',
+        'Rectangle $8 \\times 6$: $d = \\sqrt{64 + 36} = 10$.',
+        'Cuboid $3 \\times 4 \\times 12$: $e = 5$ and $d = \\sqrt{9 + 16 + 144} = 13$.'
       ],
       realLife: 'Carpenters check that a house corner is square with a 3-4-5 measurement, and the diagonal of a window or TV screen is found from its length and width.'
     }
@@ -1351,7 +1351,7 @@
 
   GeoLab.extendLesson('en', 'circle-lines', {
     challenges: [
-      'In mode 2, drag A so that OA = 2R and observe ∠BAC = 60° (±1.5°)',
+      'In mode 2, drag A so that $OA = 2R$ and observe $\\angle BAC = 60^{\\circ}\\ (\\pm 1.5^{\\circ})$',
       'In mode 4, drag O′ so that the circles touch externally and read the number of common tangents = 3'
     ],
     live: {
@@ -1361,15 +1361,15 @@
         { key: 'm1_OM', label: 'Distance OM (centre to AB)', unit: U }, { key: 'm1_ON', label: 'Distance ON (centre to CD)', unit: U },
         { key: 'm1_AM', label: 'AM', unit: U }, { key: 'm1_MB', label: 'MB', unit: U }, { key: 'm1_eq', label: 'Check' },
         { key: 'm2_AB', label: 'AB', unit: U }, { key: 'm2_AC', label: 'AC', unit: U },
-        { key: 'm2_OBA', label: '∠OBA', unit: '°' }, { key: 'm2_OCA', label: '∠OCA', unit: '°' },
-        { key: 'm2_BAO', label: '∠BAO', unit: '°' }, { key: 'm2_OAC', label: '∠OAC', unit: '°' },
-        { key: 'm2_BAC', label: '∠BAC', unit: '°' }, { key: 'm2_BOC', label: '∠BOC', unit: '°' }, { key: 'm2_eq', label: 'Check' },
+        { key: 'm2_OBA', label: '$\\angle OBA$', unit: '°' }, { key: 'm2_OCA', label: '$\\angle OCA$', unit: '°' },
+        { key: 'm2_BAO', label: '$\\angle BAO$', unit: '°' }, { key: 'm2_OAC', label: '$\\angle OAC$', unit: '°' },
+        { key: 'm2_BAC', label: '$\\angle BAC$', unit: '°' }, { key: 'm2_BOC', label: '$\\angle BOC$', unit: '°' }, { key: 'm2_eq', label: 'Check' },
         { key: 'm3_AB', label: 'AB', unit: U }, { key: 'm3_BC', label: 'BC', unit: U }, { key: 'm3_CD', label: 'CD', unit: U }, { key: 'm3_DA', label: 'DA', unit: U },
-        { key: 'm3_s1', label: 'AB + CD', unit: U }, { key: 'm3_s2', label: 'AD + BC', unit: U }, { key: 'm3_eq', label: 'Check' },
-        { key: 'm4_r', label: 'Radius r', unit: U }, { key: 'm4_r2', label: 'Radius r′', unit: U }, { key: 'm4_d', label: 'Distance d = OO′', unit: U },
-        { key: 'm4_sum', label: 'r + r′', unit: U }, { key: 'm4_diff', label: '|r − r′|', unit: U },
+        { key: 'm3_s1', label: '$AB + CD$', unit: U }, { key: 'm3_s2', label: '$AD + BC$', unit: U }, { key: 'm3_eq', label: 'Check' },
+        { key: 'm4_r', label: 'Radius r', unit: U }, { key: 'm4_r2', label: 'Radius r′', unit: U }, { key: 'm4_d', label: 'Distance $d = OO\'$', unit: U },
+        { key: 'm4_sum', label: '$r + r\'$', unit: U }, { key: 'm4_diff', label: '|$r - r\'$|', unit: U },
         { key: 'm4_case', label: 'Position' }, { key: 'm4_n', label: 'Number of common tangents' },
-        { key: 'm5_arcAC', label: 'Arc AC (∠AOC)', unit: '°' }, { key: 'm5_arcBC', label: 'Arc BC (∠BOC)', unit: '°' },
+        { key: 'm5_arcAC', label: 'Arc $AC\\ (\\angle AOC)$', unit: '°' }, { key: 'm5_arcBC', label: 'Arc $BC\\ (\\angle BOC)$', unit: '°' },
         { key: 'm5_AM', label: 'AM', unit: U }, { key: 'm5_MB', label: 'MB', unit: U }, { key: 'm5_OM', label: 'Distance OM', unit: U },
         { key: 'm5_par', label: 'Angle between EF and AB' }, { key: 'm5_perp', label: 'Angle between OC and EF' }, { key: 'm5_eq', label: 'Check' }
       ]
@@ -1379,28 +1379,28 @@
       intro: 'This lesson studies chords, tangents to a circle, a quadrilateral circumscribed about a circle, and the positions of two circles. Choose each mode, drag the points and observe the relationships.',
       stepsTitle: 'How to observe',
       steps: [
-        'Mode 1: drag A, B, C, D on the circle. The radius OM is perpendicular to AB at M, so AM = MB. When AB = CD, OM = ON (it snaps lightly).',
-        'Mode 2: drag A outside the circle. Observe AB = AC, OB ⟂ AB, OC ⟂ AC, and AO bisecting ∠BAC and ∠BOC.',
-        'Mode 3: drag the points of contact P, Q, R, S and check that AB + CD = AD + BC always.',
-        'Mode 4: drag O′ to change the distance d compared with r + r′ and |r − r′|, and read the number of common tangents.',
-        'Mode 5: drag C around the circle and drag M up and down along OC to move the chord AB. EF touches the circle at C with EF ∥ AB and OC ⟂ EF, so arc AC = arc BC always.'
+        'Mode 1: drag A, B, C, D on the circle. The radius OM is perpendicular to AB at M, so $AM = MB$. When $AB = CD,\\ OM = ON$ (it snaps lightly).',
+        'Mode 2: drag A outside the circle. Observe $AB = AC,\\ OB \\perp AB,\\ OC \\perp AC$, and AO bisecting $\\angle BAC$ and $\\angle BOC$.',
+        'Mode 3: drag the points of contact P, Q, R, S and check that $AB + CD = AD + BC$ always.',
+        'Mode 4: drag O′ to change the distance d compared with $r + r\'$ and |$r - r\'$|, and read the number of common tangents.',
+        'Mode 5: drag C around the circle and drag M up and down along OC to move the chord AB. EF touches the circle at C with $EF \\parallel AB$ and $OC \\perp EF$, so arc AC = arc BC always.'
       ],
       property: 'Property: a radius perpendicular to a chord bisects the chord. A tangent is perpendicular to the radius at the point of contact, and two tangents from one external point are equal in length.',
       facts: [
-        ['OM ⟂ AB', 'AM = MB (a radius perpendicular to a chord bisects it)'],
-        ['AB = CD', 'OM = ON (equal chords are equidistant from the centre)'],
-        ['Tangents from A', 'AB = AC · OB ⟂ AB · OC ⟂ AC · ∠BAC + ∠BOC = 180°'],
-        ['Quadrilateral circumscribed about a circle', 'AB + CD = AD + BC'],
-        ['d > r + r′', 'separate · 4 common tangents'],
-        ['d = r + r′', 'touch externally · 3 common tangents'],
-        ['|r − r′| < d < r + r′', 'intersect · 2 common tangents'],
-        ['d = |r − r′|', 'touch internally · 1 common tangent'],
-        ['d < |r − r′|', 'one inside the other · 0 common tangents'],
-        ['Tangent parallel to a chord', 'EF touches at C, EF ∥ AB ⇒ OC ⟂ AB ⇒ arc AC = arc BC']
+        ['$OM \\perp AB$', '$AM = MB$ (a radius perpendicular to a chord bisects it)'],
+        ['$AB = CD$', '$OM = ON$ (equal chords are equidistant from the centre)'],
+        ['Tangents from A', '$AB = AC \\cdot OB \\perp AB \\cdot OC \\perp AC \\cdot \\angle BAC + \\angle BOC = 180^{\\circ}$'],
+        ['Quadrilateral circumscribed about a circle', '$AB + CD = AD + BC$'],
+        ['$d > r + r\'$', 'separate · 4 common tangents'],
+        ['$d = r + r\'$', 'touch externally · 3 common tangents'],
+        ['|$r - r\'$| $< d < r + r\'$', 'intersect · 2 common tangents'],
+        ['d = |$r - r\'$|', 'touch internally · 1 common tangent'],
+        ['d < |$r - r\'$|', 'one inside the other · 0 common tangents'],
+        ['Tangent parallel to a chord', 'EF touches at C, $EF \\parallel AB \\Rightarrow OC \\perp AB$ ⇒ arc AC = arc BC']
       ],
       summary: [
-        'Distance from the centre to a chord: OM² = R² − (AB ÷ 2)².',
-        'From a point A outside the circle: AB² = OA² − R², and OA is an axis of symmetry of the figure.',
+        'Distance from the centre to a chord: $OM^2 = R^2 - \\frac{AB}{2}^2$.',
+        'From a point A outside the circle: $AB^2 = OA^2 - R^2$, and OA is an axis of symmetry of the figure.',
         'A quadrilateral circumscribed about a circle: the sums of the opposite sides are equal.',
         'Two circles (r, r′) have 4, 3, 2, 1 or 0 common tangents depending on d.'
       ],
@@ -1410,28 +1410,28 @@
 
   GeoLab.extendLesson('en', 'circle-arcs', {
     challenges: [
-      'In mode 1, drag A and B to make the central angle ∠AOB = 100° (±2°) and observe arc AB = 100° (then see mode 2 for the inscribed angle 50°)',
-      'In mode 9, set r = 3 units and α = 120° and read the sector area ≈ 9.4'
+      'In mode 1, drag A and B to make the central angle $\\angle AOB = 100^{\\circ}\\ (\\pm 2^{\\circ})$ and observe arc $AB = 100^{\\circ}$ (then see mode 2 for the inscribed angle $50^{\\circ}$)',
+      'In mode 9, set $r = 3$ units and $\\alpha = 120^{\\circ}$ and read the sector area $\\approx 9.4$'
     ],
     live: {
       heading: 'Values change as you drag', hint: EN_HINT,
       rows: [
-        { key: 'm1_aob', label: 'Central angle ∠AOB', unit: '°' }, { key: 'm1_arc', label: 'Arc AB', unit: '°' }, { key: 'm1_chord', label: 'Chord AB', unit: U }, { key: 'm1_eq', label: 'Check' },
-        { key: 'm2_aob', label: 'Central angle ∠AOB', unit: '°' }, { key: 'm2_acb', label: 'Inscribed angle ∠ACB', unit: '°' }, { key: 'm2_adb', label: 'Inscribed angle ∠ADB', unit: '°' },
-        { key: 'm2_twice', label: '2 × ∠ACB', unit: '°' }, { key: 'm2_eq', label: 'Check' },
-        { key: 'm1b_aob', label: 'Central angle ∠AOB', unit: '°' }, { key: 'm1b_cod', label: 'Central angle ∠COD', unit: '°' },
+        { key: 'm1_aob', label: 'Central angle $\\angle AOB$', unit: '°' }, { key: 'm1_arc', label: 'Arc AB', unit: '°' }, { key: 'm1_chord', label: 'Chord AB', unit: U }, { key: 'm1_eq', label: 'Check' },
+        { key: 'm2_aob', label: 'Central angle $\\angle AOB$', unit: '°' }, { key: 'm2_acb', label: 'Inscribed angle $\\angle ACB$', unit: '°' }, { key: 'm2_adb', label: 'Inscribed angle $\\angle ADB$', unit: '°' },
+        { key: 'm2_twice', label: '$2 \\times \\angle ACB$', unit: '°' }, { key: 'm2_eq', label: 'Check' },
+        { key: 'm1b_aob', label: 'Central angle $\\angle AOB$', unit: '°' }, { key: 'm1b_cod', label: 'Central angle $\\angle COD$', unit: '°' },
         { key: 'm1b_arcAB', label: 'Arc AB', unit: '°' }, { key: 'm1b_arcCD', label: 'Arc CD', unit: '°' },
         { key: 'm1b_AB', label: 'Chord AB', unit: U }, { key: 'm1b_CD', label: 'Chord CD', unit: U }, { key: 'm1b_eq', label: 'Check' },
-        { key: 'm3_apb', label: 'Inscribed angle ∠APB', unit: '°' }, { key: 'm3_aqb', label: 'Inscribed angle ∠AQB', unit: '°' }, { key: 'm3_arc', label: 'Arc AB', unit: '°' }, { key: 'm3_half', label: '½ arc AB', unit: '°' }, { key: 'm3_eq', label: 'Check' },
-        { key: 'm4_acb', label: '∠ACB', unit: '°' }, { key: 'm4_cab', label: '∠CAB', unit: '°' }, { key: 'm4_cba', label: '∠CBA', unit: '°' },
-        { key: 'm4_sum', label: '∠CAB + ∠CBA', unit: '°' }, { key: 'm4_eq', label: 'Check' },
-        { key: 'm5_A', label: '∠A', unit: '°' }, { key: 'm5_B', label: '∠B', unit: '°' }, { key: 'm5_C', label: '∠C', unit: '°' }, { key: 'm5_D', label: '∠D', unit: '°' },
-        { key: 'm5_AC', label: '∠A + ∠C', unit: '°' }, { key: 'm5_BD', label: '∠B + ∠D', unit: '°' }, { key: 'm5_ext', label: 'Exterior angle ∠DCE', unit: '°' },
-        { key: 'm6_bc', label: 'Arc BC', unit: '°' }, { key: 'm6_ad', label: 'Arc AD', unit: '°' }, { key: 'm6_half', label: '½(arc BC + arc AD)', unit: '°' }, { key: 'm6_ang', label: 'Interior angle ∠BPC', unit: '°' }, { key: 'm6_eq', label: 'Check' },
-        { key: 'm7_far', label: 'Far arc AB', unit: '°' }, { key: 'm7_near', label: 'Near arc CD', unit: '°' }, { key: 'm7_half', label: '½(arc AB − arc CD)', unit: '°' }, { key: 'm7_ang', label: 'Exterior angle ∠APB', unit: '°' }, { key: 'm7_eq', label: 'Check' },
-        { key: 'm8_arc', label: 'Arc AB', unit: '°' }, { key: 'm8_tab', label: '∠TAB (tangent–chord)', unit: '°' }, { key: 'm8_acb', label: '∠ACB (inscribed)', unit: '°' }, { key: 'm8_eq', label: 'Check' },
-        { key: 'm9_r', label: 'Radius r', unit: U }, { key: 'm9_al', label: 'Angle α', unit: '°' }, { key: 'm9_frac', label: 'Fraction α ÷ 360' },
-        { key: 'm9_len', label: 'Arc length = 2πr·α/360', unit: U }, { key: 'm9_area', label: 'Sector area = πr²·α/360', unit: U2 }
+        { key: 'm3_apb', label: 'Inscribed angle $\\angle APB$', unit: '°' }, { key: 'm3_aqb', label: 'Inscribed angle $\\angle AQB$', unit: '°' }, { key: 'm3_arc', label: 'Arc AB', unit: '°' }, { key: 'm3_half', label: '$\\frac{1}{2}$ arc AB', unit: '°' }, { key: 'm3_eq', label: 'Check' },
+        { key: 'm4_acb', label: '$\\angle ACB$', unit: '°' }, { key: 'm4_cab', label: '$\\angle CAB$', unit: '°' }, { key: 'm4_cba', label: '$\\angle CBA$', unit: '°' },
+        { key: 'm4_sum', label: '$\\angle CAB + \\angle CBA$', unit: '°' }, { key: 'm4_eq', label: 'Check' },
+        { key: 'm5_A', label: '$\\angle A$', unit: '°' }, { key: 'm5_B', label: '$\\angle B$', unit: '°' }, { key: 'm5_C', label: '$\\angle C$', unit: '°' }, { key: 'm5_D', label: '$\\angle D$', unit: '°' },
+        { key: 'm5_AC', label: '$\\angle A + \\angle C$', unit: '°' }, { key: 'm5_BD', label: '$\\angle B + \\angle D$', unit: '°' }, { key: 'm5_ext', label: 'Exterior angle $\\angle DCE$', unit: '°' },
+        { key: 'm6_bc', label: 'Arc BC', unit: '°' }, { key: 'm6_ad', label: 'Arc AD', unit: '°' }, { key: 'm6_half', label: '$\\frac{1}{2}$(arc BC + arc AD)', unit: '°' }, { key: 'm6_ang', label: 'Interior angle $\\angle BPC$', unit: '°' }, { key: 'm6_eq', label: 'Check' },
+        { key: 'm7_far', label: 'Far arc AB', unit: '°' }, { key: 'm7_near', label: 'Near arc CD', unit: '°' }, { key: 'm7_half', label: '$\\frac{1}{2}$(arc AB − arc CD)', unit: '°' }, { key: 'm7_ang', label: 'Exterior angle $\\angle APB$', unit: '°' }, { key: 'm7_eq', label: 'Check' },
+        { key: 'm8_arc', label: 'Arc AB', unit: '°' }, { key: 'm8_tab', label: '$\\angle TAB$ (tangent–chord)', unit: '°' }, { key: 'm8_acb', label: '$\\angle ACB$ (inscribed)', unit: '°' }, { key: 'm8_eq', label: 'Check' },
+        { key: 'm9_r', label: 'Radius r', unit: U }, { key: 'm9_al', label: 'Angle $\\alpha$', unit: '°' }, { key: 'm9_frac', label: 'Fraction $\\frac{\\alpha}{360}$' },
+        { key: 'm9_len', label: 'Arc length = $2\\pi r \\cdot \\frac{\\alpha}{360}$', unit: U }, { key: 'm9_area', label: 'Sector area = $\\pi r^2 \\cdot \\frac{\\alpha}{360}$', unit: U2 }
       ]
     },
     text: {
@@ -1439,36 +1439,36 @@
       intro: 'This lesson studies central and inscribed angles, cyclic quadrilaterals, interior and exterior angles, the tangent–chord angle, and the arc length and area of a sector.',
       stepsTitle: 'How to observe',
       steps: [
-        'Mode 1: drag A, B and read ∠AOB = arc AB. Press “Equal central angles” and make ∠AOB and ∠COD equal (it snaps lightly) to check arc AB = arc CD ⇔ ∠AOB = ∠COD.',
-        'Mode 2: drag A, B, C, D and compare ∠ACB = ½ arc AB and ∠AOB = 2 × ∠ACB.',
-        'Mode 3: drag P and Q on the major arc and observe ∠APB = ∠AQB always, because both stand on the same arc AB.',
-        'Mode 4: drag C on the circle and observe ∠ACB = 90° always, because AB is a diameter.',
-        'Mode 5: drag the four vertices and check ∠A + ∠C = 180° and ∠B + ∠D = 180°. Side BC is extended to E to show the exterior angle ∠DCE = ∠A.',
-        'Mode 6: drag the vertices on the circle and check interior angle = ½(arc BC + arc AD), where the two chords meet at P.',
-        'Mode 7: drag P outside the circle and check exterior angle = ½(far arc AB − near arc CD).',
-        'Mode 8: drag the point on the circle and check ∠TAB = ∠ACB = ½ arc AB, where AT is the tangent.',
-        'Mode 9: drag the radius r and the angle α and read the arc length and the sector area.'
+        'Mode 1: drag A, B and read $\\angle AOB$ = arc AB. Press “Equal central angles” and make $\\angle AOB$ and $\\angle COD$ equal (it snaps lightly) to check arc AB = arc $CD \\Leftrightarrow \\angle AOB = \\angle COD$.',
+        'Mode 2: drag A, B, C, D and compare $\\angle ACB = \\frac{1}{2}$ arc AB and $\\angle AOB = 2 \\times \\angle ACB$.',
+        'Mode 3: drag P and Q on the major arc and observe $\\angle APB = \\angle AQB$ always, because both stand on the same arc AB.',
+        'Mode 4: drag C on the circle and observe $\\angle ACB = 90^{\\circ}$ always, because AB is a diameter.',
+        'Mode 5: drag the four vertices and check $\\angle A + \\angle C = 180^{\\circ}$ and $\\angle B + \\angle D = 180^{\\circ}$. Side BC is extended to E to show the exterior angle $\\angle DCE = \\angle A$.',
+        'Mode 6: drag the vertices on the circle and check interior angle = $\\frac{1}{2}$(arc BC + arc AD), where the two chords meet at P.',
+        'Mode 7: drag P outside the circle and check exterior angle = $\\frac{1}{2}$(far arc AB − near arc CD).',
+        'Mode 8: drag the point on the circle and check $\\angle TAB = \\angle ACB = \\frac{1}{2}$ arc AB, where AT is the tangent.',
+        'Mode 9: drag the radius r and the angle $\\alpha$ and read the arc length and the sector area.'
       ],
-      property: 'Property: an inscribed angle is half of the arc it stands on, and an inscribed angle standing on a semicircle is 90°.',
+      property: 'Property: an inscribed angle is half of the arc it stands on, and an inscribed angle standing on a semicircle is $90^{\\circ}$.',
       facts: [
-        ['Central angle', '∠AOB = arc AB'],
-        ['Equal central angles', 'arc AB = arc CD ⇔ ∠AOB = ∠COD (and chord AB = CD)'],
-        ['Inscribed angle', '∠ACB = ½ arc AB = ½ ∠AOB'],
-        ['Inscribed angles on one arc', '∠APB = ∠AQB = ½ arc AB'],
-        ['Inscribed angle on a semicircle', '∠ACB = 90°'],
-        ['Cyclic quadrilateral', '∠A + ∠C = 180° · ∠B + ∠D = 180° · exterior angle = opposite interior angle'],
-        ['Interior angle (two chords)', '½(arc AD + arc BC)'],
-        ['Exterior angle (two secants)', '½(far arc AB − near arc CD)'],
-        ['Tangent–chord angle', '∠TAB = ∠ACB = ½ arc AB'],
-        ['Arc length', 'arc AB = 2πr × α ÷ 360'],
-        ['Sector area', 'S = πr² × α ÷ 360']
+        ['Central angle', '$\\angle AOB$ = arc AB'],
+        ['Equal central angles', 'arc AB = arc $CD \\Leftrightarrow \\angle AOB = \\angle COD$ (and chord $AB = CD$)'],
+        ['Inscribed angle', '$\\angle ACB = \\frac{1}{2}$ arc $AB = \\frac{1}{2}\\ \\angle AOB$'],
+        ['Inscribed angles on one arc', '$\\angle APB = \\angle AQB = \\frac{1}{2}$ arc AB'],
+        ['Inscribed angle on a semicircle', '$\\angle ACB = 90^{\\circ}$'],
+        ['Cyclic quadrilateral', '$\\angle A + \\angle C = 180^{\\circ} \\cdot \\angle B + \\angle D = 180^{\\circ}$ · exterior angle = opposite interior angle'],
+        ['Interior angle (two chords)', '$\\frac{1}{2}$(arc AD + arc BC)'],
+        ['Exterior angle (two secants)', '$\\frac{1}{2}$(far arc AB − near arc CD)'],
+        ['Tangent–chord angle', '$\\angle TAB = \\angle ACB = \\frac{1}{2}$ arc AB'],
+        ['Arc length', 'arc $AB = 2\\pi r \\times \\frac{\\alpha}{360}$'],
+        ['Sector area', '$S = \\pi r^2 \\times \\frac{\\alpha}{360}$']
       ],
       summary: [
-        'Example: ∠AOB = 100° gives ∠ACB = 50°, and so does every inscribed angle standing on arc AB.',
-        'If ∠AOB = ∠COD = 70° then arc AB = arc CD = 70° and AB = CD.',
-        'Cyclic quadrilateral: opposite angles add up to 180°.',
-        'Example r = 3, α = 120°: arc length = 2π × 3 × 120 ÷ 360 = 2π ≈ 6.28.',
-        'Sector area = π × 9 × 120 ÷ 360 = 3π ≈ 9.42.'
+        'Example: $\\angle AOB = 100^{\\circ}$ gives $\\angle ACB = 50^{\\circ}$, and so does every inscribed angle standing on arc AB.',
+        'If $\\angle AOB = \\angle COD = 70^{\\circ}$ then arc AB = arc $CD = 70^{\\circ}$ and $AB = CD$.',
+        'Cyclic quadrilateral: opposite angles add up to $180^{\\circ}$.',
+        'Example $r = 3,\\ \\alpha = 120^{\\circ}$: arc length = $2\\pi \\times 3 \\times \\frac{120}{360} = 2\\pi \\approx 6.28$.',
+        'Sector area = $\\pi \\times 9 \\times \\frac{120}{360} = 3\\pi \\approx 9.42$.'
       ],
       realLife: 'Finding the length of a curved road around a roundabout and cutting a slice of pizza both use arc length and sector area.'
     }

@@ -904,34 +904,34 @@
   const SPEC_G = [
     ['m1_base', 'ប្រភេទបាត', 'Base type'], ['m1_c', 'ជ្រុងបាត c', 'Base side c', 'u'], ['m1_h', 'កម្ពស់ h', 'Height h', 'u'],
     ['m1_r', 'អាប៉ូតែមបាត r', 'Base apothem r'], ['m1_a', 'អាប៉ូតែមពីរ៉ាមីត a', 'Pyramid apothem a'],
-    ['m1_p', 'បរិមាត្របាត p', 'Base perimeter p'], ['m1_SB', 'ក្រឡាផ្ទៃបាត S_B', 'Base area S_B'],
-    ['m1_SL', 'ក្រឡាផ្ទៃខាង S_L = ½pa', 'Lateral area S_L = ½pa'], ['m1_ST', 'ក្រឡាផ្ទៃសរុប S_T', 'Total area S_T'], ['m1_V', 'មាឌ V = ⅓·S_B·h', 'Volume V = ⅓·S_B·h'],
-    ['m2_R', 'កាំបាត R', 'Base radius R', 'u'], ['m2_h', 'កម្ពស់ h', 'Height h', 'u'], ['m2_a', 'ជនេត្រ a = √(R² + h²)', 'Slant height a = √(R² + h²)'],
-    ['m2_SL', 'ក្រឡាផ្ទៃខាង S_L = πRa', 'Lateral area S_L = πRa'], ['m2_ST', 'ក្រឡាផ្ទៃសរុប S_T = πR(a + R)', 'Total area S_T = πR(a + R)'], ['m2_V', 'មាឌ V = ⅓πR²h', 'Volume V = ⅓πR²h'],
-    ['m3_R', 'កាំ R', 'Radius R'], ['m3_S', 'ក្រឡាផ្ទៃ S = 4πR²', 'Surface area S = 4πR²'], ['m3_V', 'មាឌ V = (4/3)πR³', 'Volume V = (4/3)πR³'],
-    ['m1_net', 'សម្រាយ S_L ពីរូបពន្លា', 'S_L from the net'], ['m2_net', 'សម្រាយ S_L ពីរូបពន្លា', 'S_L from the net'], ['m2_sector', 'មុំចម្រៀកថាស θ', 'Sector angle θ'],
-    ['m4_k', 'ផលធៀបជ្រុង k', 'Scale factor k'], ['m4_S1', 'ក្រឡាផ្ទៃសូលីត ១ (S₁)', 'Area of solid 1 (S₁)'], ['m4_S2', 'ក្រឡាផ្ទៃសូលីត ២ (S₂)', 'Area of solid 2 (S₂)'],
-    ['m4_rS', 'S₂ ÷ S₁', 'S₂ ÷ S₁'], ['m4_V1', 'មាឌសូលីត ១ (V₁)', 'Volume of solid 1 (V₁)'], ['m4_V2', 'មាឌសូលីត ២ (V₂)', 'Volume of solid 2 (V₂)'],
-    ['m4_rV', 'V₂ ÷ V₁', 'V₂ ÷ V₁'], ['m4_mu', 'ម៉ាសមាឌ μ', 'Density μ'], ['m4_m1', 'ម៉ាស m₁ = μV₁', 'Mass m₁ = μV₁'], ['m4_m2', 'ម៉ាស m₂ = μV₂', 'Mass m₂ = μV₂'], ['m4_rm', 'm₂ ÷ m₁', 'm₂ ÷ m₁'],
-    ['m4b_k', 'ផលធៀបជ្រុង k', 'Scale factor k'], ['m4b_a1', 'a₁', 'a₁', 'u'], ['m4b_b1', 'b₁', 'b₁', 'u'], ['m4b_a2', 'a₂ = k·a₁', 'a₂ = k·a₁', 'u'], ['m4b_b2', 'b₂ = k·b₁', 'b₂ = k·b₁', 'u'],
-    ['m4b_S1', 'ក្រឡាផ្ទៃ S₁', 'Area S₁'], ['m4b_S2', 'ក្រឡាផ្ទៃ S₂', 'Area S₂'], ['m4b_rl', 'ផលធៀបជ្រុងត្រូវគ្នា', 'Ratio of corresponding sides'], ['m4b_rS', 'S₂ ÷ S₁', 'S₂ ÷ S₁']
+    ['m1_p', 'បរិមាត្របាត p', 'Base perimeter p'], ['m1_SB', 'ក្រឡាផ្ទៃបាត $S_{B}$', 'Base area $S_{B}$'],
+    ['m1_SL', 'ក្រឡាផ្ទៃខាង $S_{L} = \\frac{1}{2}pa$', 'Lateral area $S_{L} = \\frac{1}{2}pa$'], ['m1_ST', 'ក្រឡាផ្ទៃសរុប $S_{T}$', 'Total area $S_{T}$'], ['m1_V', 'មាឌ $V = \\frac{1}{3} \\cdot S_{B} \\cdot h$', 'Volume $V = \\frac{1}{3} \\cdot S_{B} \\cdot h$'],
+    ['m2_R', 'កាំបាត R', 'Base radius R', 'u'], ['m2_h', 'កម្ពស់ h', 'Height h', 'u'], ['m2_a', 'ជនេត្រ $a = \\sqrt{R^2 + h^2}$', 'Slant height $a = \\sqrt{R^2 + h^2}$'],
+    ['m2_SL', 'ក្រឡាផ្ទៃខាង $S_{L} = \\pi Ra$', 'Lateral area $S_{L} = \\pi Ra$'], ['m2_ST', 'ក្រឡាផ្ទៃសរុប $S_{T} = \\pi R(a + R)$', 'Total area $S_{T} = \\pi R(a + R)$'], ['m2_V', 'មាឌ $V = \\frac{1}{3}\\pi R^2h$', 'Volume $V = \\frac{1}{3}\\pi R^2h$'],
+    ['m3_R', 'កាំ R', 'Radius R'], ['m3_S', 'ក្រឡាផ្ទៃ $S = 4\\pi R^2$', 'Surface area $S = 4\\pi R^2$'], ['m3_V', 'មាឌ $V = \\frac{4}{3}\\pi R^3$', 'Volume $V = \\frac{4}{3}\\pi R^3$'],
+    ['m1_net', 'សម្រាយ $S_{L}$ ពីរូបពន្លា', '$S_{L}$ from the net'], ['m2_net', 'សម្រាយ $S_{L}$ ពីរូបពន្លា', '$S_{L}$ from the net'], ['m2_sector', 'មុំចម្រៀកថាស $\\theta$', 'Sector angle $\\theta$'],
+    ['m4_k', 'ផលធៀបជ្រុង k', 'Scale factor k'], ['m4_S1', 'ក្រឡាផ្ទៃសូលីត ១ $(S_{1})$', 'Area of solid $1\\ (S_{1})$'], ['m4_S2', 'ក្រឡាផ្ទៃសូលីត ២ $(S_{2})$', 'Area of solid $2\\ (S_{2})$'],
+    ['m4_rS', '$\\frac{S_{2}}{S_{1}}$', '$\\frac{S_{2}}{S_{1}}$'], ['m4_V1', 'មាឌសូលីត ១ $(V_{1})$', 'Volume of solid $1\\ (V_{1})$'], ['m4_V2', 'មាឌសូលីត ២ $(V_{2})$', 'Volume of solid $2\\ (V_{2})$'],
+    ['m4_rV', '$\\frac{V_{2}}{V_{1}}$', '$\\frac{V_{2}}{V_{1}}$'], ['m4_mu', 'ម៉ាសមាឌ $\\mu$', 'Density $\\mu$'], ['m4_m1', 'ម៉ាស $m_{1} = \\mu V_{1}$', 'Mass $m_{1} = \\mu V_{1}$'], ['m4_m2', 'ម៉ាស $m_{2} = \\mu V_{2}$', 'Mass $m_{2} = \\mu V_{2}$'], ['m4_rm', '$\\frac{m_{2}}{m_{1}}$', '$\\frac{m_{2}}{m_{1}}$'],
+    ['m4b_k', 'ផលធៀបជ្រុង k', 'Scale factor k'], ['m4b_a1', '$a_{1}$', '$a_{1}$', 'u'], ['m4b_b1', '$b_{1}$', '$b_{1}$', 'u'], ['m4b_a2', '$a_{2} = k \\cdot a_{1}$', '$a_{2} = k \\cdot a_{1}$', 'u'], ['m4b_b2', '$b_{2} = k \\cdot b_{1}$', '$b_{2} = k \\cdot b_{1}$', 'u'],
+    ['m4b_S1', 'ក្រឡាផ្ទៃ $S_{1}$', 'Area $S_{1}$'], ['m4b_S2', 'ក្រឡាផ្ទៃ $S_{2}$', 'Area $S_{2}$'], ['m4b_rl', 'ផលធៀបជ្រុងត្រូវគ្នា', 'Ratio of corresponding sides'], ['m4b_rS', '$\\frac{S_{2}}{S_{1}}$', '$\\frac{S_{2}}{S_{1}}$']
   ];
   const SPEC_H = [
-    ['m1_a', 'ជ្រុងឈម a = BC', 'Opposite side a = BC', 'u'], ['m1_b', 'ជ្រុងជាប់ b = CA', 'Adjacent side b = CA', 'u'], ['m1_c', 'អ៊ីប៉ូតេនុស c = AB', 'Hypotenuse c = AB', 'u'], ['m1_A', 'មុំ ∠A', 'Angle ∠A', 'd'],
-    ['m1_sin', 'sin A = a ÷ c', 'sin A = a ÷ c'], ['m1_cos', 'cos A = b ÷ c', 'cos A = b ÷ c'], ['m1_tan', 'tan A = a ÷ b', 'tan A = a ÷ b'], ['m1_cot', 'cot A = b ÷ a', 'cot A = b ÷ a'],
-    ['m1_d1', 'c · sin A = a', 'c · sin A = a'], ['m1_d2', 'b · tan A = a', 'b · tan A = a'], ['m1_d3', 'sin A ÷ cos A = tan A', 'sin A ÷ cos A = tan A'], ['m1_d4', 'sin²A + cos²A', 'sin²A + cos²A']
+    ['m1_a', 'ជ្រុងឈម $a = BC$', 'Opposite side $a = BC$', 'u'], ['m1_b', 'ជ្រុងជាប់ $b = CA$', 'Adjacent side $b = CA$', 'u'], ['m1_c', 'អ៊ីប៉ូតេនុស $c = AB$', 'Hypotenuse $c = AB$', 'u'], ['m1_A', 'មុំ $\\angle A$', 'Angle $\\angle A$', 'd'],
+    ['m1_sin', '$\\sin A = \\frac{a}{c}$', '$\\sin A = \\frac{a}{c}$'], ['m1_cos', '$\\cos A = \\frac{b}{c}$', '$\\cos A = \\frac{b}{c}$'], ['m1_tan', '$\\tan A = \\frac{a}{b}$', '$\\tan A = \\frac{a}{b}$'], ['m1_cot', '$\\cot A = \\frac{b}{a}$', '$\\cot A = \\frac{b}{a}$'],
+    ['m1_d1', '$c \\cdot \\sin A = a$', '$c \\cdot \\sin A = a$'], ['m1_d2', '$b \\cdot \\tan A = a$', '$b \\cdot \\tan A = a$'], ['m1_d3', '$\\frac{\\sin A}{\\cos A} = \\tan A$', '$\\frac{\\sin A}{\\cos A} = \\tan A$'], ['m1_d4', '$\\sin ^2A + \\cos ^2A$', '$\\sin ^2A + \\cos ^2A$']
   ].concat(['m2a_', 'm2b_'].reduce((acc, p) => acc.concat([
-    S1(p + 'A', '∠A', 'd'), S1(p + 'B', '∠B', 'd'), S1(p + 'a', 'a', 'u'), S1(p + 'b', 'b', 'u'), S1(p + 'c', 'c', 'u'),
-    ['' + p + 'rb', 'b ÷ a', 'b ÷ a'], ['' + p + 'rc', 'c ÷ a', 'c ÷ a'], [p + 'ratio', 'a : b : c', 'a : b : c'],
+    S1(p + 'A', '$\\angle A$', 'd'), S1(p + 'B', '$\\angle B$', 'd'), S1(p + 'a', 'a', 'u'), S1(p + 'b', 'b', 'u'), S1(p + 'c', 'c', 'u'),
+    ['' + p + 'rb', '$\\frac{b}{a}$', '$\\frac{b}{a}$'], ['' + p + 'rc', '$\\frac{c}{a}$', '$\\frac{c}{a}$'], [p + 'ratio', '$a : b : c$', '$a : b : c$'],
     [p + 'sin', 'sin A', 'sin A'], [p + 'cos', 'cos A', 'cos A'], [p + 'tan', 'tan A', 'tan A']
   ]), []), [
-    ['m3_ang', 'មុំ θ (ដឺក្រេ)', 'Angle θ (degrees)', 'd'], ['m3_rad', 'មុំ θ (រ៉ាដ្យង់)', 'Angle θ (radians)'], ['m3_quad', 'កាដ្រង់ / អ័ក្ស', 'Quadrant / axis'],
-    ['m3_sin', 'sin θ (លើអ័ក្ស Oy)', 'sin θ (on axis Oy)'], ['m3_cos', 'cos θ (លើអ័ក្ស Ox)', 'cos θ (on axis Ox)'], ['m3_tan', 'tan θ', 'tan θ'], ['m3_cot', 'cot θ', 'cot θ'],
-    ['m3_eq', 'sin²θ + cos²θ', 'sin²θ + cos²θ'], ['m3_rel', 'ទំនាក់ទំនងមុំយោង', 'Reference-angle link'],
-    ['m4_a', 'ជ្រុង a = BC', 'Side a = BC', 'u'], ['m4_b', 'ជ្រុង b = CA', 'Side b = CA', 'u'], ['m4_c', 'ជ្រុង c = AB', 'Side c = AB', 'u'],
-    ['m4_A', 'មុំ ∠A', 'Angle ∠A', 'd'], ['m4_B', 'មុំ ∠B', 'Angle ∠B', 'd'], ['m4_C', 'មុំ ∠C', 'Angle ∠C', 'd'],
-    ['m4_sa', 'a ÷ sin A', 'a ÷ sin A'], ['m4_sb', 'b ÷ sin B', 'b ÷ sin B'], ['m4_sc', 'c ÷ sin C', 'c ÷ sin C'], ['m4_R2', '2R (ពីកាំរង្វង់ចារឹកក្រៅ)', '2R (from the circumradius)'],
-    ['m4_la', 'a² = b² + c² − 2bc·cos A', 'a² = b² + c² − 2bc·cos A'], ['m4_lb', 'b² = a² + c² − 2ac·cos B', 'b² = a² + c² − 2ac·cos B'], ['m4_lc', 'c² = a² + b² − 2ab·cos C', 'c² = a² + b² − 2ab·cos C'],
+    ['m3_ang', 'មុំ $\\theta$ (ដឺក្រេ)', 'Angle $\\theta$ (degrees)', 'd'], ['m3_rad', 'មុំ $\\theta$ (រ៉ាដ្យង់)', 'Angle $\\theta$ (radians)'], ['m3_quad', 'កាដ្រង់ / អ័ក្ស', 'Quadrant / axis'],
+    ['m3_sin', '$\\sin \\theta$ (លើអ័ក្ស Oy)', '$\\sin \\theta$ (on axis Oy)'], ['m3_cos', '$\\cos \\theta$ (លើអ័ក្ស Ox)', '$\\cos \\theta$ (on axis Ox)'], ['m3_tan', '$\\tan \\theta$', '$\\tan \\theta$'], ['m3_cot', '$\\cot \\theta$', '$\\cot \\theta$'],
+    ['m3_eq', '$\\sin ^2\\theta + \\cos ^2\\theta$', '$\\sin ^2\\theta + \\cos ^2\\theta$'], ['m3_rel', 'ទំនាក់ទំនងមុំយោង', 'Reference-angle link'],
+    ['m4_a', 'ជ្រុង $a = BC$', 'Side $a = BC$', 'u'], ['m4_b', 'ជ្រុង $b = CA$', 'Side $b = CA$', 'u'], ['m4_c', 'ជ្រុង $c = AB$', 'Side $c = AB$', 'u'],
+    ['m4_A', 'មុំ $\\angle A$', 'Angle $\\angle A$', 'd'], ['m4_B', 'មុំ $\\angle B$', 'Angle $\\angle B$', 'd'], ['m4_C', 'មុំ $\\angle C$', 'Angle $\\angle C$', 'd'],
+    ['m4_sa', '$\\frac{a}{\\sin A}$', '$\\frac{a}{\\sin A}$'], ['m4_sb', '$\\frac{b}{\\sin B}$', '$\\frac{b}{\\sin B}$'], ['m4_sc', '$\\frac{c}{\\sin C}$', '$\\frac{c}{\\sin C}$'], ['m4_R2', '2R (ពីកាំរង្វង់ចារឹកក្រៅ)', '2R (from the circumradius)'],
+    ['m4_la', '$a^2 = b^2 + c^2 - 2bc \\cdot \\cos A$', '$a^2 = b^2 + c^2 - 2bc \\cdot \\cos A$'], ['m4_lb', '$b^2 = a^2 + c^2 - 2ac \\cdot \\cos B$', '$b^2 = a^2 + c^2 - 2ac \\cdot \\cos B$'], ['m4_lc', '$c^2 = a^2 + b^2 - 2ab \\cdot \\cos C$', '$c^2 = a^2 + b^2 - 2ab \\cdot \\cos C$'],
     ['m5_fn', 'អនុគមន៍', 'Function'], ['m5_x', 'តម្លៃ x', 'Value x'], ['m5_rad', 'លទ្ធផល (រ៉ាដ្យង់)', 'Result (radians)'], ['m5_deg', 'លទ្ធផល (ដឺក្រេ)', 'Result (degrees)', 'd'],
     ['m5_dom', 'ដែនកំណត់ x', 'Domain of x'], ['m5_rng', 'ដែនតម្លៃ (មុំគោល)', 'Range (principal value)'], ['m5_quad', 'កាដ្រង់នៃមុំ', 'Quadrants of the angle'], ['m5_chk', 'ផ្ទៀងផ្ទាត់', 'Check']
   ]);
@@ -964,8 +964,8 @@
       }
     },
     quiz: {
-      'solids-g9': { q: 'សូលីតពីរដូចគ្នាមានផលធៀបជ្រុង k = 2។ តើមាឌសូលីតធំជាងមាឌសូលីតតូចប៉ុន្មានដង?', options: ['4 ដង', '8 ដង', '2 ដង'], answer: 1, explain: 'ផលធៀបមាឌ = k³ = 2³ = 8 (ឯផលធៀបក្រឡាផ្ទៃ = k² = 4)។' },
-      'trig-ratios': { q: 'ក្នុងត្រីកោណ ABC កែងត្រង់ C មាន AC = 4, BC = 3, AB = 5។ តើ tan A ស្មើប៉ុន្មាន?', options: ['4/3', '3/5', '3/4'], answer: 2, explain: 'tan A = ជ្រុងឈម ÷ ជ្រុងជាប់ = BC ÷ AC = 3/4។' }
+      'solids-g9': { q: 'សូលីតពីរដូចគ្នាមានផលធៀបជ្រុង $k = 2$។ តើមាឌសូលីតធំជាងមាឌសូលីតតូចប៉ុន្មានដង?', options: ['4 ដង', '8 ដង', '2 ដង'], answer: 1, explain: 'ផលធៀបមាឌ = $k^3 = 2^3 = 8$ (ឯផលធៀបក្រឡាផ្ទៃ = $k^2 = 4$)។' },
+      'trig-ratios': { q: 'ក្នុងត្រីកោណ ABC កែងត្រង់ C មាន $AC = 4,\\ BC = 3,\\ AB = 5$។ តើ tan A ស្មើប៉ុន្មាន?', options: ['$\\frac{4}{3}$', '$\\frac{3}{5}$', '$\\frac{3}{4}$'], answer: 2, explain: 'tan A = ជ្រុងឈម ÷ ជ្រុងជាប់ = $\\frac{BC}{AC} = \\frac{3}{4}$។' }
     }
   });
 
@@ -973,8 +973,8 @@
     id: 'solids-g9', section: '3d', category: 'pyramid', grade: { from: 9, to: 9 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ក្នុងរបៀប ១ (បាតការ៉េ) កំណត់ c = 6 និង h = 4 ហើយអាន S_T = 96 និង V = 48' }, test: (r) => r.mode === 1 && r.base === 'square' && r.c === 6 && r.h === 4 },
-      { text: { km: 'ក្នុងរបៀប ៤ កំណត់ផលធៀបជ្រុង k = 2.0 ហើយអានផលធៀបក្រឡាផ្ទៃ 4 និងផលធៀបមាឌ 8' }, test: (r) => r.mode === 4 && Math.abs(r.k - 2) < 1e-9 }
+      { text: { km: 'ក្នុងរបៀប ១ (បាតការ៉េ) កំណត់ $c = 6$ និង $h = 4$ ហើយអាន $S_{T} = 96$ និង $V = 48$' }, test: (r) => r.mode === 1 && r.base === 'square' && r.c === 6 && r.h === 4 },
+      { text: { km: 'ក្នុងរបៀប ៤ កំណត់ផលធៀបជ្រុង $k = 2.0$ ហើយអានផលធៀបក្រឡាផ្ទៃ 4 និងផលធៀបមាឌ 8' }, test: (r) => r.mode === 4 && Math.abs(r.k - 2) < 1e-9 }
     ],
     live: { km: { heading: 'តម្លៃប្រែប្រួលតាមស្លាយឌើរ', hint: KM_HINT_3D, rows: rowsOf(SPEC_G, 'km') } },
     text: {
@@ -983,33 +983,33 @@
         intro: 'មេរៀននេះសិក្សាពីរ៉ាមីតនិយ័ត កោណ និងស្វ៊ែរ ព្រមទាំងសូលីតដូចគ្នា។ ជ្រើសរបៀបនីមួយៗ អូសស្លាយឌើរ ហើយអូសរូបបង្វិលមើលក្នុង 3D ដើម្បីផ្ទៀងផ្ទាត់ក្រឡាផ្ទៃ និងមាឌ។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
-          'របៀប ១៖ ជ្រើសបាតការ៉េ ឬបាតត្រីកោណសម័ង្ស ទាញ c និង h ហើយមើលអាប៉ូតែម a ក្រឡាផ្ទៃខាង S_L = ½pa ក្រឡាផ្ទៃសរុប S_T និងមាឌ V = ⅓S_B·h។',
-          'របៀប ២៖ ទាញ R និង h នៃកោណ ហើយមើលជនេត្រ a = √(R² + h²), S_L = πRa, S_T = πR(a + R) និង V = ⅓πR²h។',
-          'របៀប ៣៖ ទាញកាំ R នៃស្វ៊ែរ ហើយមើល S = 4πR² និង V = (4/3)πR³។',
-          'របៀប ៤៖ ទាញផលធៀបជ្រុង k ហើយផ្ទៀងផ្ទាត់ S₂ ÷ S₁ = k², V₂ ÷ V₁ = k³ និងម៉ាស m = μV (សូលីតទាំងពីរធ្វើពីសារធាតុដូចគ្នា)។ ក្នុងរបៀបរង «រូប 2D ដូចគ្នា» ផ្ទៀងផ្ទាត់ក្រឡាផ្ទៃចតុកោណកែងដូចគ្នា S₂ ÷ S₁ = k² ដោយឡែក។',
-          'ចុចប៊ូតុង «ពន្លារូប (2D Net)» ក្នុងរបៀប ១ និង ២ ដើម្បីមើលរូបពន្លា និងសម្រាយ S_L = 4 × ½ × c × a = ½pa (ពីរ៉ាមីត) ឬ S_L = πRa (កោណ)។'
+          'របៀប ១៖ ជ្រើសបាតការ៉េ ឬបាតត្រីកោណសម័ង្ស ទាញ c និង h ហើយមើលអាប៉ូតែម a ក្រឡាផ្ទៃខាង $S_{L} = \\frac{1}{2}pa$ ក្រឡាផ្ទៃសរុប $S_{T}$ និងមាឌ $V = \\frac{1}{3}S_{B} \\cdot h$។',
+          'របៀប ២៖ ទាញ R និង h នៃកោណ ហើយមើលជនេត្រ $a = \\sqrt{R^2 + h^2},\\ S_{L} = \\pi Ra,\\ S_{T} = \\pi R(a + R)$ និង $V = \\frac{1}{3}\\pi R^2h$។',
+          'របៀប ៣៖ ទាញកាំ R នៃស្វ៊ែរ ហើយមើល $S = 4\\pi R^2$ និង $V = \\frac{4}{3}\\pi R^3$។',
+          'របៀប ៤៖ ទាញផលធៀបជ្រុង k ហើយផ្ទៀងផ្ទាត់ $\\frac{S_{2}}{S_{1}} = k^2,\\ \\frac{V_{2}}{V_{1}} = k^3$ និងម៉ាស $m = \\mu V$ (សូលីតទាំងពីរធ្វើពីសារធាតុដូចគ្នា)។ ក្នុងរបៀបរង «រូប 2D ដូចគ្នា» ផ្ទៀងផ្ទាត់ក្រឡាផ្ទៃចតុកោណកែងដូចគ្នា $\\frac{S_{2}}{S_{1}} = k^2$ ដោយឡែក។',
+          'ចុចប៊ូតុង «ពន្លារូប (2D Net)» ក្នុងរបៀប ១ និង ២ ដើម្បីមើលរូបពន្លា និងសម្រាយ $S_{L} = 4 \\times \\frac{1}{2} \\times c \\times a = \\frac{1}{2}pa$ (ពីរ៉ាមីត) ឬ $S_{L} = \\pi Ra$ (កោណ)។'
         ],
-        property: 'លក្ខណៈ៖ សូលីតដូចគ្នាដែលមានផលធៀបជ្រុង k មានផលធៀបក្រឡាផ្ទៃ k² និងផលធៀបមាឌ k³។',
+        property: 'លក្ខណៈ៖ សូលីតដូចគ្នាដែលមានផលធៀបជ្រុង k មានផលធៀបក្រឡាផ្ទៃ $k^2$ និងផលធៀបមាឌ $k^3$។',
         facts: [
-          ['ពីរ៉ាមីតនិយ័ត', 'S_L = ½ × p × a · S_T = S_L + S_B · V = ⅓ × S_B × h'],
-          ['អាប៉ូតែមពីរ៉ាមីត', 'a = √(h² + r²) (r ជាអាប៉ូតែមនៃបាត)'],
-          ['កោណ', 'a = √(R² + h²) · S_L = πRa · S_T = πR(a + R) · V = ⅓πR²h'],
-          ['ស្វ៊ែរ', 'S = 4πR² · V = (4/3)πR³'],
-          ['សូលីតដូចគ្នា (ផលធៀប k)', 'S₂ ÷ S₁ = k² · V₂ ÷ V₁ = k³'],
-          ['ម៉ាសមាឌ', 'μ = m ÷ V ⇒ m = μ × V'],
-          ['រូបពន្លាពីរ៉ាមីត', 'S_L = n × ½ × c × a = ½ × p × a (n = 4 ឬ 3)'],
-          ['រូបពន្លាកោណ', 'ចម្រៀកថាសកាំ a ធ្នូ 2πR ⇒ S_L = ½ × a × 2πR = πRa · θ = 360° × R ÷ a'],
-          ['រូប 2D ដូចគ្នា', 'a₂ ÷ a₁ = b₂ ÷ b₁ = k ⇒ S₂ ÷ S₁ = k²']
+          ['ពីរ៉ាមីតនិយ័ត', '$S_{L} = \\frac{1}{2} \\times p \\times a \\cdot S_{T} = S_{L} + S_{B} \\cdot V = \\frac{1}{3} \\times S_{B} \\times h$'],
+          ['អាប៉ូតែមពីរ៉ាមីត', '$a = \\sqrt{h^2 + r^2}$ (r ជាអាប៉ូតែមនៃបាត)'],
+          ['កោណ', '$a = \\sqrt{R^2 + h^2} \\cdot S_{L} = \\pi Ra \\cdot S_{T} = \\pi R(a + R) \\cdot V = \\frac{1}{3}\\pi R^2h$'],
+          ['ស្វ៊ែរ', '$S = 4\\pi R^2 \\cdot V = \\frac{4}{3}\\pi R^3$'],
+          ['សូលីតដូចគ្នា (ផលធៀប k)', '$\\frac{S_{2}}{S_{1}} = k^2 \\cdot \\frac{V_{2}}{V_{1}} = k^3$'],
+          ['ម៉ាសមាឌ', '$\\mu = \\frac{m}{V} \\Rightarrow m = \\mu \\times V$'],
+          ['រូបពន្លាពីរ៉ាមីត', '$S_{L} = n \\times \\frac{1}{2} \\times c \\times a = \\frac{1}{2} \\times p \\times a$ ($n = 4$ ឬ 3)'],
+          ['រូបពន្លាកោណ', 'ចម្រៀកថាសកាំ a ធ្នូ $2\\pi R \\Rightarrow S_{L} = \\frac{1}{2} \\times a \\times 2\\pi R = \\pi Ra \\cdot \\theta = 360^{\\circ} \\times \\frac{R}{a}$'],
+          ['រូប 2D ដូចគ្នា', '$\\frac{a_{2}}{a_{1}} = \\frac{b_{2}}{b_{1}} = k \\Rightarrow \\frac{S_{2}}{S_{1}} = k^2$']
         ],
         summary: [
-          'ពីរ៉ាមីតបាតការ៉េ c = 6, h = 4៖ a = 5, S_L = ½ × 24 × 5 = 60, S_T = 96, V = 48។',
-          'កោណ R = 3, h = 4៖ a = 5, S_L = 15π, S_T = 24π, V = 12π។',
-          'ស្វ៊ែរ R = 3៖ S = 36π, V = 36π។',
-          'បើ k = 2៖ ក្រឡាផ្ទៃធំជាង ៤ ដង មាឌធំជាង ៨ ដង ហើយម៉ាសធំជាង ៨ ដង (សារធាតុដូចគ្នា)។',
-          'ចតុកោណកែង 3 × 2 ដូចគ្នា k = 1.5៖ 4.5 × 3 = 13.5 ហើយ 13.5 ÷ 6 = 2.25 = k²។',
-          'កោណ R = 3, a = 5៖ θ = 360° × 3 ÷ 5 = 216° ហើយ S_L = ½ × 5 × 6π = 15π។'
+          'ពីរ៉ាមីតបាតការ៉េ $c = 6,\\ h = 4$៖ $a = 5,\\ S_{L} = \\frac{1}{2} \\times 24 \\times 5 = 60,\\ S_{T} = 96,\\ V = 48$។',
+          'កោណ $R = 3,\\ h = 4$៖ $a = 5,\\ S_{L} = 15\\pi ,\\ S_{T} = 24\\pi ,\\ V = 12\\pi$។',
+          'ស្វ៊ែរ $R = 3$៖ $S = 36\\pi ,\\ V = 36\\pi$។',
+          'បើ $k = 2$៖ ក្រឡាផ្ទៃធំជាង ៤ ដង មាឌធំជាង ៨ ដង ហើយម៉ាសធំជាង ៨ ដង (សារធាតុដូចគ្នា)។',
+          'ចតុកោណកែង $3 \\times 2$ ដូចគ្នា $k = 1.5$៖ $4.5 \\times 3 = 13.5$ ហើយ $\\frac{13.5}{6} = 2.25 = k^2$។',
+          'កោណ $R = 3,\\ a = 5$៖ $\\theta = 360^{\\circ} \\times \\frac{3}{5} = 216^{\\circ}$ ហើយ $S_{L} = \\frac{1}{2} \\times 5 \\times 6\\pi = 15\\pi$។'
         ],
-        realLife: 'ដំបូលពីរ៉ាមីត ផ្លែស្វាយក្រៀម (កោណ) និងបាល់ ប្រើរូបមន្តក្រឡាផ្ទៃ និងមាឌនេះ។ គំរូអគារតូចមានមាឌ k³ ធៀបនឹងអគារពិត ដូច្នេះម៉ាសក៏ប្តូរតាម k³ ដែរ។'
+        realLife: 'ដំបូលពីរ៉ាមីត ផ្លែស្វាយក្រៀម (កោណ) និងបាល់ ប្រើរូបមន្តក្រឡាផ្ទៃ និងមាឌនេះ។ គំរូអគារតូចមានមាឌ $k^3$ ធៀបនឹងអគារពិត ដូច្នេះម៉ាសក៏ប្តូរតាម $k^3$ ដែរ។'
       }
     }
   });
@@ -1018,51 +1018,51 @@
     id: 'trig-ratios', section: '2d', category: 'triangles', grade: { from: 9, to: 12 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ក្នុងរបៀប ១ ទាញ A ឬ B ឱ្យ a = b ហើយសង្កេត ∠A = 45°, sin A = cos A និង tan A = 1' }, test: (r) => r.mode === 1 && Math.abs(r.A - 45) < 0.01 },
-      { text: { km: 'ក្នុងរបៀប ៣ ជ្រើសមុំ 120° ហើយអាន sin = √3/2 និង cos = −1/2' }, test: (r) => r.mode === 3 && r.deg === 120 },
-      { text: { km: 'ក្នុងរបៀប ៣ ជ្រើសមុំ 210° ហើយអាន sin = −1/2 និង cos = −√3/2 (កាដ្រង់ III)' }, test: (r) => r.mode === 3 && r.deg === 210 },
-      { text: { km: 'ក្នុងរបៀប ៤ ទាញកំពូលឱ្យ ∠C ≈ 90° ហើយសង្កេត c = 2R និង c² = a² + b²' }, test: (r) => r.mode === 4 && Math.abs(r.C - 90) < 1.5 },
-      { text: { km: 'ក្នុងរបៀប ៥ ជ្រើស arcsin(x) ហើយ snap x = 1/2 ដើម្បីបាន π/6 (30°)' }, test: (r) => r.mode === 5 && r.fn === 'arcsin' && Math.abs(r.x - 0.5) < 1e-9 }
+      { text: { km: 'ក្នុងរបៀប ១ ទាញ A ឬ B ឱ្យ $a = b$ ហើយសង្កេត $\\angle A = 45^{\\circ},\\ \\sin A = \\cos A$ និង $\\tan A = 1$' }, test: (r) => r.mode === 1 && Math.abs(r.A - 45) < 0.01 },
+      { text: { km: 'ក្នុងរបៀប ៣ ជ្រើសមុំ $120^{\\circ}$ ហើយអាន $\\sin = \\frac{\\sqrt{3}}{2}$ និង $\\cos = -\\frac{1}{2}$' }, test: (r) => r.mode === 3 && r.deg === 120 },
+      { text: { km: 'ក្នុងរបៀប ៣ ជ្រើសមុំ $210^{\\circ}$ ហើយអាន $\\sin = -\\frac{1}{2}$ និង $\\cos = -\\frac{\\sqrt{3}}{2}$ (កាដ្រង់ III)' }, test: (r) => r.mode === 3 && r.deg === 210 },
+      { text: { km: 'ក្នុងរបៀប ៤ ទាញកំពូលឱ្យ $\\angle C \\approx 90^{\\circ}$ ហើយសង្កេត $c = 2R$ និង $c^2 = a^2 + b^2$' }, test: (r) => r.mode === 4 && Math.abs(r.C - 90) < 1.5 },
+      { text: { km: 'ក្នុងរបៀប ៥ ជ្រើស arcsin(x) ហើយ snap $x = \\frac{1}{2}$ ដើម្បីបាន $\\frac{\\pi}{6}\\ (30^{\\circ})$' }, test: (r) => r.mode === 5 && r.fn === 'arcsin' && Math.abs(r.x - 0.5) < 1e-9 }
     ],
     live: { km: { heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: KM_HINT_2D, rows: rowsOf(SPEC_H, 'km') } },
     text: {
       km: {
         title: 'ត្រីកោណមាត្រ (មេរៀនទី ១៩ · ថ្នាក់ទី ៩–១២)',
-        intro: 'ក្នុងត្រីកោណកែង ផលធៀបនៃជ្រុងពីរអាស្រ័យតែនឹងមុំស្រួចប៉ុណ្ណោះ។ ផលធៀបទាំងនោះគឺ sin, cos, tan និង cot ដែលជួយរកជ្រុង ឬមុំដែលមិនស្គាល់។ ពីថ្នាក់ទី ១០ ដល់ ១២ យើងពង្រីកទៅរង្វង់ត្រីកោណមាត្រពេញ 360° ទ្រឹស្តីបទស៊ីនុស-កូស៊ីនុស និងអនុគមន៍ច្រាស។',
+        intro: 'ក្នុងត្រីកោណកែង ផលធៀបនៃជ្រុងពីរអាស្រ័យតែនឹងមុំស្រួចប៉ុណ្ណោះ។ ផលធៀបទាំងនោះគឺ sin, cos, tan និង cot ដែលជួយរកជ្រុង ឬមុំដែលមិនស្គាល់។ ពីថ្នាក់ទី ១០ ដល់ ១២ យើងពង្រីកទៅរង្វង់ត្រីកោណមាត្រពេញ $360^{\\circ}$ ទ្រឹស្តីបទស៊ីនុស-កូស៊ីនុស និងអនុគមន៍ច្រាស។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
-          'របៀប ១៖ ទាញ A (កែប b) និង B (កែប a) ហើយមើល sin A, cos A, tan A, cot A ព្រមទាំងរូបមន្តទាញ a = c·sin A = b·tan A និង tan A = sin A ÷ cos A។',
-          'របៀប ២៖ ជ្រើសត្រីកោណកន្លះសម័ង្ស (1 : √3 : 2) ឬត្រីកោណកែងសមបាត (1 : 1 : √2) ហើយទាញ B ដើម្បីប្តូរទំហំ ផលធៀបនៅថេរជានិច្ច។',
-          'របៀប ៣៖ អូសចំណុច P ជុំវិញរង្វង់ត្រីកោណមាត្រ 0°→360° (snap ជាប់មុំពិសេសទាំង ១៧) ឬចុចមុំលើរង្វង់/លើតារាង ដើម្បីមើល cos θ (លើ Ox), sin θ (លើ Oy), បន្ទាត់ tan θ, cot θ ជាដឺក្រេ និងរ៉ាដ្យង់។ — មានន័យថាមិនមានតម្លៃ។',
-          'របៀប ៤៖ អូសកំពូល A, B, C នៃត្រីកោណ ABC ដោយសេរី បើក/បិទរង្វង់ចារឹកក្រៅកាំ R ហើយផ្ទៀងផ្ទាត់ a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R និងទ្រឹស្តីបទកូស៊ីនុសទាំងបី។',
+          'របៀប ១៖ ទាញ A (កែប b) និង B (កែប a) ហើយមើល sin A, cos A, tan A, cot A ព្រមទាំងរូបមន្តទាញ $a = c \\cdot \\sin A = b \\cdot \\tan A$ និង $\\tan A = \\frac{\\sin A}{\\cos A}$។',
+          'របៀប ២៖ ជ្រើសត្រីកោណកន្លះសម័ង្ស $(1 : \\sqrt{3} : 2)$ ឬត្រីកោណកែងសមបាត $(1 : 1 : \\sqrt{2})$ ហើយទាញ B ដើម្បីប្តូរទំហំ ផលធៀបនៅថេរជានិច្ច។',
+          'របៀប ៣៖ អូសចំណុច P ជុំវិញរង្វង់ត្រីកោណមាត្រ $0^{\\circ} \\to 360^{\\circ}$ (snap ជាប់មុំពិសេសទាំង ១៧) ឬចុចមុំលើរង្វង់/លើតារាង ដើម្បីមើល $\\cos \\theta$ (លើ Ox), $\\sin \\theta$ (លើ Oy), បន្ទាត់ $\\tan \\theta ,\\ \\cot \\theta$ ជាដឺក្រេ និងរ៉ាដ្យង់។ — មានន័យថាមិនមានតម្លៃ។',
+          'របៀប ៤៖ អូសកំពូល A, B, C នៃត្រីកោណ ABC ដោយសេរី បើក/បិទរង្វង់ចារឹកក្រៅកាំ R ហើយផ្ទៀងផ្ទាត់ $\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R$ និងទ្រឹស្តីបទកូស៊ីនុសទាំងបី។',
           'របៀប ៥៖ ជ្រើស arcsin, arccos, arctan ឬ arccot ហើយរុញ slider x (snap ត្រង់តម្លៃពិសេស)។ ធ្នូពណ៌បៃតងលើរង្វង់ជាដែនតម្លៃគោល ហើយមុំលទ្ធផលបង្ហាញជារ៉ាដ្យង់ និងដឺក្រេ។'
         ],
-        property: 'លក្ខណៈ៖ ក្នុងត្រីកោណកែង sin A = ឈម ÷ អ៊ីប៉ូតេនុស, cos A = ជាប់ ÷ អ៊ីប៉ូតេនុស, tan A = ឈម ÷ ជាប់, cot A = ជាប់ ÷ ឈម ហើយ sin²A + cos²A = 1។',
+        property: 'លក្ខណៈ៖ ក្នុងត្រីកោណកែង sin A = ឈម ÷ អ៊ីប៉ូតេនុស, cos A = ជាប់ ÷ អ៊ីប៉ូតេនុស, tan A = ឈម ÷ ជាប់, cot A = ជាប់ ÷ ឈម ហើយ $\\sin ^2A + \\cos ^2A = 1$។',
         facts: [
-          ['sin A', 'a ÷ c (ឈម ÷ អ៊ីប៉ូតេនុស)'],
-          ['cos A', 'b ÷ c (ជាប់ ÷ អ៊ីប៉ូតេនុស)'],
-          ['tan A · cot A', 'a ÷ b · b ÷ a ⇒ tan A = sin A ÷ cos A, tan A × cot A = 1'],
-          ['រូបមន្តទាញ', 'a = c·sin A = b·tan A · b = c·cos A'],
-          ['ត្រីកោណ 30°-60°-90°', 'ជ្រុង 1 : √3 : 2'],
-          ['ត្រីកោណ 45°-45°-90°', 'ជ្រុង 1 : 1 : √2'],
-          ['តម្លៃមុំពិសេស', '30°: ½, √3/2, √3/3, √3 · 45°: √2/2, √2/2, 1, 1 · 60°: √3/2, ½, √3, √3/3'],
-          ['90° · 120° · 180°', '90°: 1, 0, —, 0 · 120°: √3/2, −½, −√3, −√3/3 · 180°: 0, −1, 0, —'],
-          ['រង្វង់ 360°', 'មុំពិសេស ១៧៖ 0°, 30°, 45°, 60°, 90°, 120°, 135°, 150°, 180°, 210°, 225°, 240°, 270°, 300°, 315°, 330°, 360° ⇔ 0, π/6, π/4, π/3, π/2, 2π/3, 3π/4, 5π/6, π, 7π/6, 5π/4, 4π/3, 3π/2, 5π/3, 7π/4, 11π/6, 2π'],
-          ['ទំនាក់ទំនងមុំ', 'sin(180° − θ) = sin θ · cos(180° − θ) = −cos θ · sin(θ + 180°) = −sin θ · cos(360° − θ) = cos θ'],
-          ['ទ្រឹស្តីបទស៊ីនុស', 'a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R'],
-          ['ទ្រឹស្តីបទកូស៊ីនុស', 'a² = b² + c² − 2bc·cos A · b² = a² + c² − 2ac·cos B · c² = a² + b² − 2ab·cos C'],
-          ['arcsin · arccos', 'arcsin x ∈ [−π/2, π/2] · arccos x ∈ [0, π] · ដែន x ∈ [−1, 1]'],
-          ['arctan · arccot', 'arctan x ∈ (−π/2, π/2) · arccot x ∈ (0, π) · arccot x = π/2 − arctan x · ដែន x ∈ ℝ']
+          ['sin A', '$\\frac{a}{c}$ (ឈម ÷ អ៊ីប៉ូតេនុស)'],
+          ['cos A', '$\\frac{b}{c}$ (ជាប់ ÷ អ៊ីប៉ូតេនុស)'],
+          ['$\\tan A \\cdot \\cot A$', '$\\frac{a}{b} \\cdot \\frac{b}{a} \\Rightarrow \\tan A = \\frac{\\sin A}{\\cos A},\\ \\tan A \\times \\cot A = 1$'],
+          ['រូបមន្តទាញ', '$a = c \\cdot \\sin A = b \\cdot \\tan A \\cdot b = c \\cdot \\cos A$'],
+          ['ត្រីកោណ $30^{\\circ} - 60^{\\circ} - 90^{\\circ}$', 'ជ្រុង $1 : \\sqrt{3} : 2$'],
+          ['ត្រីកោណ $45^{\\circ} - 45^{\\circ} - 90^{\\circ}$', 'ជ្រុង $1 : 1 : \\sqrt{2}$'],
+          ['តម្លៃមុំពិសេស', '$30^{\\circ}$: $\\frac{1}{2},\\ \\frac{\\sqrt{3}}{2},\\ \\frac{\\sqrt{3}}{3},\\ \\sqrt{3} \\cdot 45^{\\circ}$: $\\frac{\\sqrt{2}}{2},\\ \\frac{\\sqrt{2}}{2}$, 1, $1 \\cdot 60^{\\circ}$: $\\frac{\\sqrt{3}}{2},\\ \\frac{1}{2},\\ \\sqrt{3},\\ \\frac{\\sqrt{3}}{3}$'],
+          ['$90^{\\circ} \\cdot 120^{\\circ} \\cdot 180^{\\circ}$', '$90^{\\circ}$: 1, 0, —, $0 \\cdot 120^{\\circ}$: $\\frac{\\sqrt{3}}{2},\\ -\\frac{1}{2},\\ -\\sqrt{3},\\ -\\frac{\\sqrt{3}}{3} \\cdot 180^{\\circ}$: 0, $-1$, 0, —'],
+          ['រង្វង់ $360^{\\circ}$', 'មុំពិសេស ១៧៖ $0^{\\circ},\\ 30^{\\circ},\\ 45^{\\circ},\\ 60^{\\circ},\\ 90^{\\circ},\\ 120^{\\circ},\\ 135^{\\circ},\\ 150^{\\circ},\\ 180^{\\circ},\\ 210^{\\circ},\\ 225^{\\circ},\\ 240^{\\circ},\\ 270^{\\circ},\\ 300^{\\circ},\\ 315^{\\circ},\\ 330^{\\circ},\\ 360^{\\circ} \\Leftrightarrow 0,\\ \\frac{\\pi}{6},\\ \\frac{\\pi}{4},\\ \\frac{\\pi}{3},\\ \\frac{\\pi}{2},\\ \\frac{2\\pi}{3},\\ \\frac{3\\pi}{4},\\ \\frac{5\\pi}{6},\\ \\pi ,\\ \\frac{7\\pi}{6},\\ \\frac{5\\pi}{4},\\ \\frac{4\\pi}{3},\\ \\frac{3\\pi}{2},\\ \\frac{5\\pi}{3},\\ \\frac{7\\pi}{4},\\ \\frac{11\\pi}{6},\\ 2\\pi$'],
+          ['ទំនាក់ទំនងមុំ', '$\\sin (180^{\\circ} - \\theta) = \\sin \\theta \\cdot \\cos (180^{\\circ} - \\theta) = -\\cos \\theta \\cdot \\sin (\\theta + 180^{\\circ}) = -\\sin \\theta \\cdot \\cos (360^{\\circ} - \\theta) = \\cos \\theta$'],
+          ['ទ្រឹស្តីបទស៊ីនុស', '$\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R$'],
+          ['ទ្រឹស្តីបទកូស៊ីនុស', '$a^2 = b^2 + c^2 - 2bc \\cdot \\cos A \\cdot b^2 = a^2 + c^2 - 2ac \\cdot \\cos B \\cdot c^2 = a^2 + b^2 - 2ab \\cdot \\cos C$'],
+          ['$\\arcsin \\cdot \\arccos$', '$\\arcsin x \\in [-\\frac{\\pi}{2},\\ \\frac{\\pi}{2}] \\cdot \\arccos x \\in [0,\\ \\pi]$ · ដែន $x \\in [-1,\\ 1]$'],
+          ['$\\arctan \\cdot \\operatorname{arccot}$', '$\\arctan x \\in (-\\frac{\\pi}{2},\\ \\frac{\\pi}{2}) \\cdot \\operatorname{arccot} x \\in (0,\\ \\pi) \\cdot \\operatorname{arccot} x = \\frac{\\pi}{2} - \\arctan x$ · ដែន x ∈ ℝ']
         ],
         summary: [
-          'a = 4, b = 3, c = 5៖ sin A = 4/5, cos A = 3/5, tan A = 4/3, cot A = 3/4។',
-          'ត្រីកោណ 30°-60°-90° មានជ្រុងខ្លីបំផុត 3៖ ជ្រុងទាំងបីគឺ 3, 3√3, 6។',
-          'ត្រីកោណកែងសមបាតមានជ្រុងកែង 5៖ អ៊ីប៉ូតេនុស = 5√2។',
-          'sin 120° = sin 60° = √3/2 ហើយ cos 120° = −cos 60° = −½។',
-          'sin 210° = −sin 30° = −½ ហើយ cos 330° = cos 30° = √3/2។',
-          'ត្រីកោណមាន A = 30°, a = 5៖ 2R = 5 ÷ sin 30° = 10 ដូច្នេះ R = 5។',
-          'a = 3, b = 5, C = 60°៖ c² = 9 + 25 − 2·3·5·cos 60° = 19។',
-          'arcsin(1/2) = π/6, arccos(−1/2) = 2π/3, arctan(√3) = π/3, arccot(−1) = 3π/4។'
+          '$a = 4,\\ b = 3,\\ c = 5$៖ $\\sin A = \\frac{4}{5},\\ \\cos A = \\frac{3}{5},\\ \\tan A = \\frac{4}{3},\\ \\cot A = \\frac{3}{4}$។',
+          'ត្រីកោណ $30^{\\circ} - 60^{\\circ} - 90^{\\circ}$ មានជ្រុងខ្លីបំផុត 3៖ ជ្រុងទាំងបីគឺ 3, $3\\sqrt{3}$, 6។',
+          'ត្រីកោណកែងសមបាតមានជ្រុងកែង 5៖ អ៊ីប៉ូតេនុស = $5\\sqrt{2}$។',
+          '$\\sin 120^{\\circ} = \\sin 60^{\\circ} = \\frac{\\sqrt{3}}{2}$ ហើយ $\\cos 120^{\\circ} = -\\cos 60^{\\circ} = -\\frac{1}{2}$។',
+          '$\\sin 210^{\\circ} = -\\sin 30^{\\circ} = -\\frac{1}{2}$ ហើយ $\\cos 330^{\\circ} = \\cos 30^{\\circ} = \\frac{\\sqrt{3}}{2}$។',
+          'ត្រីកោណមាន $A = 30^{\\circ},\\ a = 5$៖ $2R = \\frac{5}{\\sin 30^{\\circ}} = 10$ ដូច្នេះ $R = 5$។',
+          '$a = 3,\\ b = 5,\\ C = 60^{\\circ}$៖ $c^2 = 9 + 25 - 2 \\cdot 3 \\cdot 5 \\cdot \\cos 60^{\\circ} = 19$។',
+          '$\\arcsin (\\frac{1}{2}) = \\frac{\\pi}{6},\\ \\arccos (-\\frac{1}{2}) = \\frac{2\\pi}{3},\\ \\arctan (\\sqrt{3}) = \\frac{\\pi}{3},\\ \\operatorname{arccot} (-1) = \\frac{3\\pi}{4}$។'
         ],
         realLife: 'ជាងសំណង់ និងអ្នកស្ទង់វាស់ប្រើ sin, cos, tan ដើម្បីរកកម្ពស់អគារ ឬទំនោរដំបូលពីមុំ និងចម្ងាយដែលវាស់បាន។'
       }
@@ -1097,15 +1097,15 @@
       }
     },
     quiz: {
-      'solids-g9': { q: 'Two similar solids have scale factor k = 2. How many times larger is the volume of the bigger solid?', options: ['4 times', '8 times', '2 times'], answer: 1, explain: 'Volume ratio = k³ = 2³ = 8 (the area ratio is k² = 4).' },
-      'trig-ratios': { q: 'In triangle ABC, right-angled at C, AC = 4, BC = 3 and AB = 5. What is tan A?', options: ['4/3', '3/5', '3/4'], answer: 2, explain: 'tan A = opposite ÷ adjacent = BC ÷ AC = 3/4.' }
+      'solids-g9': { q: 'Two similar solids have scale factor $k = 2$. How many times larger is the volume of the bigger solid?', options: ['4 times', '8 times', '2 times'], answer: 1, explain: 'Volume ratio = $k^3 = 2^3 = 8$ (the area ratio is $k^2 = 4$).' },
+      'trig-ratios': { q: 'In triangle ABC, right-angled at C, $AC = 4,\\ BC = 3$ and $AB = 5$. What is tan A?', options: ['$\\frac{4}{3}$', '$\\frac{3}{5}$', '$\\frac{3}{4}$'], answer: 2, explain: 'tan A = opposite ÷ adjacent = $\\frac{BC}{AC} = \\frac{3}{4}$.' }
     }
   });
 
   GeoLab.extendLesson('en', 'solids-g9', {
     challenges: [
-      'In mode 1 (square base) set c = 6 and h = 4 and read S_T = 96 and V = 48',
-      'In mode 4 set the scale factor k = 2.0 and read the area ratio 4 and the volume ratio 8'
+      'In mode 1 (square base) set $c = 6$ and $h = 4$ and read $S_{T} = 96$ and $V = 48$',
+      'In mode 4 set the scale factor $k = 2.0$ and read the area ratio 4 and the volume ratio 8'
     ],
     live: { heading: 'Values change as you move the sliders', hint: EN_HINT_3D, rows: rowsOf(SPEC_G, 'en') },
     text: {
@@ -1113,82 +1113,82 @@
       intro: 'This lesson studies the regular pyramid, the cone and the sphere, and similar solids. Choose each mode, move the sliders and rotate the 3D figure to check the surface areas and volumes.',
       stepsTitle: 'How to observe',
       steps: [
-        'Mode 1: choose a square or an equilateral-triangle base, move c and h and read the apothem a, the lateral area S_L = ½pa, the total area S_T and the volume V = ⅓S_B·h.',
-        'Mode 2: move R and h of the cone and read the slant height a = √(R² + h²), S_L = πRa, S_T = πR(a + R) and V = ⅓πR²h.',
-        'Mode 3: move the radius R of the sphere and read S = 4πR² and V = (4/3)πR³.',
-        'Mode 4: move the scale factor k and check S₂ ÷ S₁ = k², V₂ ÷ V₁ = k³ and the mass m = μV (both solids are made of the same material). In the sub-mode “Similar 2D shapes” check S₂ ÷ S₁ = k² for similar rectangles on its own.',
-        'Press “Unfold (2D net)” in modes 1 and 2 to see the net and the proof S_L = 4 × ½ × c × a = ½pa (pyramid) or S_L = πRa (cone).'
+        'Mode 1: choose a square or an equilateral-triangle base, move c and h and read the apothem a, the lateral area $S_{L} = \\frac{1}{2}pa$, the total area $S_{T}$ and the volume $V = \\frac{1}{3}S_{B} \\cdot h$.',
+        'Mode 2: move R and h of the cone and read the slant height $a = \\sqrt{R^2 + h^2},\\ S_{L} = \\pi Ra,\\ S_{T} = \\pi R(a + R)$ and $V = \\frac{1}{3}\\pi R^2h$.',
+        'Mode 3: move the radius R of the sphere and read $S = 4\\pi R^2$ and $V = \\frac{4}{3}\\pi R^3$.',
+        'Mode 4: move the scale factor k and check $\\frac{S_{2}}{S_{1}} = k^2,\\ \\frac{V_{2}}{V_{1}} = k^3$ and the mass $m = \\mu V$ (both solids are made of the same material). In the sub-mode “Similar 2D shapes” check $\\frac{S_{2}}{S_{1}} = k^2$ for similar rectangles on its own.',
+        'Press “Unfold (2D net)” in modes 1 and 2 to see the net and the proof $S_{L} = 4 \\times \\frac{1}{2} \\times c \\times a = \\frac{1}{2}pa$ (pyramid) or $S_{L} = \\pi Ra$ (cone).'
       ],
-      property: 'Property: similar solids with scale factor k have area ratio k² and volume ratio k³.',
+      property: 'Property: similar solids with scale factor k have area ratio $k^2$ and volume ratio $k^3$.',
       facts: [
-        ['Regular pyramid', 'S_L = ½ × p × a · S_T = S_L + S_B · V = ⅓ × S_B × h'],
-        ['Pyramid apothem', 'a = √(h² + r²) (r is the apothem of the base)'],
-        ['Cone', 'a = √(R² + h²) · S_L = πRa · S_T = πR(a + R) · V = ⅓πR²h'],
-        ['Sphere', 'S = 4πR² · V = (4/3)πR³'],
-        ['Similar solids (scale factor k)', 'S₂ ÷ S₁ = k² · V₂ ÷ V₁ = k³'],
-        ['Density', 'μ = m ÷ V ⇒ m = μ × V'],
-        ['Net of a pyramid', 'S_L = n × ½ × c × a = ½ × p × a (n = 4 or 3)'],
-        ['Net of a cone', 'a sector of radius a with arc 2πR ⇒ S_L = ½ × a × 2πR = πRa · θ = 360° × R ÷ a'],
-        ['Similar 2D shapes', 'a₂ ÷ a₁ = b₂ ÷ b₁ = k ⇒ S₂ ÷ S₁ = k²']
+        ['Regular pyramid', '$S_{L} = \\frac{1}{2} \\times p \\times a \\cdot S_{T} = S_{L} + S_{B} \\cdot V = \\frac{1}{3} \\times S_{B} \\times h$'],
+        ['Pyramid apothem', '$a = \\sqrt{h^2 + r^2}$ (r is the apothem of the base)'],
+        ['Cone', '$a = \\sqrt{R^2 + h^2} \\cdot S_{L} = \\pi Ra \\cdot S_{T} = \\pi R(a + R) \\cdot V = \\frac{1}{3}\\pi R^2h$'],
+        ['Sphere', '$S = 4\\pi R^2 \\cdot V = \\frac{4}{3}\\pi R^3$'],
+        ['Similar solids (scale factor k)', '$\\frac{S_{2}}{S_{1}} = k^2 \\cdot \\frac{V_{2}}{V_{1}} = k^3$'],
+        ['Density', '$\\mu = \\frac{m}{V} \\Rightarrow m = \\mu \\times V$'],
+        ['Net of a pyramid', '$S_{L} = n \\times \\frac{1}{2} \\times c \\times a = \\frac{1}{2} \\times p \\times a$ ($n = 4$ or 3)'],
+        ['Net of a cone', 'a sector of radius a with arc $2\\pi R \\Rightarrow S_{L} = \\frac{1}{2} \\times a \\times 2\\pi R = \\pi Ra \\cdot \\theta = 360^{\\circ} \\times \\frac{R}{a}$'],
+        ['Similar 2D shapes', '$\\frac{a_{2}}{a_{1}} = \\frac{b_{2}}{b_{1}} = k \\Rightarrow \\frac{S_{2}}{S_{1}} = k^2$']
       ],
       summary: [
-        'Square pyramid c = 6, h = 4: a = 5, S_L = ½ × 24 × 5 = 60, S_T = 96, V = 48.',
-        'Cone R = 3, h = 4: a = 5, S_L = 15π, S_T = 24π, V = 12π.',
-        'Sphere R = 3: S = 36π, V = 36π.',
-        'If k = 2: the area is 4 times larger, the volume 8 times larger and the mass 8 times larger (same material).',
-        'Similar 3 × 2 rectangles with k = 1.5: 4.5 × 3 = 13.5 and 13.5 ÷ 6 = 2.25 = k².',
-        'Cone R = 3, a = 5: θ = 360° × 3 ÷ 5 = 216° and S_L = ½ × 5 × 6π = 15π.'
+        'Square pyramid $c = 6,\\ h = 4$: $a = 5,\\ S_{L} = \\frac{1}{2} \\times 24 \\times 5 = 60,\\ S_{T} = 96,\\ V = 48$.',
+        'Cone $R = 3,\\ h = 4$: $a = 5,\\ S_{L} = 15\\pi ,\\ S_{T} = 24\\pi ,\\ V = 12\\pi$.',
+        'Sphere $R = 3$: $S = 36\\pi ,\\ V = 36\\pi$.',
+        'If $k = 2$: the area is 4 times larger, the volume 8 times larger and the mass 8 times larger (same material).',
+        'Similar $3 \\times 2$ rectangles with $k = 1.5$: $4.5 \\times 3 = 13.5$ and $\\frac{13.5}{6} = 2.25 = k^2$.',
+        'Cone $R = 3,\\ a = 5$: $\\theta = 360^{\\circ} \\times \\frac{3}{5} = 216^{\\circ}$ and $S_{L} = \\frac{1}{2} \\times 5 \\times 6\\pi = 15\\pi$.'
       ],
-      realLife: 'Pyramid roofs, ice-cream cones and balls all use these formulas. A scale model of a building has volume k³ compared with the real one, so its mass changes with k³ too.'
+      realLife: 'Pyramid roofs, ice-cream cones and balls all use these formulas. A scale model of a building has volume $k^3$ compared with the real one, so its mass changes with $k^3$ too.'
     }
   });
 
   GeoLab.extendLesson('en', 'trig-ratios', {
     challenges: [
-      'In mode 1 drag A or B so that a = b and observe ∠A = 45°, sin A = cos A and tan A = 1',
-      'In mode 3 select the angle 120° and read sin = √3/2 and cos = −1/2',
-      'In mode 3 select the angle 210° and read sin = −1/2 and cos = −√3/2 (quadrant III)',
-      'In mode 4 drag a vertex until ∠C ≈ 90° and observe c = 2R and c² = a² + b²',
-      'In mode 5 choose arcsin(x) and snap x = 1/2 to get π/6 (30°)'
+      'In mode 1 drag A or B so that $a = b$ and observe $\\angle A = 45^{\\circ},\\ \\sin A = \\cos A$ and $\\tan A = 1$',
+      'In mode 3 select the angle $120^{\\circ}$ and read $\\sin = \\frac{\\sqrt{3}}{2}$ and $\\cos = -\\frac{1}{2}$',
+      'In mode 3 select the angle $210^{\\circ}$ and read $\\sin = -\\frac{1}{2}$ and $\\cos = -\\frac{\\sqrt{3}}{2}$ (quadrant III)',
+      'In mode 4 drag a vertex until $\\angle C \\approx 90^{\\circ}$ and observe $c = 2R$ and $c^2 = a^2 + b^2$',
+      'In mode 5 choose arcsin(x) and snap $x = \\frac{1}{2}$ to get $\\frac{\\pi}{6}\\ (30^{\\circ})$'
     ],
     live: { heading: 'Values change as you drag', hint: EN_HINT_2D, rows: rowsOf(SPEC_H, 'en') },
     text: {
       title: 'Trigonometry (Lesson 19 · Grades 9–12)',
-      intro: 'In a right-angled triangle the ratio of two sides depends only on the acute angle. These ratios are sin, cos, tan and cot, and they help us find unknown sides or angles. In Grades 10–12 we extend them to the full 360° unit circle, the Law of Sines and Cosines, and inverse functions.',
+      intro: 'In a right-angled triangle the ratio of two sides depends only on the acute angle. These ratios are sin, cos, tan and cot, and they help us find unknown sides or angles. In Grades 10–12 we extend them to the full $360^{\\circ}$ unit circle, the Law of Sines and Cosines, and inverse functions.',
       stepsTitle: 'How to observe',
       steps: [
-        'Mode 1: drag A (changes b) and B (changes a) and read sin A, cos A, tan A, cot A and the derived formulas a = c·sin A = b·tan A and tan A = sin A ÷ cos A.',
-        'Mode 2: choose the half-equilateral triangle (1 : √3 : 2) or the isosceles right-angled triangle (1 : 1 : √2) and drag B to change the size: the ratios never change.',
-        'Mode 3: drag the point P around the unit circle 0°→360° (it snaps to the 17 special angles) or click an angle on the circle or in the table to read cos θ (on Ox), sin θ (on Oy), the tan θ and cot θ lines in degrees and radians; — means undefined.',
-        'Mode 4: drag the vertices A, B and C of triangle ABC freely, show or hide the circumcircle of radius R, and check a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R and the three cosine rules.',
+        'Mode 1: drag A (changes b) and B (changes a) and read sin A, cos A, tan A, cot A and the derived formulas $a = c \\cdot \\sin A = b \\cdot \\tan A$ and $\\tan A = \\frac{\\sin A}{\\cos A}$.',
+        'Mode 2: choose the half-equilateral triangle $(1 : \\sqrt{3} : 2)$ or the isosceles right-angled triangle $(1 : 1 : \\sqrt{2})$ and drag B to change the size: the ratios never change.',
+        'Mode 3: drag the point P around the unit circle $0^{\\circ} \\to 360^{\\circ}$ (it snaps to the 17 special angles) or click an angle on the circle or in the table to read $\\cos \\theta$ (on Ox), $\\sin \\theta$ (on Oy), the $\\tan \\theta$ and $\\cot \\theta$ lines in degrees and radians; — means undefined.',
+        'Mode 4: drag the vertices A, B and C of triangle ABC freely, show or hide the circumcircle of radius R, and check $\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R$ and the three cosine rules.',
         'Mode 5: choose arcsin, arccos, arctan or arccot and move the slider x (it snaps at special values). The green arc on the circle is the principal value range, and the result angle is shown in radians and degrees.'
       ],
-      property: 'Property: in a right-angled triangle sin A = opposite ÷ hypotenuse, cos A = adjacent ÷ hypotenuse, tan A = opposite ÷ adjacent, cot A = adjacent ÷ opposite, and sin²A + cos²A = 1.',
+      property: 'Property: in a right-angled triangle sin A = opposite ÷ hypotenuse, cos A = adjacent ÷ hypotenuse, tan A = opposite ÷ adjacent, cot A = adjacent ÷ opposite, and $\\sin ^2A + \\cos ^2A = 1$.',
       facts: [
-        ['sin A', 'a ÷ c (opposite ÷ hypotenuse)'],
-        ['cos A', 'b ÷ c (adjacent ÷ hypotenuse)'],
-        ['tan A · cot A', 'a ÷ b · b ÷ a ⇒ tan A = sin A ÷ cos A, tan A × cot A = 1'],
-        ['Derived formulas', 'a = c·sin A = b·tan A · b = c·cos A'],
-        ['30°-60°-90° triangle', 'sides 1 : √3 : 2'],
-        ['45°-45°-90° triangle', 'sides 1 : 1 : √2'],
-        ['Special angle values', '30°: ½, √3/2, √3/3, √3 · 45°: √2/2, √2/2, 1, 1 · 60°: √3/2, ½, √3, √3/3'],
-        ['90° · 120° · 180°', '90°: 1, 0, —, 0 · 120°: √3/2, −½, −√3, −√3/3 · 180°: 0, −1, 0, —'],
-        ['The 360° circle', '17 special angles: 0°, 30°, 45°, 60°, 90°, 120°, 135°, 150°, 180°, 210°, 225°, 240°, 270°, 300°, 315°, 330°, 360° ⇔ 0, π/6, π/4, π/3, π/2, 2π/3, 3π/4, 5π/6, π, 7π/6, 5π/4, 4π/3, 3π/2, 5π/3, 7π/4, 11π/6, 2π'],
-        ['Angle relations', 'sin(180° − θ) = sin θ · cos(180° − θ) = −cos θ · sin(θ + 180°) = −sin θ · cos(360° − θ) = cos θ'],
-        ['Law of Sines', 'a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R'],
-        ['Law of Cosines', 'a² = b² + c² − 2bc·cos A · b² = a² + c² − 2ac·cos B · c² = a² + b² − 2ab·cos C'],
-        ['arcsin · arccos', 'arcsin x ∈ [−π/2, π/2] · arccos x ∈ [0, π] · domain x ∈ [−1, 1]'],
-        ['arctan · arccot', 'arctan x ∈ (−π/2, π/2) · arccot x ∈ (0, π) · arccot x = π/2 − arctan x · domain x ∈ ℝ']
+        ['sin A', '$\\frac{a}{c}$ (opposite ÷ hypotenuse)'],
+        ['cos A', '$\\frac{b}{c}$ (adjacent ÷ hypotenuse)'],
+        ['$\\tan A \\cdot \\cot A$', '$\\frac{a}{b} \\cdot \\frac{b}{a} \\Rightarrow \\tan A = \\frac{\\sin A}{\\cos A},\\ \\tan A \\times \\cot A = 1$'],
+        ['Derived formulas', '$a = c \\cdot \\sin A = b \\cdot \\tan A \\cdot b = c \\cdot \\cos A$'],
+        ['$30^{\\circ} - 60^{\\circ} - 90^{\\circ}$ triangle', 'sides $1 : \\sqrt{3} : 2$'],
+        ['$45^{\\circ} - 45^{\\circ} - 90^{\\circ}$ triangle', 'sides $1 : 1 : \\sqrt{2}$'],
+        ['Special angle values', '$30^{\\circ}$: $\\frac{1}{2},\\ \\frac{\\sqrt{3}}{2},\\ \\frac{\\sqrt{3}}{3},\\ \\sqrt{3} \\cdot 45^{\\circ}$: $\\frac{\\sqrt{2}}{2},\\ \\frac{\\sqrt{2}}{2}$, 1, $1 \\cdot 60^{\\circ}$: $\\frac{\\sqrt{3}}{2},\\ \\frac{1}{2},\\ \\sqrt{3},\\ \\frac{\\sqrt{3}}{3}$'],
+        ['$90^{\\circ} \\cdot 120^{\\circ} \\cdot 180^{\\circ}$', '$90^{\\circ}$: 1, 0, —, $0 \\cdot 120^{\\circ}$: $\\frac{\\sqrt{3}}{2},\\ -\\frac{1}{2},\\ -\\sqrt{3},\\ -\\frac{\\sqrt{3}}{3} \\cdot 180^{\\circ}$: 0, $-1$, 0, —'],
+        ['The $360^{\\circ}$ circle', '17 special angles: $0^{\\circ},\\ 30^{\\circ},\\ 45^{\\circ},\\ 60^{\\circ},\\ 90^{\\circ},\\ 120^{\\circ},\\ 135^{\\circ},\\ 150^{\\circ},\\ 180^{\\circ},\\ 210^{\\circ},\\ 225^{\\circ},\\ 240^{\\circ},\\ 270^{\\circ},\\ 300^{\\circ},\\ 315^{\\circ},\\ 330^{\\circ},\\ 360^{\\circ} \\Leftrightarrow 0,\\ \\frac{\\pi}{6},\\ \\frac{\\pi}{4},\\ \\frac{\\pi}{3},\\ \\frac{\\pi}{2},\\ \\frac{2\\pi}{3},\\ \\frac{3\\pi}{4},\\ \\frac{5\\pi}{6},\\ \\pi ,\\ \\frac{7\\pi}{6},\\ \\frac{5\\pi}{4},\\ \\frac{4\\pi}{3},\\ \\frac{3\\pi}{2},\\ \\frac{5\\pi}{3},\\ \\frac{7\\pi}{4},\\ \\frac{11\\pi}{6},\\ 2\\pi$'],
+        ['Angle relations', '$\\sin (180^{\\circ} - \\theta) = \\sin \\theta \\cdot \\cos (180^{\\circ} - \\theta) = -\\cos \\theta \\cdot \\sin (\\theta + 180^{\\circ}) = -\\sin \\theta \\cdot \\cos (360^{\\circ} - \\theta) = \\cos \\theta$'],
+        ['Law of Sines', '$\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R$'],
+        ['Law of Cosines', '$a^2 = b^2 + c^2 - 2bc \\cdot \\cos A \\cdot b^2 = a^2 + c^2 - 2ac \\cdot \\cos B \\cdot c^2 = a^2 + b^2 - 2ab \\cdot \\cos C$'],
+        ['$\\arcsin \\cdot \\arccos$', '$\\arcsin x \\in [-\\frac{\\pi}{2},\\ \\frac{\\pi}{2}] \\cdot \\arccos x \\in [0,\\ \\pi]$ · domain $x \\in [-1,\\ 1]$'],
+        ['$\\arctan \\cdot \\operatorname{arccot}$', '$\\arctan x \\in (-\\frac{\\pi}{2},\\ \\frac{\\pi}{2}) \\cdot \\operatorname{arccot} x \\in (0,\\ \\pi) \\cdot \\operatorname{arccot} x = \\frac{\\pi}{2} - \\arctan x$ · domain x ∈ ℝ']
       ],
       summary: [
-        'a = 4, b = 3, c = 5: sin A = 4/5, cos A = 3/5, tan A = 4/3, cot A = 3/4.',
-        'A 30°-60°-90° triangle with shortest side 3 has sides 3, 3√3, 6.',
-        'An isosceles right-angled triangle with legs 5 has hypotenuse 5√2.',
-        'sin 120° = sin 60° = √3/2 and cos 120° = −cos 60° = −½.',
-        'sin 210° = −sin 30° = −½ and cos 330° = cos 30° = √3/2.',
-        'A triangle with A = 30° and a = 5: 2R = 5 ÷ sin 30° = 10, so R = 5.',
-        'a = 3, b = 5, C = 60°: c² = 9 + 25 − 2·3·5·cos 60° = 19.',
-        'arcsin(1/2) = π/6, arccos(−1/2) = 2π/3, arctan(√3) = π/3, arccot(−1) = 3π/4.'
+        '$a = 4,\\ b = 3,\\ c = 5$: $\\sin A = \\frac{4}{5},\\ \\cos A = \\frac{3}{5},\\ \\tan A = \\frac{4}{3},\\ \\cot A = \\frac{3}{4}$.',
+        '$A\\ 30^{\\circ} - 60^{\\circ} - 90^{\\circ}$ triangle with shortest side 3 has sides 3, $3\\sqrt{3}$, 6.',
+        'An isosceles right-angled triangle with legs 5 has hypotenuse $5\\sqrt{2}$.',
+        '$\\sin 120^{\\circ} = \\sin 60^{\\circ} = \\frac{\\sqrt{3}}{2}$ and $\\cos 120^{\\circ} = -\\cos 60^{\\circ} = -\\frac{1}{2}$.',
+        '$\\sin 210^{\\circ} = -\\sin 30^{\\circ} = -\\frac{1}{2}$ and $\\cos 330^{\\circ} = \\cos 30^{\\circ} = \\frac{\\sqrt{3}}{2}$.',
+        'A triangle with $A = 30^{\\circ}$ and $a = 5$: $2R = \\frac{5}{\\sin 30^{\\circ}} = 10$, so $R = 5$.',
+        '$a = 3,\\ b = 5,\\ C = 60^{\\circ}$: $c^2 = 9 + 25 - 2 \\cdot 3 \\cdot 5 \\cdot \\cos 60^{\\circ} = 19$.',
+        '$\\arcsin (\\frac{1}{2}) = \\frac{\\pi}{6},\\ \\arccos (-\\frac{1}{2}) = \\frac{2\\pi}{3},\\ \\arctan (\\sqrt{3}) = \\frac{\\pi}{3},\\ \\operatorname{arccot} (-1) = \\frac{3\\pi}{4}$.'
       ],
       realLife: 'Builders and surveyors use sin, cos and tan to find the height of a building or the pitch of a roof from a measured angle and distance.'
     }

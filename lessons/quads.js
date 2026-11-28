@@ -370,7 +370,7 @@
     id: 'quad-types', section: '2d', category: 'polygons', grade: { from: 7, to: 8 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ជ្រើស «ចតុកោណស្មើ» ហើយបើក «បង្ហាញអង្កត់ទ្រូង» ដើម្បីសង្កេតមុំប្រសព្វ 90°' }, test: (r) => r.mode === 'rhombus' && r.showDiag && r.diagPerp },
+      { text: { km: 'ជ្រើស «ចតុកោណស្មើ» ហើយបើក «បង្ហាញអង្កត់ទ្រូង» ដើម្បីសង្កេតមុំប្រសព្វ $90^{\\circ}$' }, test: (r) => r.mode === 'rhombus' && r.showDiag && r.diagPerp },
       { text: { km: 'ជ្រើស «ចតុកោណកែង» ហើយទាញចំណុច B ឱ្យជ្រុងទាំង ៤ ស្មើគ្នា ក្លាយជាការ៉េ' }, test: (r) => r.mode === 'rectangle' && r.allSidesEqual },
       { text: { km: 'ជ្រើស «ប្រលេឡូក្រាម» ហើយទាញកំពូលឱ្យអង្កត់ទ្រូងស្មើគ្នា (ក្លាយជាចតុកោណកែង)' }, test: (r) => r.mode === 'parallelogram' && r.equalDiag }
     ],
@@ -381,13 +381,13 @@
         rows: [
           { key: 'shape', label: 'រូប' },
           { key: 'sAB', label: 'AB', unit: ' ឯកតា' }, { key: 'sBC', label: 'BC', unit: ' ឯកតា' }, { key: 'sCD', label: 'CD', unit: ' ឯកតា' }, { key: 'sDA', label: 'DA', unit: ' ឯកតា' },
-          { key: 'angA', label: '∠A', unit: '°' }, { key: 'angB', label: '∠B', unit: '°' }, { key: 'angC', label: '∠C', unit: '°' }, { key: 'angD', label: '∠D', unit: '°' },
-          { key: 'sumAng', label: '∠A + ∠B + ∠C + ∠D', unit: '°' },
+          { key: 'angA', label: '$\\angle A$', unit: '°' }, { key: 'angB', label: '$\\angle B$', unit: '°' }, { key: 'angC', label: '$\\angle C$', unit: '°' }, { key: 'angD', label: '$\\angle D$', unit: '°' },
+          { key: 'sumAng', label: '$\\angle A + \\angle B + \\angle C + \\angle D$', unit: '°' },
           { key: 'dAC', label: 'អង្កត់ទ្រូង AC', unit: ' ឯកតា' }, { key: 'dBD', label: 'អង្កត់ទ្រូង BD', unit: ' ឯកតា' },
           { key: 'diagAng', label: 'មុំប្រសព្វអង្កត់ទ្រូង', unit: '°' },
           { key: 'sideInfo', label: 'ជ្រុងស្មើ/ស្រប' }, { key: 'diagInfo', label: 'អង្កត់ទ្រូង' }
         ],
-        notes: ['ផលបូកមុំក្នុងនៃចតុកោណណាមួយស្មើ 360° ជានិច្ច']
+        notes: ['ផលបូកមុំក្នុងនៃចតុកោណណាមួយស្មើ $360^{\\circ}$ ជានិច្ច']
       }
     },
     text: {
@@ -398,9 +398,9 @@
         steps: [
           'ជ្រើសរូបមួយ ហើយទាញចំណុចកំពូល។ រូបប្តូរទំហំ ឬទ្រេត ប៉ុន្តែរក្សាលក្ខណៈរបស់វា។',
           'សង្កេតសញ្ញាជ្រុងស្មើ (ឆូត) និងជ្រុងស្រប (ព្រួញ) ព្រមទាំងសញ្ញាមុំកែង។',
-          'បើកអង្កត់ទ្រូង AC, BD ហើយប្រៀបធៀបប្រវែង និងមុំប្រសព្វ។ ផលបូកមុំទាំង ៤ ស្មើ 360°។'
+          'បើកអង្កត់ទ្រូង AC, BD ហើយប្រៀបធៀបប្រវែង និងមុំប្រសព្វ។ ផលបូកមុំទាំង ៤ ស្មើ $360^{\\circ}$។'
         ],
-        property: 'លក្ខណៈ៖ ផលបូកមុំក្នុងនៃចតុកោណណាមួយស្មើ 360°។ ការ៉េមានលក្ខណៈទាំងចតុកោណកែង និងចតុកោណស្មើ។',
+        property: 'លក្ខណៈ៖ ផលបូកមុំក្នុងនៃចតុកោណណាមួយស្មើ $360^{\\circ}$។ ការ៉េមានលក្ខណៈទាំងចតុកោណកែង និងចតុកោណស្មើ។',
         facts: [
           ['ការ៉េ', 'ជ្រុង ៤ ស្មើ មុំ ៤ កែង · អង្កត់ទ្រូងស្មើ កែងគ្នា កាត់ត្រង់ចំណុចកណ្តាល'],
           ['ចតុកោណកែង', 'មុំ ៤ កែង ជ្រុងទល់មុខគ្នាស្មើ · អង្កត់ទ្រូងស្មើ កាត់ត្រង់ចំណុចកណ្តាល'],
@@ -422,19 +422,19 @@
     id: 'regular-polygon', section: '2d', category: 'polygons', grade: { from: 8, to: 9 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ស្វែងរកពហុកោណនិយ័តដែលមានមុំក្នុងនីមួយៗស្មើ 120°' }, test: (r) => Math.abs(r.interior - 120) < 1e-9 },
-      { text: { km: 'ស្វែងរកពហុកោណនិយ័តដែលមានផលបូកមុំក្នុង 1080°' }, test: (r) => r.sum === 1080 }
+      { text: { km: 'ស្វែងរកពហុកោណនិយ័តដែលមានមុំក្នុងនីមួយៗស្មើ $120^{\\circ}$' }, test: (r) => Math.abs(r.interior - 120) < 1e-9 },
+      { text: { km: 'ស្វែងរកពហុកោណនិយ័តដែលមានផលបូកមុំក្នុង $1080^{\\circ}$' }, test: (r) => r.sum === 1080 }
     ],
     live: {
       km: {
         heading: 'តម្លៃប្រែប្រួលតាមចំនួនជ្រុង n',
         hint: 'ប្រើប៊ូតុង − / + ឬស្លាយឌើរ ដើម្បីប្តូរ n ពី 3 ដល់ 10',
         rows: [
-          { key: 'n', label: 'ចំនួនជ្រុង n' }, { key: 'name', label: 'ឈ្មោះ' }, { key: 'tri', label: 'ចំនួនត្រីកោណ n − 2' },
+          { key: 'n', label: 'ចំនួនជ្រុង n' }, { key: 'name', label: 'ឈ្មោះ' }, { key: 'tri', label: 'ចំនួនត្រីកោណ $n - 2$' },
           { key: 'sum', label: 'ផលបូកមុំក្នុង' }, { key: 'each', label: 'មុំក្នុងនីមួយៗ' },
           { key: 'ext', label: 'មុំក្រៅនីមួយៗ' }, { key: 'extSum', label: 'ផលបូកមុំក្រៅ' }
         ],
-        notes: ['ផលបូកមុំក្រៅ = 360° ជានិច្ច មិនថា n ប៉ុន្មានទេ']
+        notes: ['ផលបូកមុំក្រៅ = $360^{\\circ}$ ជានិច្ច មិនថា n ប៉ុន្មានទេ']
       }
     },
     text: {
@@ -444,21 +444,21 @@
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'ប្តូរ n ពី 3 ដល់ 10 ហើយអានឈ្មោះពហុកោណ។',
-          'ចុច «បែងចែកជាត្រីកោណពីកំពូលមួយ» រួចរាប់ត្រីកោណ៖ តែងតែមាន n − 2។',
-          'ផលបូកមុំក្នុង = (n − 2) × 180° ហើយមុំក្រៅនីមួយៗ = 360° ÷ n។ សង្កេតមុំក្រៅ (ពណ៌ទឹកក្រូច)។'
+          'ចុច «បែងចែកជាត្រីកោណពីកំពូលមួយ» រួចរាប់ត្រីកោណ៖ តែងតែមាន $n - 2$។',
+          'ផលបូកមុំក្នុង = $(n - 2) \\times 180^{\\circ}$ ហើយមុំក្រៅនីមួយៗ = $\\frac{360^{\\circ}}{n}$។ សង្កេតមុំក្រៅ (ពណ៌ទឹកក្រូច)។'
         ],
-        property: 'លក្ខណៈ៖ ផលបូកមុំក្នុង = (n − 2) × 180° និងផលបូកមុំក្រៅ = 360° ជានិច្ច។',
+        property: 'លក្ខណៈ៖ ផលបូកមុំក្នុង = $(n - 2) \\times 180^{\\circ}$ និងផលបូកមុំក្រៅ = $360^{\\circ}$ ជានិច្ច។',
         facts: [
-          ['ចំនួនត្រីកោណ', 'n − 2'],
-          ['ផលបូកមុំក្នុង', '(n − 2) × 180°'],
-          ['មុំក្នុងនីមួយៗ', '(n − 2) × 180° ÷ n'],
-          ['មុំក្រៅនីមួយៗ', '360° ÷ n'],
-          ['ផលបូកមុំក្រៅ', '360°']
+          ['ចំនួនត្រីកោណ', '$n - 2$'],
+          ['ផលបូកមុំក្នុង', '$(n - 2) \\times 180^{\\circ}$'],
+          ['មុំក្នុងនីមួយៗ', '$(n - 2) \\times \\frac{180^{\\circ}}{n}$'],
+          ['មុំក្រៅនីមួយៗ', '$\\frac{360^{\\circ}}{n}$'],
+          ['ផលបូកមុំក្រៅ', '$360^{\\circ}$']
         ],
         summary: [
-          'ឆកោណ (n = 6)៖ ផលបូកមុំក្នុង = 4 × 180° = 720° ហើយមុំក្នុងនីមួយៗ = 120°។',
-          'អដ្ឋកោណ (n = 8)៖ ផលបូកមុំក្នុង = 6 × 180° = 1080° ហើយមុំក្នុងនីមួយៗ = 135°។',
-          'មុំក្នុង + មុំក្រៅ = 180° ត្រង់កំពូលនីមួយៗ។'
+          'ឆកោណ $(n = 6)$៖ ផលបូកមុំក្នុង = $4 \\times 180^{\\circ} = 720^{\\circ}$ ហើយមុំក្នុងនីមួយៗ = $120^{\\circ}$។',
+          'អដ្ឋកោណ $(n = 8)$៖ ផលបូកមុំក្នុង = $6 \\times 180^{\\circ} = 1080^{\\circ}$ ហើយមុំក្នុងនីមួយៗ = $135^{\\circ}$។',
+          'មុំក្នុង + មុំក្រៅ = $180^{\\circ}$ ត្រង់កំពូលនីមួយៗ។'
         ],
         realLife: 'សម្បុកឃ្មុំមានរាងឆកោណ ព្រោះរៀបគ្នាជិតស្និទ្ធដោយគ្មានចន្លោះ ហើយផ្លាកសញ្ញាចរាចរណ៍ «ឈប់» មានរាងអដ្ឋកោណ។'
       }
@@ -489,7 +489,7 @@
 
   GeoLab.extendLesson('en', 'quad-types', {
     challenges: [
-      'Choose “Rhombus” and turn on “Show diagonals” to observe the 90° angle between the diagonals',
+      'Choose “Rhombus” and turn on “Show diagonals” to observe the $90^{\\circ}$ angle between the diagonals',
       'Choose “Rectangle” and drag point B until all 4 sides are equal, making a square',
       'Choose “Parallelogram” and drag the vertices until the diagonals are equal (making a rectangle)'
     ],
@@ -499,13 +499,13 @@
       rows: [
         { key: 'shape', label: 'Shape' },
         { key: 'sAB', label: 'AB', unit: ' units' }, { key: 'sBC', label: 'BC', unit: ' units' }, { key: 'sCD', label: 'CD', unit: ' units' }, { key: 'sDA', label: 'DA', unit: ' units' },
-        { key: 'angA', label: '∠A', unit: '°' }, { key: 'angB', label: '∠B', unit: '°' }, { key: 'angC', label: '∠C', unit: '°' }, { key: 'angD', label: '∠D', unit: '°' },
-        { key: 'sumAng', label: '∠A + ∠B + ∠C + ∠D', unit: '°' },
+        { key: 'angA', label: '$\\angle A$', unit: '°' }, { key: 'angB', label: '$\\angle B$', unit: '°' }, { key: 'angC', label: '$\\angle C$', unit: '°' }, { key: 'angD', label: '$\\angle D$', unit: '°' },
+        { key: 'sumAng', label: '$\\angle A + \\angle B + \\angle C + \\angle D$', unit: '°' },
         { key: 'dAC', label: 'Diagonal AC', unit: ' units' }, { key: 'dBD', label: 'Diagonal BD', unit: ' units' },
         { key: 'diagAng', label: 'Angle between diagonals', unit: '°' },
         { key: 'sideInfo', label: 'Equal / parallel sides' }, { key: 'diagInfo', label: 'Diagonals' }
       ],
-      notes: ['The interior angles of any quadrilateral always add up to 360°']
+      notes: ['The interior angles of any quadrilateral always add up to $360^{\\circ}$']
     },
     text: {
       title: 'The five special quadrilaterals and their diagonals',
@@ -514,9 +514,9 @@
       steps: [
         'Choose a shape and drag a vertex. The shape changes size or tilt but keeps its properties.',
         'Look at the equal-side marks (ticks), the parallel-side marks (arrows) and the right-angle marks.',
-        'Turn on the diagonals AC and BD and compare their lengths and the angle between them. The four angles add up to 360°.'
+        'Turn on the diagonals AC and BD and compare their lengths and the angle between them. The four angles add up to $360^{\\circ}$.'
       ],
-      property: 'Property: the interior angles of any quadrilateral add up to 360°. A square is both a rectangle and a rhombus.',
+      property: 'Property: the interior angles of any quadrilateral add up to $360^{\\circ}$. A square is both a rectangle and a rhombus.',
       facts: [
         ['Square', '4 equal sides, 4 right angles · diagonals equal, perpendicular, bisecting each other'],
         ['Rectangle', '4 right angles, opposite sides equal · diagonals equal, bisecting each other'],
@@ -535,18 +535,18 @@
 
   GeoLab.extendLesson('en', 'regular-polygon', {
     challenges: [
-      'Find the regular polygon whose interior angles are each 120°',
-      'Find the regular polygon whose interior angles add up to 1080°'
+      'Find the regular polygon whose interior angles are each $120^{\\circ}$',
+      'Find the regular polygon whose interior angles add up to $1080^{\\circ}$'
     ],
     live: {
       heading: 'Values change with the number of sides n',
       hint: 'Use the − / + buttons or the slider to change n from 3 to 10',
       rows: [
-        { key: 'n', label: 'Number of sides n' }, { key: 'name', label: 'Name' }, { key: 'tri', label: 'Number of triangles n − 2' },
+        { key: 'n', label: 'Number of sides n' }, { key: 'name', label: 'Name' }, { key: 'tri', label: 'Number of triangles $n - 2$' },
         { key: 'sum', label: 'Sum of interior angles' }, { key: 'each', label: 'Each interior angle' },
         { key: 'ext', label: 'Each exterior angle' }, { key: 'extSum', label: 'Sum of exterior angles' }
       ],
-      notes: ['The sum of the exterior angles is always 360°, whatever n is']
+      notes: ['The sum of the exterior angles is always $360^{\\circ}$, whatever n is']
     },
     text: {
       title: 'Regular polygons and the sum of interior angles',
@@ -554,21 +554,21 @@
       stepsTitle: 'How to observe',
       steps: [
         'Change n from 3 to 10 and read the name of the polygon.',
-        'Press “Divide into triangles from one vertex” and count the triangles: there are always n − 2.',
-        'The sum of the interior angles = (n − 2) × 180° and each exterior angle = 360° ÷ n. Look at the exterior angles (orange).'
+        'Press “Divide into triangles from one vertex” and count the triangles: there are always $n - 2$.',
+        'The sum of the interior angles = $(n - 2) \\times 180^{\\circ}$ and each exterior angle = $\\frac{360^{\\circ}}{n}$. Look at the exterior angles (orange).'
       ],
-      property: 'Property: the sum of the interior angles = (n − 2) × 180° and the sum of the exterior angles = 360° always.',
+      property: 'Property: the sum of the interior angles = $(n - 2) \\times 180^{\\circ}$ and the sum of the exterior angles = $360^{\\circ}$ always.',
       facts: [
-        ['Number of triangles', 'n − 2'],
-        ['Sum of interior angles', '(n − 2) × 180°'],
-        ['Each interior angle', '(n − 2) × 180° ÷ n'],
-        ['Each exterior angle', '360° ÷ n'],
-        ['Sum of exterior angles', '360°']
+        ['Number of triangles', '$n - 2$'],
+        ['Sum of interior angles', '$(n - 2) \\times 180^{\\circ}$'],
+        ['Each interior angle', '$(n - 2) \\times \\frac{180^{\\circ}}{n}$'],
+        ['Each exterior angle', '$\\frac{360^{\\circ}}{n}$'],
+        ['Sum of exterior angles', '$360^{\\circ}$']
       ],
       summary: [
-        'Hexagon (n = 6): sum of interior angles = 4 × 180° = 720° and each interior angle = 120°.',
-        'Octagon (n = 8): sum of interior angles = 6 × 180° = 1080° and each interior angle = 135°.',
-        'Interior angle + exterior angle = 180° at every vertex.'
+        'Hexagon $(n = 6)$: sum of interior angles = $4 \\times 180^{\\circ} = 720^{\\circ}$ and each interior angle = $120^{\\circ}$.',
+        'Octagon $(n = 8)$: sum of interior angles = $6 \\times 180^{\\circ} = 1080^{\\circ}$ and each interior angle = $135^{\\circ}$.',
+        'Interior angle + exterior angle = $180^{\\circ}$ at every vertex.'
       ],
       realLife: 'A honeycomb is made of hexagons because they fit together with no gaps, and a “STOP” traffic sign is an octagon.'
     }

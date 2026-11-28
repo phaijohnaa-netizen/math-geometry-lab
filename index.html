@@ -8,9 +8,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&family=Noto+Sans+Khmer:wght@400;700&display=swap">
-  <!-- KaTeX: ពុម្ពអក្សរគណិតវិទ្យាស្តង់ដារ (ប្រសិនបើគ្មានអ៊ីនធឺណិត window.renderMathTex ប្តូរទៅអត្ថបទធម្មតាដោយស្វ័យប្រវត្តិ) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <!-- KaTeX ក្នុងគម្រោង (vendor/katex/) — ប្រើ Offline បាន; បើឯកសារបាត់ ទើបទាញពី CDN ជាផ្លូវបម្រុង -->
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <script src="vendor/katex/katex.min.js"></script>
+  <script>
+    if (!window.katex) {
+      document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">' +
+        '<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"><\/script>');
+    }
+  </script>
   <script>
     /* renderMathTex(tex, displayMode) → HTML string. ប្រើ katex.renderToString; បើ KaTeX មិនមាន (offline/jsdom) ឬ tex មិនត្រឹមត្រូវ → អត្ថបទសុវត្ថិភាព (escape) */
     window.renderMathTex = function (tex, displayMode) {
@@ -64,6 +70,7 @@
     </main>
   </div>
 
+  <script src="mathtex.js"></script>
   <script src="tools-2d.js"></script>
   <script src="construct-2d.js"></script>
   <script src="view-3d.js"></script>

@@ -325,7 +325,10 @@
     Object.keys(COV).forEach((id) => {
       openAny2(id);
       const needs = COV[id][0], nm = COV[id][1], txt = $('#text-pane').textContent;
-      const missing = needs.filter((x) => txt.indexOf(x) < 0);
+      const srcOf = (el) => { const c = el.cloneNode(true); c.querySelectorAll('.math-tex').forEach((m) => m.replaceWith('$' + m.dataset.tex + '$')); return c.textContent; };
+      const norm = (x) => x.replace(/\$/g, '').replace(/\s+/g, '');   // រូបមន្តក្នុងមេរៀនជា LaTeX: ប្រៀបធៀបក្រោយបំប្លែងកន្សោមរំពឹងទុកដូចគ្នា
+      const body = norm(srcOf($('#text-pane')));
+      const missing = needs.filter((x) => body.indexOf(norm(window.MathTexify.convert(x))) < 0);
       ok(missing.length === 0, `coverage ${id}: all key formulas present` + (missing.length ? ' → missing ' + missing.join(' | ') : ''));
       const sw = $('#figure-pane > .mode-switch, #figure-pane > .mode-select-wrap'), btns = $$('#figure-pane > .mode-switch > button, #figure-pane > .mode-select-wrap > select');
       if (modeSel()) ok(modeSel().options.length === nm && getComputedStyle(modeSel()).borderRadius !== '0px' && modeSel().offsetParent !== null, `coverage ${id}: ${nm}-option dropdown, styled`);

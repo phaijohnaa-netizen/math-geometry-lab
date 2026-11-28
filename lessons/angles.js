@@ -279,50 +279,50 @@
     id: 'angle-types', section: '2d', category: 'lines-angles', grade: { from: 7, to: 8 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ទាញកាំទី ២ ឱ្យបានមុំកែង θ = 90°' }, test: (r) => r.theta === 90 },
-      { text: { km: 'ទាញឱ្យបានមុំទាល θ = 120° (ខុសបានមិនលើស ±2°)' }, test: (r) => Math.abs(r.theta - 120) <= 2 },
-      { text: { km: 'ទាញឱ្យបានមុំរាប θ = 180°' }, test: (r) => r.theta === 180 }
+      { text: { km: 'ទាញកាំទី ២ ឱ្យបានមុំកែង $\\theta = 90^{\\circ}$' }, test: (r) => r.theta === 90 },
+      { text: { km: 'ទាញឱ្យបានមុំទាល $\\theta = 120^{\\circ}$ (ខុសបានមិនលើស $\\pm 2^{\\circ}$)' }, test: (r) => Math.abs(r.theta - 120) <= 2 },
+      { text: { km: 'ទាញឱ្យបានមុំរាប $\\theta = 180^{\\circ}$' }, test: (r) => r.theta === 180 }
     ],
     live: {
       km: {
         heading: 'តម្លៃប្រែប្រួលតាមការទាញ',
-        hint: 'ចាប់ទាញចំណុចលើកាំទី ២ ជុំវិញកំពូល O (មាន snap ស្រាលត្រង់ 0°, 90°, 180°, 270°, 360°)',
+        hint: 'ចាប់ទាញចំណុចលើកាំទី ២ ជុំវិញកំពូល O (មាន snap ស្រាលត្រង់ $0^{\\circ},\\ 90^{\\circ},\\ 180^{\\circ},\\ 270^{\\circ},\\ 360^{\\circ}$)',
         rows: [
-          { key: 'theta', label: 'រង្វាស់មុំ θ' },
+          { key: 'theta', label: 'រង្វាស់មុំ $\\theta$' },
           { key: 'type', label: 'ប្រភេទមុំ' },
           { key: 'rule', label: 'លក្ខខណ្ឌ' },
-          { key: 'comp', label: 'មុំបំពេញ (90° − θ)' },
-          { key: 'supp', label: 'មុំបន្ថែម (180° − θ)' }
+          { key: 'comp', label: 'មុំបំពេញ $(90^{\\circ} - \\theta)$' },
+          { key: 'supp', label: 'មុំបន្ថែម $(180^{\\circ} - \\theta)$' }
         ],
-        notes: ['មុំបំពេញមានតែពេល θ ≤ 90° ហើយមុំបន្ថែមមានតែពេល θ ≤ 180°']
+        notes: ['មុំបំពេញមានតែពេល $\\theta \\le 90^{\\circ}$ ហើយមុំបន្ថែមមានតែពេល $\\theta \\le 180^{\\circ}$']
       }
     },
     text: {
       km: {
         title: 'ប្រភេទមុំទាំងអស់',
-        intro: 'មុំមួយបង្កើតឡើងដោយកាំពីរចេញពីកំពូល O។ ចូរចាប់ទាញចំណុចលើកាំទី ២ ដើម្បីរង្វាស់មុំ θ ពី 0° ដល់ 360° ហើយសង្កេតឈ្មោះប្រភេទមុំ។',
+        intro: 'មុំមួយបង្កើតឡើងដោយកាំពីរចេញពីកំពូល O។ ចូរចាប់ទាញចំណុចលើកាំទី ២ ដើម្បីរង្វាស់មុំ $\\theta$ ពី $0^{\\circ}$ ដល់ $360^{\\circ}$ ហើយសង្កេតឈ្មោះប្រភេទមុំ។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
-          'ចាប់ទាញចំណុចពណ៌លើកាំទី ២។ ពេលជិត 0°, 90°, 180°, 270° ឬ 360° វានឹងជាប់ (snap) ត្រង់តម្លៃពិសេស។',
+          'ចាប់ទាញចំណុចពណ៌លើកាំទី ២។ ពេលជិត $0^{\\circ},\\ 90^{\\circ},\\ 180^{\\circ},\\ 270^{\\circ}$ ឬ $360^{\\circ}$ វានឹងជាប់ (snap) ត្រង់តម្លៃពិសេស។',
           'អានឈ្មោះប្រភេទមុំលើរូប និងក្នុងប្រអប់តម្លៃ ហើយប្រៀបធៀបជាមួយតារាងខាងក្រោម។',
-          'សង្កេតធ្នូដាច់ៗ៖ ពណ៌ទឹកក្រូចជាមុំបំពេញ (ដល់ 90°) ហើយពណ៌បៃតងជាមុំបន្ថែម (ដល់ 180°)។'
+          'សង្កេតធ្នូដាច់ៗ៖ ពណ៌ទឹកក្រូចជាមុំបំពេញ (ដល់ $90^{\\circ}$) ហើយពណ៌បៃតងជាមុំបន្ថែម (ដល់ $180^{\\circ}$)។'
         ],
-        property: 'លក្ខណៈ៖ មុំបំពេញពីរមានផលបូក 90° ហើយមុំបន្ថែមពីរមានផលបូក 180°។',
+        property: 'លក្ខណៈ៖ មុំបំពេញពីរមានផលបូក $90^{\\circ}$ ហើយមុំបន្ថែមពីរមានផលបូក $180^{\\circ}$។',
         facts: [
-          ['មុំសូន្យ', 'θ = 0°'],
-          ['មុំស្រួច', '0° < θ < 90°'],
-          ['មុំកែង', 'θ = 90°'],
-          ['មុំទាល', '90° < θ < 180°'],
-          ['មុំរាប', 'θ = 180°'],
-          ['មុំលើសរាប', '180° < θ < 360°'],
-          ['មុំពេញ', 'θ = 360°']
+          ['មុំសូន្យ', '$\\theta = 0^{\\circ}$'],
+          ['មុំស្រួច', '$0^{\\circ} < \\theta < 90^{\\circ}$'],
+          ['មុំកែង', '$\\theta = 90^{\\circ}$'],
+          ['មុំទាល', '$90^{\\circ} < \\theta < 180^{\\circ}$'],
+          ['មុំរាប', '$\\theta = 180^{\\circ}$'],
+          ['មុំលើសរាប', '$180^{\\circ} < \\theta < 360^{\\circ}$'],
+          ['មុំពេញ', '$\\theta = 360^{\\circ}$']
         ],
         summary: [
-          'មុំបំពេញនៃ θ គឺ 90° − θ (ពេល θ ≤ 90°)។',
-          'មុំបន្ថែមនៃ θ គឺ 180° − θ (ពេល θ ≤ 180°)។',
-          'ឧទាហរណ៍ θ = 35°៖ មុំបំពេញ = 55° ហើយមុំបន្ថែម = 145°។'
+          'មុំបំពេញនៃ $\\theta$ គឺ $90^{\\circ} - \\theta$ (ពេល $\\theta \\le 90^{\\circ}$)។',
+          'មុំបន្ថែមនៃ $\\theta$ គឺ $180^{\\circ} - \\theta$ (ពេល $\\theta \\le 180^{\\circ}$)។',
+          'ឧទាហរណ៍ $\\theta = 35^{\\circ}$៖ មុំបំពេញ = $55^{\\circ}$ ហើយមុំបន្ថែម = $145^{\\circ}$។'
         ],
-        realLife: 'ម្ជុលនាឡិកាត្រង់ម៉ោង ៣ បង្កើតមុំកែង 90° ហើយត្រង់ម៉ោង ៦ បង្កើតមុំរាប 180°។ ជ្រុងក្រដាស A4 ក៏ជាមុំកែងដែរ។'
+        realLife: 'ម្ជុលនាឡិកាត្រង់ម៉ោង ៣ បង្កើតមុំកែង $90^{\\circ}$ ហើយត្រង់ម៉ោង ៦ បង្កើតមុំរាប $180^{\\circ}$។ ជ្រុងក្រដាស A4 ក៏ជាមុំកែងដែរ។'
       }
     }
   });
@@ -331,8 +331,8 @@
     id: 'parallel-transversal', section: '2d', category: 'lines-angles', grade: { from: 7, to: 8 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ទាញ t ឱ្យមុំក្នុងខាងតែមួយស្មើ 90° ទាំងពីរ (t កែងនឹង d₁ និង d₂)' }, test: (r) => Math.abs(r.phi - 90) <= 0.5 },
-      { text: { km: 'ទាញ t ឱ្យមុំឆ្លាស់ក្នុងស្មើ 60° (ខុសបានមិនលើស ±2°)' }, test: (r) => Math.abs(r.phi - 60) <= 2 || Math.abs(r.phi - 120) <= 2 }
+      { text: { km: 'ទាញ t ឱ្យមុំក្នុងខាងតែមួយស្មើ $90^{\\circ}$ ទាំងពីរ (t កែងនឹង $d_{1}$ និង $d_{2}$)' }, test: (r) => Math.abs(r.phi - 90) <= 0.5 },
+      { text: { km: 'ទាញ t ឱ្យមុំឆ្លាស់ក្នុងស្មើ $60^{\\circ}$ (ខុសបានមិនលើស $\\pm 2^{\\circ}$)' }, test: (r) => Math.abs(r.phi - 60) <= 2 || Math.abs(r.phi - 120) <= 2 }
     ],
     live: {
       km: {
@@ -340,37 +340,37 @@
         hint: 'ចាប់ទាញចុងនៃបន្ទាត់ t ដើម្បីប្តូរទ្រេត ហើយជ្រើសប្រភេទគូមុំដោយប៊ូតុង',
         rows: [
           { key: 'sel', label: 'ប្រភេទគូ' },
-          { key: 'phi', label: 'មុំ ∠2 (ទ្រេតនៃ t)' },
+          { key: 'phi', label: 'មុំ $\\angle 2$ (ទ្រេតនៃ t)' },
           { key: 'p1', label: 'គូទី ១' },
           { key: 'p2', label: 'គូទី ២' },
           { key: 'p3', label: 'គូទី ៣' },
           { key: 'p4', label: 'គូទី ៤' },
           { key: 'rel', label: 'ទំនាក់ទំនង' }
         ],
-        notes: ['ពេល d₁ ∥ d₂ ទំនាក់ទំនងនេះពិតជានិច្ច មិនថា t ទ្រេតយ៉ាងណាទេ']
+        notes: ['ពេល $d_{1} \\parallel d_{2}$ ទំនាក់ទំនងនេះពិតជានិច្ច មិនថា t ទ្រេតយ៉ាងណាទេ']
       }
     },
     text: {
       km: {
         title: 'បន្ទាត់ស្រប និងបន្ទាត់កាត់ទទឹង',
-        intro: 'បន្ទាត់ស្រប d₁ ∥ d₂ ត្រូវបានកាត់ដោយបន្ទាត់កាត់ទទឹង t បង្កើតបានមុំ ៨ ដាក់លេខ 1 ដល់ 8។ ចូរអូសចុង t ហើយជ្រើសគូមុំដើម្បីបន្លិច។',
+        intro: 'បន្ទាត់ស្រប $d_{1} \\parallel d_{2}$ ត្រូវបានកាត់ដោយបន្ទាត់កាត់ទទឹង t បង្កើតបានមុំ ៨ ដាក់លេខ 1 ដល់ 8។ ចូរអូសចុង t ហើយជ្រើសគូមុំដើម្បីបន្លិច។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'ចាប់ទាញចំណុចពណ៌ស្វាយលើចុងបន្ទាត់ t ដើម្បីប្តូរទ្រេត។',
           'ចុចប៊ូតុងមួយក្នុងចំណោម មុំឆ្លាស់ក្នុង, មុំឆ្លាស់ក្រៅ, មុំស្របគ្នា, មុំក្នុងខាងតែមួយ, មុំទល់កំពូល។ គូមុំត្រូវបានបន្លិចពណ៌ផ្សេងគ្នា។',
-          'អានរង្វាស់មុំក្នុងប្រអប់តម្លៃ ហើយពិនិត្យថាស្មើគ្នា ឬមានផលបូក 180°។'
+          'អានរង្វាស់មុំក្នុងប្រអប់តម្លៃ ហើយពិនិត្យថាស្មើគ្នា ឬមានផលបូក $180^{\\circ}$។'
         ],
-        property: 'លក្ខណៈ៖ ពេល d₁ ∥ d₂ មុំឆ្លាស់ក្នុង មុំឆ្លាស់ក្រៅ មុំស្របគ្នា និងមុំទល់កំពូលស្មើគ្នា ហើយមុំក្នុងខាងតែមួយមានផលបូក 180°។',
+        property: 'លក្ខណៈ៖ ពេល $d_{1} \\parallel d_{2}$ មុំឆ្លាស់ក្នុង មុំឆ្លាស់ក្រៅ មុំស្របគ្នា និងមុំទល់កំពូលស្មើគ្នា ហើយមុំក្នុងខាងតែមួយមានផលបូក $180^{\\circ}$។',
         facts: [
           ['មុំឆ្លាស់ក្នុង', '(3, 6) និង (4, 5) · ស្មើគ្នា'],
           ['មុំឆ្លាស់ក្រៅ', '(1, 8) និង (2, 7) · ស្មើគ្នា'],
           ['មុំស្របគ្នា', '(1, 5), (2, 6), (3, 7), (4, 8) · ស្មើគ្នា'],
-          ['មុំក្នុងខាងតែមួយ', '(3, 5) និង (4, 6) · ផលបូក 180°'],
+          ['មុំក្នុងខាងតែមួយ', '(3, 5) និង (4, 6) · ផលបូក $180^{\\circ}$'],
           ['មុំទល់កំពូល', '(1, 4), (2, 3), (5, 8), (6, 7) · ស្មើគ្នា']
         ],
         summary: [
           'ប្រសិនបើមុំឆ្លាស់ក្នុង (ឬមុំស្របគ្នា) ស្មើគ្នា នោះបន្ទាត់ទាំងពីរស្រប។',
-          'ប្រសិនបើមុំក្នុងខាងតែមួយមានផលបូក 180° នោះបន្ទាត់ទាំងពីរស្រប។',
+          'ប្រសិនបើមុំក្នុងខាងតែមួយមានផលបូក $180^{\\circ}$ នោះបន្ទាត់ទាំងពីរស្រប។',
           'មុំទល់កំពូលស្មើគ្នាជានិច្ច មិនថាបន្ទាត់ស្របឬអត់។'
         ],
         realLife: 'ផ្លូវរថភ្លើងពីរខ្សែស្របគ្នា ត្រូវកាត់ដោយផ្លូវឆ្លងកាត់មួយ ដែលបង្កើតបានមុំឆ្លាស់ និងមុំស្របគ្នាដូចក្នុងរូប។'
@@ -407,46 +407,46 @@
   GeoLab.extendLesson('en', 'angle-types', {
     live: {
       heading: 'Values change as you drag',
-      hint: 'Drag the point on the second ray around vertex O (light snap at 0°, 90°, 180°, 270°, 360°)',
+      hint: 'Drag the point on the second ray around vertex O (light snap at $0^{\\circ},\\ 90^{\\circ},\\ 180^{\\circ},\\ 270^{\\circ},\\ 360^{\\circ}$)',
       rows: [
-        { key: 'theta', label: 'Angle θ' },
+        { key: 'theta', label: 'Angle $\\theta$' },
         { key: 'type', label: 'Angle type' },
         { key: 'rule', label: 'Condition' },
-        { key: 'comp', label: 'Complementary angle (90° − θ)' },
-        { key: 'supp', label: 'Supplementary angle (180° − θ)' }
+        { key: 'comp', label: 'Complementary angle $(90^{\\circ} - \\theta)$' },
+        { key: 'supp', label: 'Supplementary angle $(180^{\\circ} - \\theta)$' }
       ],
-      notes: ['The complement exists only when θ ≤ 90° and the supplement only when θ ≤ 180°']
+      notes: ['The complement exists only when $\\theta \\le 90^{\\circ}$ and the supplement only when $\\theta \\le 180^{\\circ}$']
     },
     challenges: [
-      'Drag the second ray to make a right angle θ = 90°',
-      'Drag to an obtuse angle θ = 120° (within ±2°)',
-      'Drag to a straight angle θ = 180°'
+      'Drag the second ray to make a right angle $\\theta = 90^{\\circ}$',
+      'Drag to an obtuse angle $\\theta = 120^{\\circ}$ (within $\\pm 2^{\\circ}$)',
+      'Drag to a straight angle $\\theta = 180^{\\circ}$'
     ],
     text: {
       title: 'All the types of angle',
-      intro: 'An angle is formed by two rays from a vertex O. Drag the point on the second ray to measure the angle θ from 0° to 360° and watch the name of the angle type.',
+      intro: 'An angle is formed by two rays from a vertex O. Drag the point on the second ray to measure the angle $\\theta$ from $0^{\\circ}$ to $360^{\\circ}$ and watch the name of the angle type.',
       stepsTitle: 'How to observe',
       steps: [
-        'Drag the coloured point on the second ray. Near 0°, 90°, 180°, 270° or 360° it snaps to the special value.',
+        'Drag the coloured point on the second ray. Near $0^{\\circ},\\ 90^{\\circ},\\ 180^{\\circ},\\ 270^{\\circ}$ or $360^{\\circ}$ it snaps to the special value.',
         'Read the angle type on the figure and in the values box, and compare it with the table below.',
-        'Look at the dashed arcs: the orange one is the complementary angle (up to 90°) and the green one is the supplementary angle (up to 180°).'
+        'Look at the dashed arcs: the orange one is the complementary angle (up to $90^{\\circ}$) and the green one is the supplementary angle (up to $180^{\\circ}$).'
       ],
-      property: 'Property: two complementary angles add up to 90° and two supplementary angles add up to 180°.',
+      property: 'Property: two complementary angles add up to $90^{\\circ}$ and two supplementary angles add up to $180^{\\circ}$.',
       facts: [
-        ['Zero angle', 'θ = 0°'],
-        ['Acute angle', '0° < θ < 90°'],
-        ['Right angle', 'θ = 90°'],
-        ['Obtuse angle', '90° < θ < 180°'],
-        ['Straight angle', 'θ = 180°'],
-        ['Reflex angle', '180° < θ < 360°'],
-        ['Full angle', 'θ = 360°']
+        ['Zero angle', '$\\theta = 0^{\\circ}$'],
+        ['Acute angle', '$0^{\\circ} < \\theta < 90^{\\circ}$'],
+        ['Right angle', '$\\theta = 90^{\\circ}$'],
+        ['Obtuse angle', '$90^{\\circ} < \\theta < 180^{\\circ}$'],
+        ['Straight angle', '$\\theta = 180^{\\circ}$'],
+        ['Reflex angle', '$180^{\\circ} < \\theta < 360^{\\circ}$'],
+        ['Full angle', '$\\theta = 360^{\\circ}$']
       ],
       summary: [
-        'The complement of θ is 90° − θ (when θ ≤ 90°).',
-        'The supplement of θ is 180° − θ (when θ ≤ 180°).',
-        'Example θ = 35°: complement = 55° and supplement = 145°.'
+        'The complement of $\\theta$ is $90^{\\circ} - \\theta$ (when $\\theta \\le 90^{\\circ}$).',
+        'The supplement of $\\theta$ is $180^{\\circ} - \\theta$ (when $\\theta \\le 180^{\\circ}$).',
+        'Example $\\theta = 35^{\\circ}$: complement = $55^{\\circ}$ and supplement = $145^{\\circ}$.'
       ],
-      realLife: 'The hands of a clock at 3 o’clock make a right angle of 90°, and at 6 o’clock a straight angle of 180°. The corner of an A4 sheet is also a right angle.'
+      realLife: 'The hands of a clock at 3 o’clock make a right angle of $90^{\\circ}$, and at 6 o’clock a straight angle of $180^{\\circ}$. The corner of an A4 sheet is also a right angle.'
     }
   });
 
@@ -456,36 +456,36 @@
       hint: 'Drag the end of line t to change its slope and choose a pair of angles with the buttons',
       rows: [
         { key: 'sel', label: 'Type of pair' },
-        { key: 'phi', label: 'Angle ∠2 (slope of t)' },
+        { key: 'phi', label: 'Angle $\\angle 2$ (slope of t)' },
         { key: 'p1', label: 'Pair 1' }, { key: 'p2', label: 'Pair 2' }, { key: 'p3', label: 'Pair 3' }, { key: 'p4', label: 'Pair 4' },
         { key: 'rel', label: 'Relationship' }
       ],
-      notes: ['When d₁ ∥ d₂ this relationship always holds, however t is tilted']
+      notes: ['When $d_{1} \\parallel d_{2}$ this relationship always holds, however t is tilted']
     },
     challenges: [
-      'Drag t so that both co-interior angles equal 90° (t is perpendicular to d₁ and d₂)',
-      'Drag t so that the alternate interior angle equals 60° (within ±2°)'
+      'Drag t so that both co-interior angles equal $90^{\\circ}$ (t is perpendicular to $d_{1}$ and $d_{2}$)',
+      'Drag t so that the alternate interior angle equals $60^{\\circ}$ (within $\\pm 2^{\\circ}$)'
     ],
     text: {
       title: 'Parallel lines and a transversal',
-      intro: 'The parallel lines d₁ ∥ d₂ are cut by a transversal t, forming 8 angles numbered 1 to 8. Drag the end of t and choose a pair of angles to highlight.',
+      intro: 'The parallel lines $d_{1} \\parallel d_{2}$ are cut by a transversal t, forming 8 angles numbered 1 to 8. Drag the end of t and choose a pair of angles to highlight.',
       stepsTitle: 'How to observe',
       steps: [
         'Drag the purple point at the end of line t to change its slope.',
         'Press one of the buttons: alternate interior, alternate exterior, corresponding, co-interior, vertically opposite. Each pair is highlighted in a different colour.',
-        'Read the angle measures in the values box and check whether they are equal or add up to 180°.'
+        'Read the angle measures in the values box and check whether they are equal or add up to $180^{\\circ}$.'
       ],
-      property: 'Property: when d₁ ∥ d₂, alternate interior, alternate exterior, corresponding and vertically opposite angles are equal, and co-interior angles add up to 180°.',
+      property: 'Property: when $d_{1} \\parallel d_{2}$, alternate interior, alternate exterior, corresponding and vertically opposite angles are equal, and co-interior angles add up to $180^{\\circ}$.',
       facts: [
         ['Alternate interior angles', '(3, 6) and (4, 5) · equal'],
         ['Alternate exterior angles', '(1, 8) and (2, 7) · equal'],
         ['Corresponding angles', '(1, 5), (2, 6), (3, 7), (4, 8) · equal'],
-        ['Co-interior angles', '(3, 5) and (4, 6) · sum 180°'],
+        ['Co-interior angles', '(3, 5) and (4, 6) · sum $180^{\\circ}$'],
         ['Vertically opposite angles', '(1, 4), (2, 3), (5, 8), (6, 7) · equal']
       ],
       summary: [
         'If alternate interior angles (or corresponding angles) are equal, the two lines are parallel.',
-        'If co-interior angles add up to 180°, the two lines are parallel.',
+        'If co-interior angles add up to $180^{\\circ}$, the two lines are parallel.',
         'Vertically opposite angles are always equal, whether or not the lines are parallel.'
       ],
       realLife: 'Two parallel railway tracks crossed by a road form alternate and corresponding angles just like in the figure.'

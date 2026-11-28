@@ -346,3 +346,14 @@ body.projector .trig-table .katex { font-size: 1.15em; }
 .mode-select option { color: #1f2937; font-weight: 400; }
 body.projector .pane-figure .mode-select-wrap { text-align: left; max-width: 760px; margin-left: auto; margin-right: auto; }
 body.projector .mode-select { font-size: 1.1rem; }
+
+/* KaTeX ក្នុងអត្ថបទមេរៀនខ្មែរ/អង់គ្លេស (renderMathInContainer): ស្មើជួរ មិនបំបែកបន្ទាត់ខ្មែរ */
+.math-tex { display: inline; white-space: normal; }
+.math-tex .katex { font-size: 1.08em; line-height: 1.35; vertical-align: baseline; white-space: normal; }
+.math-tex .katex .base { margin: 0; }
+.math-display { display: block; text-align: center; margin: .4em 0; overflow-x: auto; }
+.math-display .katex { font-size: 1.2em; }
+.lesson-list .katex, .quiz-opt .katex { font-size: 1em; }
+.pane-text li, .pane-text p, .quiz-opt { line-height: 1.85; }
+body.projector .math-tex .katex { font-size: 1.28em; }
+body.projector .math-display .katex { font-size: 1.5em; }

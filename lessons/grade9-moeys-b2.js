@@ -570,36 +570,36 @@
   const SPEC = {
     thales: [
       S1('m1_AE', 'AE', 'u'), S1('m1_EB', 'EB', 'u'), S1('m1_AF', 'AF', 'u'), S1('m1_FC', 'FC', 'u'), S1('m1_EF', 'EF', 'u'), S1('m1_BC', 'BC', 'u'),
-      S1('m1_r1', 'AE ÷ AB'), S1('m1_r2', 'AF ÷ AC'), S1('m1_r3', 'EF ÷ BC'), S1('m1_r4', 'AE ÷ EB'), S1('m1_r5', 'AF ÷ FC'),
+      S1('m1_r1', '$\\frac{AE}{AB}$'), S1('m1_r2', '$\\frac{AF}{AC}$'), S1('m1_r3', '$\\frac{EF}{BC}$'), S1('m1_r4', '$\\frac{AE}{EB}$'), S1('m1_r5', '$\\frac{AF}{FC}$'),
       ['m1_eq', CK[0], CK[1]], ['m1_mid', 'ទ្រឹស្តីបទចំណុចកណ្តាល', 'Midpoint theorem'],
       S1('m2_AE', 'AE', 'u'), S1('m2_DE', 'DE', 'u'), S1('m2_BF', 'BF', 'u'), S1('m2_FC', 'FC', 'u'), S1('m2_EF', 'EF', 'u'),
-      S1('m2_r1', 'AE ÷ AD'), S1('m2_r2', 'BF ÷ BC'), S1('m2_r3', 'AE ÷ DE'), S1('m2_r4', 'BF ÷ FC'), ['m2_eq', CK[0], CK[1]],
-      ['m3_a1', 'អង្កត់លើ d៖ a₁', 'Segment on d: a₁', 'u'], ['m3_a2', 'អង្កត់លើ d៖ a₂', 'Segment on d: a₂', 'u'], ['m3_a3', 'អង្កត់លើ d៖ a₃', 'Segment on d: a₃', 'u'],
-      ['m3_b1', 'អង្កត់លើ d′៖ b₁', 'Segment on d′: b₁', 'u'], ['m3_b2', 'អង្កត់លើ d′៖ b₂', 'Segment on d′: b₂', 'u'], ['m3_b3', 'អង្កត់លើ d′៖ b₃', 'Segment on d′: b₃', 'u'],
-      S1('m3_k1', 'a₁ ÷ b₁'), S1('m3_k2', 'a₂ ÷ b₂'), S1('m3_k3', 'a₃ ÷ b₃'), ['m3_eq', CK[0], CK[1]]
+      S1('m2_r1', '$\\frac{AE}{AD}$'), S1('m2_r2', '$\\frac{BF}{BC}$'), S1('m2_r3', '$\\frac{AE}{DE}$'), S1('m2_r4', '$\\frac{BF}{FC}$'), ['m2_eq', CK[0], CK[1]],
+      ['m3_a1', 'អង្កត់លើ d៖ $a_{1}$', 'Segment on d: $a_{1}$', 'u'], ['m3_a2', 'អង្កត់លើ d៖ $a_{2}$', 'Segment on d: $a_{2}$', 'u'], ['m3_a3', 'អង្កត់លើ d៖ $a_{3}$', 'Segment on d: $a_{3}$', 'u'],
+      ['m3_b1', 'អង្កត់លើ d′៖ $b_{1}$', 'Segment on d′: $b_{1}$', 'u'], ['m3_b2', 'អង្កត់លើ d′៖ $b_{2}$', 'Segment on d′: $b_{2}$', 'u'], ['m3_b3', 'អង្កត់លើ d′៖ $b_{3}$', 'Segment on d′: $b_{3}$', 'u'],
+      S1('m3_k1', '$\\frac{a_{1}}{b_{1}}$'), S1('m3_k2', '$\\frac{a_{2}}{b_{2}}$'), S1('m3_k3', '$\\frac{a_{3}}{b_{3}}$'), ['m3_eq', CK[0], CK[1]]
     ],
     similar: [
-      S1('m1a_A', '∠A', 'd'), S1('m1a_A2', '∠A′', 'd'), S1('m1a_B', '∠B', 'd'), S1('m1a_B2', '∠B′', 'd'), S1('m1a_C', '∠C', 'd'), S1('m1a_C2', '∠C′', 'd'),
-      S1('m1a_r1', 'A′B′ ÷ AB'), S1('m1a_r2', 'B′C′ ÷ BC'), S1('m1a_r3', 'C′A′ ÷ CA'), ['m1a_k', 'ផលធៀបដំណូច k', 'Scale factor k'], ['m1a_eq', CK[0], CK[1]],
+      S1('m1a_A', '$\\angle A$', 'd'), S1('m1a_A2', '$\\angle A\'$', 'd'), S1('m1a_B', '$\\angle B$', 'd'), S1('m1a_B2', '$\\angle B\'$', 'd'), S1('m1a_C', '$\\angle C$', 'd'), S1('m1a_C2', '$\\angle C\'$', 'd'),
+      S1('m1a_r1', '$\\frac{A\'B\'}{AB}$'), S1('m1a_r2', '$\\frac{B\'C\'}{BC}$'), S1('m1a_r3', '$\\frac{C\'A\'}{CA}$'), ['m1a_k', 'ផលធៀបដំណូច k', 'Scale factor k'], ['m1a_eq', CK[0], CK[1]],
       S1('m1b_AB', 'AB', 'u'), S1('m1b_A2B2', 'A′B′', 'u'), S1('m1b_AC', 'AC', 'u'), S1('m1b_A2C2', 'A′C′', 'u'),
-      S1('m1b_r1', 'A′B′ ÷ AB'), S1('m1b_r2', 'A′C′ ÷ AC'), S1('m1b_A', '∠A', 'd'), S1('m1b_A2', '∠A′', 'd'), S1('m1b_r3', 'B′C′ ÷ BC'),
+      S1('m1b_r1', '$\\frac{A\'B\'}{AB}$'), S1('m1b_r2', '$\\frac{A\'C\'}{AC}$'), S1('m1b_A', '$\\angle A$', 'd'), S1('m1b_A2', '$\\angle A\'$', 'd'), S1('m1b_r3', '$\\frac{B\'C\'}{BC}$'),
       ['m1b_k', 'ផលធៀបដំណូច k', 'Scale factor k'], ['m1b_eq', CK[0], CK[1]],
       S1('m1c_AB', 'AB', 'u'), S1('m1c_BC', 'BC', 'u'), S1('m1c_CA', 'CA', 'u'), S1('m1c_A2B2', 'A′B′', 'u'), S1('m1c_B2C2', 'B′C′', 'u'), S1('m1c_C2A2', 'C′A′', 'u'),
-      S1('m1c_r1', 'A′B′ ÷ AB'), S1('m1c_r2', 'B′C′ ÷ BC'), S1('m1c_r3', 'C′A′ ÷ CA'), ['m1c_k', 'ផលធៀបដំណូច k', 'Scale factor k'], ['m1c_eq', CK[0], CK[1]],
+      S1('m1c_r1', '$\\frac{A\'B\'}{AB}$'), S1('m1c_r2', '$\\frac{B\'C\'}{BC}$'), S1('m1c_r3', '$\\frac{C\'A\'}{CA}$'), ['m1c_k', 'ផលធៀបដំណូច k', 'Scale factor k'], ['m1c_eq', CK[0], CK[1]],
       S1('m2_AB', 'AB', 'u'), S1('m2_AC', 'AC', 'u'), S1('m2_BC', 'BC', 'u'), S1('m2_AH', 'AH', 'u'), S1('m2_HB', 'HB', 'u'), S1('m2_HC', 'HC', 'u'),
-      S1('m2_f1', 'AC² = BC · HC'), S1('m2_f2', 'AB² = BC · HB'), S1('m2_f3', 'HA² = HC · HB'), S1('m2_f4', 'AB · AC = BC · AH'),
-      S1('m2_f5', 'BC² = AB² + AC²'), S1('m2_f6', '1 ÷ AC² + 1 ÷ AB² = 1 ÷ AH²')
+      S1('m2_f1', '$AC^2 = BC \\cdot HC$'), S1('m2_f2', '$AB^2 = BC \\cdot HB$'), S1('m2_f3', '$HA^2 = HC \\cdot HB$'), S1('m2_f4', '$AB \\cdot AC = BC \\cdot AH$'),
+      S1('m2_f5', '$BC^2 = AB^2 + AC^2$'), S1('m2_f6', '$\\frac{1}{AC^2} + \\frac{1}{AB^2} = \\frac{1}{AH^2}$')
     ],
     polygons: [
-      ['m1_n', 'ចំនួនជ្រុង n', 'Number of sides n'], ['m1_name', 'ឈ្មោះពហុកោណ', 'Polygon name'], ['m1_tri', 'ចំនួនត្រីកោណ n − 2', 'Number of triangles n − 2'],
+      ['m1_n', 'ចំនួនជ្រុង n', 'Number of sides n'], ['m1_name', 'ឈ្មោះពហុកោណ', 'Polygon name'], ['m1_tri', 'ចំនួនត្រីកោណ $n - 2$', 'Number of triangles $n - 2$'],
       ['m1_sum', 'ផលបូកមុំក្នុង (វាស់)', 'Sum of interior angles (measured)', 'd'], ['m1_formula', 'រូបមន្ត', 'Formula'],
       ['m1_ext', 'ផលបូកមុំក្រៅ (វាស់)', 'Sum of exterior angles (measured)', 'd'], ['m1_eq', CK[0], CK[1]],
       ['m2_n', 'ចំនួនជ្រុង n', 'Number of sides n'], ['m2_name', 'ឈ្មោះពហុកោណ', 'Polygon name'], ['m2_pairs', 'ចំនួនគូកំពូលទាំងអស់', 'All pairs of vertices'],
-      ['m2_sides', 'ចំនួនជ្រុង', 'Number of sides'], ['m2_per', 'អង្កត់ទ្រូងចេញពីកំពូលមួយ (n − 3)', 'Diagonals from one vertex (n − 3)'],
+      ['m2_sides', 'ចំនួនជ្រុង', 'Number of sides'], ['m2_per', 'អង្កត់ទ្រូងចេញពីកំពូលមួយ $(n - 3)$', 'Diagonals from one vertex $(n - 3)$'],
       ['m2_cnt', 'អង្កត់ទ្រូងសរុប (រាប់)', 'Total diagonals (counted)'], ['m2_formula', 'រូបមន្ត', 'Formula'], ['m2_eq', CK[0], CK[1]],
       ['m3_n', 'ចំនួនជ្រុង n', 'Number of sides n'], ['m3_name', 'ឈ្មោះពហុកោណ', 'Polygon name'], ['m3_R', 'កាំរង្វង់ចារឹកក្រៅ R', 'Circumradius R', 'u'],
-      ['m3_c', 'ជ្រុង c', 'Side c', 'u'], ['m3_a', 'អាប៉ូតែម a', 'Apothem a', 'u'], ['m3_p', 'បរិមាត្រ p = n·c', 'Perimeter p = n·c', 'u'],
-      ['m3_int', 'មុំក្នុងមួយ (n − 2)·180° ÷ n', 'Each interior angle (n − 2)·180° ÷ n', 'd'], ['m3_S', 'ក្រឡាផ្ទៃ S = ½·a·p', 'Area S = ½·a·p', 'u2'],
+      ['m3_c', 'ជ្រុង c', 'Side c', 'u'], ['m3_a', 'អាប៉ូតែម a', 'Apothem a', 'u'], ['m3_p', 'បរិមាត្រ $p = n \\cdot c$', 'Perimeter $p = n \\cdot c$', 'u'],
+      ['m3_int', 'មុំក្នុងមួយ $(n - 2) \\cdot \\frac{180^{\\circ}}{n}$', 'Each interior angle $(n - 2) \\cdot \\frac{180^{\\circ}}{n}$', 'd'], ['m3_S', 'ក្រឡាផ្ទៃ $S = \\frac{1}{2} \\cdot a \\cdot p$', 'Area $S = \\frac{1}{2} \\cdot a \\cdot p$', 'u2'],
       ['m3_chk', 'ក្រឡាផ្ទៃវាស់ពីកំពូល', 'Area measured from vertices', 'u2'], ['m3_eq', CK[0], CK[1]]
     ]
   };
@@ -635,9 +635,9 @@
       }
     },
     quiz: {
-      'thales': { q: 'ក្នុងត្រីកោណ ABC មាន E លើ AB, F លើ AC និង EF ∥ BC។ បើ AE = 3, EB = 6 និង AF = 4 នោះ FC ស្មើប៉ុន្មាន?', options: ['2', '8', '12'], answer: 1, explain: 'តាមទ្រឹស្តីបទតាលែស AE ÷ EB = AF ÷ FC ⇒ 3 ÷ 6 = 4 ÷ FC ⇒ FC = 8។' },
-      'similar-metric': { q: 'ត្រីកោណ ABC កែងត្រង់ A មានកម្ពស់ AH ⟂ BC។ បើ HB = 4 និង HC = 9 នោះ AH ស្មើប៉ុន្មាន?', options: ['13', '36', '6'], answer: 2, explain: 'HA² = HB · HC = 4 × 9 = 36 ដូច្នេះ AH = 6។' },
-      'polygons': { q: 'ផលបូកមុំក្នុងនៃឆកោន (ពហុកោណ ៦ ជ្រុង) ស្មើប៉ុន្មាន?', options: ['720°', '540°', '360°'], answer: 0, explain: 'ផលបូកមុំក្នុង = (n − 2) × 180° = (6 − 2) × 180° = 720°។' }
+      'thales': { q: 'ក្នុងត្រីកោណ ABC មាន E លើ AB, F លើ AC និង $EF \\parallel BC$។ បើ $AE = 3,\\ EB = 6$ និង $AF = 4$ នោះ FC ស្មើប៉ុន្មាន?', options: ['2', '8', '12'], answer: 1, explain: 'តាមទ្រឹស្តីបទតាលែស $\\frac{AE}{EB} = \\frac{AF}{FC} \\Rightarrow \\frac{3}{6} = \\frac{4}{FC} \\Rightarrow FC = 8$។' },
+      'similar-metric': { q: 'ត្រីកោណ ABC កែងត្រង់ A មានកម្ពស់ $AH \\perp BC$។ បើ $HB = 4$ និង $HC = 9$ នោះ AH ស្មើប៉ុន្មាន?', options: ['13', '36', '6'], answer: 2, explain: '$HA^2 = HB \\cdot HC = 4 \\times 9 = 36$ ដូច្នេះ $AH = 6$។' },
+      'polygons': { q: 'ផលបូកមុំក្នុងនៃឆកោន (ពហុកោណ ៦ ជ្រុង) ស្មើប៉ុន្មាន?', options: ['$720^{\\circ}$', '$540^{\\circ}$', '$360^{\\circ}$'], answer: 0, explain: 'ផលបូកមុំក្នុង = $(n - 2) \\times 180^{\\circ} = (6 - 2) \\times 180^{\\circ} = 720^{\\circ}$។' }
     }
   });
 
@@ -645,8 +645,8 @@
     id: 'thales', section: '2d', category: 'triangles', grade: { from: 9, to: 9 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ក្នុងរបៀប ១ ទាញ E ទៅចំណុចកណ្តាល AB (F តាមដោយស្រប BC) ហើយសង្កេត EF = BC ÷ 2' }, test: (r) => r.mode === 1 && r.par === true && r.mid === true },
-      { text: { km: 'ក្នុងរបៀប ២ ទាញ EF ឱ្យ AE ÷ AD = 1/3 ហើយអាន AE ÷ DE = 0.5' }, test: (r) => r.mode === 2 && Math.abs(r.t - 1 / 3) < 0.001 }
+      { text: { km: 'ក្នុងរបៀប ១ ទាញ E ទៅចំណុចកណ្តាល AB (F តាមដោយស្រប BC) ហើយសង្កេត $EF = \\frac{BC}{2}$' }, test: (r) => r.mode === 1 && r.par === true && r.mid === true },
+      { text: { km: 'ក្នុងរបៀប ២ ទាញ EF ឱ្យ $\\frac{AE}{AD} = \\frac{1}{3}$ ហើយអាន $\\frac{AE}{DE} = 0.5$' }, test: (r) => r.mode === 2 && Math.abs(r.t - 1 / 3) < 0.001 }
     ],
     live: { km: { heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: KM_LIVE_HINT, rows: rowsOf(SPEC.thales, 'km') } },
     text: {
@@ -655,24 +655,24 @@
         intro: 'ទ្រឹស្តីបទតាលែសប្រាប់ថា បន្ទាត់ស្របនឹងជ្រុងមួយនៃត្រីកោណ ហើយកាត់ជ្រុងពីរទៀត នោះកាត់ជាអង្កត់សមាមាត្រគ្នា។ ជ្រើសរបៀបនីមួយៗ ទាញចំណុច ហើយសង្កេតផលធៀបដែលស្មើគ្នាជានិច្ច។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
-          'របៀប ១៖ ទាញ E លើ AB (F តាមដោយ EF ∥ BC) ហើយមើល AE÷AB = AF÷AC = EF÷BC និង AE÷EB = AF÷FC។ ទាញ E ទៅកណ្តាល (មានជាប់បន្តិច) ឃើញ EF = BC ÷ 2។ ទាញ F ដោយឡែក ដើម្បីសាកល្បងទ្រឹស្តីបទច្រាស៖ ស្មើគ្នាទើប EF ∥ BC។',
-          'របៀប ២៖ ក្នុងចតុកោណព្នាយ ABCD (AB ∥ DC) ទាញ EF ∥ AB ហើយមើល AE÷AD = BF÷BC និង AE÷DE = BF÷FC។',
-          'របៀប ៣៖ បន្ទាត់ស្របស្មើចម្ងាយកាត់បន្ទាត់ d និង d′។ ទាញប្តូរមុំ d′ ហើយសង្កេតអង្កត់លើបន្ទាត់នីមួយៗស្មើគ្នា និងផលធៀប a ÷ b ថេរ។'
+          'របៀប ១៖ ទាញ E លើ AB (F តាមដោយ $EF \\parallel BC$) ហើយមើល $\\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$ និង $\\frac{AE}{EB} = \\frac{AF}{FC}$។ ទាញ E ទៅកណ្តាល (មានជាប់បន្តិច) ឃើញ $EF = \\frac{BC}{2}$។ ទាញ F ដោយឡែក ដើម្បីសាកល្បងទ្រឹស្តីបទច្រាស៖ ស្មើគ្នាទើប $EF \\parallel BC$។',
+          'របៀប ២៖ ក្នុងចតុកោណព្នាយ $ABCD\\ (AB \\parallel DC)$ ទាញ $EF \\parallel AB$ ហើយមើល $\\frac{AE}{AD} = \\frac{BF}{BC}$ និង $\\frac{AE}{DE} = \\frac{BF}{FC}$។',
+          'របៀប ៣៖ បន្ទាត់ស្របស្មើចម្ងាយកាត់បន្ទាត់ d និង d′។ ទាញប្តូរមុំ d′ ហើយសង្កេតអង្កត់លើបន្ទាត់នីមួយៗស្មើគ្នា និងផលធៀប $\\frac{a}{b}$ ថេរ។'
         ],
-        property: 'លក្ខណៈ៖ បើ EF ∥ BC នោះ AE÷AB = AF÷AC = EF÷BC។ ច្រាសមកវិញ បើ AE÷AB = AF÷AC នោះ EF ∥ BC។',
+        property: 'លក្ខណៈ៖ បើ $EF \\parallel BC$ នោះ $\\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$។ ច្រាសមកវិញ បើ $\\frac{AE}{AB} = \\frac{AF}{AC}$ នោះ $EF \\parallel BC$។',
         facts: [
-          ['ទ្រឹស្តីបទតាលែស', 'EF ∥ BC ⇒ AE÷AB = AF÷AC = EF÷BC'],
-          ['ផលធៀបអង្កត់', 'EF ∥ BC ⇒ AE÷EB = AF÷FC'],
-          ['ទ្រឹស្តីបទតាលែសច្រាស', 'AE÷AB = AF÷AC ⇒ EF ∥ BC'],
-          ['ទ្រឹស្តីបទចំណុចកណ្តាល', 'E, F ជាចំណុចកណ្តាលនៃ AB, AC ⇒ EF ∥ BC និង EF = BC ÷ 2'],
-          ['ចតុកោណព្នាយ ABCD (AB ∥ DC)', 'EF ∥ AB ⇒ AE÷AD = BF÷BC និង AE÷DE = BF÷FC'],
+          ['ទ្រឹស្តីបទតាលែស', '$EF \\parallel BC \\Rightarrow \\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$'],
+          ['ផលធៀបអង្កត់', '$EF \\parallel BC \\Rightarrow \\frac{AE}{EB} = \\frac{AF}{FC}$'],
+          ['ទ្រឹស្តីបទតាលែសច្រាស', '$\\frac{AE}{AB} = \\frac{AF}{AC} \\Rightarrow EF \\parallel BC$'],
+          ['ទ្រឹស្តីបទចំណុចកណ្តាល', 'E, F ជាចំណុចកណ្តាលនៃ AB, $AC \\Rightarrow EF \\parallel BC$ និង $EF = \\frac{BC}{2}$'],
+          ['ចតុកោណព្នាយ $ABCD\\ (AB \\parallel DC)$', '$EF \\parallel AB \\Rightarrow \\frac{AE}{AD} = \\frac{BF}{BC}$ និង $\\frac{AE}{DE} = \\frac{BF}{FC}$'],
           ['បន្ទាត់ស្របស្មើចម្ងាយ', 'កាត់បន្ទាត់ពីរ ⇒ អង្កត់ស្មើគ្នាលើបន្ទាត់មួយ ត្រូវអង្កត់ស្មើគ្នាលើបន្ទាត់មួយទៀត ហើយផលធៀបអង្កត់ត្រូវគ្នាថេរ']
         ],
         summary: [
-          'បើ AE = 3, EB = 6, AF = 4 នោះ 3÷6 = 4÷FC ⇒ FC = 8។',
-          'បើ BC = 10 ហើយ E, F ជាចំណុចកណ្តាល នោះ EF = 5។',
-          'ក្នុងចតុកោណព្នាយ បើ AE÷AD = 1/3 នោះ AE÷DE = 1/2។',
-          'ពីអង្កត់ស្មើគ្នាលើ d (a₁ = a₂ = a₃) ទាញបានអង្កត់ស្មើគ្នាលើ d′ (b₁ = b₂ = b₃)។'
+          'បើ $AE = 3,\\ EB = 6,\\ AF = 4$ នោះ $\\frac{3}{6} = \\frac{4}{FC} \\Rightarrow FC = 8$។',
+          'បើ $BC = 10$ ហើយ E, F ជាចំណុចកណ្តាល នោះ $EF = 5$។',
+          'ក្នុងចតុកោណព្នាយ បើ $\\frac{AE}{AD} = \\frac{1}{3}$ នោះ $\\frac{AE}{DE} = \\frac{1}{2}$។',
+          'ពីអង្កត់ស្មើគ្នាលើ $d\\ (a_{1} = a_{2} = a_{3})$ ទាញបានអង្កត់ស្មើគ្នាលើ $d\'\\ (b_{1} = b_{2} = b_{3})$។'
         ],
         realLife: 'ជាងសំណង់ និងអ្នកស្ទង់វាស់ប្រើទ្រឹស្តីបទតាលែស ដើម្បីវាស់កម្ពស់ដើមឈើ ឬអគារដែលវាស់ផ្ទាល់មិនបាន ដោយប្រៀបធៀបជាមួយអង្កត់ដែលដឹងប្រវែង។'
       }
@@ -683,8 +683,8 @@
     id: 'similar-metric', section: '2d', category: 'triangles', grade: { from: 9, to: 9 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ក្នុងរបៀប ១ កំណត់ផលធៀបដំណូច k = 2.0 ហើយសង្កេតជ្រុងរូបភាពវែងជាងដើមពីរដង ឯមុំនៅដដែល' }, test: (r) => r.mode === 1 && Math.abs(r.k - 2) < 1e-9 },
-      { text: { km: 'ក្នុងរបៀប ២ ទាញ A ឱ្យ AB = AC (ត្រីកោណកែងសមបាត) ហើយផ្ទៀងផ្ទាត់ AH = HB = HC' }, test: (r) => r.mode === 2 && Math.abs(r.phi - 90) < 0.01 }
+      { text: { km: 'ក្នុងរបៀប ១ កំណត់ផលធៀបដំណូច $k = 2.0$ ហើយសង្កេតជ្រុងរូបភាពវែងជាងដើមពីរដង ឯមុំនៅដដែល' }, test: (r) => r.mode === 1 && Math.abs(r.k - 2) < 1e-9 },
+      { text: { km: 'ក្នុងរបៀប ២ ទាញ A ឱ្យ $AB = AC$ (ត្រីកោណកែងសមបាត) ហើយផ្ទៀងផ្ទាត់ $AH = HB = HC$' }, test: (r) => r.mode === 2 && Math.abs(r.phi - 90) < 0.01 }
     ],
     live: { km: { heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: KM_LIVE_HINT, rows: rowsOf(SPEC.similar, 'km') } },
     text: {
@@ -696,22 +696,22 @@
           'របៀប ១៖ ជ្រើសរបៀបរង ម.ម, ជ.ម.ជ ឬ ជ.ជ.ជ។ ទាញ A, B, C នៃត្រីកោណដើម និងអូស slider k ពី 0.5 ដល់ 2.0។ មុំត្រូវគ្នាស្មើគ្នា ហើយជ្រុងត្រូវគ្នាមានផលធៀប k ដូចគ្នា។',
           'របៀប ២៖ ទាញ A លើកន្លះរង្វង់អង្កត់ផ្ចិត BC (កែងត្រង់ A) ហើយផ្ទៀងផ្ទាត់រូបមន្តទាំង ៦ ដែលតម្លៃពីរខាងក្រោមស្មើគ្នាជានិច្ច។'
         ],
-        property: 'លក្ខណៈ៖ ត្រីកោណដូចគ្នា ⇒ មុំត្រូវគ្នាស្មើ និងជ្រុងត្រូវគ្នាសមាមាត្រ។ ក្នុងត្រីកោណកែង ABC (កែងត្រង់ A, AH ⟂ BC) ត្រីកោណ ABC, HBA និង HAC ដូចគ្នា។',
+        property: 'លក្ខណៈ៖ ត្រីកោណដូចគ្នា ⇒ មុំត្រូវគ្នាស្មើ និងជ្រុងត្រូវគ្នាសមាមាត្រ។ ក្នុងត្រីកោណកែង ABC (កែងត្រង់ A, $AH \\perp BC$) ត្រីកោណ ABC, HBA និង HAC ដូចគ្នា។',
         facts: [
           ['ម.ម (មុំ-មុំ)', 'មុំពីរស្មើគ្នាពីរៗ ⇒ ដូចគ្នា'],
           ['ជ.ម.ជ (ជ្រុង-មុំ-ជ្រុង)', 'ជ្រុងពីរសមាមាត្រ និងមុំរវាងស្មើគ្នា ⇒ ដូចគ្នា'],
           ['ជ.ជ.ជ (ជ្រុង-ជ្រុង-ជ្រុង)', 'ជ្រុងទាំងបីសមាមាត្រ ⇒ ដូចគ្នា'],
-          ['AC² និង AB²', 'AC² = BC · HC និង AB² = BC · HB'],
-          ['កម្ពស់ AH', 'HA² = HC · HB'],
-          ['ផលគុណជ្រុងកែង', 'AB · AC = BC · AH'],
-          ['ពីតាហ្គ័រ', 'BC² = AB² + AC²'],
-          ['ច្រាសការេ', '1 ÷ AC² + 1 ÷ AB² = 1 ÷ AH²']
+          ['$AC^2$ និង $AB^2$', '$AC^2 = BC \\cdot HC$ និង $AB^2 = BC \\cdot HB$'],
+          ['កម្ពស់ AH', '$HA^2 = HC \\cdot HB$'],
+          ['ផលគុណជ្រុងកែង', '$AB \\cdot AC = BC \\cdot AH$'],
+          ['ពីតាហ្គ័រ', '$BC^2 = AB^2 + AC^2$'],
+          ['ច្រាសការេ', '$\\frac{1}{AC^2} + \\frac{1}{AB^2} = \\frac{1}{AH^2}$']
         ],
         summary: [
-          'បើ k = 2 នោះជ្រុងត្រីកោណរូបភាពវែងជាងដើម ២ ដង ហើយក្រឡាផ្ទៃធំជាង ៤ ដង។',
-          'បើ HB = 4, HC = 9 នោះ AH² = 4 × 9 = 36 ⇒ AH = 6។',
-          'បើ BC = 13, HC = 9 នោះ AC² = 13 × 9 = 117។',
-          'ត្រីកោណកែងសមបាត (AB = AC)៖ AH = HB = HC = BC ÷ 2។'
+          'បើ $k = 2$ នោះជ្រុងត្រីកោណរូបភាពវែងជាងដើម ២ ដង ហើយក្រឡាផ្ទៃធំជាង ៤ ដង។',
+          'បើ $HB = 4,\\ HC = 9$ នោះ $AH^2 = 4 \\times 9 = 36 \\Rightarrow AH = 6$។',
+          'បើ $BC = 13,\\ HC = 9$ នោះ $AC^2 = 13 \\times 9 = 117$។',
+          'ត្រីកោណកែងសមបាត $(AB = AC)$៖ $AH = HB = HC = \\frac{BC}{2}$។'
         ],
         realLife: 'ផែនទី និងគំរូអគារគឺជារូបដូចគ្នានឹងរបស់ពិត ដោយមានផលធៀបខ្នាត k។ ការវាស់កម្ពស់ដើមឈើពីស្រមោល ក៏ប្រើត្រីកោណដូចគ្នាដែរ។'
       }
@@ -722,8 +722,8 @@
     id: 'polygons', section: '2d', category: 'polygons', grade: { from: 9, to: 9 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ក្នុងរបៀប ១ ជ្រើស n = 8 (អដ្ឋកោណ) ហើយអានផលបូកមុំក្នុង = 1080°' }, test: (r) => r.mode === 1 && r.n === 8 },
-      { text: { km: 'ក្នុងរបៀប ៣ ជ្រើស n = 6 ហើយទាញកាំ R = 4 ឯកតា រួចអានក្រឡាផ្ទៃ ≈ 41.57' }, test: (r) => r.mode === 3 && r.n === 6 && Math.abs(r.R - 4) < 0.05 }
+      { text: { km: 'ក្នុងរបៀប ១ ជ្រើស $n = 8$ (អដ្ឋកោណ) ហើយអានផលបូកមុំក្នុង = $1080^{\\circ}$' }, test: (r) => r.mode === 1 && r.n === 8 },
+      { text: { km: 'ក្នុងរបៀប ៣ ជ្រើស $n = 6$ ហើយទាញកាំ $R = 4$ ឯកតា រួចអានក្រឡាផ្ទៃ $\\approx 41.57$' }, test: (r) => r.mode === 3 && r.n === 6 && Math.abs(r.R - 4) < 0.05 }
     ],
     live: { km: { heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: KM_LIVE_HINT, rows: rowsOf(SPEC.polygons, 'km') } },
     text: {
@@ -732,25 +732,25 @@
         intro: 'មេរៀននេះសិក្សាពហុកោណប៉ោង n ជ្រុង (n ពី 3 ដល់ 10)៖ ផលបូកមុំក្នុង និងមុំក្រៅ អង្កត់ទ្រូង និងពហុកោណនិយ័តដែលមានអាប៉ូតែម បរិមាត្រ និងក្រឡាផ្ទៃ។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
-          'របៀប ១៖ ជ្រើស n ហើយមើលពហុកោណបែងចែកជា (n − 2) ត្រីកោណ។ ទាញកំពូល ហើយមើលផលបូកមុំក្នុង = (n − 2) × 180° ឯផលបូកមុំក្រៅ = 360° ជានិច្ច។',
-          'របៀប ២៖ រាប់អង្កត់ទ្រូងទាំងអស់ ហើយផ្ទៀងផ្ទាត់ d = n(n − 3) ÷ 2។ អង្កត់ក្រហមគឺអង្កត់ទ្រូងចេញពីកំពូល A (មាន n − 3)។',
-          'របៀប ៣៖ ក្នុងពហុកោណនិយ័ត ទាញកំពូលដើម្បីកែកាំ R ហើយមើលជ្រុង c អាប៉ូតែម a បរិមាត្រ p មុំក្នុងមួយ និងក្រឡាផ្ទៃ S = ½ap។'
+          'របៀប ១៖ ជ្រើស n ហើយមើលពហុកោណបែងចែកជា $(n - 2)$ ត្រីកោណ។ ទាញកំពូល ហើយមើលផលបូកមុំក្នុង = $(n - 2) \\times 180^{\\circ}$ ឯផលបូកមុំក្រៅ = $360^{\\circ}$ ជានិច្ច។',
+          'របៀប ២៖ រាប់អង្កត់ទ្រូងទាំងអស់ ហើយផ្ទៀងផ្ទាត់ $d = \\frac{n(n - 3)}{2}$។ អង្កត់ក្រហមគឺអង្កត់ទ្រូងចេញពីកំពូល A (មាន $n - 3$)។',
+          'របៀប ៣៖ ក្នុងពហុកោណនិយ័ត ទាញកំពូលដើម្បីកែកាំ R ហើយមើលជ្រុង c អាប៉ូតែម a បរិមាត្រ p មុំក្នុងមួយ និងក្រឡាផ្ទៃ $S = \\frac{1}{2}ap$។'
         ],
-        property: 'លក្ខណៈ៖ ផលបូកមុំក្នុងនៃពហុកោណប៉ោង n ជ្រុងស្មើ (n − 2) × 180° ហើយផលបូកមុំក្រៅស្មើ 360° មិនអាស្រ័យនឹង n។',
+        property: 'លក្ខណៈ៖ ផលបូកមុំក្នុងនៃពហុកោណប៉ោង n ជ្រុងស្មើ $(n - 2) \\times 180^{\\circ}$ ហើយផលបូកមុំក្រៅស្មើ $360^{\\circ}$ មិនអាស្រ័យនឹង n។',
         facts: [
-          ['ផលបូកមុំក្នុង', '(n − 2) × 180°'],
-          ['ផលបូកមុំក្រៅ', '360° (មិនអាស្រ័យនឹង n)'],
-          ['ចំនួនអង្កត់ទ្រូង', 'd = n(n − 3) ÷ 2'],
-          ['ពហុកោណនិយ័ត — មុំក្នុងមួយ', '(n − 2) × 180° ÷ n'],
-          ['ពហុកោណនិយ័ត — បរិមាត្រ', 'p = n × c'],
-          ['ពហុកោណនិយ័ត — ក្រឡាផ្ទៃ', 'S = ½ × a × p (a ជាអាប៉ូតែម)'],
+          ['ផលបូកមុំក្នុង', '$(n - 2) \\times 180^{\\circ}$'],
+          ['ផលបូកមុំក្រៅ', '$360^{\\circ}$ (មិនអាស្រ័យនឹង n)'],
+          ['ចំនួនអង្កត់ទ្រូង', '$d = \\frac{n(n - 3)}{2}$'],
+          ['ពហុកោណនិយ័ត — មុំក្នុងមួយ', '$(n - 2) \\times \\frac{180^{\\circ}}{n}$'],
+          ['ពហុកោណនិយ័ត — បរិមាត្រ', '$p = n \\times c$'],
+          ['ពហុកោណនិយ័ត — ក្រឡាផ្ទៃ', '$S = \\frac{1}{2} \\times a \\times p$ (a ជាអាប៉ូតែម)'],
           ['ឈ្មោះ', '3 ត្រីកោណ · 4 ចតុកោណ · 5 បញ្ចកោណ · 6 ឆកោណ · 7 សប្តកោណ · 8 អដ្ឋកោណ · 9 នវកោណ · 10 ទសកោណ']
         ],
         summary: [
-          'ឆកោណ (n = 6)៖ ផលបូកមុំក្នុង = 4 × 180° = 720° ហើយមុំក្នុងមួយនៃឆកោននិយ័ត = 120°។',
-          'អដ្ឋកោណ (n = 8)៖ អង្កត់ទ្រូង = 8 × 5 ÷ 2 = 20។',
-          'ឆកោណនិយ័តកាំ R = 4៖ c = 4, a = 2√3 ≈ 3.46, p = 24 ⇒ S = ½ × 3.46 × 24 ≈ 41.57។',
-          'មុំក្រៅនៃពហុកោណនិយ័ត n ជ្រុងមួយ = 360° ÷ n។'
+          'ឆកោណ $(n = 6)$៖ ផលបូកមុំក្នុង = $4 \\times 180^{\\circ} = 720^{\\circ}$ ហើយមុំក្នុងមួយនៃឆកោននិយ័ត = $120^{\\circ}$។',
+          'អដ្ឋកោណ $(n = 8)$៖ អង្កត់ទ្រូង = $8 \\times \\frac{5}{2} = 20$។',
+          'ឆកោណនិយ័តកាំ $R = 4$៖ $c = 4,\\ a = 2\\sqrt{3} \\approx 3.46,\\ p = 24 \\Rightarrow S = \\frac{1}{2} \\times 3.46 \\times 24 \\approx 41.57$។',
+          'មុំក្រៅនៃពហុកោណនិយ័ត n ជ្រុងមួយ = $\\frac{360^{\\circ}}{n}$។'
         ],
         realLife: 'ក្រឡាបន្ទះឃ្មុំជាឆកោននិយ័ត ហើយផ្លាកសញ្ញាឈប់ជាអដ្ឋកោណនិយ័ត។ ជាងប្រើការគណនាមុំ ដើម្បីកាត់ក្រឡាថ្មឱ្យតម្រឹមគ្នាបានល្អ។'
       }
@@ -788,16 +788,16 @@
       }
     },
     quiz: {
-      'thales': { q: 'In triangle ABC, E lies on AB, F lies on AC and EF ∥ BC. If AE = 3, EB = 6 and AF = 4, what is FC?', options: ['2', '8', '12'], answer: 1, explain: 'By Thales’ theorem AE ÷ EB = AF ÷ FC ⇒ 3 ÷ 6 = 4 ÷ FC ⇒ FC = 8.' },
-      'similar-metric': { q: 'Triangle ABC is right-angled at A with altitude AH ⟂ BC. If HB = 4 and HC = 9, what is AH?', options: ['13', '36', '6'], answer: 2, explain: 'HA² = HB · HC = 4 × 9 = 36, so AH = 6.' },
-      'polygons': { q: 'What is the sum of the interior angles of a hexagon (6 sides)?', options: ['720°', '540°', '360°'], answer: 0, explain: 'Sum of interior angles = (n − 2) × 180° = (6 − 2) × 180° = 720°.' }
+      'thales': { q: 'In triangle ABC, E lies on AB, F lies on AC and $EF \\parallel BC$. If $AE = 3,\\ EB = 6$ and $AF = 4$, what is FC?', options: ['2', '8', '12'], answer: 1, explain: 'By Thales’ theorem $\\frac{AE}{EB} = \\frac{AF}{FC} \\Rightarrow \\frac{3}{6} = \\frac{4}{FC} \\Rightarrow FC = 8$.' },
+      'similar-metric': { q: 'Triangle ABC is right-angled at A with altitude $AH \\perp BC$. If $HB = 4$ and $HC = 9$, what is AH?', options: ['13', '36', '6'], answer: 2, explain: '$HA^2 = HB \\cdot HC = 4 \\times 9 = 36$, so $AH = 6$.' },
+      'polygons': { q: 'What is the sum of the interior angles of a hexagon (6 sides)?', options: ['$720^{\\circ}$', '$540^{\\circ}$', '$360^{\\circ}$'], answer: 0, explain: 'Sum of interior angles = $(n - 2) \\times 180^{\\circ} = (6 - 2) \\times 180^{\\circ} = 720^{\\circ}$.' }
     }
   });
 
   GeoLab.extendLesson('en', 'thales', {
     challenges: [
-      'In mode 1, drag E to the midpoint of AB (F follows, keeping EF ∥ BC) and observe EF = BC ÷ 2',
-      'In mode 2, drag EF so that AE ÷ AD = 1/3 and read AE ÷ DE = 0.5'
+      'In mode 1, drag E to the midpoint of AB (F follows, keeping $EF \\parallel BC$) and observe $EF = \\frac{BC}{2}$',
+      'In mode 2, drag EF so that $\\frac{AE}{AD} = \\frac{1}{3}$ and read $\\frac{AE}{DE} = 0.5$'
     ],
     live: { heading: 'Values change as you drag', hint: EN_HINT, rows: rowsOf(SPEC.thales, 'en') },
     text: {
@@ -805,24 +805,24 @@
       intro: 'Thales’ theorem says that a line parallel to one side of a triangle cuts the other two sides into proportional segments. Choose each mode, drag the points and watch the ratios that are always equal.',
       stepsTitle: 'How to observe',
       steps: [
-        'Mode 1: drag E along AB (F follows so that EF ∥ BC) and read AE÷AB = AF÷AC = EF÷BC and AE÷EB = AF÷FC. Drag E to the middle (it snaps lightly) to see EF = BC ÷ 2. Drag F on its own to test the converse: only when the ratios are equal is EF ∥ BC.',
-        'Mode 2: in the trapezium ABCD (AB ∥ DC) drag EF ∥ AB and read AE÷AD = BF÷BC and AE÷DE = BF÷FC.',
-        'Mode 3: equally spaced parallel lines cut the lines d and d′. Drag to change the angle of d′ and observe that the segments on each line are equal and the ratio a ÷ b stays constant.'
+        'Mode 1: drag E along AB (F follows so that $EF \\parallel BC$) and read $\\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$ and $\\frac{AE}{EB} = \\frac{AF}{FC}$. Drag E to the middle (it snaps lightly) to see $EF = \\frac{BC}{2}$. Drag F on its own to test the converse: only when the ratios are equal is $EF \\parallel BC$.',
+        'Mode 2: in the trapezium $ABCD\\ (AB \\parallel DC)$ drag $EF \\parallel AB$ and read $\\frac{AE}{AD} = \\frac{BF}{BC}$ and $\\frac{AE}{DE} = \\frac{BF}{FC}$.',
+        'Mode 3: equally spaced parallel lines cut the lines d and d′. Drag to change the angle of d′ and observe that the segments on each line are equal and the ratio $\\frac{a}{b}$ stays constant.'
       ],
-      property: 'Property: if EF ∥ BC then AE÷AB = AF÷AC = EF÷BC. Conversely, if AE÷AB = AF÷AC then EF ∥ BC.',
+      property: 'Property: if $EF \\parallel BC$ then $\\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$. Conversely, if $\\frac{AE}{AB} = \\frac{AF}{AC}$ then $EF \\parallel BC$.',
       facts: [
-        ['Thales’ theorem', 'EF ∥ BC ⇒ AE÷AB = AF÷AC = EF÷BC'],
-        ['Ratio of segments', 'EF ∥ BC ⇒ AE÷EB = AF÷FC'],
-        ['Converse of Thales’ theorem', 'AE÷AB = AF÷AC ⇒ EF ∥ BC'],
-        ['Midpoint theorem', 'E, F midpoints of AB, AC ⇒ EF ∥ BC and EF = BC ÷ 2'],
-        ['Trapezium ABCD (AB ∥ DC)', 'EF ∥ AB ⇒ AE÷AD = BF÷BC and AE÷DE = BF÷FC'],
+        ['Thales’ theorem', '$EF \\parallel BC \\Rightarrow \\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$'],
+        ['Ratio of segments', '$EF \\parallel BC \\Rightarrow \\frac{AE}{EB} = \\frac{AF}{FC}$'],
+        ['Converse of Thales’ theorem', '$\\frac{AE}{AB} = \\frac{AF}{AC} \\Rightarrow EF \\parallel BC$'],
+        ['Midpoint theorem', 'E, F midpoints of AB, $AC \\Rightarrow EF \\parallel BC$ and $EF = \\frac{BC}{2}$'],
+        ['Trapezium $ABCD\\ (AB \\parallel DC)$', '$EF \\parallel AB \\Rightarrow \\frac{AE}{AD} = \\frac{BF}{BC}$ and $\\frac{AE}{DE} = \\frac{BF}{FC}$'],
         ['Equally spaced parallel lines', 'cutting two lines ⇒ equal segments on one line match equal segments on the other, and corresponding segments keep a constant ratio']
       ],
       summary: [
-        'If AE = 3, EB = 6 and AF = 4 then 3÷6 = 4÷FC ⇒ FC = 8.',
-        'If BC = 10 and E, F are midpoints then EF = 5.',
-        'In a trapezium, if AE÷AD = 1/3 then AE÷DE = 1/2.',
-        'Equal segments on d (a₁ = a₂ = a₃) give equal segments on d′ (b₁ = b₂ = b₃).'
+        'If $AE = 3,\\ EB = 6$ and $AF = 4$ then $\\frac{3}{6} = \\frac{4}{FC} \\Rightarrow FC = 8$.',
+        'If $BC = 10$ and E, F are midpoints then $EF = 5$.',
+        'In a trapezium, if $\\frac{AE}{AD} = \\frac{1}{3}$ then $\\frac{AE}{DE} = \\frac{1}{2}$.',
+        'Equal segments on $d\\ (a_{1} = a_{2} = a_{3})$ give equal segments on $d\'\\ (b_{1} = b_{2} = b_{3})$.'
       ],
       realLife: 'Builders and surveyors use Thales’ theorem to find the height of a tree or a building that cannot be measured directly, by comparing it with a segment of known length.'
     }
@@ -830,8 +830,8 @@
 
   GeoLab.extendLesson('en', 'similar-metric', {
     challenges: [
-      'In mode 1, set the scale factor k = 2.0 and observe that the image sides are twice as long while the angles stay the same',
-      'In mode 2, drag A so that AB = AC (an isosceles right-angled triangle) and check AH = HB = HC'
+      'In mode 1, set the scale factor $k = 2.0$ and observe that the image sides are twice as long while the angles stay the same',
+      'In mode 2, drag A so that $AB = AC$ (an isosceles right-angled triangle) and check $AH = HB = HC$'
     ],
     live: { heading: 'Values change as you drag', hint: EN_HINT, rows: rowsOf(SPEC.similar, 'en') },
     text: {
@@ -842,22 +842,22 @@
         'Mode 1: choose the sub-mode AA, SAS or SSS. Drag A, B, C of the original triangle and move the slider k from 0.5 to 2.0. Corresponding angles stay equal and corresponding sides keep the same ratio k.',
         'Mode 2: drag A along the semicircle on the diameter BC (right angle at A) and check the six relations, where the two values shown are always equal.'
       ],
-      property: 'Property: similar triangles ⇒ equal corresponding angles and proportional corresponding sides. In a right-angled triangle ABC (right angle at A, AH ⟂ BC) the triangles ABC, HBA and HAC are similar.',
+      property: 'Property: similar triangles ⇒ equal corresponding angles and proportional corresponding sides. In a right-angled triangle ABC (right angle at A, $AH \\perp BC$) the triangles ABC, HBA and HAC are similar.',
       facts: [
         ['AA (angle–angle)', 'two pairs of equal angles ⇒ similar'],
         ['SAS (side–angle–side)', 'two proportional sides and equal included angles ⇒ similar'],
         ['SSS (side–side–side)', 'three proportional sides ⇒ similar'],
-        ['AC² and AB²', 'AC² = BC · HC and AB² = BC · HB'],
-        ['Altitude AH', 'HA² = HC · HB'],
-        ['Product of the legs', 'AB · AC = BC · AH'],
-        ['Pythagoras', 'BC² = AB² + AC²'],
-        ['Reciprocals of squares', '1 ÷ AC² + 1 ÷ AB² = 1 ÷ AH²']
+        ['$AC^2$ and $AB^2$', '$AC^2 = BC \\cdot HC$ and $AB^2 = BC \\cdot HB$'],
+        ['Altitude AH', '$HA^2 = HC \\cdot HB$'],
+        ['Product of the legs', '$AB \\cdot AC = BC \\cdot AH$'],
+        ['Pythagoras', '$BC^2 = AB^2 + AC^2$'],
+        ['Reciprocals of squares', '$\\frac{1}{AC^2} + \\frac{1}{AB^2} = \\frac{1}{AH^2}$']
       ],
       summary: [
-        'If k = 2, the image sides are twice as long and its area is four times as large.',
-        'If HB = 4 and HC = 9 then AH² = 4 × 9 = 36 ⇒ AH = 6.',
-        'If BC = 13 and HC = 9 then AC² = 13 × 9 = 117.',
-        'Isosceles right-angled triangle (AB = AC): AH = HB = HC = BC ÷ 2.'
+        'If $k = 2$, the image sides are twice as long and its area is four times as large.',
+        'If $HB = 4$ and $HC = 9$ then $AH^2 = 4 \\times 9 = 36 \\Rightarrow AH = 6$.',
+        'If $BC = 13$ and $HC = 9$ then $AC^2 = 13 \\times 9 = 117$.',
+        'Isosceles right-angled triangle $(AB = AC)$: $AH = HB = HC = \\frac{BC}{2}$.'
       ],
       realLife: 'Maps and scale models are similar to the real objects with scale factor k. Finding the height of a tree from its shadow also uses similar triangles.'
     }
@@ -865,8 +865,8 @@
 
   GeoLab.extendLesson('en', 'polygons', {
     challenges: [
-      'In mode 1, choose n = 8 (octagon) and read the sum of the interior angles = 1080°',
-      'In mode 3, choose n = 6, drag the radius to R = 4 units and read the area ≈ 41.57'
+      'In mode 1, choose $n = 8$ (octagon) and read the sum of the interior angles = $1080^{\\circ}$',
+      'In mode 3, choose $n = 6$, drag the radius to $R = 4$ units and read the area $\\approx 41.57$'
     ],
     live: { heading: 'Values change as you drag', hint: EN_HINT, rows: rowsOf(SPEC.polygons, 'en') },
     text: {
@@ -874,25 +874,25 @@
       intro: 'This lesson studies convex polygons with n sides (n from 3 to 10): the sums of the interior and exterior angles, the diagonals, and regular polygons with their apothem, perimeter and area.',
       stepsTitle: 'How to observe',
       steps: [
-        'Mode 1: choose n and see the polygon split into (n − 2) triangles. Drag the vertices and read the sum of interior angles = (n − 2) × 180°, while the sum of exterior angles is always 360°.',
-        'Mode 2: count all the diagonals and check d = n(n − 3) ÷ 2. The red segments are the diagonals from vertex A (there are n − 3 of them).',
-        'Mode 3: in a regular polygon drag a vertex to change the radius R and read the side c, apothem a, perimeter p, each interior angle and the area S = ½ap.'
+        'Mode 1: choose n and see the polygon split into $(n - 2)$ triangles. Drag the vertices and read the sum of interior angles = $(n - 2) \\times 180^{\\circ}$, while the sum of exterior angles is always $360^{\\circ}$.',
+        'Mode 2: count all the diagonals and check $d = \\frac{n(n - 3)}{2}$. The red segments are the diagonals from vertex A (there are $n - 3$ of them).',
+        'Mode 3: in a regular polygon drag a vertex to change the radius R and read the side c, apothem a, perimeter p, each interior angle and the area $S = \\frac{1}{2}ap$.'
       ],
-      property: 'Property: the interior angles of a convex n-sided polygon add up to (n − 2) × 180° and the exterior angles add up to 360°, whatever n is.',
+      property: 'Property: the interior angles of a convex n-sided polygon add up to $(n - 2) \\times 180^{\\circ}$ and the exterior angles add up to $360^{\\circ}$, whatever n is.',
       facts: [
-        ['Sum of interior angles', '(n − 2) × 180°'],
-        ['Sum of exterior angles', '360° (independent of n)'],
-        ['Number of diagonals', 'd = n(n − 3) ÷ 2'],
-        ['Regular polygon — each interior angle', '(n − 2) × 180° ÷ n'],
-        ['Regular polygon — perimeter', 'p = n × c'],
-        ['Regular polygon — area', 'S = ½ × a × p (a is the apothem)'],
+        ['Sum of interior angles', '$(n - 2) \\times 180^{\\circ}$'],
+        ['Sum of exterior angles', '$360^{\\circ}$ (independent of n)'],
+        ['Number of diagonals', '$d = \\frac{n(n - 3)}{2}$'],
+        ['Regular polygon — each interior angle', '$(n - 2) \\times \\frac{180^{\\circ}}{n}$'],
+        ['Regular polygon — perimeter', '$p = n \\times c$'],
+        ['Regular polygon — area', '$S = \\frac{1}{2} \\times a \\times p$ (a is the apothem)'],
         ['Names', '3 triangle · 4 quadrilateral · 5 pentagon · 6 hexagon · 7 heptagon · 8 octagon · 9 nonagon · 10 decagon']
       ],
       summary: [
-        'Hexagon (n = 6): sum of interior angles = 4 × 180° = 720°, and each angle of a regular hexagon is 120°.',
-        'Octagon (n = 8): diagonals = 8 × 5 ÷ 2 = 20.',
-        'Regular hexagon of radius R = 4: c = 4, a = 2√3 ≈ 3.46, p = 24 ⇒ S = ½ × 3.46 × 24 ≈ 41.57.',
-        'Each exterior angle of a regular n-sided polygon = 360° ÷ n.'
+        'Hexagon $(n = 6)$: sum of interior angles = $4 \\times 180^{\\circ} = 720^{\\circ}$, and each angle of a regular hexagon is $120^{\\circ}$.',
+        'Octagon $(n = 8)$: diagonals = $8 \\times \\frac{5}{2} = 20$.',
+        'Regular hexagon of radius $R = 4$: $c = 4,\\ a = 2\\sqrt{3} \\approx 3.46,\\ p = 24 \\Rightarrow S = \\frac{1}{2} \\times 3.46 \\times 24 \\approx 41.57$.',
+        'Each exterior angle of a regular n-sided polygon = $\\frac{360^{\\circ}}{n}$.'
       ],
       realLife: 'Honeycomb cells are regular hexagons and a stop sign is a regular octagon. Builders use angle calculations to cut tiles so they fit together neatly.'
     }

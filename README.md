@@ -33,6 +33,8 @@ English mode follows Cambridge (UK) terminology (e.g. *trapezium*).
 | `index.html` | Entry point |
 | `app.js` | App shell, i18n, quiz, built-in lessons |
 | `lessons/` | Lesson modules (angles, triangles, quadrilaterals, circles, transformations, 3D solids, Grade 9 MoEYS batches 1–3) |
-| `tests/` | Headless-Chrome tests: `tests/run-grade9-b1.sh`, `tests/run-grade9-b2.sh`, `tests/run-grade9-b3.sh` |
+| `tests/` | Headless-Chrome tests: `tests/run-grade9-b1.sh`, `tests/run-grade9-b2.sh`, `tests/run-grade9-b3.sh`, `tests/run-katex.sh` (KaTeX across all 28 lessons, KM + EN) |
 | `tools-2d.js`, `construct-2d.js`, `view-3d.js` | Shared 2D tools, constructions and 3D viewer |
 | `fonts/` | Bundled Khmer fonts |
+| `vendor/katex/` | KaTeX 0.16.11 (MIT), bundled so the app works offline; lesson text writes maths as `$...$` / `$$...$$` and `renderMathInContainer()` renders it |
+| `mathtex.js` | `MathTexify.convert()` — turns plain-text formulas in live values (e.g. `a ÷ sin A`, `√3/2`) into LaTeX at runtime |

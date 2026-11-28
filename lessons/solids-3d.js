@@ -183,8 +183,8 @@
     id: 'cuboid', section: '3d', category: 'prism', grade: { from: 8, to: 12 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ទាញស្លាយឌើរ l, w, h ឱ្យបានមាឌ V = 24' }, test: (r) => r.V === 24 },
-      { text: { km: 'ទាញស្លាយឌើរឱ្យ l = w = h ដើម្បីក្លាយជាគូប' }, test: (r) => r.l === r.w && r.w === r.h }
+      { text: { km: 'ទាញស្លាយឌើរ l, w, h ឱ្យបានមាឌ $V = 24$' }, test: (r) => r.V === 24 },
+      { text: { km: 'ទាញស្លាយឌើរឱ្យ $l = w = h$ ដើម្បីក្លាយជាគូប' }, test: (r) => r.l === r.w && r.w === r.h }
     ],
     live: {
       km: {
@@ -194,7 +194,7 @@
           { key: 'l', label: 'បណ្តោយ l', unit: ' ឯកតា' }, { key: 'w', label: 'ទទឹង w', unit: ' ឯកតា' }, { key: 'h', label: 'កម្ពស់ h', unit: ' ឯកតា' },
           { key: 'S', label: 'ក្រឡាផ្ទៃសរុប S' }, { key: 'V', label: 'មាឌ V' }, { key: 'd', label: 'អង្កត់ទ្រូងក្នុង d' }
         ],
-        notes: ['ពេល l = w = h ប្រលេឡេពីប៉ែតកែងក្លាយជាគូប៖ S = 6a² និង V = a³']
+        notes: ['ពេល $l = w = h$ ប្រលេឡេពីប៉ែតកែងក្លាយជាគូប៖ $S = 6a^2$ និង $V = a^3$']
       }
     },
     text: {
@@ -204,21 +204,21 @@
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'អូសស្លាយឌើរ l, w, h ដើម្បីប្តូរទំហំ ហើយអូសរូបបង្វិល (mouse, ម្រាមដៃ ឬព្រួញ)។',
-          'អានក្រឡាផ្ទៃសរុប S = 2(lw + lh + wh) និងមាឌ V = lwh ក្នុងប្រអប់តម្លៃ។',
-          'សង្កេតអង្កត់ទ្រូងក្នុង d = √(l² + w² + h²) ហើយសាកទាញឱ្យ l = w = h ដើម្បីបានគូប។'
+          'អានក្រឡាផ្ទៃសរុប $S = 2$(lw + lh + wh) និងមាឌ V = lwh ក្នុងប្រអប់តម្លៃ។',
+          'សង្កេតអង្កត់ទ្រូងក្នុង $d = \\sqrt{l^2 + w^2 + h^2}$ ហើយសាកទាញឱ្យ $l = w = h$ ដើម្បីបានគូប។'
         ],
         property: 'លក្ខណៈ៖ មុខទល់មុខស្មើគ្នា ជ្រុងទាំង ១២ ចែកជា ៣ ក្រុមស្មើគ្នា (l, w, h) ហើយអង្កត់ទ្រូងក្នុងទាំង ៤ ស្មើគ្នា។',
         facts: [
           ['ចំនួនមុខ / ជ្រុង / កំពូល', '៦ / ១២ / ៨'],
           ['ក្រឡាផ្ទៃសរុប S', '2(lw + lh + wh)'],
-          ['មាឌ V', 'l × w × h'],
-          ['អង្កត់ទ្រូងក្នុង d', '√(l² + w² + h²)'],
-          ['ករណី l = w = h', 'គូប៖ S = 6a² , V = a³']
+          ['មាឌ V', '$l \\times w \\times h$'],
+          ['អង្កត់ទ្រូងក្នុង d', '$\\sqrt{l^2 + w^2 + h^2}$'],
+          ['ករណី $l = w = h$', 'គូប៖ $S = 6a^2,\\ V = a^3$']
         ],
         summary: [
-          'S = 2(lw + lh + wh) និង V = lwh។',
-          'អង្កត់ទ្រូងក្នុង d = √(l² + w² + h²) (ពីតាហ្គ័រពីរដង)។',
-          'ឧទាហរណ៍ l = 3, w = 2, h = 2៖ S = 2(6 + 6 + 4) = 32, V = 12, d = √17 ≈ 4.12។'
+          '$S = 2$(lw + lh + wh) និង V = lwh។',
+          'អង្កត់ទ្រូងក្នុង $d = \\sqrt{l^2 + w^2 + h^2}$ (ពីតាហ្គ័រពីរដង)។',
+          'ឧទាហរណ៍ $l = 3,\\ w = 2,\\ h = 2$៖ $S = 2(6 + 6 + 4) = 32,\\ V = 12,\\ d = \\sqrt{17} \\approx 4.12$។'
         ],
         realLife: 'ប្រអប់ក្រដាសកាតុង ទូរទឹកកក និងឥដ្ឋសំណង់មានរាងប្រលេឡេពីប៉ែតកែង ហើយមាឌប្រាប់ថាវាផ្ទុកបានប៉ុន្មាន។'
       }
@@ -229,8 +229,8 @@
     id: 'cylinder', section: '3d', category: 'revolution', grade: { from: 8, to: 12 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ទាញស្លាយឌើរឱ្យ R = 3 និង h = 4 ហើយសង្កេតមាឌ 36π ≈ 113.1' }, test: (r) => r.R === 3 && r.h === 4 },
-      { text: { km: 'ទាញស្លាយឌើរឱ្យ h = 2R (កម្ពស់ស្មើអង្កត់ផ្ចិត)' }, test: (r) => r.h === 2 * r.R }
+      { text: { km: 'ទាញស្លាយឌើរឱ្យ $R = 3$ និង $h = 4$ ហើយសង្កេតមាឌ $36\\pi \\approx 113.1$' }, test: (r) => r.R === 3 && r.h === 4 },
+      { text: { km: 'ទាញស្លាយឌើរឱ្យ $h = 2R$ (កម្ពស់ស្មើអង្កត់ផ្ចិត)' }, test: (r) => r.h === 2 * r.R }
     ],
     live: {
       km: {
@@ -240,7 +240,7 @@
           { key: 'R', label: 'កាំ R', unit: ' ឯកតា' }, { key: 'h', label: 'កម្ពស់ h', unit: ' ឯកតា' },
           { key: 'Sside', label: 'ក្រឡាផ្ទៃខាង' }, { key: 'S', label: 'ក្រឡាផ្ទៃសរុប S' }, { key: 'V', label: 'មាឌ V' }
         ],
-        notes: ['ក្រឡាផ្ទៃសរុប = ក្រឡាផ្ទៃខាង + ក្រឡាផ្ទៃបាតពីរ (2πR²)']
+        notes: ['ក្រឡាផ្ទៃសរុប = ក្រឡាផ្ទៃខាង + ក្រឡាផ្ទៃបាតពីរ $(2\\pi R^2)$']
       }
     },
     text: {
@@ -250,23 +250,23 @@
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'អូសស្លាយឌើរ R និង h ហើយមើលកាំ (ក្រហម) និងកម្ពស់ (ទឹកក្រូច) ប្តូរលើរូប។',
-          'អានក្រឡាផ្ទៃខាង 2πRh ក្រឡាផ្ទៃសរុប 2πR(R + h) និងមាឌ πR²h។',
+          'អានក្រឡាផ្ទៃខាង $2\\pi Rh$ ក្រឡាផ្ទៃសរុប $2\\pi R(R + h)$ និងមាឌ $\\pi R^2h$។',
           'បង្វិលរូប ហើយសង្កេតគែងរង្វង់ខាងក្រោយ (ដាច់ៗ) និងបាតអេលីបលើ/ក្រោម។'
         ],
-        property: 'លក្ខណៈ៖ ក្រឡាផ្ទៃខាងរបស់ស៊ីឡាំងគ្រាន់តែជាចតុកោណកែងពេលលាតចេញ មានបណ្តោយ 2πR និងទទឹង h។',
+        property: 'លក្ខណៈ៖ ក្រឡាផ្ទៃខាងរបស់ស៊ីឡាំងគ្រាន់តែជាចតុកោណកែងពេលលាតចេញ មានបណ្តោយ $2\\pi R$ និងទទឹង h។',
         facts: [
-          ['ក្រឡាផ្ទៃខាង', '2πRh'],
-          ['ក្រឡាផ្ទៃបាតមួយ', 'πR²'],
-          ['ក្រឡាផ្ទៃសរុប S', '2πR(R + h)'],
-          ['មាឌ V', 'πR²h'],
-          ['ពេល h = 2R', 'S = 6πR² , V = 2πR³']
+          ['ក្រឡាផ្ទៃខាង', '$2\\pi Rh$'],
+          ['ក្រឡាផ្ទៃបាតមួយ', '$\\pi R^2$'],
+          ['ក្រឡាផ្ទៃសរុប S', '$2\\pi R(R + h)$'],
+          ['មាឌ V', '$\\pi R^2h$'],
+          ['ពេល $h = 2R$', '$S = 6\\pi R^2,\\ V = 2\\pi R^3$']
         ],
         summary: [
-          'S_ខាង = 2πRh ហើយ S = 2πR² + 2πRh = 2πR(R + h)។',
-          'V = πR²h (ក្រឡាផ្ទៃបាត × កម្ពស់)។',
-          'ឧទាហរណ៍ R = 3, h = 4៖ S_ខាង = 24π ≈ 75.40, S = 42π ≈ 131.95, V = 36π ≈ 113.10។'
+          'S_ខាង = $2\\pi Rh$ ហើយ $S = 2\\pi R^2 + 2\\pi Rh = 2\\pi R(R + h)$។',
+          '$V = \\pi R^2h$ (ក្រឡាផ្ទៃបាត × កម្ពស់)។',
+          'ឧទាហរណ៍ $R = 3,\\ h = 4$៖ S_ខាង = $24\\pi \\approx 75.40,\\ S = 42\\pi \\approx 131.95,\\ V = 36\\pi \\approx 113.10$។'
         ],
-        realLife: 'កំប៉ុងភេសជ្ជៈ ធុងទឹក និងបំពង់ទឹកមានរាងស៊ីឡាំង។ មាឌ πR²h ប្រាប់ថាវាផ្ទុកទឹកបានប៉ុន្មាន។'
+        realLife: 'កំប៉ុងភេសជ្ជៈ ធុងទឹក និងបំពង់ទឹកមានរាងស៊ីឡាំង។ មាឌ $\\pi R^2h$ ប្រាប់ថាវាផ្ទុកទឹកបានប៉ុន្មាន។'
       }
     }
   });
@@ -275,8 +275,8 @@
     id: 'cone', section: '3d', category: 'revolution', grade: { from: 8, to: 12 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ទាញស្លាយឌើរឱ្យ R = 3 និង h = 4 ហើយសង្កេតទ្រនុង g = 5 (ពីតាហ្គ័រ)' }, test: (r) => r.R === 3 && r.h === 4 },
-      { text: { km: 'ទាញស្លាយឌើរឱ្យមាឌ V ≥ 50' }, test: (r) => r.V >= 50 }
+      { text: { km: 'ទាញស្លាយឌើរឱ្យ $R = 3$ និង $h = 4$ ហើយសង្កេតទ្រនុង $g = 5$ (ពីតាហ្គ័រ)' }, test: (r) => r.R === 3 && r.h === 4 },
+      { text: { km: 'ទាញស្លាយឌើរឱ្យមាឌ $V \\ge 50$' }, test: (r) => r.V >= 50 }
     ],
     live: {
       km: {
@@ -286,7 +286,7 @@
           { key: 'R', label: 'កាំ R', unit: ' ឯកតា' }, { key: 'h', label: 'កម្ពស់ h', unit: ' ឯកតា' }, { key: 'g', label: 'ទ្រនុង g' },
           { key: 'Sside', label: 'ក្រឡាផ្ទៃខាង' }, { key: 'S', label: 'ក្រឡាផ្ទៃសរុប S' }, { key: 'V', label: 'មាឌ V' }
         ],
-        notes: ['g² = R² + h² (ត្រីកោណកែងដែលមានជ្រុង R, h និងអ៊ីប៉ូតេនុស g)']
+        notes: ['$g^2 = R^2 + h^2$ (ត្រីកោណកែងដែលមានជ្រុង R, h និងអ៊ីប៉ូតេនុស g)']
       }
     },
     text: {
@@ -296,21 +296,21 @@
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'អូសស្លាយឌើរ R និង h ហើយមើលកាំ (ក្រហម) កម្ពស់ (ទឹកក្រូច) និងទ្រនុង g (ខៀវ)។',
-          'ពិនិត្យ g = √(R² + h²) ជាអ៊ីប៉ូតេនុសនៃត្រីកោណកែងដែលមានជ្រុង R និង h។',
-          'អានក្រឡាផ្ទៃខាង πRg ក្រឡាផ្ទៃសរុប πR(R + g) និងមាឌ ⅓πR²h។'
+          'ពិនិត្យ $g = \\sqrt{R^2 + h^2}$ ជាអ៊ីប៉ូតេនុសនៃត្រីកោណកែងដែលមានជ្រុង R និង h។',
+          'អានក្រឡាផ្ទៃខាង $\\pi Rg$ ក្រឡាផ្ទៃសរុប $\\pi R(R + g)$ និងមាឌ $\\frac{1}{3}\\pi R^2h$។'
         ],
-        property: 'លក្ខណៈ៖ មាឌនៃកោណស្មើមួយភាគបីនៃមាឌស៊ីឡាំងដែលមានបាត និងកម្ពស់ដូចគ្នា (V = ⅓πR²h)។',
+        property: 'លក្ខណៈ៖ មាឌនៃកោណស្មើមួយភាគបីនៃមាឌស៊ីឡាំងដែលមានបាត និងកម្ពស់ដូចគ្នា $(V = \\frac{1}{3}\\pi R^2h)$។',
         facts: [
-          ['ទ្រនុង g', '√(R² + h²)'],
-          ['ក្រឡាផ្ទៃខាង', 'πRg'],
-          ['ក្រឡាផ្ទៃសរុប S', 'πR(R + g)'],
-          ['មាឌ V', '⅓πR²h'],
-          ['R = 3, h = 4', 'g = 5 (ត្រីកោណ 3–4–5)']
+          ['ទ្រនុង g', '$\\sqrt{R^2 + h^2}$'],
+          ['ក្រឡាផ្ទៃខាង', '$\\pi Rg$'],
+          ['ក្រឡាផ្ទៃសរុប S', '$\\pi R(R + g)$'],
+          ['មាឌ V', '$\\frac{1}{3}\\pi R^2h$'],
+          ['$R = 3,\\ h = 4$', '$g = 5$ (ត្រីកោណ 3–4–5)']
         ],
         summary: [
-          'g² = R² + h² ហើយ S_ខាង = πRg។',
-          'S = πR² + πRg = πR(R + g) និង V = ⅓πR²h។',
-          'ឧទាហរណ៍ R = 3, h = 4៖ g = 5, S_ខាង = 15π ≈ 47.12, S = 24π ≈ 75.40, V = 12π ≈ 37.70។'
+          '$g^2 = R^2 + h^2$ ហើយ S_ខាង = $\\pi Rg$។',
+          '$S = \\pi R^2 + \\pi Rg = \\pi R(R + g)$ និង $V = \\frac{1}{3}\\pi R^2h$។',
+          'ឧទាហរណ៍ $R = 3,\\ h = 4$៖ $g = 5$, S_ខាង = $15\\pi \\approx 47.12,\\ S = 24\\pi \\approx 75.40,\\ V = 12\\pi \\approx 37.70$។'
         ],
         realLife: 'មួករាងកោណ កោណចរាចរណ៍ និងរូបភ្នំភ្លើងមានរាងកោណ។ ក្រឡាផ្ទៃខាងប្រាប់ថាត្រូវប្រើក្រដាស ឬក្រណាត់ប៉ុន្មាន។'
       }
@@ -328,8 +328,8 @@
 
   GeoLab.extendLesson('en', 'cuboid', {
     challenges: [
-      'Drag the sliders l, w, h to obtain a volume V = 24',
-      'Drag the sliders so that l = w = h and the cuboid becomes a cube'
+      'Drag the sliders l, w, h to obtain a volume $V = 24$',
+      'Drag the sliders so that $l = w = h$ and the cuboid becomes a cube'
     ],
     live: {
       heading: 'Values change with the sliders',
@@ -338,7 +338,7 @@
         { key: 'l', label: 'Length l', unit: ' units' }, { key: 'w', label: 'Width w', unit: ' units' }, { key: 'h', label: 'Height h', unit: ' units' },
         { key: 'S', label: 'Total surface area S' }, { key: 'V', label: 'Volume V' }, { key: 'd', label: 'Space diagonal d' }
       ],
-      notes: ['When l = w = h the cuboid becomes a cube: S = 6a² and V = a³']
+      notes: ['When $l = w = h$ the cuboid becomes a cube: $S = 6a^2$ and $V = a^3$']
     },
     text: {
       title: 'Cuboid',
@@ -346,21 +346,21 @@
       stepsTitle: 'How to observe',
       steps: [
         'Drag the sliders l, w, h to change the size, and drag the figure to rotate it (mouse, finger or arrow keys).',
-        'Read the total surface area S = 2(lw + lh + wh) and the volume V = lwh in the values box.',
-        'Observe the space diagonal d = √(l² + w² + h²) and try l = w = h to obtain a cube.'
+        'Read the total surface area $S = 2$(lw + lh + wh) and the volume V = lwh in the values box.',
+        'Observe the space diagonal $d = \\sqrt{l^2 + w^2 + h^2}$ and try $l = w = h$ to obtain a cube.'
       ],
       property: 'Property: opposite faces are equal, the 12 edges fall into 3 groups of equal length (l, w, h), and the 4 space diagonals are equal.',
       facts: [
-        ['Faces / edges / vertices', '6 / 12 / 8'],
+        ['Faces / edges / vertices', '$\\frac{\\frac{6}{12}}{8}$'],
         ['Total surface area S', '2(lw + lh + wh)'],
-        ['Volume V', 'l × w × h'],
-        ['Space diagonal d', '√(l² + w² + h²)'],
-        ['Case l = w = h', 'cube: S = 6a², V = a³']
+        ['Volume V', '$l \\times w \\times h$'],
+        ['Space diagonal d', '$\\sqrt{l^2 + w^2 + h^2}$'],
+        ['Case $l = w = h$', 'cube: $S = 6a^2,\\ V = a^3$']
       ],
       summary: [
-        'S = 2(lw + lh + wh) and V = lwh.',
-        'The space diagonal d = √(l² + w² + h²) (Pythagoras twice).',
-        'Example l = 3, w = 2, h = 2: S = 2(6 + 6 + 4) = 32, V = 12, d = √17 ≈ 4.12.'
+        '$S = 2$(lw + lh + wh) and V = lwh.',
+        'The space diagonal $d = \\sqrt{l^2 + w^2 + h^2}$ (Pythagoras twice).',
+        'Example $l = 3,\\ w = 2,\\ h = 2$: $S = 2(6 + 6 + 4) = 32,\\ V = 12,\\ d = \\sqrt{17} \\approx 4.12$.'
       ],
       realLife: 'Cardboard boxes, refrigerators and bricks are cuboids, and the volume tells how much each can hold.'
     }
@@ -368,8 +368,8 @@
 
   GeoLab.extendLesson('en', 'cylinder', {
     challenges: [
-      'Drag the sliders to R = 3 and h = 4 and observe the volume 36π ≈ 113.1',
-      'Drag the sliders so that h = 2R (the height equals the diameter)'
+      'Drag the sliders to $R = 3$ and $h = 4$ and observe the volume $36\\pi \\approx 113.1$',
+      'Drag the sliders so that $h = 2R$ (the height equals the diameter)'
     ],
     live: {
       heading: 'Values change with the sliders',
@@ -378,7 +378,7 @@
         { key: 'R', label: 'Radius R', unit: ' units' }, { key: 'h', label: 'Height h', unit: ' units' },
         { key: 'Sside', label: 'Lateral surface area' }, { key: 'S', label: 'Total surface area S' }, { key: 'V', label: 'Volume V' }
       ],
-      notes: ['Total surface area = lateral area + the two bases (2πR²)']
+      notes: ['Total surface area = lateral area + the two bases $(2\\pi R^2)$']
     },
     text: {
       title: 'Cylinder',
@@ -386,30 +386,30 @@
       stepsTitle: 'How to observe',
       steps: [
         'Drag the sliders R and h and watch the radius (red) and the height (orange) change on the figure.',
-        'Read the lateral area 2πRh, the total surface area 2πR(R + h) and the volume πR²h.',
+        'Read the lateral area $2\\pi Rh$, the total surface area $2\\pi R(R + h)$ and the volume $\\pi R^2h$.',
         'Rotate the figure and observe the hidden back edges (dashed) and the elliptical top and bottom faces.'
       ],
-      property: 'Property: when unrolled, the lateral surface of a cylinder is a rectangle of length 2πR and width h.',
+      property: 'Property: when unrolled, the lateral surface of a cylinder is a rectangle of length $2\\pi R$ and width h.',
       facts: [
-        ['Lateral surface area', '2πRh'],
-        ['Area of one base', 'πR²'],
-        ['Total surface area S', '2πR(R + h)'],
-        ['Volume V', 'πR²h'],
-        ['When h = 2R', 'S = 6πR², V = 2πR³']
+        ['Lateral surface area', '$2\\pi Rh$'],
+        ['Area of one base', '$\\pi R^2$'],
+        ['Total surface area S', '$2\\pi R(R + h)$'],
+        ['Volume V', '$\\pi R^2h$'],
+        ['When $h = 2R$', '$S = 6\\pi R^2,\\ V = 2\\pi R^3$']
       ],
       summary: [
-        'S_lateral = 2πRh and S = 2πR² + 2πRh = 2πR(R + h).',
-        'V = πR²h (base area × height).',
-        'Example R = 3, h = 4: S_lateral = 24π ≈ 75.40, S = 42π ≈ 131.95, V = 36π ≈ 113.10.'
+        '$S_{\\text{lateral}} = 2\\pi Rh$ and $S = 2\\pi R^2 + 2\\pi Rh = 2\\pi R(R + h)$.',
+        '$V = \\pi R^2h$ (base area × height).',
+        'Example $R = 3,\\ h = 4$: $S_{\\text{lateral}} = 24\\pi \\approx 75.40,\\ S = 42\\pi \\approx 131.95,\\ V = 36\\pi \\approx 113.10$.'
       ],
-      realLife: 'Drink cans, water tanks and pipes are cylinders. The volume πR²h tells how much water they hold.'
+      realLife: 'Drink cans, water tanks and pipes are cylinders. The volume $\\pi R^2h$ tells how much water they hold.'
     }
   });
 
   GeoLab.extendLesson('en', 'cone', {
     challenges: [
-      'Drag the sliders to R = 3 and h = 4 and observe the slant height g = 5 (Pythagoras)',
-      'Drag the sliders so that the volume V ≥ 50'
+      'Drag the sliders to $R = 3$ and $h = 4$ and observe the slant height $g = 5$ (Pythagoras)',
+      'Drag the sliders so that the volume $V \\ge 50$'
     ],
     live: {
       heading: 'Values change with the sliders',
@@ -418,7 +418,7 @@
         { key: 'R', label: 'Radius R', unit: ' units' }, { key: 'h', label: 'Height h', unit: ' units' }, { key: 'g', label: 'Slant height g' },
         { key: 'Sside', label: 'Lateral surface area' }, { key: 'S', label: 'Total surface area S' }, { key: 'V', label: 'Volume V' }
       ],
-      notes: ['g² = R² + h² (a right-angled triangle with legs R, h and hypotenuse g)']
+      notes: ['$g^2 = R^2 + h^2$ (a right-angled triangle with legs R, h and hypotenuse g)']
     },
     text: {
       title: 'Cone',
@@ -426,21 +426,21 @@
       stepsTitle: 'How to observe',
       steps: [
         'Drag the sliders R and h and watch the radius (red), the height (orange) and the slant height g (blue).',
-        'Check that g = √(R² + h²) is the hypotenuse of the right-angled triangle with legs R and h.',
-        'Read the lateral area πRg, the total surface area πR(R + g) and the volume ⅓πR²h.'
+        'Check that $g = \\sqrt{R^2 + h^2}$ is the hypotenuse of the right-angled triangle with legs R and h.',
+        'Read the lateral area $\\pi Rg$, the total surface area $\\pi R(R + g)$ and the volume $\\frac{1}{3}\\pi R^2h$.'
       ],
-      property: 'Property: the volume of a cone is one third of the volume of the cylinder with the same base and height (V = ⅓πR²h).',
+      property: 'Property: the volume of a cone is one third of the volume of the cylinder with the same base and height $(V = \\frac{1}{3}\\pi R^2h)$.',
       facts: [
-        ['Slant height g', '√(R² + h²)'],
-        ['Lateral surface area', 'πRg'],
-        ['Total surface area S', 'πR(R + g)'],
-        ['Volume V', '⅓πR²h'],
-        ['R = 3, h = 4', 'g = 5 (a 3–4–5 triangle)']
+        ['Slant height g', '$\\sqrt{R^2 + h^2}$'],
+        ['Lateral surface area', '$\\pi Rg$'],
+        ['Total surface area S', '$\\pi R(R + g)$'],
+        ['Volume V', '$\\frac{1}{3}\\pi R^2h$'],
+        ['$R = 3,\\ h = 4$', '$g = 5$ (a 3–4–5 triangle)']
       ],
       summary: [
-        'g² = R² + h² and S_lateral = πRg.',
-        'S = πR² + πRg = πR(R + g) and V = ⅓πR²h.',
-        'Example R = 3, h = 4: g = 5, S_lateral = 15π ≈ 47.12, S = 24π ≈ 75.40, V = 12π ≈ 37.70.'
+        '$g^2 = R^2 + h^2$ and $S_{\\text{lateral}} = \\pi Rg$.',
+        '$S = \\pi R^2 + \\pi Rg = \\pi R(R + g)$ and $V = \\frac{1}{3}\\pi R^2h$.',
+        'Example $R = 3,\\ h = 4$: $g = 5,\\ S_{\\text{lateral}} = 15\\pi \\approx 47.12,\\ S = 24\\pi \\approx 75.40,\\ V = 12\\pi \\approx 37.70$.'
       ],
       realLife: 'Party hats, traffic cones and volcanoes are cones. The lateral area tells how much paper or fabric is needed.'
     }
