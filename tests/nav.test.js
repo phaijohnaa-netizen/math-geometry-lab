@@ -72,6 +72,32 @@
     ok($('#lesson-search').placeholder === 'ស្វែងរកមេរៀន ឬ ទ្រឹស្តីបទ...', 'KM placeholder');
     ok(!/[A-Za-z]{4,}/.test($('#grade-tabs').innerText + $('#category-pills').innerText), 'KM: no raw English in grade/topic chips');
 
+    /* Direct Link #hash */
+    const tabs = () => $$('#figure-pane > .mode-switch > button');
+    window.location.hash = '#thales/2'; await wait(150);
+    ok($('#lesson-items button.active').dataset.lesson === 'thales', 'hash #thales/2 opens thales');
+    ok(tabs()[2].getAttribute('aria-pressed') === 'true', 'hash tab index 2 → Tab 3 active');
+    ok(location.hash === '#thales/2', 'hash stays #thales/2: ' + location.hash);
+    tabs()[1].click();
+    ok(location.hash === '#thales/1', 'switching tab updates hash: ' + location.hash);
+    tabs()[0].click();
+    ok(location.hash === '#thales', 'Tab 1 → #thales: ' + location.hash);
+    const other = lessons.find((l) => l.id !== 'thales').id;
+    window.location.hash = '#' + other; await wait(150);
+    ok($('#lesson-items button.active').dataset.lesson === other, 'hashchange opens ' + other);
+    window.location.hash = '#nope-xyz/9'; await wait(150);
+    ok($('#lesson-items button.active').dataset.lesson === other && !/nope/.test(location.hash), 'invalid hash → normal dashboard, no error');
+    window.location.hash = '#thales/99'; await wait(150);
+    ok($('#lesson-items button.active').dataset.lesson === 'thales' && location.hash === '#thales', 'out-of-range tab → tab 1');
+    ok(!!$('#copy-link-btn') && /ចម្លងតំណ/.test($('#copy-link-btn').textContent), 'KM copy-link button');
+    $('.lang-switch button[data-lang="en"]').click(); await wait(50);
+    ok($('#copy-link-btn').textContent === '🔗 Copy Link', 'EN copy-link button');
+    let copied = ''; try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: (u) => { copied = u; return Promise.resolve(); } }, configurable: true }); } catch (e) { /* */ }
+    $('#copy-link-btn').click(); await wait(300);
+    ok(/#thales$/.test(copied), 'copied full URL with hash: ' + copied.slice(-30));
+    ok($('#copy-link-btn').textContent === '✓ Copied', 'EN copied message');
+    $('.lang-switch button[data-lang="km"]').click(); await wait(50);
+
     $('#projector-btn').click();
     ok(getComputedStyle($('.dash')).display === 'none', 'projector hides dashboard');
     $('#projector-exit').click();

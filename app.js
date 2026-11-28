@@ -11,6 +11,7 @@
         '3d': 'មើល/បង្វិល 3D (ថ្នាក់ទី ១០–១២)'
       },
       lessonsHeading: 'បញ្ជីមេរៀន',
+      copyLink: '🔗 ចម្លងតំណ', copied: '✓ បានចម្លង',
       stepsHeading: 'ជំហាននៃសំណង់',
       summaryHeading: 'មេរៀនសង្ខេប',
       figureSoon: 'រូបនឹងបង្ហាញនៅទីនេះ',
@@ -171,6 +172,7 @@
         '3d': '3D View / Rotate (Grades 10–12)'
       },
       lessonsHeading: 'Lessons',
+      copyLink: '🔗 Copy Link', copied: '✓ Copied',
       stepsHeading: 'Steps of the construction',
       summaryHeading: 'Lesson summary',
       figureSoon: 'The figure will appear here',
@@ -680,7 +682,7 @@
   ].forEach(([id, b]) => window.GeoLab.extendLesson('en', id, b));
 
   /* ---------- ស្ថានភាព ---------- */
-  const state = { lang: 'km', section: '2d', grade: 'all', category: 'all', query: '', lessonId: null };
+  const state = { lang: 'km', section: '2d', grade: 'all', category: 'all', query: '', lessonId: null, tab: 0 };
   const t = () => I18N[state.lang];
 
   /* ---------- វឌ្ឍនភាព (localStorage សុវត្ថិភាព) ---------- */
@@ -848,7 +850,8 @@
     if (state.lessonId !== had) renderLesson();
   }
 
-  function renderLesson() {
+  function renderLesson(pendingTab) {
+    state.tab = 0;
     const lesson = LESSONS.find((l) => l.id === state.lessonId);
     if (!lesson) { renderSoon(); return; }
     state.section = lesson.section;
@@ -878,7 +881,8 @@
       (chal ? `<div class="challenge" id="challenge-box">${challengeInner()}</div>` : '') +
       `<div class="badges"><span class="badge">${esc(gradeText(lesson))}</span>` +
       `<span class="badge badge-track track-${lesson.track || 'core'}">${esc(trackLabel(lesson))}</span>` +
-      (catLabel ? `<span class="badge badge-cat">${esc(catLabel)}</span>` : '') + `</div>` +
+      (catLabel ? `<span class="badge badge-cat">${esc(catLabel)}</span>` : '') +
+      `<button type="button" class="copy-link-btn" id="copy-link-btn">${esc(t().copyLink)}</button></div>` +
       `<h2>${esc(tx.title)}</h2><p>${esc(tx.intro)}</p>` +
       live +
       `<h3>${esc(tx.stepsTitle || t().stepsHeading)}</h3><ol class="steps">${tx.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` +
@@ -895,7 +899,52 @@
       View3D.mount(fig, lesson, { onUpdate: updateLive, fmtNum: kh, labels: Object.assign({}, t().fig3d, (t().fig3dLesson || {})[lesson.id] || {}) });
     }
     if (chal) chal.armed = true;                  // ចាប់ផ្តើមពិនិត្យបេសកកម្ម បន្ទាប់ពីរូបបង្ហាញរួច
+    setupTabHash(fig, pendingTab);
   }
+
+  /* ---------- Direct Link: #lessonId ឬ #lessonId/tabIndex (tabIndex ចាប់ពី 0; Tab ទី ១ = គ្មាន) ---------- */
+  const lessonHash = () => '#' + state.lessonId + (state.tab > 0 ? '/' + state.tab : '');
+  function writeHash() {
+    if (!state.lessonId || location.hash === lessonHash()) return;
+    try { history.replaceState(null, '', location.pathname + location.search + lessonHash()); } catch (e) { /* file:// ខ្លះមិនអនុញ្ញាត */ }
+  }
+  /** រក Tab ជាន់ក្រៅនៃរូប (ប៊ូតុង .mode-switch ឬ select.mode-select) */
+  function setupTabHash(fig, pendingTab) {
+    const sw = fig.querySelector('.mode-switch'), sel = fig.querySelector('select.mode-select');
+    const btns = sw ? Array.from(sw.querySelectorAll(':scope > button')) : [];
+    const count = sel ? sel.options.length : btns.length;
+    const go = (i) => { if (sel) { sel.selectedIndex = i; sel.dispatchEvent(new Event('change')); } else btns[i].click(); };
+    if (pendingTab > 0 && pendingTab < count) go(pendingTab);
+    state.tab = pendingTab > 0 && pendingTab < count ? pendingTab : 0;
+    btns.forEach((b, i) => b.addEventListener('click', () => { state.tab = i; writeHash(); }));
+    if (sel) sel.addEventListener('change', () => { state.tab = sel.selectedIndex; writeHash(); });
+    writeHash();
+  }
+  function routeHash() {
+    const m = /^#([A-Za-z0-9_-]+)(?:\/(\d{1,2}))?$/.exec(location.hash);
+    const lesson = m && LESSONS.find((l) => l.id === m[1]);
+    if (!lesson) {                                  // hash ខុស/គ្មានមេរៀន → Dashboard ធម្មតា
+      if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } }
+      return false;
+    }
+    const tab = m[2] ? parseInt(m[2], 10) : 0;
+    if (state.lessonId === lesson.id && state.tab === tab) return true;
+    state.grade = 'all'; state.category = 'all'; state.query = '';
+    const q = $('lesson-search'); if (q) q.value = '';
+    state.lessonId = lesson.id;
+    if (ready) { renderGradeTabs(); renderPills(); renderList(); }
+    renderLesson(tab);
+    return true;
+  }
+  window.addEventListener('hashchange', () => { if (location.hash !== lessonHash()) routeHash(); });
+  $('text-pane').addEventListener('click', (e) => {
+    const b = e.target.closest('#copy-link-btn');
+    if (!b) return;
+    const url = location.href.split('#')[0] + lessonHash();
+    const ok = () => { b.textContent = t().copied; setTimeout(() => { if (b.isConnected) b.textContent = t().copyLink; }, 1500); };
+    const fallback = () => { const ta = document.createElement('textarea'); ta.value = url; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (er) { /* */ } ta.remove(); ok(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback); else fallback();
+  });
 
   /* ---------- សំណួរផ្ទៀងផ្ទាត់ខ្លី (Quick Concept Check) ---------- */
   function quizInner(id) {
@@ -1051,7 +1100,7 @@
     state.lang = b.dataset.lang;
     saveLang();
     if (resetArmed) { clearTimeout(resetArmed); resetArmed = null; }
-    renderAll();                                    // បង្ហាញមេរៀនដដែលឡើងវិញជាភាសាថ្មី (វឌ្ឍនភាពមិនប្តូរ)
+    renderAll(state.tab);                           // បង្ហាញមេរៀនដដែលឡើងវិញជាភាសាថ្មី (វឌ្ឍនភាពមិនប្តូរ)
   });
   $('progress-reset').addEventListener('click', () => {
     if (!resetArmed) {                              // ចុចលើកទី ១ → សុំបញ្ជាក់ (បិទវិញក្រោយ ៤ វិនាទី)
@@ -1098,7 +1147,7 @@
     if (state.lessonId !== had || !state.lessonId) renderLesson();
   }
 
-  function renderAll() {
+  function renderAll(pendingTab) {
     document.documentElement.lang = state.lang;
     $('app-title').textContent = t().appTitle;
     document.title = t().appTitle;
@@ -1110,10 +1159,12 @@
     $('projector-btn').textContent = t().projector.enter;
     $('projector-exit').textContent = '✕ ' + t().projector.exit;
     updateProgress();
-    renderGradeTabs(); renderPills(); renderList(); renderLesson();
+    renderGradeTabs(); renderPills(); renderList(); renderLesson(pendingTab);
   }
 
   pickLesson();
   ready = true;
-  renderAll();
+  const initTab = (() => { const m = /^#([A-Za-z0-9_-]+)(?:\/(\d{1,2}))?$/.exec(location.hash); const l = m && LESSONS.find((x) => x.id === m[1]); if (l) { state.lessonId = l.id; return m[2] ? parseInt(m[2], 10) : 0; } return 0; })();
+  renderAll(initTab);
+  if (!state.lessonId || !location.hash.startsWith('#' + state.lessonId)) routeHash();
 })();
