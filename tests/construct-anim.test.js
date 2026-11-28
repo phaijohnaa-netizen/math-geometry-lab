@@ -170,6 +170,48 @@
     ok(bar().dataset.step === '4' && nanAttr() === 0 && outside().length === 0, `projector ${id}: play completes, figure inside viewBox`);
     $('#projector-exit').click(); ok(!document.body.classList.contains('projector'), `projector ${id}: off`);
   }
+  /* ---------- (ឃ) បន្ទាត់ពិសេសក្នុងត្រីកោណ: ៣ tab ---------- */
+  {
+    const TID = 'triangle-centers', NSTEP = { altitude: 3, median: 4, bisector: 5 };
+    const TT = { altitude: ['square', 'square', 'square'], median: ['ruler', 'ruler', 'ruler', 'ruler'], bisector: ['compass+ruler', 'compass+ruler', 'compass+ruler', 'square', 'compass'] };
+    const vbar = () => $$('#figure-pane .replay-bar').find((b) => b.style.display !== 'none');
+    const vbtn = (c) => vbar().querySelector(c);
+    const modeBtns = () => $$('#figure-pane .fig-controls button[data-mode]');
+    const tools = () => $$('#figure-pane svg .anim-layer').map((l) => l.getAttribute('data-tool')).filter((t) => t !== 'none');
+    const fsvg = () => $('#figure-pane svg');
+    const nan = () => { let bad = 0; fsvg().querySelectorAll('*').forEach((n) => { for (const a of n.attributes) if (/NaN|undefined|Infinity/.test(a.value)) bad++; }); return bad; };
+    openLesson(TID);
+    const err0 = window.__errors.length;
+    ok($$('#figure-pane .replay-bar').length === 3 && !!vbtn('.rp-play') && /▶ លេងចលនាសង់/.test(vbtn('.rp-play').textContent), 'triangle-centers: 3 replay bars, KM «▶ លេងចលនាសង់»');
+    for (const m of ['altitude', 'median', 'bisector']) {
+      modeBtns().find((b) => b.dataset.mode === m).click();
+      ok($$('#figure-pane .replay-bar').filter((b) => b.style.display !== 'none').length === 1, `tc ${m}: only its own replay bar visible`);
+      const seen = Array.from({ length: NSTEP[m] }, () => new Set()); let bad = 0;
+      vbtn('.rp-play').click();
+      for (let k = 0; k < 6000 && vbar().dataset.anim !== 'idle'; k++) {
+        await wait(16); const s = +vbar().dataset.step; if (s >= 1) tools().forEach((t) => seen[s - 1].add(t)); if (nan()) bad++;
+      }
+      ok(vbar().dataset.anim === 'idle' && vbar().dataset.step === String(NSTEP[m]), `tc ${m}: Play runs all ${NSTEP[m]} steps`);
+      TT[m].forEach((want, i) => ok([...seen[i]].sort().join('+') === want, `tc ${m}: step ${i + 1} tool = ${want} (saw ${[...seen[i]].sort().join('+')})`));
+      ok(bad === 0 && nan() === 0 && fsvg().querySelectorAll('.step-hidden,[mask],.anim-temp').length === 0, `tc ${m}: no NaN, masks/temp cleaned, all visible`);
+      vbtn('.rp-all').click(); vbtn('.rp-play').click(); await wait(200); vbtn('.rp-play').click();
+      ok(vbar().dataset.anim === 'paused', `tc ${m}: Pause works`);
+      dragTo($$('#figure-pane svg circle[tabindex]')[0], { x: 90 + rnd() * 10, y: 225 });
+      ok(vbar().dataset.anim === 'idle' && tools().length === 0 && nan() === 0, `tc ${m}: dragging stops animation & hides tools, no NaN`);
+      vbtn('.rp-play').click(); await wait(150);
+      $$('#figure-pane .fig-controls .btn-reset')[0].click();
+      ok($$('#figure-pane .replay-bar').every((b) => b.dataset.anim === 'idle') && tools().length === 0, `tc ${m}: Reset stops animation & hides tools`);
+    }
+    modeBtns()[0].click(); vbtn('.rp-play').click(); await wait(200);
+    modeBtns()[2].click(); await wait(100);
+    ok($$('#figure-pane .replay-bar').every((b) => b.dataset.anim === 'idle') && tools().length === 0 && window.__errors.length === err0, 'tc: switching tab mid-play stops & hides tools, no error');
+    $('.lang-switch button[data-lang="en"]').click(); openLesson(TID);
+    ok(vbtn('.rp-play').textContent === '▶ Play construction' && !KH.test($('#figure-pane').textContent + $('#text-pane').innerText), 'tc EN: «▶ Play construction», no Khmer');
+    vbtn('.rp-play').click(); await until(() => vbar().dataset.anim === 'idle', 15000, 16);
+    ok(!KH.test($('#figure-pane').textContent), 'tc EN: no Khmer after play');
+    $('.lang-switch button[data-lang="km"]').click();
+    ok(window.__errors.length === err0, 'tc: no JS errors');
+  }
   ok(window.__errors.length === 0, 'no uncaught JS errors: ' + window.__errors.join(' | '));
   const pre = document.createElement('pre'); pre.id = '__result';
   pre.textContent = out.join('\n') + `\nSUMMARY: ${out.length - fails}/${out.length} passed, ${fails} failed`;

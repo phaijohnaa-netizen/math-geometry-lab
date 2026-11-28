@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const { W, H: HT, el, text, clamp, drawGrid, attachDrag, makeHandle, arcPath, unitVec } = Construct2D.helpers;
+  const { W, H: HT, el, text, clamp, drawGrid, attachDrag, makeHandle, arcPath, unitVec, makeReplay } = Construct2D.helpers;
   const D = Math.PI / 180;
   const f1 = (x) => x.toFixed(1);
   const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
@@ -186,6 +186,8 @@
     const gBis = el('g', {}, svg);
     const incircle = el('circle', { fill: 'rgba(5,150,105,.10)', stroke: '#059669', 'stroke-width': 2 }, gBis);
     const bisSeg = [0, 1, 2].map(() => el('line', { stroke: '#059669', 'stroke-width': 2.5, 'stroke-linecap': 'round' }, gBis));
+    const radLine = el('line', { stroke: '#059669', 'stroke-width': 2, 'stroke-dasharray': '5 3' }, gBis);     // កាំ r កែងនឹងជ្រុង BC
+    const radMark = el('polyline', { fill: 'none', stroke: '#059669', 'stroke-width': 1.5 }, gBis);
     const dotI = el('circle', { r: 5, fill: '#059669', stroke: '#fff', 'stroke-width': 1.5 }, gBis);
     const lblI = text('I', { fill: '#059669' }, gBis);
 
@@ -193,6 +195,11 @@
     const handles = { A: makeHandle(svg, 'A'), B: makeHandle(svg, 'B'), C: makeHandle(svg, 'C') };
     const KIND_NAME = { altitude: MN.altitude || 'altitude', median: MN.median || 'median', bisector: MN.bisector || 'bisector' };
 
+    /** ចុងបន្ទាត់ពុះមុំនៅលើជ្រុងទល់មុខ pq (BD : DC = AB : AC) */
+    const bisEnd = (v, p, q) => {
+      const wp = dist(v, p), wq = dist(v, q);
+      return { x: (wq * p.x + wp * q.x) / (wp + wq), y: (wq * p.y + wp * q.y) / (wp + wq) };
+    };
     function update() {
       const { A, B, C } = P;
       const V = [A, B, C], opp = [[B, C], [C, A], [A, B]];
@@ -246,9 +253,11 @@
         const r = area2 / (a + b + c);
         V.forEach((v, i) => {
           const [p, q] = opp[i], wp = dist(v, p), wq = dist(v, q);
-          const Fd = { x: (wq * p.x + wp * q.x) / (wp + wq), y: (wq * p.y + wp * q.y) / (wp + wq) };   // BD : DC = AB : AC
-          setLine(bisSeg[i], v, Fd);
+          setLine(bisSeg[i], v, bisEnd(v, p, q));
         });
+        const Fr = foot(I, B, C), ur = unitVec(B, C), nr = unitVec(Fr, I), sr = 9;
+        setLine(radLine, Fr, I);
+        radMark.setAttribute('points', `${Fr.x + ur.x * sr},${Fr.y + ur.y * sr} ${Fr.x + (ur.x + nr.x) * sr},${Fr.y + (ur.y + nr.y) * sr} ${Fr.x + nr.x * sr},${Fr.y + nr.y * sr}`);
         incircle.setAttribute('cx', I.x); incircle.setAttribute('cy', I.y); incircle.setAttribute('r', r);
         setPt(dotI, I); place(lblI, I.x + 14, I.y - 12);
         [[B, C, 'BC'], [C, A, 'CA'], [A, B, 'AB']].forEach(([p, q, nm], i) => {
@@ -264,11 +273,61 @@
 
     ['A', 'B', 'C'].forEach((key) => {
       attachDrag(svg, handles[key], (p) => {
+        replays.forEach((r) => r.stopAnim());                                   // អូសចំណុច → បញ្ឈប់ចលនា លាក់ឧបករណ៍ភ្លាមៗ
         const q = { A: P.A, B: P.B, C: P.C }; q[key] = p;
         if (!valid(q)) return;
         P[key] = p; update();
       });
     });
+
+    /* ---------- ចលនាសង់: បន្ទាត់កែង (កម្ពស់) / បន្ទាត់ + ដែកឈាន (មេដ្យាន, ពុះមុំ) ---------- */
+    const V3 = () => [P.A, P.B, P.C];
+    const sides = () => [[P.B, P.C], [P.C, P.A], [P.A, P.B]];
+    const angOf = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+    const normA = (d) => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+    const midOf = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+    const incInfo = () => {
+      const { A, B, C } = P, I = incenter(A, B, C), a = dist(B, C), b = dist(C, A), c = dist(A, B);
+      const area2 = Math.abs((B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x));
+      return { I, r: area2 / (a + b + c), F: foot(I, B, C) };
+    };
+    const mkReplay = (idx, steps, plans) => makeReplay(
+      Object.assign({}, hooks, { onStep: (s) => { if (hooks.onStep) hooks.onStep(s == null ? null : idx + 1); } }),   // ជំហាន → បន្ទាត់ពន្យល់តាមរបៀប
+      steps, { svg, plans });
+    const altPlan = (i) => () => {
+      const v = V3()[i], [p, q] = sides()[i];                       // បន្ទាត់កែង: មុំកែងនៅជើង F, ខ្មៅដៃគូស F → កំពូល
+      return [{ type: 'square', a: foot(v, p, q), b: v, w: unitVec(p, q), reveal: [altSeg[i]] }];
+    };
+    const medPlan = (i) => () => [{ type: 'ruler', a: V3()[i], b: midOf(...sides()[i]), reveal: [medSeg[i]] }];
+    const bisPlan = (i) => () => {
+      const v = V3()[i], [p, q] = sides()[i], a1 = angOf(v, p);
+      const rr = Math.max(10, Math.min(36, 0.4 * Math.min(dist(v, p), dist(v, q))));
+      return [{ type: 'compass', c: v, r: rr, a0: a1, sweep: normA(angOf(v, q) - a1), temp: { color: '#f59e0b' } },
+              { type: 'ruler', a: v, b: bisEnd(v, p, q), reveal: [bisSeg[i]] }];
+    };
+    const replays = [
+      mkReplay(0, [0, 1, 2].map((i) => [altFull[i], altSeg[i], altExt[i], altMark[i], altFoot[i]].concat(i === 2 ? [dotH, lblH] : [])),
+        [altPlan(0), altPlan(1), altPlan(2)]),
+      mkReplay(1, [
+        medMid,                                                      // ១. ចំណុចកណ្តាលជ្រុងទាំង ៣ (បន្ទាត់)
+        [medSeg[0], medTick[0], medTick[1]], [medSeg[1], medTick[2], medTick[3]],
+        [medSeg[2], medTick[4], medTick[5], dotG, lblG]
+      ], [
+        () => sides().map(([p, q], i) => ({ type: 'ruler', a: p, b: q, reveal: [medMid[i]] })),
+        medPlan(0), medPlan(1), medPlan(2)
+      ]),
+      mkReplay(2, [
+        [bisSeg[0]], [bisSeg[1]], [bisSeg[2], dotI, lblI],           // ១-៣. បន្ទាត់ពុះមុំ A, B, C កាត់គ្នាត្រង់ I
+        [radLine, radMark],                                          // ៤. បន្ទាត់កែងទម្លាក់កាំ r
+        [incircle]                                                   // ៥. ដែកឈានគូររង្វង់ចារឹកក្នុង
+      ], [
+        bisPlan(0), bisPlan(1), bisPlan(2),
+        () => { const { I, F } = incInfo(); return [{ type: 'square', a: F, b: I, w: unitVec(P.B, P.C), reveal: [radLine] }]; },
+        () => { const { I, r, F } = incInfo(); return [{ type: 'compass', c: I, r, a0: angOf(I, F), sweep: 2 * Math.PI, openFrom: 0.25, reveal: [incircle] }]; }
+      ])
+    ];
+    /** ប្តូររបៀប / កំណត់ទីតាំងដើម: បញ្ឈប់ចលនា ហើយត្រឡប់ទៅ «បង្ហាញទាំងអស់» */
+    const resetReplays = () => replays.forEach((r) => { r.stopAnim(); const a = r.querySelector('.rp-all'); if (a) a.click(); });
 
     const bar = document.createElement('div');
     bar.className = 'fig-controls';
@@ -276,16 +335,20 @@
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.mode = key; b.textContent = KIND_NAME[key];
       b.style.setProperty('--tool-color', TC_COLOR[key]);
-      b.addEventListener('click', () => { mode = key; sync(); update(); });
+      b.addEventListener('click', () => { resetReplays(); mode = key; sync(); update(); });
       bar.appendChild(b); return b;
     });
     const reset = document.createElement('button');
     reset.type = 'button'; reset.className = 'btn-reset'; reset.textContent = L.reset || 'Reset';
-    reset.addEventListener('click', () => { ['A', 'B', 'C'].forEach((n) => { P[n] = { ...TC_INIT[n] }; }); mode = 'altitude'; sync(); update(); });
+    reset.addEventListener('click', () => { resetReplays(); ['A', 'B', 'C'].forEach((n) => { P[n] = { ...TC_INIT[n] }; }); mode = 'altitude'; sync(); update(); });
     bar.appendChild(reset);
-    function sync() { btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode))); }
+    function sync() {
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+      replays.forEach((r, i) => { r.style.display = TC_MODES[i] === mode ? '' : 'none'; });   // បង្ហាញតែ replay នៃរបៀបបច្ចុប្បន្ន
+    }
     sync();
-    container.append(svg, bar);
+    container.append(svg, bar, ...replays);
+    Construct2D.cleanup = () => replays.forEach((r) => r.destroyAnim());
     update();
   }
 
