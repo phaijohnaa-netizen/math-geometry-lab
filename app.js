@@ -114,10 +114,10 @@
           construct: {
             aria: 'សង់មេដ្យាទ័រនៃអង្កត់ AB ដោយឈាន និងបន្ទាត់',
             compass: 'ឈាន', ruler: 'បន្ទាត់', square: 'បន្ទាត់កែង', protractor: 'រ៉ាប់ព័រទ័រ',
-            squareLeg1: 'គូសតាមជ្រុង ១', squareLeg2: 'គូសតាមជ្រុង ២', undo: 'ត្រឡប់ក្រោយ', clear: 'លុបទាំងអស់',
-            hint1: 'ជំហាន ១៖ ជ្រើស «ឈាន» ចុចលើ A រួចអូសចេញឱ្យកាំធំជាងកន្លះ AB តែកុំធំពេក (ប្រហែល ¾ នៃ AB) ហើយលែងដៃ ដើម្បីគូររង្វង់។',
-            hint2: 'ជំហាន ២៖ ចុចលើ B ហើយអូសឱ្យកាំស្មើនឹងរង្វង់ទី ១ (អាចអូសទៅរកគែមរង្វង់ទី ១ ដែលនៅលើអង្កត់ AB ដើម្បីស្មើគ្នា)។ ចំណុចប្រសព្វត្រូវនៅក្នុងផ្ទាំងរូប។',
-            hint3: 'ជំហាន ៣៖ ជ្រើស «បន្ទាត់» ហើយភ្ជាប់ចំណុចប្រសព្វទាំងពីរ (ចំណុចពណ៌ទឹកក្រូច) ដោយអូសពីចំណុចមួយទៅចំណុចមួយទៀត។',
+            drawCircle: 'គូររង្វង់', drawRuler: 'គូសតាមបន្ទាត់', squareLeg1: 'គូសតាមជ្រុង ១', squareLeg2: 'គូសតាមជ្រុង ២', undo: 'ត្រឡប់ក្រោយ', clear: 'លុបទាំងអស់',
+            hint1: 'ជំហាន ១៖ ចុច «ឈាន» រួចអូសចុងម្ជុលទៅលើ A និងអូសចុងខ្មៅដៃឱ្យកាំធំជាងកន្លះ AB តែកុំធំពេក (ប្រហែល ¾ នៃ AB) ហើយចុច «គូររង្វង់»។',
+            hint2: 'ជំហាន ២៖ អូសចុងម្ជុលទៅលើ B ដោយរក្សាកាំដដែល (កាំមិនប្តូរពេលអូសម្ជុល) ហើយចុច «គូររង្វង់»។ ចំណុចប្រសព្វត្រូវនៅក្នុងផ្ទាំងរូប។',
+            hint3: 'ជំហាន ៣៖ ចុច «បន្ទាត់» អូសចុងទាំងពីរទៅលើចំណុចប្រសព្វទាំងពីរ (ចំណុចពណ៌ទឹកក្រូច) ហើយចុច «គូសតាមបន្ទាត់»។',
             hintWrong: 'បន្ទាត់នេះមិនទាន់ជាមេដ្យាទ័រទេ។ ចុច «ត្រឡប់ក្រោយ» ហើយសាកម្តងទៀត៖ រង្វង់ទាំងពីរត្រូវមានកាំស្មើគ្នា និងធំជាងកន្លះ AB។',
             success: '✓ សង់បានត្រឹមត្រូវ! បន្ទាត់នេះកែងនឹង AB (90°) ហើយកាត់ត្រង់ចំណុចកណ្តាល M។'
           }
@@ -239,10 +239,10 @@
           construct: {
             aria: 'Construct the perpendicular bisector of AB with compass and ruler',
             compass: 'Compass', ruler: 'Ruler', square: 'Set square', protractor: 'Protractor',
-            squareLeg1: 'Draw along edge 1', squareLeg2: 'Draw along edge 2', undo: 'Undo', clear: 'Clear',
-            hint1: 'Step 1: choose the compass, press on A and drag out to a radius greater than half of AB but not too large (about ¾ of AB), then release to draw a circle.',
-            hint2: 'Step 2: press on B and drag to the same radius as the first circle (you can drag to the first circle’s edge on segment AB). The two circles meet at two points inside the figure.',
-            hint3: 'Step 3: choose the ruler and join the two intersection points (the orange dots) by dragging from one to the other.',
+            drawCircle: 'Draw circle', drawRuler: 'Draw along ruler', squareLeg1: 'Draw along edge 1', squareLeg2: 'Draw along edge 2', undo: 'Undo', clear: 'Clear',
+            hint1: 'Step 1: press Compass, drag its pivot onto A and its pencil out to a radius greater than half of AB but not too large (about ¾ of AB), then press “Draw circle”.',
+            hint2: 'Step 2: drag the pivot onto B, keeping the same radius (dragging the pivot does not change it), then press “Draw circle”. The two circles meet at two points.',
+            hint3: 'Step 3: press Ruler, drag its two ends onto the two intersection points (the orange dots), then press “Draw along ruler”.',
             hintWrong: 'This line is not the perpendicular bisector yet. Press Undo and try again: both circles need the same radius, greater than half of AB.',
             success: '✓ Constructed correctly! This line is perpendicular to AB (90°) and passes through the midpoint M.'
           }

@@ -182,26 +182,29 @@
       if (s.snapped) { snapRing.setAttribute('cx', s.x); snapRing.setAttribute('cy', s.y); }
     }
 
-    /* រូបដែកឈាន SVG: ជើងដែកស្រួចនៅ a, ជើងខ្មៅដៃនៅ b, ក្បាលតភ្ជាប់ H ជាកំពូលត្រីកោណសមបាត */
-    function drawVisualCompass(a, b) {
+    /* ធរណីមាត្រដែកឈាន: ជើងដែកស្រួចនៅ a, ជើងខ្មៅដៃនៅ b, ក្បាលតភ្ជាប់ H ជាកំពូលត្រីកោណសមបាត */
+    function compassGeom(a, b) {
       const r = dist(a, b);
-      const g = el('g', { class: 'visual-compass', 'pointer-events': 'none' }, gPrev);
       const leg = Math.max(90, r * 0.6);                      // ប្រវែងជើង > r/2 ដើម្បី h > 0 ជានិច្ច
       const h = Math.sqrt(leg * leg - (r * r) / 4);
       let nx = r > 1e-6 ? (b.y - a.y) / r : 0, ny = r > 1e-6 ? -(b.x - a.x) / r : -1;
       if (ny > 0) { nx = -nx; ny = -ny; }                     // ក្បាលនៅខាងលើជានិច្ច
-      const hx = (a.x + b.x) / 2 + nx * h, hy = (a.y + b.y) / 2 + ny * h;
-      const tip = (from, to, len) => {                        // ចំណុចលើជើង ចាប់ពី from ឆ្ពោះ to
-        const d = dist(from, to) || 1;
-        return { x: from.x + (to.x - from.x) / d * len, y: from.y + (to.y - from.y) / d * len };
+      const H = { x: (a.x + b.x) / 2 + nx * h, y: (a.y + b.y) / 2 + ny * h };
+      const tip = (from, len) => {
+        const d = dist(from, H) || 1;
+        return { x: from.x + (H.x - from.x) / d * len, y: from.y + (H.y - from.y) / d * len };
       };
-      const H = { x: hx, y: hy };
-      const ns = tip(a, H, 14), ps = tip(b, H, 14);
-      el('line', { x1: a.x, y1: a.y, x2: hx, y2: hy, stroke: '#6b7280', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
-      el('line', { x1: b.x, y1: b.y, x2: hx, y2: hy, stroke: '#6b7280', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
-      el('line', { x1: a.x, y1: a.y, x2: ns.x, y2: ns.y, stroke: '#111827', 'stroke-width': 2, 'stroke-linecap': 'round', 'data-part': 'needle' }, g);
-      el('line', { x1: b.x, y1: b.y, x2: ps.x, y2: ps.y, stroke: '#2563eb', 'stroke-width': 4, 'stroke-linecap': 'round', 'data-part': 'pencil' }, g);
-      el('circle', { cx: hx, cy: hy, r: 6, fill: '#374151', stroke: '#fff', 'stroke-width': 1.5, 'data-part': 'hinge' }, g);
+      return { H, ns: tip(a, 14), ps: tip(b, 14) };
+    }
+    const setA = (node, attrs) => { for (const k in attrs) node.setAttribute(k, attrs[k]); };
+    function drawVisualCompass(a, b) {
+      const g = el('g', { class: 'visual-compass', 'pointer-events': 'none' }, gPrev);
+      const q = compassGeom(a, b);
+      el('line', { x1: a.x, y1: a.y, x2: q.H.x, y2: q.H.y, stroke: '#6b7280', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+      el('line', { x1: b.x, y1: b.y, x2: q.H.x, y2: q.H.y, stroke: '#6b7280', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+      el('line', { x1: a.x, y1: a.y, x2: q.ns.x, y2: q.ns.y, stroke: '#111827', 'stroke-width': 2, 'stroke-linecap': 'round', 'data-part': 'needle' }, g);
+      el('line', { x1: b.x, y1: b.y, x2: q.ps.x, y2: q.ps.y, stroke: '#2563eb', 'stroke-width': 4, 'stroke-linecap': 'round', 'data-part': 'pencil' }, g);
+      el('circle', { cx: q.H.x, cy: q.H.y, r: 6, fill: '#374151', stroke: '#fff', 'stroke-width': 1.5, 'data-part': 'hinge' }, g);
     }
 
     function drawPreview(a, b) {
@@ -217,8 +220,10 @@
       }
     }
 
+    let floatingActive = () => false;                         // កំណត់ខាងក្រោយ (ឈាន/បន្ទាត់អណ្តែត)
     function onDown(e) {
       if (e.button != null && e.button > 0) return;           // ប៊ូតុងខាងឆ្វេង/touch/pen តែប៉ុណ្ណោះ
+      if (floatingActive()) return;                           // ឈាន/បន្ទាត់អណ្តែតបើក: ប្រើ handles ជំនួសការអូសលើផ្ទាំង
       if (e.preventDefault) e.preventDefault();
       const s = snapTo(toSvg(e));
       drag = { a: s, id: e.pointerId };
@@ -360,20 +365,110 @@
         pr.rot = snapAngle(phi, cands, SNAP_ANGLE).angle; placePr();
       });
     });
+
+    // --- ឈាន (Compass) អណ្តែត ---
+    const cp = { visible: false, a: { x: 130, y: 110 }, b: { x: 230, y: 110 } };
+    const gCp = el('g', { class: 'tool-compass', display: 'none' }, gTools);
+    const cpLegA = el('line', { stroke: '#6b7280', 'stroke-width': 4, 'stroke-linecap': 'round', 'pointer-events': 'none', 'data-part': 'leg-needle' }, gCp);
+    const cpLegB = el('line', { stroke: '#6b7280', 'stroke-width': 4, 'stroke-linecap': 'round', 'pointer-events': 'none', 'data-part': 'leg-pencil' }, gCp);
+    const cpNeedle = el('line', { stroke: '#111827', 'stroke-width': 2, 'stroke-linecap': 'round', 'pointer-events': 'none', 'data-part': 'needle' }, gCp);
+    const cpPencil = el('line', { stroke: '#2563eb', 'stroke-width': 4, 'stroke-linecap': 'round', 'pointer-events': 'none', 'data-part': 'pencil' }, gCp);
+    const cpHinge = el('circle', { r: 6, fill: '#374151', stroke: '#fff', 'stroke-width': 1.5, 'pointer-events': 'none', 'data-part': 'hinge' }, gCp);
+    const cpRing = el('circle', { fill: 'none', stroke: '#f59e0b', 'stroke-width': 1.2, 'stroke-dasharray': '5 4', 'pointer-events': 'none', 'data-part': 'radius-ring' }, gCp);
+    const cpPivot = hit('circle', { r: 11, fill: '#111827', 'fill-opacity': 0.25, stroke: '#111827', 'stroke-width': 2, cursor: 'grab', 'data-part': 'pivot' }, gCp);
+    const cpPen = hit('circle', { r: 11, fill: '#2563eb', 'fill-opacity': 0.3, stroke: '#2563eb', 'stroke-width': 2, cursor: 'grab', 'data-part': 'pencil-handle' }, gCp);
+    cpPivot.setAttribute('aria-label', 'compass pivot'); cpPen.setAttribute('aria-label', 'compass pencil');
+    function placeCp() {
+      gCp.setAttribute('display', cp.visible ? '' : 'none');
+      const q = compassGeom(cp.a, cp.b);
+      setA(cpLegA, { x1: cp.a.x, y1: cp.a.y, x2: q.H.x, y2: q.H.y });
+      setA(cpLegB, { x1: cp.b.x, y1: cp.b.y, x2: q.H.x, y2: q.H.y });
+      setA(cpNeedle, { x1: cp.a.x, y1: cp.a.y, x2: q.ns.x, y2: q.ns.y });
+      setA(cpPencil, { x1: cp.b.x, y1: cp.b.y, x2: q.ps.x, y2: q.ps.y });
+      setA(cpHinge, { cx: q.H.x, cy: q.H.y });
+      setA(cpRing, { cx: cp.a.x, cy: cp.a.y, r: dist(cp.a, cp.b) });
+      setA(cpPivot, { cx: cp.a.x, cy: cp.a.y }); setA(cpPen, { cx: cp.b.x, cy: cp.b.y });
+    }
+    cpPivot.addEventListener('pointerdown', (e) => {                // អូសម្ជុល: រក្សាកាំ ផ្លាស់ទីទាំងមូល
+      const off = { x: cp.b.x - cp.a.x, y: cp.b.y - cp.a.y };
+      trackDrag(e, (p) => {
+        const q = clampP(snapPos(p));
+        const nb = { x: q.x + off.x, y: q.y + off.y };
+        cp.a = q; cp.b = clampP(nb);
+        if (cp.b.x !== nb.x || cp.b.y !== nb.y) cp.a = { x: cp.b.x - off.x, y: cp.b.y - off.y };
+        placeCp();
+      });
+    });
+    cpPen.addEventListener('pointerdown', (e) => {                  // អូសខ្មៅដៃ: កែកាំ + ទិស
+      trackDrag(e, (p) => {
+        const q = clampP(snapPos(p));
+        if (dist(cp.a, q) >= MIN_DRAG) { cp.b = q; placeCp(); }
+      });
+    });
+
+    // --- បន្ទាត់ (Ruler) អណ្តែត ---
+    const rl = { visible: false, p1: { x: 80, y: 60 }, p2: { x: 280, y: 60 } };
+    const gRl = el('g', { class: 'tool-ruler', display: 'none' }, gTools);
+    const rlBody = hit('polygon', { fill: 'rgba(245,158,11,.18)', stroke: '#d97706', 'stroke-width': 1.5, 'stroke-linejoin': 'round', cursor: 'move', 'data-part': 'body' }, gRl);
+    const rlTicks = el('g', { 'pointer-events': 'none' }, gRl);
+    const rlEdge = el('line', { stroke: '#b45309', 'stroke-width': 2, 'pointer-events': 'none', 'data-part': 'edge' }, gRl);
+    const rlH1 = hit('circle', { r: 10, fill: '#d97706', 'fill-opacity': 0.85, stroke: '#fff', 'stroke-width': 2, cursor: 'grab', 'data-part': 'end1' }, gRl);
+    const rlH2 = hit('circle', { r: 10, fill: '#d97706', 'fill-opacity': 0.85, stroke: '#fff', 'stroke-width': 2, cursor: 'grab', 'data-part': 'end2' }, gRl);
+    rlH1.setAttribute('aria-label', 'ruler end 1'); rlH2.setAttribute('aria-label', 'ruler end 2');
+    const RW = 30, UNIT = 25;                                       // ទទឹងបន្ទាត់ / 1 ឯកតា = 25
+    function placeRl() {
+      gRl.setAttribute('display', rl.visible ? '' : 'none');
+      const len = Math.max(dist(rl.p1, rl.p2), 1);
+      const ang = Math.atan2(rl.p2.y - rl.p1.y, rl.p2.x - rl.p1.x) / D;
+      gRl.setAttribute('transform', `translate(${rl.p1.x} ${rl.p1.y}) rotate(${ang})`);
+      rlBody.setAttribute('points', `0,0 ${len},0 ${len},${-RW} 0,${-RW}`);
+      setA(rlEdge, { x1: 0, y1: 0, x2: len, y2: 0 });
+      setA(rlH1, { cx: 0, cy: 0 }); setA(rlH2, { cx: len, cy: 0 });
+      rlTicks.innerHTML = '';
+      for (let i = 0, n = Math.floor(len / (UNIT / 5)); i <= n; i++) {   // ក្រិតរៀងរាល់ 1/5 ឯកតា
+        const x = i * (UNIT / 5), major = i % 5 === 0;
+        el('line', { x1: x, y1: 0, x2: x, y2: major ? -10 : -5, stroke: '#b45309', 'stroke-width': major ? 1.3 : 0.9, 'data-tick': i }, rlTicks);
+        if (major && i > 0 && x < len - 6) el('text', { x, y: -13, 'text-anchor': 'middle', 'font-size': 9, 'font-style': 'normal', fill: '#92400e', 'data-label': i / 5 }, rlTicks).textContent = String(i / 5);
+      }
+    }
+    rlH1.addEventListener('pointerdown', (e) => trackDrag(e, (p) => { const q = clampP(snapPos(p)); if (dist(q, rl.p2) >= MIN_DRAG) { rl.p1 = q; placeRl(); } }));
+    rlH2.addEventListener('pointerdown', (e) => trackDrag(e, (p) => { const q = clampP(snapPos(p)); if (dist(rl.p1, q) >= MIN_DRAG) { rl.p2 = q; placeRl(); } }));
+    rlBody.addEventListener('pointerdown', (e) => {
+      const s0 = toSvg(e), o1 = { x: rl.p1.x, y: rl.p1.y }, o2 = { x: rl.p2.x, y: rl.p2.y };
+      trackDrag(e, (p) => {
+        let dx = p.x - s0.x, dy = p.y - s0.y;
+        dx = Math.max(-Math.min(o1.x, o2.x), Math.min(W - Math.max(o1.x, o2.x), dx));
+        dy = Math.max(-Math.min(o1.y, o2.y), Math.min(H - Math.max(o1.y, o2.y), dy));
+        rl.p1 = { x: o1.x + dx, y: o1.y + dy }; rl.p2 = { x: o2.x + dx, y: o2.y + dy }; placeRl();
+      });
+    });
+    floatingActive = () => cp.visible || rl.visible;
+    const circleDraw = () => (cp.visible ? commit({ type: 'circle', c: { x: cp.a.x, y: cp.a.y }, r: dist(cp.a, cp.b) }) : false);
+    const rulerDraw = () => (rl.visible && dist(rl.p1, rl.p2) >= MIN_DRAG ? commit({ type: 'line', p1: { x: rl.p1.x, y: rl.p1.y }, p2: { x: rl.p2.x, y: rl.p2.y } }) : false);
+    placeCp(); placeRl();
     placeSq(); placePr();
 
     function notify() { listeners.forEach((fn) => fn(api)); }
+    const toolState = (name) => (name === 'square' ? sq : name === 'protractor' ? pr : name === 'compass' ? cp : name === 'ruler' ? rl : null);
+    const placeAll = () => { placeSq(); placePr(); placeCp(); placeRl(); };
     const toolApi = {
       toggleTool(name, on) {
-        const st = name === 'square' ? sq : name === 'protractor' ? pr : null;
+        const st = toolState(name);
         if (!st) return false;
         st.visible = on == null ? !st.visible : !!on;
-        placeSq(); placePr(); notify(); return st.visible;
+        if (st.visible && (name === 'compass' || name === 'ruler')) { mode = name === 'ruler' ? 'line' : 'compass'; endDrag(); }
+        placeAll(); notify(); return st.visible;
       },
-      isToolVisible: (name) => (name === 'square' ? sq.visible : name === 'protractor' ? pr.visible : false),
-      getTool: (name) => Object.assign({}, name === 'square' ? sq : pr),
-      setTool(name, patch) { Object.assign(name === 'square' ? sq : pr, patch); placeSq(); placePr(); },
-      squareDraw(which) { return sq.visible ? commit(squareLine(which === 2 ? 2 : 1)) : false; }
+      isToolVisible: (name) => { const st = toolState(name); return st ? st.visible : false; },
+      getTool: (name) => { const st = toolState(name); return st ? Object.assign({}, st) : null; },
+      setTool(name, patch) {
+        const st = toolState(name);
+        if (!st) return;
+        Object.assign(st, patch); placeAll();
+      },
+      squareDraw(which) { return sq.visible ? commit(squareLine(which === 2 ? 2 : 1)) : false; },
+      compassDraw: circleDraw,
+      rulerDraw
     };
 
     const api = Object.assign(toolApi, {
@@ -407,8 +502,10 @@
       b.type = 'button'; b.textContent = txt; if (cls) b.className = cls;
       bar.appendChild(b); return b;
     };
-    const bC = mk('⌔ ' + (L.compass || 'Compass'), 'tool-btn');
-    const bL = mk('╱ ' + (L.ruler || 'Ruler'), 'tool-btn');
+    const bC = mk('⌔ ' + (L.compass || 'Compass'), 'tool-toggle');
+    const bL = mk('╱ ' + (L.ruler || 'Ruler'), 'tool-toggle');
+    const bCd = mk('◯ ' + (L.drawCircle || 'Draw circle'), 'tool-leg');
+    const bLd = mk('╱ ' + (L.drawRuler || 'Draw along ruler'), 'tool-leg');
     const bS = mk('◺ ' + (L.square || 'Set square'), 'tool-toggle');
     const bP = mk('◠ ' + (L.protractor || 'Protractor'), 'tool-toggle');
     const bS1 = mk('┗ ' + (L.squareLeg1 || 'Draw along edge 1'), 'tool-leg');
@@ -419,20 +516,24 @@
     bP.addEventListener('click', () => board.toggleTool('protractor'));
     bS1.addEventListener('click', () => board.squareDraw(1));
     bS2.addEventListener('click', () => board.squareDraw(2));
-    bC.addEventListener('click', () => board.setMode('compass'));
-    bL.addEventListener('click', () => board.setMode('line'));
+    bC.addEventListener('click', () => board.toggleTool('compass'));
+    bL.addEventListener('click', () => board.toggleTool('ruler'));
+    bCd.addEventListener('click', () => board.compassDraw());
+    bLd.addEventListener('click', () => board.rulerDraw());
     bU.addEventListener('click', () => board.undo());
     bX.addEventListener('click', () => board.clear());
     function sync() {
-      bC.setAttribute('aria-pressed', String(board.getMode() === 'compass'));
-      bL.setAttribute('aria-pressed', String(board.getMode() === 'line'));
+      bC.setAttribute('aria-pressed', String(board.isToolVisible('compass')));
+      bL.setAttribute('aria-pressed', String(board.isToolVisible('ruler')));
+      bCd.hidden = !board.isToolVisible('compass');
+      bLd.hidden = !board.isToolVisible('ruler');
       bS.setAttribute('aria-pressed', String(board.isToolVisible('square')));
       bP.setAttribute('aria-pressed', String(board.isToolVisible('protractor')));
       bS1.hidden = bS2.hidden = !board.isToolVisible('square');
       bU.disabled = bX.disabled = board.objects().length === 0;
     }
     board.onChange(sync); sync();
-    bar.buttons = { compass: bC, line: bL, square: bS, protractor: bP, leg1: bS1, leg2: bS2, undo: bU, clear: bX };
+    bar.buttons = { compass: bC, line: bL, drawCircle: bCd, drawRuler: bLd, square: bS, protractor: bP, leg1: bS1, leg2: bS2, undo: bU, clear: bX };
     return bar;
   }
 
