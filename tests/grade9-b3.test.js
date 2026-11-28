@@ -5,7 +5,7 @@
   const near = (a, b, e) => Math.abs(a - b) <= (e == null ? 1e-6 : e);
   const KH = /[ក-៿᧠-᧿]/;
   const IDS = ['solids-g9', 'trig-ratios'];
-  const MODES = { 'solids-g9': 4, 'trig-ratios': 3 };
+  const MODES = { 'solids-g9': 4, 'trig-ratios': 5 };
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
   Element.prototype.setPointerCapture = function () {};
@@ -66,17 +66,35 @@
   { const s = G.sphereStats(3); ok(near(s.S, 36 * PI, 1e-9) && near(s.V, 36 * PI, 1e-9), 'sphere R=3 → 36π, 36π'); }
   for (const k of [0.5, 1, 1.5, 2, 2.5]) { const r = G.similarSolids(k, 3); ok(near(r.rS, k * k, 1e-9) && near(r.rV, k ** 3, 1e-9) && near(r.rm, k ** 3, 1e-9) && near(r.m2, 3 * r.V2, 1e-9), 'similar solids k=' + k + ': S ratio k², V ratio k³, m = μV'); }
   { const r = G.trigRatios(4, 3); ok(near(r.c, 5, 1e-9) && near(r.sin, 0.8, 1e-9) && near(r.cos, 0.6, 1e-9) && near(r.tan, 4 / 3, 1e-9) && near(r.cot, 0.75, 1e-9) && near(r.A, Math.atan(4 / 3) / D, 1e-9), 'trigRatios 3-4-5'); }
+  ok(G.SPECIAL.length === 17 && G.SPECIAL[0] === 0 && G.SPECIAL[16] === 360 && G.SPECIAL.every((d, i) => i === 0 || (d > G.SPECIAL[i - 1] && d % 15 === 0)), 'SPECIAL = the 17 angles 0°…360°');
   for (const d of G.SPECIAL) { const t = G.trigTable(d);
-    ok(near(t[0].val, Math.sin(d * D), 1e-9) && near(t[1].val, Math.cos(d * D), 1e-9) && (t[2].exact === null) === (d === 90) && (t[3].exact === null) === (d === 180), 'trigTable ' + d + '°: sin/cos exact, tan/cot undefined only at 90°/180°');
-    if (d !== 90) ok(near(t[2].val, Math.tan(d * D), 1e-9), 'tan ' + d + '°'); if (d !== 180) ok(near(t[3].val, 1 / Math.tan(d * D), 1e-9) || near(t[3].val, 0, 1e-9), 'cot ' + d + '°'); }
-  { const ex = (s) => ({ '1/2': 0.5, '√3/2': Math.sqrt(3) / 2, '√3/3': Math.sqrt(3) / 3, '√3': Math.sqrt(3), '√2/2': Math.SQRT1_2, '1': 1, '0': 0, '−1/2': -0.5, '−√3': -Math.sqrt(3), '−√3/3': -Math.sqrt(3) / 3, '−1': -1 })[s];
-    ok(G.SPECIAL.every((d) => G.EXACT[d].every((s, i) => s === null || near(ex(s), G.trigTable(d)[i].val, 1e-9))), 'exact radical strings match numeric values'); }
+    ok(near(t[0].val, Math.sin(d * D), 1e-9) && near(t[1].val, Math.cos(d * D), 1e-9) && (t[2].exact === null) === (d % 180 === 90) && (t[3].exact === null) === (d % 180 === 0), 'trigTable ' + d + '°: sin/cos exact, tan undefined only at 90°/270°, cot only at 0°/180°/360°');
+    if (d % 180 !== 90) ok(near(t[2].val, Math.tan(d * D), 1e-9), 'tan ' + d + '°'); if (d % 180 !== 0) ok(near(t[3].val, 1 / Math.tan(d * D), 1e-9) || near(t[3].val, 0, 1e-9), 'cot ' + d + '°'); }
+  { const ex = (s) => { if (s === null) return null; const neg = s[0] === '−', t = neg ? s.slice(1) : s; const v = ({ '1/2': 0.5, '√3/2': Math.sqrt(3) / 2, '√3/3': Math.sqrt(3) / 3, '√3': Math.sqrt(3), '√2/2': Math.SQRT1_2, '1': 1, '0': 0 })[t]; return neg ? -v : v; };
+    ok(G.SPECIAL.every((d) => G.EXACT[d].every((s, i) => s === null || near(ex(s), G.trigTable(d)[i].val, 1e-9))), 'exact radical strings match numeric values (all 17 angles)');
+    ok(G.EXACT[210].join() === '−1/2,−√3/2,√3/3,√3' && G.EXACT[225].join() === '−√2/2,−√2/2,1,1' && G.EXACT[300].join() === '−√3/2,1/2,−√3,−√3/3' && G.EXACT[315].join() === '−√2/2,√2/2,−1,−1' && G.EXACT[270].join() === '−1,0,,0', 'EXACT strings in quadrants III/IV and on the axes'); }
+  { const R = { 0: '0', 30: 'π/6', 45: 'π/4', 60: 'π/3', 90: 'π/2', 120: '2π/3', 135: '3π/4', 150: '5π/6', 180: 'π', 210: '7π/6', 225: '5π/4', 240: '4π/3', 270: '3π/2', 300: '5π/3', 315: '7π/4', 330: '11π/6', 360: '2π' };
+    ok(G.SPECIAL.every((d) => G.radLabel(d) === R[d]), 'radLabel: 0, π/6, π/4, … 11π/6, 2π'); }
+  ok(G.snapAngle(5, 30) === 0 && G.snapAngle(355, 330) === 360 && G.snapAngle(355, 30) === 0 && G.snapAngle(352, 0) === 0 && G.snapAngle(100, 30) === 90 && G.snapAngle(110, 0) === 120 && G.snapAngle(200, 0) === 210 && G.snapAngle(259, 0) === 270, 'snapAngle: nearest of the 17 special angles (0/360 by current)');
+  ok(/sin 210° = −sin 30°/.test(G.relText(210)) && /cos 210° = −cos 30°/.test(G.relText(210)) && /sin 330° = −sin 30°/.test(G.relText(330)) && /cos 330° = cos 30°/.test(G.relText(330)), 'relText: reference-angle relations');
+  { let allOk = true; for (const [A, B, C] of [[{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 3 }], [{ x: 1, y: 2 }, { x: 7, y: 1 }, { x: 4, y: 8 }], [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 3, y: 1 }], [{ x: 175, y: 55 }, { x: 75, y: 225 }, { x: 315, y: 215 }]]) {
+      const t = G.solveTriangle(A, B, C, 1); const R2 = 2 * t.R;
+      allOk = allOk && near(t.A + t.B + t.C, 180, 1e-9) && near(t.sinA, R2, 1e-8) && near(t.sinB, R2, 1e-8) && near(t.sinC, R2, 1e-8) && near(t.cosA, t.a * t.a, 1e-8) && near(t.cosB, t.b * t.b, 1e-8) && near(t.cosC, t.c * t.c, 1e-8)
+        && near(Math.hypot(t.center.x - A.x, t.center.y - A.y), t.R, 1e-8) && near(Math.hypot(t.center.x - B.x, t.center.y - B.y), t.R, 1e-8) && near(Math.hypot(t.center.x - C.x, t.center.y - C.y), t.R, 1e-8); }
+    ok(allOk, 'solveTriangle: A+B+C=180°, Law of Sines = 2R, Law of Cosines (3 forms), circumcenter equidistant'); }
+  { const t = G.solveTriangle({ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 3 }, 1); ok(near(t.A, 90, 1e-9) && near(t.R, 2.5, 1e-9) && near(t.a, 5, 1e-9), '3-4-5 triangle: A = 90°, R = 2.5 = a/2'); }
+  { const T = (f, x) => G.inverseTrig(f, x); const c = [['arcsin', 0.5, 30], ['arcsin', -0.5, -30], ['arcsin', Math.SQRT1_2, 45], ['arcsin', -1, -90], ['arcsin', 1, 90], ['arccos', 0.5, 60], ['arccos', -0.5, 120], ['arccos', -Math.SQRT1_2, 135], ['arccos', -1, 180], ['arccos', 1, 0], ['arccos', Math.sqrt(3) / 2, 30],
+      ['arctan', 1, 45], ['arctan', -1, -45], ['arctan', Math.sqrt(3), 60], ['arctan', -Math.sqrt(3), -60], ['arctan', 0, 0], ['arccot', 1, 45], ['arccot', -1, 135], ['arccot', 0, 90], ['arccot', Math.sqrt(3), 30], ['arccot', -Math.sqrt(3), 150]];
+    ok(c.every(([f, x, d]) => near(T(f, x).deg, d, 1e-9)), 'inverseTrig: arcsin/arccos/arctan/arccot special values'); 
+    let rng = true; for (let x = -5; x <= 5; x += 0.25) { const xs = Math.max(-1, Math.min(1, x)); rng = rng && T('arcsin', xs).deg >= -90 && T('arcsin', xs).deg <= 90 && T('arccos', xs).deg >= 0 && T('arccos', xs).deg <= 180 && T('arctan', x).deg > -90 && T('arctan', x).deg < 90 && T('arccot', x).deg > 0 && T('arccot', x).deg < 180 && near(T('arctan', x).check, x, 1e-9) && near(T('arccot', x).check, x, 1e-9) && near(T('arcsin', xs).check, xs, 1e-9) && near(T('arccos', xs).check, xs, 1e-9); }
+    ok(rng, 'inverseTrig: principal ranges and f(f⁻¹(x)) = x over the domain'); }
+  ok(G.snapX(0.71, 1) === Math.SQRT1_2 && G.snapX(0.51, 1) === 0.5 && G.snapX(-0.87, 1) === -Math.sqrt(3) / 2 && G.snapX(1.73, 5) === Math.sqrt(3) && G.snapX(1.73, 1) === 1.73 && G.snapX(0.3, 1) === 0.3 && G.snapX(0.005, 1) === 0, 'snapX: snaps to 0, ±1/2, ±√2/2, ±√3/2, ±1, ±√3 (only inside the range)');
 
   /* ---------- registry ---------- */
   const total = GeoLab.lessons.length;
   const L3 = GeoLab.lessons.find((l) => l.id === 'solids-g9'), L2 = GeoLab.lessons.find((l) => l.id === 'trig-ratios');
   ok(!!L3 && L3.section === '3d' && L3.grade.from === 9 && L3.grade.to === 9 && L3.track === 'core', 'solids-g9: 3D · grade 9 · core');
-  ok(!!L2 && L2.section === '2d' && L2.category === 'triangles' && L2.grade.from === 9 && L2.grade.to === 9 && L2.track === 'core', 'trig-ratios: 2D · triangles · grade 9 · core');
+  ok(!!L2 && L2.section === '2d' && L2.category === 'triangles' && L2.grade.from === 9 && L2.grade.to === 12 && L2.track === 'core', 'trig-ratios: 2D · triangles · grades 9–12 · core');
   ok(total === 28, 'total lessons = 28 (got ' + total + ')');
   ok(/28/.test($('#progress-text').textContent.replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d))), 'progress bar shows total 28: ' + $('#progress-text').textContent);
 
@@ -95,6 +113,7 @@
         ok(visibleRows().length >= 3, `${tag}: ${visibleRows().length} live rows`);
         noBad(`${tag} (initial)`);
         if (id === 'solids-g9') { ok(sliders().length >= 1 && (!!$('#figure-pane canvas') || v === 1), `${tag}: canvas + sliders`); if ($('#figure-pane canvas')) { rotateCanvas(80, -40); noBad(`${tag} after rotate`); } }
+        else if (id === 'trig-ratios' && m === 5) ok(sliders().length === 1 && $$('#figure-pane .fn-btn').length === 4, `${tag}: 4 function buttons + x slider`);
         else ok(handles().length >= 1, `${tag}: has draggable handles`);
         fuzz(tag, 100);
         $('#figure-pane .btn-reset, #figure-pane .fig-controls button:last-child').click(); noBad(`${tag} after reset`);
@@ -170,19 +189,85 @@
     s45('initial'); for (const y of [255 - 30, 255 - 70, 255 - 110]) { dragTo(handles()[0], { x: 50, y }); s45('y=' + y); }
     ok(near(num('m2b_a'), num('m2b_b'), 0.006), 'special 45°: a = b'); fuzz('special 45 fuzz', 40); s45('after fuzz'); }
   setMode(3);
-  { const cols = () => $$('#figure-pane .trig-col'); ok(cols().length === 6, 'angle table: 6 columns (30,45,60,90,120,180)');
-    ok(!!$('#figure-pane td[data-deg="90"][data-fn="tan"]') && $('#figure-pane td[data-deg="90"][data-fn="tan"]').textContent === '—' && $('#figure-pane td[data-deg="180"][data-fn="cot"]').textContent === '—', 'table shows — at tan 90° and cot 180°');
+  { const cols = () => $$('#figure-pane .trig-col'); ok(cols().length === 17, 'unit circle table: 17 rows/buttons (0°…360°)');
+    ok($$('#figure-pane circle[data-deg]').length === 17, '17 special-angle markers on the circle');
+    ok($$('#figure-pane svg text').map((t) => t.textContent).filter((t) => /^(0°\/360°|\d+°)$/.test(t)).length === 17 && $$('#figure-pane svg text').map((t) => t.textContent).filter((t) => /π|^0\/2π$/.test(t)).length >= 16, 'circle labels show degrees and radians for all special angles');
+    ok($('#figure-pane td[data-deg="90"][data-fn="tan"]').textContent === '—' && $('#figure-pane td[data-deg="270"][data-fn="tan"]').textContent === '—' && $('#figure-pane td[data-deg="180"][data-fn="cot"]').textContent === '—' && $('#figure-pane td[data-deg="0"][data-fn="cot"]').textContent === '—' && $('#figure-pane td[data-deg="360"][data-fn="cot"]').textContent === '—', 'table shows — where tan/cot are undefined');
+    ok($('#figure-pane td[data-deg="210"][data-fn="sin"]').textContent === '−1/2' && $('#figure-pane td[data-deg="225"][data-fn="cos"]').textContent === '−√2/2', 'table exact values: sin 210° = −1/2, cos 225° = −√2/2');
+    ok(!!$('#figure-pane svg [stroke="#2563eb"]') && $$('#figure-pane svg line').length >= 8, 'circle has axes and cos/sin/tan/cot segments');
     G.SPECIAL.forEach((d, i) => { cols()[i].click(); const t = G.trigTable(d);
-      ok(num('m3_ang') === d && (approx('m3_sin') === null ? false : near(approx('m3_sin'), t[0].val, 0.0006)) && near(approx('m3_cos'), t[1].val, 0.0006), `table ${d}°: sin ≈ ${val('m3_sin')}, cos ≈ ${val('m3_cos')}`);
-      ok(t[2].exact === null ? val('m3_tan') === '—' : near(approx('m3_tan'), t[2].val, 0.0006), `table ${d}°: tan = ${val('m3_tan')}`);
-      ok(t[3].exact === null ? val('m3_cot') === '—' : near(approx('m3_cot'), t[3].val, 0.0006), `table ${d}°: cot = ${val('m3_cot')}`);
-      ok(near(last('m3_eq'), 1, 0.0011), `table ${d}°: sin² + cos² = 1`);
-      ok($('#figure-pane td[data-deg="' + d + '"]').style.background !== '' && $('#figure-pane td[data-deg="' + ((d % 180) + 30 === 210 ? 30 : (G.SPECIAL[(i + 1) % 6]))  + '"]').style.background === '', `table ${d}°: column highlighted`); });
-    ok(/√3\/2/.test(val('m3_sin')) === false, 'after the loop (180°) sin is 0');
-    cols()[4].click(); ok(/√3\/2/.test(val('m3_sin')) && /−1\/2/.test(val('m3_cos')) && /−√3/.test(val('m3_tan')), '120°: sin √3/2, cos −1/2, tan −√3');
-    dragTo(handles()[0], { x: 200 + 100, y: 215 - 5 }); ok(num('m3_ang') === 30, 'drag P near 0° → nearest special angle 30°');
+      ok(num('m3_ang') === d && near(approx('m3_sin'), t[0].val, 0.0006) && near(approx('m3_cos'), t[1].val, 0.0006), `circle ${d}°: sin ≈ ${val('m3_sin')}, cos ≈ ${val('m3_cos')}`);
+      ok(val('m3_rad').indexOf(G.radLabel(d)) === 0 && near(approx('m3_rad'), d * D, 0.0006), `circle ${d}°: radians ${val('m3_rad')}`);
+      ok(t[2].exact === null ? val('m3_tan') === '—' : near(approx('m3_tan'), t[2].val, 0.0006), `circle ${d}°: tan = ${val('m3_tan')}`);
+      ok(t[3].exact === null ? val('m3_cot') === '—' : near(approx('m3_cot'), t[3].val, 0.0006), `circle ${d}°: cot = ${val('m3_cot')}`);
+      ok(near(last('m3_eq'), 1, 0.0011), `circle ${d}°: sin² + cos² = 1`);
+      ok($('#figure-pane td[data-deg="' + d + '"]').style.background !== '' && $('#figure-pane td[data-deg="' + G.SPECIAL[(i + 1) % 17] + '"]').style.background === '', `circle ${d}°: row highlighted`); });
+    cols()[5].click(); ok(/√3\/2/.test(val('m3_sin')) && /−1\/2/.test(val('m3_cos')) && /−√3/.test(val('m3_tan')), '120°: sin √3/2, cos −1/2, tan −√3');
+    cols()[9].click(); ok(/−1\/2/.test(val('m3_sin')) && /−√3\/2/.test(val('m3_cos')) && /√3\/3/.test(val('m3_tan')) && val('m3_quad') === 'III' && /−sin 30°/.test(val('m3_rel')), '210°: sin −1/2, cos −√3/2, tan √3/3, quadrant III');
+    cols()[14].click(); ok(/−√2\/2/.test(val('m3_sin')) && /√2\/2/.test(val('m3_cos')) && /−1/.test(val('m3_tan')) && val('m3_quad') === 'IV', '315°: sin −√2/2, cos √2/2, tan −1, quadrant IV');
+    cols()[8].click(); ok(val('m3_quad') === 'Ox⁻', '180° lies on the Ox axis');
+    const P = (deg) => ({ x: 200 + 76 * Math.cos(deg * D), y: 150 - 76 * Math.sin(deg * D) });
+    dragTo(handles()[0], P(212)); ok(num('m3_ang') === 210, 'drag P near 212° → snaps to 210°');
+    dragTo(handles()[0], P(268)); ok(num('m3_ang') === 270, 'drag P near 268° → snaps to 270°');
+    dragTo(handles()[0], P(333)); ok(num('m3_ang') === 330, 'drag P near 333° → snaps to 330°');
+    dragTo(handles()[0], P(100)); ok(num('m3_ang') === 90, 'drag P near 100° → snaps to 90°');
+    dragTo(handles()[0], P(359)); ok(num('m3_ang') === 360 || num('m3_ang') === 0, 'drag P near 359° → 0°/360°');
     $('#figure-pane circle[data-deg="60"]').dispatchEvent(new Event('click')); ok(num('m3_ang') === 60, 'click marker on circle selects 60°');
-    fuzz('trig m3 invariants', 80); noBad('trig m3 after fuzz'); }
+    $('#figure-pane circle[data-deg="360"]').dispatchEvent(new Event('click')); ok(num('m3_ang') === 360 && /2π/.test(val('m3_rad')), 'click marker 360° selects 2π');
+    fuzz('trig m3 invariants', 120); noBad('trig m3 after fuzz');
+    ok($$('#figure-pane svg line, #figure-pane svg path').every((n) => !/NaN/.test(n.outerHTML)), 'unit circle: no NaN in drawing'); }
+
+  /* ---------- របៀប ៤: ទ្រឹស្តីបទស៊ីនុស/កូស៊ីនុស ---------- */
+  setMode(4);
+  { const chk = (tag) => {
+      const a = num('m4_a'), b = num('m4_b'), c = num('m4_c'), A = num('m4_A'), B = num('m4_B'), C = num('m4_C'), R2 = num('m4_R2');
+      ok(near(A + B + C, 180, 0.2) && near(num('m4_sa'), R2, 0.004) && near(num('m4_sb'), R2, 0.004) && near(num('m4_sc'), R2, 0.004), `law of sines ${tag}: a/sinA = b/sinB = c/sinC = 2R = ${R2}`);
+      ok(near(a * Math.sin(B * D), b * Math.sin(A * D), 0.012 * Math.max(a, b) + 0.03) && near(R2, a / Math.sin(A * D), 0.012 * R2 + 0.02), `law of sines ${tag}: consistent with the readout angles`);
+      const p1 = pair('m4_la'), p2 = pair('m4_lb'), p3 = pair('m4_lc');
+      ok(near(p1[0], p1[1], 0.011) && near(p2[0], p2[1], 0.011) && near(p3[0], p3[1], 0.011), `law of cosines ${tag}: a², b², c² = (${val('m4_la')}; ${val('m4_lb')}; ${val('m4_lc')})`);
+      const tl = (x) => 0.03 * x * x + 0.1; ok(near(p1[0], a * a, tl(a)) && near(p2[0], b * b, tl(b)) && near(p3[0], c * c, tl(c)) && near(b * b + c * c - 2 * b * c * Math.cos(A * D), a * a, tl(a)) && near(a * a + b * b - 2 * a * b * Math.cos(C * D), c * c, tl(c)), `law of cosines ${tag}: matches the displayed sides and angles`); };
+    chk('initial'); ok(handles().length === 3, 'law tab: 3 draggable vertices A, B, C');
+    const circ = () => $$('#figure-pane svg circle').filter((c) => c.getAttribute('stroke') === '#7c3aed' && c.getAttribute('stroke-dasharray'))[0];
+    ok(circ() && circ().style.display === '' && /Hide|លាក់/.test($('#figure-pane .btn-circ').textContent), 'circumcircle visible, toggle says hide');
+    $('#figure-pane .btn-circ').click(); ok(circ().style.display === 'none' && /Show|បង្ហាញ/.test($('#figure-pane .btn-circ').textContent), 'circumcircle toggled off'); chk('circle hidden'); $('#figure-pane .btn-circ').click(); ok(circ().style.display === '', 'circumcircle toggled on');
+    for (const [A, B, C] of [[{ x: 100, y: 60 }, { x: 60, y: 240 }, { x: 330, y: 200 }], [{ x: 200, y: 40 }, { x: 40, y: 250 }, { x: 360, y: 250 }], [{ x: 60, y: 60 }, { x: 60, y: 250 }, { x: 300, y: 250 }], [{ x: 50, y: 150 }, { x: 350, y: 120 }, { x: 200, y: 260 }]]) {
+      dragTo(handles()[0], A); dragTo(handles()[1], B); dragTo(handles()[2], C); chk(`A(${A.x},${A.y}) B(${B.x},${B.y}) C(${C.x},${C.y})`); }
+    dragTo(handles()[0], { x: 60, y: 250 }); dragTo(handles()[1], { x: 60, y: 250 }); noBad('law tab: coincident-vertex drag rejected');
+    dragTo(handles()[2], { x: 60, y: 249 }); chk('after degenerate drag attempt');
+    fuzz('law tab invariants', 120); chk('after fuzz');
+    $('#figure-pane .btn-reset').click(); chk('after reset'); ok(near(num('m4_A') + num('m4_B') + num('m4_C'), 180, 0.2), 'law tab reset OK'); }
+
+  /* ---------- របៀប ៥: អនុគមន៍ត្រីកោណមាត្រច្រាស ---------- */
+  setMode(5);
+  { const fnBtn = (k) => $('#figure-pane .fn-btn[data-fn="' + k + '"]'), sl = () => sliders()[0];
+    const setX = (v) => { sl().value = String(v); sl().dispatchEvent(new Event('input', { bubbles: true })); };
+    ok($$('#figure-pane .fn-btn').map((b) => b.textContent).join() === 'arcsin(x),arccos(x),arctan(x),arccot(x)', 'inverse tab: buttons arcsin(x), arccos(x), arctan(x), arccot(x)');
+    ok(fnBtn('arcsin').getAttribute('aria-pressed') === 'true' && +sl().min === -1 && +sl().max === 1, 'arcsin: slider range [−1, 1]');
+    const chkF = (f, x, deg, tag) => { setX(x); ok(near(num('m5_deg'), deg, 0.06) && val('m5_fn') === f + '(x)', `${f} ${tag}: ${val('m5_x')} → ${val('m5_rad')} = ${val('m5_deg')}°`); };
+    const S3 = Math.sqrt(3);
+    fnBtn('arcsin').click(); chkF('arcsin', 0.5, 30, 'x=1/2'); ok(/^π\/6 ≈ 0\.524$/.test(val('m5_rad')) && /^1\/2/.test(val('m5_x')), 'arcsin(1/2) = π/6 shown exactly');
+    chkF('arcsin', 0.71, 45, 'snap 0.71→√2/2'); ok(/^π\/4/.test(val('m5_rad')) && /^√2\/2/.test(val('m5_x')), 'slider snaps to √2/2 and shows π/4');
+    chkF('arcsin', -0.87, -60, 'snap −0.87→−√3/2'); ok(/^−π\/3/.test(val('m5_rad')) && /^−√3\/2/.test(val('m5_x')), 'arcsin(−√3/2) = −π/3');
+    chkF('arcsin', 1, 90, 'x=1'); chkF('arcsin', -1, -90, 'x=−1'); chkF('arcsin', 0, 0, 'x=0'); chkF('arcsin', 0.3, Math.asin(0.3) / D, 'x=0.3');
+    ok(/π ≈/.test(val('m5_rad')) && !/NaN/.test(val('m5_rad')), 'non-special arcsin shows decimal multiple of π');
+    ok(val('m5_dom') === '[−1, 1]' && val('m5_rng') === '[−π/2, π/2]' && val('m5_quad') === 'IV–I', 'arcsin domain [−1,1], range [−π/2, π/2], quadrants IV–I');
+    ok($$('#figure-pane svg path').some((p) => p.getAttribute('stroke') === '#16a34a' && /A 76 76/.test(p.getAttribute('d'))) && $$('#figure-pane svg circle').filter((c) => c.getAttribute('stroke') === '#16a34a').every((c) => c.getAttribute('fill') === '#16a34a'), 'arcsin: principal arc highlighted, closed end-points');
+    fnBtn('arccos').click(); ok(fnBtn('arccos').getAttribute('aria-pressed') === 'true' && +sl().min === -1 && +sl().max === 1, 'arccos: slider range [−1, 1]');
+    chkF('arccos', 0.5, 60, 'x=1/2'); chkF('arccos', -0.5, 120, 'x=−1/2'); ok(/^2π\/3/.test(val('m5_rad')), 'arccos(−1/2) = 2π/3'); chkF('arccos', -0.71, 135, 'x=−√2/2'); ok(/^3π\/4/.test(val('m5_rad')), 'arccos(−√2/2) = 3π/4');
+    chkF('arccos', 1, 0, 'x=1'); chkF('arccos', -1, 180, 'x=−1'); ok(/^π ≈ 3\.142$/.test(val('m5_rad')), 'arccos(−1) = π'); ok(val('m5_rng') === '[0, π]' && val('m5_quad') === 'I–II', 'arccos range [0, π], quadrants I–II');
+    fnBtn('arctan').click(); ok(+sl().min === -5 && +sl().max === 5, 'arctan: slider range [−5, 5]');
+    chkF('arctan', 1, 45, 'x=1'); chkF('arctan', -1, -45, 'x=−1'); chkF('arctan', 1.73, 60, 'snap 1.73→√3'); ok(/^π\/3/.test(val('m5_rad')) && /^√3 ≈/.test(val('m5_x')), 'arctan(√3) = π/3');
+    chkF('arctan', -1.73, -60, 'x=−√3'); chkF('arctan', 0.58, 30, 'snap 0.58→√3/3'); chkF('arctan', 5, Math.atan(5) / D, 'x=5'); chkF('arctan', -5, -Math.atan(5) / D, 'x=−5');
+    ok(val('m5_rng') === '(−π/2, π/2)' && val('m5_quad') === 'IV–I' && num('m5_deg') > -90, 'arctan range open (−π/2, π/2)');
+    ok($$('#figure-pane svg circle').filter((c) => c.getAttribute('stroke') === '#16a34a').every((c) => c.getAttribute('fill') === '#fff'), 'arctan: open end-points (hollow)');
+    fnBtn('arccot').click(); ok(+sl().min === -5 && +sl().max === 5, 'arccot: slider range [−5, 5]');
+    chkF('arccot', 1, 45, 'x=1'); chkF('arccot', -1, 135, 'x=−1'); ok(/^3π\/4/.test(val('m5_rad')), 'arccot(−1) = 3π/4'); chkF('arccot', 0, 90, 'x=0'); chkF('arccot', 1.73, 30, 'x=√3'); chkF('arccot', -1.73, 150, 'x=−√3'); chkF('arccot', 5, Math.atan(1 / 5) / D, 'x=5'); chkF('arccot', -5, 180 - Math.atan(1 / 5) / D, 'x=−5');
+    ok(val('m5_rng') === '(0, π)' && val('m5_quad') === 'I–II' && num('m5_deg') > 0 && num('m5_deg') < 180, 'arccot range open (0, π), quadrants I–II');
+    for (const f of ['arcsin', 'arccos', 'arctan', 'arccot']) { fnBtn(f).click(); const mx = +sl().max;
+      for (let k = 0; k <= 20; k++) { setX(-mx + (2 * mx * k) / 20); const x = (val('m5_x').match(/≈ (-?[\d.]+)$/) || [null, val('m5_x')])[1]; ok(!visibleRows().some(badRow) && near(+x, -mx + (2 * mx * k) / 20, 0.016) && near(approx('m5_chk'), +x, 0.0011), `${f} sweep k=${k}: no NaN, check ${val('m5_chk')}`); }
+      const r0 = G.inverseTrig(f, 0.25).deg; setX(0.25); ok(near(num('m5_deg'), r0, 0.06), `${f}(0.25) = ${num('m5_deg')}°`); }
+    fuzz('inverse tab fuzz', 120); noBad('inverse tab after fuzz');
+    $('#figure-pane .btn-reset').click(); ok(fnBtn('arcsin').getAttribute('aria-pressed') === 'true' && near(num('m5_deg'), 30, 0.001), 'inverse tab reset → arcsin(1/2) = 30°'); }
 
   /* ---------- បេសកកម្ម (challenges) ---------- */
   const challengeDone = () => /challenge-ok/.test($('#challenge-box').innerHTML);
@@ -192,7 +277,11 @@
   setSlider(0, 6); setSlider(1, 4); ok(challengeDone(), 'solids challenge 1 completes (square pyramid c=6, h=4)'); nextCh();
   setMode(4); setSlider(0, 2); ok(challengeDone(), 'solids challenge 2 completes (k = 2)');
   open2('trig-ratios'); setMode(1); dragTo(handles()[0], { x: 60, y: 255 - 100 }); dragTo(handles()[1], { x: 160, y: 255 }); ok(challengeDone(), 'trig challenge 1 completes (a = b → 45°)'); nextCh();
-  setMode(3); $$('#figure-pane .trig-col')[4].click(); ok(challengeDone(), 'trig challenge 2 completes (120°)');
+  setMode(3); $$('#figure-pane .trig-col')[5].click(); ok(challengeDone(), 'trig challenge 2 completes (120°)'); nextCh();
+  $$('#figure-pane .trig-col')[9].click(); ok(challengeDone(), 'trig challenge 3 completes (210°)'); nextCh();
+  setMode(4); dragTo(handles()[0], { x: 60, y: 60 }); dragTo(handles()[1], { x: 60, y: 250 }); dragTo(handles()[2], { x: 300, y: 250 });
+  dragTo(handles()[0], { x: 300, y: 60 }); dragTo(handles()[1], { x: 60, y: 60 }); dragTo(handles()[2], { x: 300, y: 250 }); ok(challengeDone(), 'trig challenge 4 completes (∠C ≈ 90°, c = 2R)'); nextCh();
+  setMode(5); { const x = sliders()[0]; x.value = '0.5'; x.dispatchEvent(new Event('input', { bubbles: true })); } ok(challengeDone(), 'trig challenge 5 completes (arcsin 1/2 = π/6)');
 
   /* ---------- ការគ្របដណ្តប់មេរៀនក្រសួងទាំងអស់ (b1–b3): រូបមន្ត, តម្លៃផ្ទាល់, Tab រៀបជួរ ---------- */
   { const COV = {
@@ -203,7 +292,7 @@
       'similar-metric': [['AC² = BC · HC', 'AB² = BC · HB', 'HA² = HC · HB', 'AB · AC = BC · AH', 'BC² = AB² + AC²', '1 ÷ AC² + 1 ÷ AB² = 1 ÷ AH²'], 2],
       'polygons': [['(n − 2) × 180°', '360°', 'd = n(n − 3) ÷ 2', 'S = ½ × a × p'], 3],
       'solids-g9': [['S_L = ½ × p × a', 'V = ⅓ × S_B × h', 'S = 4πR²', 'V = (4/3)πR³', 'S₂ ÷ S₁ = k²', 'S_L = ½ × a × 2πR = πRa'], 4],
-      'trig-ratios': [['a ÷ c', 'tan A = sin A ÷ cos A', '1 : √3 : 2', '1 : 1 : √2', '√3/3'], 3]
+      'trig-ratios': [['a ÷ c', 'tan A = sin A ÷ cos A', '1 : √3 : 2', '1 : 1 : √2', '√3/3', 'a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R', 'a² = b² + c² − 2bc·cos A', 'c² = a² + b² − 2ab·cos C', 'arcsin x ∈ [−π/2, π/2]', 'arccos x ∈ [0, π]', 'arctan x ∈ (−π/2, π/2)', 'arccot x ∈ (0, π)', '11π/6'], 5]
     };
     Object.keys(COV).forEach((id) => {
       openAny2(id);
@@ -240,6 +329,8 @@
       setMode(m);
       if (id === 'trig-ratios' && m === 2) subs().forEach((b) => b.click());
       if (id === 'trig-ratios' && m === 3) $$('#figure-pane .trig-col').forEach((b) => b.click());
+      if (id === 'trig-ratios' && m === 4) { $('#figure-pane .btn-circ').click(); $('#figure-pane .btn-circ').click(); }
+      if (id === 'trig-ratios' && m === 5) $$('#figure-pane .fn-btn').forEach((b) => b.click());
       if (id === 'solids-g9' && m === 1) { const bt = $$('#figure-pane .fig-controls button')[2]; bt.click(); if (!$('#figure-pane .net-box svg')) $('#figure-pane .btn-net').click(); }
       if (id === 'solids-g9' && m === 2) { if (!$('#figure-pane .net-box svg')) $('#figure-pane .btn-net').click(); }
       if (id === 'solids-g9' && m === 4) subs().forEach((b) => b.click());

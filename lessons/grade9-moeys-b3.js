@@ -372,16 +372,44 @@
     const c = Math.hypot(a, b);
     return { c, sin: a / c, cos: b / c, tan: a / b, cot: b / a, A: Math.atan2(a, b) / D };
   }
-  /** តារាងមុំពិសេស: exact ជាអក្សរ, val ជាលេខ (null = គ្មានន័យ) */
-  const SPECIAL = [30, 45, 60, 90, 120, 180];
-  const EXACT = {
-    30: ['1/2', '√3/2', '√3/3', '√3'],
-    45: ['√2/2', '√2/2', '1', '1'],
-    60: ['√3/2', '1/2', '√3', '√3/3'],
-    90: ['1', '0', null, '0'],
-    120: ['√3/2', '−1/2', '−√3', '−√3/3'],
-    180: ['0', '−1', '0', null]
+  /** តារាងមុំពិសេស ១៧ មុំលើរង្វង់ 360°: exact ជាអក្សរ [sin, cos, tan, cot], null = គ្មានន័យ — មុខងារសុទ្ធ */
+  const SPECIAL = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330, 360];
+  const REFX = {                                          // មុំយោងក្នុងកាដ្រង់ I
+    0: ['0', '1', '0', null], 30: ['1/2', '√3/2', '√3/3', '√3'], 45: ['√2/2', '√2/2', '1', '1'],
+    60: ['√3/2', '1/2', '√3', '√3/3'], 90: ['1', '0', null, '0']
   };
+  const negS = (s) => (s === null || s === '0' ? s : '−' + s);
+  const quadOf = (deg) => Math.floor((((deg % 360) + 360) % 360) / 90);        // 0..3 → កាដ្រង់ I..IV
+  const refAngle = (deg) => { const d = ((deg % 360) + 360) % 360, q = Math.floor(d / 90); return q === 0 ? d : (q === 1 ? 180 - d : (q === 2 ? d - 180 : 360 - d)); };
+  function exactTrig(deg) {
+    const d = ((deg % 360) + 360) % 360;
+    if (d === 0) return REFX[0].slice();
+    if (d === 90) return REFX[90].slice();
+    if (d === 180) return ['0', '−1', '0', null];
+    if (d === 270) return ['−1', '0', null, '0'];
+    const q = quadOf(d), r = REFX[refAngle(d)];
+    const sg = [q < 2, q === 0 || q === 3, q === 0 || q === 2, q === 0 || q === 2];
+    return r.map((s, i) => (sg[i] ? s : negS(s)));
+  }
+  const EXACT = {};
+  SPECIAL.forEach((d) => { EXACT[d] = exactTrig(d); });
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  /** មុំជារ៉ាដ្យង់ជាប្រភាគនៃ π (ឧ. 150 → 5π/6) */
+  function radLabel(deg) {
+    if (deg < 0) return '−' + radLabel(-deg);
+    if (deg === 0) return '0';
+    const g = gcd(deg, 180), n = deg / g, m = 180 / g, head = n === 1 ? 'π' : n + 'π';
+    return m === 1 ? head : head + '/' + m;
+  }
+  /** snap មុំ (0–360) ទៅមុំពិសេសជិតបំផុតក្នុង ១៧ មុំ; 0 និង 360 ស្មើគ្នា ជ្រើសមួយជិត cur */
+  function snapAngle(a, cur) {
+    let best = SPECIAL[0], bd = Infinity;
+    SPECIAL.forEach((d) => {
+      const diff = Math.min(Math.abs(d - a), 360 - Math.abs(d - a));
+      if (diff < bd - 1e-9 || (Math.abs(diff - bd) < 1e-9 && Math.abs(d - cur) < Math.abs(best - cur))) { bd = diff; best = d; }
+    });
+    return best;
+  }
   function trigTable(deg) {
     const s = Math.sin(deg * D), c = Math.cos(deg * D), ex = EXACT[deg];
     const t = ex[2] === null ? null : s / c, ct = ex[3] === null ? null : c / s;
@@ -389,6 +417,60 @@
     return vals.map((v, i) => ({ exact: ex[i], val: v === null ? null : (Math.abs(v) < 1e-12 ? 0 : v) }));
   }
   const fmtTrig = (e) => (e.exact === null ? '—' : `${e.exact} ≈ ${f3(e.val)}`);
+  const quadText = (deg) => {
+    const d = ((deg % 360) + 360) % 360;
+    if (d % 90 === 0) return ({ 0: 'Ox⁺', 90: 'Oy⁺', 180: 'Ox⁻', 270: 'Oy⁻' })[d];
+    return ['I', 'II', 'III', 'IV'][quadOf(d)];
+  };
+  function relText(deg) {
+    const d = ((deg % 360) + 360) % 360, ex = EXACT[deg];
+    if (d % 90 === 0) return `sin ${deg}° = ${ex[0]}, cos ${deg}° = ${ex[1]}`;
+    const q = quadOf(d), r = refAngle(d);
+    if (q === 0) return `sin ${deg}° = cos ${90 - deg}°, cos ${deg}° = sin ${90 - deg}°`;
+    return `sin ${deg}° = ${q < 2 ? '' : '−'}sin ${r}°, cos ${deg}° = ${q === 0 || q === 3 ? '' : '−'}cos ${r}°`;
+  }
+
+  /** ត្រីកោណទូទៅ ABC (ចំណុចជា px, k = ឯកតា/px): ជ្រុង a b c, មុំ A B C (ដឺក្រេ), កាំចារឹកក្រៅ R — មុខងារសុទ្ធ */
+  function solveTriangle(A, B, C, k) {
+    const s = k || 1, a = dist(B, C) * s, b = dist(A, C) * s, c = dist(A, B) * s;
+    const ang = (x, y, z) => Math.acos(clamp((y * y + z * z - x * x) / (2 * y * z), -1, 1));
+    const rA = ang(a, b, c), rB = ang(b, a, c), rC = Math.PI - rA - rB;
+    const cross = (B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x);
+    const area = Math.abs(cross) * s * s / 2, R = a * b * c / (4 * area);
+    const d2 = 2 * cross;
+    const ux = ((A.x * A.x + A.y * A.y) * (B.y - C.y) + (B.x * B.x + B.y * B.y) * (C.y - A.y) + (C.x * C.x + C.y * C.y) * (A.y - B.y)) / d2;
+    const uy = ((A.x * A.x + A.y * A.y) * (C.x - B.x) + (B.x * B.x + B.y * B.y) * (A.x - C.x) + (C.x * C.x + C.y * C.y) * (B.x - A.x)) / d2;
+    return {
+      a, b, c, rA, rB, rC, A: rA / D, B: rB / D, C: rC / D, area, R, center: { x: ux, y: uy },
+      sinA: a / Math.sin(rA), sinB: b / Math.sin(rB), sinC: c / Math.sin(rC),
+      cosA: b * b + c * c - 2 * b * c * Math.cos(rA), cosB: a * a + c * c - 2 * a * c * Math.cos(rB), cosC: a * a + b * b - 2 * a * b * Math.cos(rC)
+    };
+  }
+
+  /** អនុគមន៍ត្រីកោណមាត្រច្រាស: មុំគោល (រ៉ាដ្យង់/ដឺក្រេ) + ដែនកំណត់ + ដែនតម្លៃ — មុខងារសុទ្ធ */
+  const INV = {
+    arcsin: { lo: -90, hi: 90, closed: true, xmax: 1, dom: '[−1, 1]', rng: '[−π/2, π/2]', quad: 'IV–I', f: (x) => Math.asin(clamp(x, -1, 1)), back: Math.sin },
+    arccos: { lo: 0, hi: 180, closed: true, xmax: 1, dom: '[−1, 1]', rng: '[0, π]', quad: 'I–II', f: (x) => Math.acos(clamp(x, -1, 1)), back: Math.cos },
+    arctan: { lo: -90, hi: 90, closed: false, xmax: 5, dom: 'ℝ  ([−5, 5])', rng: '(−π/2, π/2)', quad: 'IV–I', f: (x) => Math.atan(x), back: Math.tan },
+    arccot: { lo: 0, hi: 180, closed: false, xmax: 5, dom: 'ℝ  ([−5, 5])', rng: '(0, π)', quad: 'I–II', f: (x) => PI / 2 - Math.atan(x), back: (t) => Math.cos(t) / Math.sin(t) }
+  };
+  const INV_ORDER = ['arcsin', 'arccos', 'arctan', 'arccot'];
+  function inverseTrig(fn, x) { const m = INV[fn], rad = m.f(x); return { rad, deg: rad / D, check: m.back(rad), ...m }; }
+  /** តម្លៃ x ពិសេស (snap): 0, ±1/2, ±√2/2, ±√3/2, ±1, ±√3/3, ±√3 */
+  const XSPECIAL = [['0', 0], ['1/2', 0.5], ['√2/2', Math.SQRT1_2], ['√3/2', Math.sqrt(3) / 2], ['1', 1], ['√3/3', Math.sqrt(3) / 3], ['√3', Math.sqrt(3)]];
+  const XVALS = XSPECIAL.reduce((acc, [n, v]) => (v === 0 ? acc.concat([[n, 0]]) : acc.concat([[n, v], ['−' + n, -v]])), []);
+  function snapX(x, xmax, tol) {
+    let best = null;
+    XVALS.forEach(([n, v]) => { if (Math.abs(v) <= xmax + 1e-9 && Math.abs(v - x) <= (tol == null ? 0.015 : tol) && (best === null || Math.abs(v - x) < Math.abs(best[1] - x))) best = [n, v]; });
+    return best ? best[1] : x;
+  }
+  const xLabel = (x) => { const m = XVALS.find(([, v]) => Math.abs(v - x) < 1e-9); return m ? `${m[0]} ≈ ${f3(x)}` : f2(x); };
+  /** មុំជារ៉ាដ្យង់: ជាប្រភាគ π បើជាមុំពិសេស (ពហុគុណ 15°) */
+  function angText(rad) {
+    const deg = rad / D, r15 = Math.round(deg / 15) * 15;
+    const exact = Math.abs(deg - r15) < 1e-7;
+    return exact ? `${radLabel(r15)} ≈ ${f3(rad)}` : `${f3(rad / PI)}π ≈ ${f3(rad)}`;
+  }
 
   /* ---- របៀប ១: ត្រីកោណកែងត្រង់ C ---- */
   const TR = { C: { x: 60, y: 255 }, A0: 75, B0: 100, AMIN: 25, AMAX: 200, BMIN: 25, BMAX: 300 };
@@ -468,67 +550,232 @@
     };
   }
 
-  /* ---- របៀប ៣: តារាងមុំពិសេស ---- */
-  const UC = { O: { x: 200, y: 215 }, R: 110 };
+  /* ---- រង្វង់ត្រីកោណមាត្រ (ប្រើក្នុងរបៀប ៣ និង ៥) ---- */
+  const UC = { O: { x: 200, y: 150 }, R: 76 };
+  const pol = (deg, r) => ({ x: UC.O.x + r * Math.cos(deg * D), y: UC.O.y - r * Math.sin(deg * D) });
+  const halo = (n) => { n.setAttribute('paint-order', 'stroke'); n.setAttribute('stroke', '#fff'); n.setAttribute('stroke-width', '3'); n.style.pointerEvents = 'none'; return n; };
+  const NUM = { 'font-style': 'normal' };
+  /** ធ្នូពី 0 ដល់ deg (ទ្រនិចច្រាស) កាំ r ជុំវិញ O; deg អវិជ្ជមានបានដែរ; 360 = រង្វង់ពេញ */
+  function sweepD(r, deg) {
+    const O = UC.O;
+    if (Math.abs(deg) < 1e-9) return '';
+    const sg = deg > 0 ? 0 : 1, a = Math.abs(deg);
+    const pt = (t) => `${O.x + r * Math.cos(t * D)} ${O.y - r * Math.sin(t * D)}`;
+    if (a >= 359.999) return `M ${O.x + r} ${O.y} A ${r} ${r} 0 1 0 ${O.x - r} ${O.y} A ${r} ${r} 0 1 0 ${O.x + r} ${O.y}`;
+    return `M ${O.x + r} ${O.y} A ${r} ${r} 0 ${a > 180 ? 1 : 0} ${sg} ${pt(deg)}`;
+  }
+  const arcBetween = (r, a0, a1) => `M ${pol(a0, r).x} ${pol(a0, r).y} A ${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 0 ${pol(a1, r).x} ${pol(a1, r).y}`;
+  function circleBase(svg, labelled) {
+    const { O, R } = UC;
+    el('circle', { cx: O.x, cy: O.y, r: R, fill: 'rgba(37,99,235,.05)', stroke: '#9ca3af', 'stroke-width': 2 }, svg);
+    line(svg, '#6b7280', 1.5, { x1: O.x - 138, y1: O.y, x2: O.x + 138, y2: O.y });
+    line(svg, '#6b7280', 1.5, { x1: O.x, y1: O.y + 138, x2: O.x, y2: O.y - 138 });
+    el('polygon', { points: `${O.x + 142},${O.y} ${O.x + 133},${O.y - 4} ${O.x + 133},${O.y + 4}`, fill: '#6b7280' }, svg);
+    el('polygon', { points: `${O.x},${O.y - 142} ${O.x - 4},${O.y - 133} ${O.x + 4},${O.y - 133}`, fill: '#6b7280' }, svg);
+    const ox = lbl(svg, 'Ox', Object.assign({ 'font-size': 12 }, NUM)); place(ox, O.x + 146, O.y + 14);
+    const oy = lbl(svg, 'Oy', Object.assign({ 'font-size': 12 }, NUM)); place(oy, O.x + 14, O.y - 142);
+    [['I', 45], ['II', 135], ['III', 225], ['IV', 315]].forEach(([n, a]) => { const q = lbl(svg, n, Object.assign({ 'font-size': 15, fill: '#cbd5e1', 'font-weight': 700 }, NUM)); const p = pol(a, R * 0.52); place(q, p.x, p.y); q.style.pointerEvents = 'none'; });
+    if (labelled) {
+      SPECIAL.forEach((d) => {
+        if (d === 360) return;
+        const full = d === 0;
+        const pd = full ? { x: O.x + R + 26, y: O.y - 4 } : pol(d, R + 14), pr = full ? { x: O.x + R + 26, y: O.y + 10 } : pol(d, R + 26);
+        const dn = halo(lbl(svg, full ? '0°/360°' : d + '°', Object.assign({ 'font-size': 10, fill: '#1f2937' }, NUM)));
+        const rn = halo(lbl(svg, full ? '0/2π' : radLabel(d), Object.assign({ 'font-size': 9.5, fill: '#6b7280' }, NUM)));
+        place(dn, pd.x, pd.y); place(rn, pr.x, pr.y);
+      });
+    }
+  }
+
+  /* ---- របៀប ៣: រង្វង់ត្រីកោណមាត្រ 360° (ដឺក្រេ & រ៉ាដ្យង់) ---- */
   function mountTable(stage, api, L) {
     const { O, R } = UC;
     let deg = 30;
     const svg = newSvg(stage, L.aria);
-    el('path', { d: `M ${O.x - R} ${O.y} A ${R} ${R} 0 0 1 ${O.x + R} ${O.y}`, fill: 'rgba(37,99,235,.05)', stroke: '#9ca3af', 'stroke-width': 2 }, svg);
-    line(svg, '#9ca3af', 1.5, { x1: O.x - R - 12, y1: O.y, x2: O.x + R + 12, y2: O.y });
-    const cosL = line(svg, '#2563eb', 3), sinL = line(svg, '#dc2626', 3), rad = line(svg, '#1f2937', 2.8);
+    circleBase(svg, true);
+    const COL = { cos: '#2563eb', sin: '#dc2626', tan: '#d97706', cot: '#059669' };
+    const guideV = line(svg, '#9ca3af', 1.2, { 'stroke-dasharray': '4 3' }), guideH = line(svg, '#9ca3af', 1.2, { 'stroke-dasharray': '4 3' });
+    const tanLine = line(svg, COL.tan, 3.4), cotLine = line(svg, COL.cot, 3.4), tanRay = line(svg, COL.tan, 1.2, { 'stroke-dasharray': '5 3' });
+    const cosL = line(svg, COL.cos, 3.4), sinL = line(svg, COL.sin, 3.4), rad = line(svg, '#1f2937', 2.6);
     const arc = el('path', { fill: 'none', stroke: '#7c3aed', 'stroke-width': 2.5 }, svg);
-    const marks = SPECIAL.map((d) => { const m = dot(svg, '#9ca3af', 5); m.dataset.deg = String(d); m.style.cursor = 'pointer'; setPt(m, { x: O.x + R * Math.cos(d * D), y: O.y - R * Math.sin(d * D) }); m.addEventListener('click', () => select(d)); return m; });
-    const lO = lbl(svg, 'O'), lP = lbl(svg, 'P'), tA = lbl(svg, '', { 'font-size': 13, 'font-style': 'normal', 'font-weight': 700, fill: '#7c3aed', 'text-anchor': 'middle' });
-    place(lO, O.x - 12, O.y + 16);
+    const marks = SPECIAL.map((d) => {
+      const m = dot(svg, '#9ca3af', 4.5); m.dataset.deg = String(d); setPt(m, pol(d, R));
+      if (d === 360) m.style.pointerEvents = 'none'; else m.style.cursor = 'pointer';
+      m.addEventListener('click', () => select(d === 0 && deg === 0 ? 360 : d));
+      if (d === 360) m.setAttribute('r', 3);
+      return m;
+    });
+    const tags = {};
+    [['cos', 'cos θ'], ['sin', 'sin θ'], ['tan', 'tan θ'], ['cot', 'cot θ']].forEach(([k, s]) => { tags[k] = halo(lbl(svg, s, Object.assign({ 'font-size': 11, fill: COL[k], 'font-weight': 700 }, NUM))); });
+    const lO = lbl(svg, 'O'), lP = lbl(svg, 'P'), tA = halo(lbl(svg, '', Object.assign({ 'font-size': 11, 'font-weight': 700, fill: '#7c3aed' }, NUM)));
+    place(lO, O.x - 10, O.y + 14);
     const hP = makeHandle(svg, 'P'); hP.setAttribute('fill', '#7c3aed');
-    /* តារាង HTML */
-    const wrap = document.createElement('div'); wrap.className = 'trig-table-wrap'; wrap.style.overflowX = 'auto';
-    const tbl = document.createElement('table'); tbl.className = 'trig-table'; tbl.style.cssText = 'border-collapse:collapse;margin:8px auto;font-size:13px;text-align:center';
-    const rowsDef = [['sin', 0], ['cos', 1], ['tan', 2], ['cot', 3]];
-    const head = document.createElement('tr'), th0 = document.createElement('th'); th0.textContent = 'θ'; head.appendChild(th0);
-    const cells = {};
-    const colBtn = SPECIAL.map((d) => { const th = document.createElement('th'), b = document.createElement('button'); b.type = 'button'; b.className = 'trig-col'; b.dataset.deg = String(d); b.textContent = d + '°'; b.addEventListener('click', () => select(d)); th.appendChild(b); head.appendChild(th); return b; });
+    const show = (n, on) => { n.style.display = on ? '' : 'none'; };
+    /* តារាង HTML: ១ ជួរក្នុងមួយមុំ (១៧ ជួរ) */
+    const wrap = document.createElement('div'); wrap.className = 'trig-table-wrap'; wrap.style.cssText = 'overflow:auto;max-height:230px;margin-top:8px';
+    const tbl = document.createElement('table'); tbl.className = 'trig-table'; tbl.style.cssText = 'border-collapse:collapse;margin:0 auto;font-size:13px;text-align:center';
+    const head = document.createElement('tr');
+    ['θ°', 'θ rad', 'sin θ', 'cos θ', 'tan θ', 'cot θ'].forEach((h) => { const th = document.createElement('th'); th.textContent = h; th.style.cssText = 'position:sticky;top:0;background:#f3f4f6'; head.appendChild(th); });
     tbl.appendChild(head);
-    rowsDef.forEach(([n, ri]) => {
-      const tr = document.createElement('tr'), th = document.createElement('th'); th.textContent = n; tr.appendChild(th);
-      SPECIAL.forEach((d) => { const td = document.createElement('td'); td.dataset.deg = String(d); td.dataset.fn = n; td.textContent = EXACT[d][ri] === null ? '—' : EXACT[d][ri]; cells[n + d] = td; tr.appendChild(td); });
+    const cells = {}, rows = {}, colBtn = [];
+    SPECIAL.forEach((d) => {
+      const tr = document.createElement('tr'); tr.dataset.deg = String(d); rows[d] = tr;
+      const t0 = document.createElement('td'), b = document.createElement('button');
+      b.type = 'button'; b.className = 'trig-col'; b.dataset.deg = String(d); b.textContent = d + '°'; b.addEventListener('click', () => select(d)); t0.appendChild(b); tr.appendChild(t0); colBtn.push(b);
+      const t1 = document.createElement('td'); t1.textContent = radLabel(d); tr.appendChild(t1);
+      ['sin', 'cos', 'tan', 'cot'].forEach((n, ri) => { const td = document.createElement('td'); td.dataset.deg = String(d); td.dataset.fn = n; td.textContent = EXACT[d][ri] === null ? '—' : EXACT[d][ri]; cells[n + d] = td; tr.appendChild(td); });
       tbl.appendChild(tr);
     });
-    tbl.querySelectorAll('th,td').forEach((c) => { c.style.border = '1px solid #d1d5db'; c.style.padding = '3px 6px'; });
+    tbl.querySelectorAll('td,th').forEach((c) => { c.style.border = '1px solid #d1d5db'; c.style.padding = '2px 6px'; });
     wrap.appendChild(tbl);
     function update() {
-      const P = { x: O.x + R * Math.cos(deg * D), y: O.y - R * Math.sin(deg * D) }, Px = { x: P.x, y: O.y };
-      setLine(rad, O, P); setLine(cosL, O, Px); setLine(sinL, Px, P); setPt(hP, P);
-      arc.setAttribute('d', `M ${O.x + 26} ${O.y} A 26 26 0 0 0 ${O.x + 26 * Math.cos(deg * D)} ${O.y - 26 * Math.sin(deg * D)}`);
-      const mA = deg / 2 * D; place(tA, O.x + 46 * Math.cos(mA), O.y - 46 * Math.sin(mA) - 1); tA.textContent = deg + '°';
+      const P = pol(deg, R), Px = { x: P.x, y: O.y }, Py = { x: O.x, y: P.y };
+      setLine(rad, O, P); setLine(cosL, O, Px); setLine(sinL, O, Py); setPt(hP, P);
+      setLine(guideV, P, Px); setLine(guideH, P, Py);
+      const t = trigTable(deg), s = t[0].val, c = t[1].val;
+      const tv = t[2].val, cv = t[3].val;
+      show(tanLine, tv !== null); show(tanRay, tv !== null); show(tags.tan, tv !== null);
+      if (tv !== null) {
+        const ty = clamp(O.y - R * tv, O.y - 140, O.y + 140), T = { x: O.x + R, y: ty };
+        setLine(tanLine, { x: O.x + R, y: O.y }, T); setLine(tanRay, O, T);
+        place(tags.tan, O.x + R + 22, (O.y + ty) / 2 + (Math.abs(ty - O.y) < 14 ? -12 : 0));
+      }
+      show(cotLine, cv !== null); show(tags.cot, cv !== null);
+      if (cv !== null) {
+        const cx = clamp(O.x + R * cv, O.x - 140, O.x + 140);
+        setLine(cotLine, { x: O.x, y: O.y - R }, { x: cx, y: O.y - R });
+        place(tags.cot, (O.x + cx) / 2, O.y - R - (Math.abs(cx - O.x) < 14 ? 22 : 10));
+      }
+      place(tags.cos, (O.x + Px.x) / 2, O.y + (s >= 0 ? 12 : -14)); show(tags.cos, Math.abs(c) > 0.05);
+      place(tags.sin, O.x + (c >= 0 ? -22 : 22), (O.y + Py.y) / 2); show(tags.sin, Math.abs(s) > 0.05);
+      arc.setAttribute('d', sweepD(24, deg));
+      const mA = deg === 0 ? 0 : (deg === 360 ? 45 : deg / 2); const pa = pol(mA, 38); place(tA, pa.x, pa.y - 1); tA.textContent = deg + '°';
       const q = away(O, P, 16); place(lP, q.x, q.y);
       SPECIAL.forEach((d, i) => { marks[i].setAttribute('fill', d === deg ? '#7c3aed' : '#9ca3af'); colBtn[i].setAttribute('aria-pressed', String(d === deg)); });
       Object.keys(cells).forEach((k) => { const sel = +cells[k].dataset.deg === deg; cells[k].style.background = sel ? '#ede9fe' : ''; cells[k].style.fontWeight = sel ? '700' : ''; });
       colBtn.forEach((b) => { b.style.background = +b.dataset.deg === deg ? '#7c3aed' : ''; b.style.color = +b.dataset.deg === deg ? '#fff' : ''; });
-      const t = trigTable(deg), s = t[0].val, c = t[1].val;
-      const rel = deg < 90 ? `sin ${deg}° = cos ${90 - deg}°` : (deg === 90 ? `sin 90° = 1, cos 90° = 0` : (deg < 180 ? `sin ${deg}° = sin ${180 - deg}°, cos ${deg}° = −cos ${180 - deg}°` : 'sin 180° = 0, cos 180° = −1'));
+      rows[deg].querySelectorAll('td:nth-child(2)').forEach((x) => { x.style.background = '#ede9fe'; });
+      SPECIAL.forEach((d) => { if (d !== deg) rows[d].querySelectorAll('td:nth-child(2)').forEach((x) => { x.style.background = ''; }); });
+      const rt = rows[deg].offsetTop; if (wrap.clientHeight) wrap.scrollTop = Math.max(0, rt - wrap.clientHeight / 2);
       api.emit('m3_', {
-        ang: deg, sin: fmtTrig(t[0]), cos: fmtTrig(t[1]), tan: fmtTrig(t[2]), cot: fmtTrig(t[3]),
-        eq: `${f3(s * s)} + ${f3(c * c)} = ${f3(s * s + c * c)}`, rel
-      }, { deg, sin: s, cos: c, tan: t[2].val, cot: t[3].val });
+        ang: deg, rad: `${radLabel(deg)} ≈ ${f3(deg * D)}`, quad: quadText(deg), sin: fmtTrig(t[0]), cos: fmtTrig(t[1]), tan: fmtTrig(t[2]), cot: fmtTrig(t[3]),
+        eq: `${f3(s * s)} + ${f3(c * c)} = ${f3(s * s + c * c)}`, rel: relText(deg)
+      }, { deg, sin: s, cos: c, tan: tv, cot: cv });
     }
     function select(d) { deg = d; update(); }
     attachDrag(svg, hP, (p) => {
       let a = Math.atan2(O.y - p.y, p.x - O.x) / D;
-      if (p.y > O.y) a = p.x < O.x ? 180 : 0;
-      let best = SPECIAL[0];
-      SPECIAL.forEach((d) => { if (Math.abs(d - a) < Math.abs(best - a)) best = d; });
-      select(best);
+      if (a < 0) a += 360;
+      select(snapAngle(a, deg));
     });
     stage.append(wrap, resetBar(L, () => { deg = 30; update(); }));
     update();
   }
 
-  Construct2D.register('trig-ratios', withModes([mountTrig1, withSubs([mountSpecial(30), mountSpecial(45)], ['m2a_', 'm2b_']), mountTable]));
+  /* ---- របៀប ៤: ទ្រឹស្តីបទស៊ីនុស និងកូស៊ីនុស ---- */
+  const LW = { A0: { x: 175, y: 55 }, B0: { x: 75, y: 225 }, C0: { x: 315, y: 215 }, MINANG: 8, MINSIDE: 30 };
+  function mountLaws(stage, api, L) {
+    let S = { A: { ...LW.A0 }, B: { ...LW.B0 }, C: { ...LW.C0 } }, showCirc = true;
+    const svg = newSvg(stage, L.aria);
+    const circ = el('circle', { fill: 'rgba(124,58,237,.05)', stroke: '#7c3aed', 'stroke-width': 2, 'stroke-dasharray': '6 4' }, svg);
+    const rLine = line(svg, '#7c3aed', 1.8, { 'stroke-dasharray': '4 3' });
+    const tri = el('polygon', { fill: 'rgba(37,99,235,.08)', stroke: '#1f2937', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+    const arcs = ['#dc2626', '#2563eb', '#059669'].map((col) => el('path', { fill: 'none', stroke: col, 'stroke-width': 2.2 }, svg));
+    const lv = ['A', 'B', 'C'].map((s) => lbl(svg, s)), cO = dot(svg, '#7c3aed', 4), lOc = lbl(svg, 'O', { fill: '#7c3aed' }), lR = lbl(svg, 'R', { fill: '#7c3aed', 'font-size': 14 });
+    const ls = [['a', '#dc2626'], ['b', '#2563eb'], ['c', '#059669']].map(([s, col]) => lbl(svg, s, { 'font-size': 14, fill: col }));
+    const lang = [0, 1, 2].map((i) => halo(lbl(svg, '', Object.assign({ 'font-size': 11, 'font-weight': 700, fill: ['#dc2626', '#2563eb', '#059669'][i] }, NUM))));
+    const hs = ['A', 'B', 'C'].map((k, i) => { const h = makeHandle(svg, k); h.setAttribute('fill', ['#dc2626', '#2563eb', '#059669'][i]); return h; });
+    function update() {
+      const { A, B, C } = S, r = solveTriangle(A, B, C, 1 / UN), cen = r.center, Rpx = r.R * UN;
+      tri.setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+      const g = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+      angArc(arcs[0], A, B, C, 22); angArc(arcs[1], B, C, A, 22); angArc(arcs[2], C, A, B, 22);
+      [[A, 0, B, C], [B, 1, C, A], [C, 2, A, B]].forEach(([V, i, Q, T]) => {
+        const w = unitVec(V, { x: (Q.x + T.x) / 2, y: (Q.y + T.y) / 2 }); place(lang[i], V.x + w.x * 40, V.y + w.y * 40 - 1); lang[i].textContent = f1([r.A, r.B, r.C][i]) + '°';
+        const o = unitVec(g, V); place(lv[i], V.x + o.x * 17, V.y + o.y * 17);
+      });
+      [[B, C, A, 0], [A, C, B, 1], [A, B, C, 2]].forEach(([P, Q, opp, i]) => { const m = mid(P, Q), o = unitVec(opp, m); place(ls[i], m.x + o.x * 14, m.y + o.y * 14); });
+      circ.setAttribute('cx', cen.x); circ.setAttribute('cy', cen.y); circ.setAttribute('r', Rpx);
+      setPt(cO, cen); place(lOc, cen.x - 10, cen.y + 14); setLine(rLine, cen, A); const mR = mid(cen, A); place(lR, mR.x + 10, mR.y - 4);
+      [circ, rLine, cO, lOc, lR].forEach((n) => { n.style.display = showCirc ? '' : 'none'; });
+      hs.forEach((h, i) => setPt(h, [A, B, C][i]));
+      api.emit('m4_', {
+        a: f2(r.a), b: f2(r.b), c: f2(r.c), A: r.A, B: r.B, C: r.C,
+        sa: f3(r.sinA), sb: f3(r.sinB), sc: f3(r.sinC), R2: f3(2 * r.R),
+        la: `${f2(r.a * r.a)} = ${f2(r.cosA)}`, lb: `${f2(r.b * r.b)} = ${f2(r.cosB)}`, lc: `${f2(r.c * r.c)} = ${f2(r.cosC)}`
+      }, { a: r.a, b: r.b, c: r.c, A: r.A, B: r.B, C: r.C, R: r.R, sinA: r.sinA, sinB: r.sinB, sinC: r.sinC });
+    }
+    ['A', 'B', 'C'].forEach((k, i) => attachDrag(svg, hs[i], (p) => {
+      const T = { ...S, [k]: p }, r = solveTriangle(T.A, T.B, T.C, 1);
+      if (Math.min(r.A, r.B, r.C) < LW.MINANG || Math.min(r.a, r.b, r.c) < LW.MINSIDE) return;      // ការពារត្រីកោណរាប
+      S = T; update();
+    }));
+    const bar = resetBar(L, () => { S = { A: { ...LW.A0 }, B: { ...LW.B0 }, C: { ...LW.C0 } }; showCirc = true; setLabel(); update(); });
+    const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'btn-circ';
+    const setLabel = () => { tg.textContent = showCirc ? (L.hideCirc || 'Hide circumcircle') : (L.showCirc || 'Show circumcircle'); tg.setAttribute('aria-pressed', String(showCirc)); };
+    tg.addEventListener('click', () => { showCirc = !showCirc; setLabel(); update(); });
+    bar.insertBefore(tg, bar.firstChild); setLabel();
+    stage.appendChild(bar);
+    update();
+  }
+
+  /* ---- របៀប ៥: អនុគមន៍ត្រីកោណមាត្រច្រាស ---- */
+  function mountInverse(stage, api, L) {
+    const { O, R } = UC;
+    let fn = 'arcsin', x = 0.5;
+    const svg = newSvg(stage, L.aria);
+    circleBase(svg, false);
+    const rangeArc = el('path', { fill: 'none', stroke: '#16a34a', 'stroke-width': 8, 'stroke-opacity': 0.4, 'stroke-linecap': 'butt' }, svg);
+    const ends = [0, 1].map(() => el('circle', { r: 4.5, 'stroke-width': 2 }, svg));
+    const guide = line(svg, '#d97706', 3), ray = line(svg, '#d97706', 1.3, { 'stroke-dasharray': '5 3' }), rad = line(svg, '#1f2937', 2.6);
+    const arc = el('path', { fill: 'none', stroke: '#7c3aed', 'stroke-width': 2.5 }, svg);
+    const P = dot(svg, '#7c3aed', 6);
+    const lP = lbl(svg, 'P'), lX = halo(lbl(svg, 'x', Object.assign({ 'font-size': 12, 'font-weight': 700, fill: '#d97706' }, NUM)));
+    const tDom = lbl(svg, '', Object.assign({ 'font-size': 12, 'text-anchor': 'start', fill: '#374151' }, NUM)), tRng = lbl(svg, '', Object.assign({ 'font-size': 12, 'text-anchor': 'start', fill: '#15803d', 'font-weight': 700 }, NUM));
+    tDom.setAttribute('x', 8); tDom.setAttribute('y', 18); tRng.setAttribute('x', 8); tRng.setAttribute('y', 36);
+    /* ប៊ូតុងជ្រើសអនុគមន៍ */
+    const bar = document.createElement('div'); bar.className = 'fig-controls fn-bar';
+    const btns = INV_ORDER.map((k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fn-btn'; b.dataset.fn = k; b.textContent = k + '(x)'; b.addEventListener('click', () => pick(k)); bar.appendChild(b); return b; });
+    /* slider x */
+    const sl = document.createElement('div'); sl.className = 'sliders'; sl.setAttribute('role', 'group');
+    const row = document.createElement('label'); row.className = 'slider-row';
+    const nm = document.createElement('span'); nm.className = 'sl-name'; nm.textContent = 'x';
+    const inp = document.createElement('input'); inp.type = 'range'; inp.step = '0.01'; inp.setAttribute('aria-label', 'x'); inp.style.touchAction = 'pan-y';
+    const out = document.createElement('output'); out.className = 'sl-out'; out.style.minWidth = '4.5em'; row.style.gridTemplateColumns = 'minmax(2em, auto) 1fr 5em';
+    row.append(nm, inp, out); sl.appendChild(row);
+    function setRange() { const m = INV[fn]; inp.min = -m.xmax; inp.max = m.xmax; }
+    function pick(k) { fn = k; x = clamp(x, -INV[k].xmax, INV[k].xmax); setRange(); update(); }
+    inp.addEventListener('input', () => { x = snapX(clamp(+inp.value, -INV[fn].xmax, INV[fn].xmax), INV[fn].xmax); update(); });
+    function update() {
+      const m = INV[fn], r = inverseTrig(fn, x), th = r.deg;
+      inp.value = String(x); out.textContent = xLabel(x).split(' ')[0] === f2(x) ? f2(x) : xLabel(x).split(' ')[0];
+      btns.forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.fn === fn)); });
+      rangeArc.setAttribute('d', arcBetween(R, m.lo, m.hi));
+      ends.forEach((e, i) => { setPt(e, pol(i ? m.hi : m.lo, R)); e.setAttribute('stroke', '#16a34a'); e.setAttribute('fill', m.closed ? '#16a34a' : '#fff'); });
+      const Q = pol(th, R); setPt(P, Q); setLine(rad, O, Q); arc.setAttribute('d', sweepD(22, th));
+      const q = away(O, Q, 15); place(lP, q.x, q.y);
+      let G, E;
+      if (fn === 'arcsin') { G = [{ x: O.x, y: Q.y }, Q]; E = null; }
+      else if (fn === 'arccos') { G = [{ x: Q.x, y: O.y }, Q]; E = null; }
+      else if (fn === 'arctan') { G = [{ x: O.x + R, y: O.y }, { x: O.x + R, y: clamp(O.y - R * x, O.y - 140, O.y + 140) }]; E = Math.min(R / Math.cos(th * D), 150); }
+      else { G = [{ x: O.x, y: O.y - R }, { x: clamp(O.x + R * x, O.x - 140, O.x + 140), y: O.y - R }]; E = Math.min(R / Math.sin(th * D), 150); }
+      setLine(guide, G[0], G[1]);
+      if (E !== null) { const u = { x: Math.cos(th * D), y: -Math.sin(th * D) }; setLine(ray, O, { x: O.x + u.x * E, y: O.y + u.y * E }); ray.style.display = ''; } else ray.style.display = 'none';
+      place(lX, (G[0].x + G[1].x) / 2 + (fn === 'arctan' ? 14 : 0), (G[0].y + G[1].y) / 2 + (fn === 'arcsin' ? -10 : (fn === 'arccot' ? -12 : 10)));
+      lX.textContent = 'x = ' + (Math.abs(x) < 1e-9 ? '0' : xLabel(x).split(' ')[0]);
+      tDom.textContent = `x ∈ ${m.dom}`; tRng.textContent = `${fn}(x) ∈ ${m.rng}`;
+      api.emit('m5_', {
+        fn: fn + '(x)', x: xLabel(x), rad: angText(r.rad), deg: th, dom: m.dom, rng: m.rng, quad: m.quad, chk: `${(fn === 'arcsin' ? 'sin' : fn === 'arccos' ? 'cos' : fn === 'arctan' ? 'tan' : 'cot')}(${fn}(x)) = ${f3(r.check)} = ${f3(x)}`
+      }, { fn, x, rad: r.rad, deg: th, check: r.check });
+    }
+    stage.append(bar, sl, resetBar(L, () => { fn = 'arcsin'; x = 0.5; setRange(); update(); }));
+    setRange(); update();
+  }
+
+  Construct2D.register('trig-ratios', withModes([mountTrig1, withSubs([mountSpecial(30), mountSpecial(45)], ['m2a_', 'm2b_']), mountTable, mountLaws, mountInverse]));
 
   /* ---------- មុខងារសុទ្ធ សម្រាប់តេស្ត ---------- */
-  window.Grade9B3 = { similarRects, pyramidNet, coneNet, pyramidStats, coneStats, sphereStats, similarSolids, trigRatios, trigTable, SPECIAL, EXACT, TRI_K };
+  window.Grade9B3 = { similarRects, pyramidNet, coneNet, pyramidStats, coneStats, sphereStats, similarSolids, trigRatios, trigTable, SPECIAL, EXACT, TRI_K, radLabel, snapAngle, relText, solveTriangle, inverseTrig, INV, snapX, angText };
 
   /* =====================================================================
      តារាងតម្លៃផ្ទាល់ (KM/EN): [key, label KM, label EN, unit]
@@ -565,8 +812,15 @@
     ['' + p + 'rb', 'b ÷ a', 'b ÷ a'], ['' + p + 'rc', 'c ÷ a', 'c ÷ a'], [p + 'ratio', 'a : b : c', 'a : b : c'],
     [p + 'sin', 'sin A', 'sin A'], [p + 'cos', 'cos A', 'cos A'], [p + 'tan', 'tan A', 'tan A']
   ]), []), [
-    ['m3_ang', 'មុំ θ', 'Angle θ', 'd'], ['m3_sin', 'sin θ', 'sin θ'], ['m3_cos', 'cos θ', 'cos θ'], ['m3_tan', 'tan θ', 'tan θ'], ['m3_cot', 'cot θ', 'cot θ'],
-    ['m3_eq', 'sin²θ + cos²θ', 'sin²θ + cos²θ'], ['m3_rel', 'ទំនាក់ទំនងមុំបំពេញ/បន្ថែម', 'Complementary / supplementary link']
+    ['m3_ang', 'មុំ θ (ដឺក្រេ)', 'Angle θ (degrees)', 'd'], ['m3_rad', 'មុំ θ (រ៉ាដ្យង់)', 'Angle θ (radians)'], ['m3_quad', 'កាដ្រង់ / អ័ក្ស', 'Quadrant / axis'],
+    ['m3_sin', 'sin θ (លើអ័ក្ស Oy)', 'sin θ (on axis Oy)'], ['m3_cos', 'cos θ (លើអ័ក្ស Ox)', 'cos θ (on axis Ox)'], ['m3_tan', 'tan θ', 'tan θ'], ['m3_cot', 'cot θ', 'cot θ'],
+    ['m3_eq', 'sin²θ + cos²θ', 'sin²θ + cos²θ'], ['m3_rel', 'ទំនាក់ទំនងមុំយោង', 'Reference-angle link'],
+    ['m4_a', 'ជ្រុង a = BC', 'Side a = BC', 'u'], ['m4_b', 'ជ្រុង b = CA', 'Side b = CA', 'u'], ['m4_c', 'ជ្រុង c = AB', 'Side c = AB', 'u'],
+    ['m4_A', 'មុំ ∠A', 'Angle ∠A', 'd'], ['m4_B', 'មុំ ∠B', 'Angle ∠B', 'd'], ['m4_C', 'មុំ ∠C', 'Angle ∠C', 'd'],
+    ['m4_sa', 'a ÷ sin A', 'a ÷ sin A'], ['m4_sb', 'b ÷ sin B', 'b ÷ sin B'], ['m4_sc', 'c ÷ sin C', 'c ÷ sin C'], ['m4_R2', '2R (ពីកាំរង្វង់ចារឹកក្រៅ)', '2R (from the circumradius)'],
+    ['m4_la', 'a² = b² + c² − 2bc·cos A', 'a² = b² + c² − 2bc·cos A'], ['m4_lb', 'b² = a² + c² − 2ac·cos B', 'b² = a² + c² − 2ac·cos B'], ['m4_lc', 'c² = a² + b² − 2ab·cos C', 'c² = a² + b² − 2ab·cos C'],
+    ['m5_fn', 'អនុគមន៍', 'Function'], ['m5_x', 'តម្លៃ x', 'Value x'], ['m5_rad', 'លទ្ធផល (រ៉ាដ្យង់)', 'Result (radians)'], ['m5_deg', 'លទ្ធផល (ដឺក្រេ)', 'Result (degrees)', 'd'],
+    ['m5_dom', 'ដែនកំណត់ x', 'Domain of x'], ['m5_rng', 'ដែនតម្លៃ (មុំគោល)', 'Range (principal value)'], ['m5_quad', 'កាដ្រង់នៃមុំ', 'Quadrants of the angle'], ['m5_chk', 'ផ្ទៀងផ្ទាត់', 'Check']
   ]);
 
   /* =====================================================================
@@ -575,7 +829,7 @@
   const KM_HINT_3D = 'អូសស្លាយឌើរ ហើយអូសរូបបង្វិលដើម្បីសង្កេត (ជួរតម្លៃប្តូរតាមរបៀបដែលបានជ្រើស)';
   const KM_HINT_2D = 'ចាប់ទាញចំណុចពណ៌លើរូប ហើយមើលតម្លៃខាងក្រោមប្រែប្រួលភ្លាមៗ (ជួរតម្លៃប្តូរតាមរបៀបដែលបានជ្រើស)';
   GeoLab.extendI18n('km', {
-    figAria: { 'trig-ratios': 'ផលធៀបត្រីកោណមាត្រ៖ ត្រីកោណកែង ត្រីកោណពិសេស និងតារាងមុំពិសេស' },
+    figAria: { 'trig-ratios': 'ត្រីកោណមាត្រ៖ ត្រីកោណកែង ត្រីកោណពិសេស រង្វង់ត្រីកោណមាត្រ 360° ទ្រឹស្តីបទស៊ីនុស-កូស៊ីនុស និងអនុគមន៍ច្រាស' },
     fig3dLesson: {
       'solids-g9': {
         aria: 'សូលីត (អូសបង្វិលបាន)',
@@ -591,7 +845,8 @@
     },
     figToggle: {
       'trig-ratios': {
-        modes: ['១. ផលធៀបក្នុងត្រីកោណកែង', '២. ត្រីកោណពិសេស', '៣. តារាងមុំពិសេស'],
+        modes: ['១. ផលធៀបក្នុងត្រីកោណកែង', '២. ត្រីកោណពិសេស', '៣. រង្វង់ត្រីកោណមាត្រ 360°', '៤. ទ្រឹស្តីបទស៊ីនុស-កូស៊ីនុស', '៥. អនុគមន៍ត្រីកោណមាត្រច្រាស'],
+        hideCirc: 'លាក់រង្វង់ចារឹកក្រៅ', showCirc: 'បង្ហាញរង្វង់ចារឹកក្រៅ',
         sub: ['30°-60°-90° (កន្លះសម័ង្ស)', '45°-45°-90° (កែងសមបាត)']
       }
     },
@@ -647,22 +902,27 @@
   });
 
   GeoLab.registerLesson({
-    id: 'trig-ratios', section: '2d', category: 'triangles', grade: { from: 9, to: 9 },
+    id: 'trig-ratios', section: '2d', category: 'triangles', grade: { from: 9, to: 12 },
     track: 'core', revealTheory: true,
     challenges: [
       { text: { km: 'ក្នុងរបៀប ១ ទាញ A ឬ B ឱ្យ a = b ហើយសង្កេត ∠A = 45°, sin A = cos A និង tan A = 1' }, test: (r) => r.mode === 1 && Math.abs(r.A - 45) < 0.01 },
-      { text: { km: 'ក្នុងរបៀប ៣ ជ្រើសមុំ 120° ហើយអាន sin = √3/2 និង cos = −1/2' }, test: (r) => r.mode === 3 && r.deg === 120 }
+      { text: { km: 'ក្នុងរបៀប ៣ ជ្រើសមុំ 120° ហើយអាន sin = √3/2 និង cos = −1/2' }, test: (r) => r.mode === 3 && r.deg === 120 },
+      { text: { km: 'ក្នុងរបៀប ៣ ជ្រើសមុំ 210° ហើយអាន sin = −1/2 និង cos = −√3/2 (កាដ្រង់ III)' }, test: (r) => r.mode === 3 && r.deg === 210 },
+      { text: { km: 'ក្នុងរបៀប ៤ ទាញកំពូលឱ្យ ∠C ≈ 90° ហើយសង្កេត c = 2R និង c² = a² + b²' }, test: (r) => r.mode === 4 && Math.abs(r.C - 90) < 1.5 },
+      { text: { km: 'ក្នុងរបៀប ៥ ជ្រើស arcsin(x) ហើយ snap x = 1/2 ដើម្បីបាន π/6 (30°)' }, test: (r) => r.mode === 5 && r.fn === 'arcsin' && Math.abs(r.x - 0.5) < 1e-9 }
     ],
     live: { km: { heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: KM_HINT_2D, rows: rowsOf(SPEC_H, 'km') } },
     text: {
       km: {
-        title: 'ផលធៀបត្រីកោណមាត្រ (មេរៀនទី ១៩)',
-        intro: 'ក្នុងត្រីកោណកែង ផលធៀបនៃជ្រុងពីរអាស្រ័យតែនឹងមុំស្រួចប៉ុណ្ណោះ។ ផលធៀបទាំងនោះគឺ sin, cos, tan និង cot ដែលជួយរកជ្រុង ឬមុំដែលមិនស្គាល់។',
+        title: 'ត្រីកោណមាត្រ (មេរៀនទី ១៩ · ថ្នាក់ទី ៩–១២)',
+        intro: 'ក្នុងត្រីកោណកែង ផលធៀបនៃជ្រុងពីរអាស្រ័យតែនឹងមុំស្រួចប៉ុណ្ណោះ។ ផលធៀបទាំងនោះគឺ sin, cos, tan និង cot ដែលជួយរកជ្រុង ឬមុំដែលមិនស្គាល់។ ពីថ្នាក់ទី ១០ ដល់ ១២ យើងពង្រីកទៅរង្វង់ត្រីកោណមាត្រពេញ 360° ទ្រឹស្តីបទស៊ីនុស-កូស៊ីនុស និងអនុគមន៍ច្រាស។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'របៀប ១៖ ទាញ A (កែប b) និង B (កែប a) ហើយមើល sin A, cos A, tan A, cot A ព្រមទាំងរូបមន្តទាញ a = c·sin A = b·tan A និង tan A = sin A ÷ cos A។',
           'របៀប ២៖ ជ្រើសត្រីកោណកន្លះសម័ង្ស (1 : √3 : 2) ឬត្រីកោណកែងសមបាត (1 : 1 : √2) ហើយទាញ B ដើម្បីប្តូរទំហំ ផលធៀបនៅថេរជានិច្ច។',
-          'របៀប ៣៖ ចុចជ្រើសមុំ 30°, 45°, 60°, 90°, 120° ឬ 180° (លើរង្វង់ ឬលើតារាង) ដើម្បី highlight ជួរឈរ និងមើលតម្លៃ ដែល — មានន័យថាមិនមានតម្លៃ។'
+          'របៀប ៣៖ អូសចំណុច P ជុំវិញរង្វង់ត្រីកោណមាត្រ 0°→360° (snap ជាប់មុំពិសេសទាំង ១៧) ឬចុចមុំលើរង្វង់/លើតារាង ដើម្បីមើល cos θ (លើ Ox), sin θ (លើ Oy), បន្ទាត់ tan θ, cot θ ជាដឺក្រេ និងរ៉ាដ្យង់។ — មានន័យថាមិនមានតម្លៃ។',
+          'របៀប ៤៖ អូសកំពូល A, B, C នៃត្រីកោណ ABC ដោយសេរី បើក/បិទរង្វង់ចារឹកក្រៅកាំ R ហើយផ្ទៀងផ្ទាត់ a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R និងទ្រឹស្តីបទកូស៊ីនុសទាំងបី។',
+          'របៀប ៥៖ ជ្រើស arcsin, arccos, arctan ឬ arccot ហើយរុញ slider x (snap ត្រង់តម្លៃពិសេស)។ ធ្នូពណ៌បៃតងលើរង្វង់ជាដែនតម្លៃគោល ហើយមុំលទ្ធផលបង្ហាញជារ៉ាដ្យង់ និងដឺក្រេ។'
         ],
         property: 'លក្ខណៈ៖ ក្នុងត្រីកោណកែង sin A = ឈម ÷ អ៊ីប៉ូតេនុស, cos A = ជាប់ ÷ អ៊ីប៉ូតេនុស, tan A = ឈម ÷ ជាប់, cot A = ជាប់ ÷ ឈម ហើយ sin²A + cos²A = 1។',
         facts: [
@@ -673,13 +933,23 @@
           ['ត្រីកោណ 30°-60°-90°', 'ជ្រុង 1 : √3 : 2'],
           ['ត្រីកោណ 45°-45°-90°', 'ជ្រុង 1 : 1 : √2'],
           ['តម្លៃមុំពិសេស', '30°: ½, √3/2, √3/3, √3 · 45°: √2/2, √2/2, 1, 1 · 60°: √3/2, ½, √3, √3/3'],
-          ['90° · 120° · 180°', '90°: 1, 0, —, 0 · 120°: √3/2, −½, −√3, −√3/3 · 180°: 0, −1, 0, —']
+          ['90° · 120° · 180°', '90°: 1, 0, —, 0 · 120°: √3/2, −½, −√3, −√3/3 · 180°: 0, −1, 0, —'],
+          ['រង្វង់ 360°', 'មុំពិសេស ១៧៖ 0°, 30°, 45°, 60°, 90°, 120°, 135°, 150°, 180°, 210°, 225°, 240°, 270°, 300°, 315°, 330°, 360° ⇔ 0, π/6, π/4, π/3, π/2, 2π/3, 3π/4, 5π/6, π, 7π/6, 5π/4, 4π/3, 3π/2, 5π/3, 7π/4, 11π/6, 2π'],
+          ['ទំនាក់ទំនងមុំ', 'sin(180° − θ) = sin θ · cos(180° − θ) = −cos θ · sin(θ + 180°) = −sin θ · cos(360° − θ) = cos θ'],
+          ['ទ្រឹស្តីបទស៊ីនុស', 'a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R'],
+          ['ទ្រឹស្តីបទកូស៊ីនុស', 'a² = b² + c² − 2bc·cos A · b² = a² + c² − 2ac·cos B · c² = a² + b² − 2ab·cos C'],
+          ['arcsin · arccos', 'arcsin x ∈ [−π/2, π/2] · arccos x ∈ [0, π] · ដែន x ∈ [−1, 1]'],
+          ['arctan · arccot', 'arctan x ∈ (−π/2, π/2) · arccot x ∈ (0, π) · arccot x = π/2 − arctan x · ដែន x ∈ ℝ']
         ],
         summary: [
           'a = 4, b = 3, c = 5៖ sin A = 4/5, cos A = 3/5, tan A = 4/3, cot A = 3/4។',
           'ត្រីកោណ 30°-60°-90° មានជ្រុងខ្លីបំផុត 3៖ ជ្រុងទាំងបីគឺ 3, 3√3, 6។',
           'ត្រីកោណកែងសមបាតមានជ្រុងកែង 5៖ អ៊ីប៉ូតេនុស = 5√2។',
-          'sin 120° = sin 60° = √3/2 ហើយ cos 120° = −cos 60° = −½។'
+          'sin 120° = sin 60° = √3/2 ហើយ cos 120° = −cos 60° = −½។',
+          'sin 210° = −sin 30° = −½ ហើយ cos 330° = cos 30° = √3/2។',
+          'ត្រីកោណមាន A = 30°, a = 5៖ 2R = 5 ÷ sin 30° = 10 ដូច្នេះ R = 5។',
+          'a = 3, b = 5, C = 60°៖ c² = 9 + 25 − 2·3·5·cos 60° = 19។',
+          'arcsin(1/2) = π/6, arccos(−1/2) = 2π/3, arctan(√3) = π/3, arccot(−1) = 3π/4។'
         ],
         realLife: 'ជាងសំណង់ និងអ្នកស្ទង់វាស់ប្រើ sin, cos, tan ដើម្បីរកកម្ពស់អគារ ឬទំនោរដំបូលពីមុំ និងចម្ងាយដែលវាស់បាន។'
       }
@@ -692,7 +962,7 @@
   const EN_HINT_3D = 'Drag the sliders and drag the figure to rotate it (the rows change with the selected mode)';
   const EN_HINT_2D = 'Drag the coloured points on the figure and watch the values below update instantly (the rows change with the selected mode)';
   GeoLab.extendI18n('en', {
-    figAria: { 'trig-ratios': 'Trigonometric ratios: a right-angled triangle, special triangles and a table of special angles' },
+    figAria: { 'trig-ratios': 'Trigonometry: right-angled triangle, special triangles, the 360° unit circle, Law of Sines and Cosines, and inverse trigonometric functions' },
     fig3dLesson: {
       'solids-g9': {
         aria: 'Solids (drag to rotate)',
@@ -708,7 +978,8 @@
     },
     figToggle: {
       'trig-ratios': {
-        modes: ['1. Ratios in a right-angled triangle', '2. Special triangles', '3. Table of special angles'],
+        modes: ['1. Ratios in a right-angled triangle', '2. Special triangles', '3. The 360° unit circle', '4. Law of Sines and Cosines', '5. Inverse trigonometric functions'],
+        hideCirc: 'Hide circumcircle', showCirc: 'Show circumcircle',
         sub: ['30°-60°-90° (half equilateral)', '45°-45°-90° (isosceles right-angled)']
       }
     },
@@ -762,17 +1033,22 @@
   GeoLab.extendLesson('en', 'trig-ratios', {
     challenges: [
       'In mode 1 drag A or B so that a = b and observe ∠A = 45°, sin A = cos A and tan A = 1',
-      'In mode 3 select the angle 120° and read sin = √3/2 and cos = −1/2'
+      'In mode 3 select the angle 120° and read sin = √3/2 and cos = −1/2',
+      'In mode 3 select the angle 210° and read sin = −1/2 and cos = −√3/2 (quadrant III)',
+      'In mode 4 drag a vertex until ∠C ≈ 90° and observe c = 2R and c² = a² + b²',
+      'In mode 5 choose arcsin(x) and snap x = 1/2 to get π/6 (30°)'
     ],
     live: { heading: 'Values change as you drag', hint: EN_HINT_2D, rows: rowsOf(SPEC_H, 'en') },
     text: {
-      title: 'Trigonometric ratios (Lesson 19)',
-      intro: 'In a right-angled triangle the ratio of two sides depends only on the acute angle. These ratios are sin, cos, tan and cot, and they help us find unknown sides or angles.',
+      title: 'Trigonometry (Lesson 19 · Grades 9–12)',
+      intro: 'In a right-angled triangle the ratio of two sides depends only on the acute angle. These ratios are sin, cos, tan and cot, and they help us find unknown sides or angles. In Grades 10–12 we extend them to the full 360° unit circle, the Law of Sines and Cosines, and inverse functions.',
       stepsTitle: 'How to observe',
       steps: [
         'Mode 1: drag A (changes b) and B (changes a) and read sin A, cos A, tan A, cot A and the derived formulas a = c·sin A = b·tan A and tan A = sin A ÷ cos A.',
         'Mode 2: choose the half-equilateral triangle (1 : √3 : 2) or the isosceles right-angled triangle (1 : 1 : √2) and drag B to change the size: the ratios never change.',
-        'Mode 3: select 30°, 45°, 60°, 90°, 120° or 180° (on the circle or in the table) to highlight its column and read the values; — means undefined.'
+        'Mode 3: drag the point P around the unit circle 0°→360° (it snaps to the 17 special angles) or click an angle on the circle or in the table to read cos θ (on Ox), sin θ (on Oy), the tan θ and cot θ lines in degrees and radians; — means undefined.',
+        'Mode 4: drag the vertices A, B and C of triangle ABC freely, show or hide the circumcircle of radius R, and check a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R and the three cosine rules.',
+        'Mode 5: choose arcsin, arccos, arctan or arccot and move the slider x (it snaps at special values). The green arc on the circle is the principal value range, and the result angle is shown in radians and degrees.'
       ],
       property: 'Property: in a right-angled triangle sin A = opposite ÷ hypotenuse, cos A = adjacent ÷ hypotenuse, tan A = opposite ÷ adjacent, cot A = adjacent ÷ opposite, and sin²A + cos²A = 1.',
       facts: [
@@ -783,13 +1059,23 @@
         ['30°-60°-90° triangle', 'sides 1 : √3 : 2'],
         ['45°-45°-90° triangle', 'sides 1 : 1 : √2'],
         ['Special angle values', '30°: ½, √3/2, √3/3, √3 · 45°: √2/2, √2/2, 1, 1 · 60°: √3/2, ½, √3, √3/3'],
-        ['90° · 120° · 180°', '90°: 1, 0, —, 0 · 120°: √3/2, −½, −√3, −√3/3 · 180°: 0, −1, 0, —']
+        ['90° · 120° · 180°', '90°: 1, 0, —, 0 · 120°: √3/2, −½, −√3, −√3/3 · 180°: 0, −1, 0, —'],
+        ['The 360° circle', '17 special angles: 0°, 30°, 45°, 60°, 90°, 120°, 135°, 150°, 180°, 210°, 225°, 240°, 270°, 300°, 315°, 330°, 360° ⇔ 0, π/6, π/4, π/3, π/2, 2π/3, 3π/4, 5π/6, π, 7π/6, 5π/4, 4π/3, 3π/2, 5π/3, 7π/4, 11π/6, 2π'],
+        ['Angle relations', 'sin(180° − θ) = sin θ · cos(180° − θ) = −cos θ · sin(θ + 180°) = −sin θ · cos(360° − θ) = cos θ'],
+        ['Law of Sines', 'a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R'],
+        ['Law of Cosines', 'a² = b² + c² − 2bc·cos A · b² = a² + c² − 2ac·cos B · c² = a² + b² − 2ab·cos C'],
+        ['arcsin · arccos', 'arcsin x ∈ [−π/2, π/2] · arccos x ∈ [0, π] · domain x ∈ [−1, 1]'],
+        ['arctan · arccot', 'arctan x ∈ (−π/2, π/2) · arccot x ∈ (0, π) · arccot x = π/2 − arctan x · domain x ∈ ℝ']
       ],
       summary: [
         'a = 4, b = 3, c = 5: sin A = 4/5, cos A = 3/5, tan A = 4/3, cot A = 3/4.',
         'A 30°-60°-90° triangle with shortest side 3 has sides 3, 3√3, 6.',
         'An isosceles right-angled triangle with legs 5 has hypotenuse 5√2.',
-        'sin 120° = sin 60° = √3/2 and cos 120° = −cos 60° = −½.'
+        'sin 120° = sin 60° = √3/2 and cos 120° = −cos 60° = −½.',
+        'sin 210° = −sin 30° = −½ and cos 330° = cos 30° = √3/2.',
+        'A triangle with A = 30° and a = 5: 2R = 5 ÷ sin 30° = 10, so R = 5.',
+        'a = 3, b = 5, C = 60°: c² = 9 + 25 − 2·3·5·cos 60° = 19.',
+        'arcsin(1/2) = π/6, arccos(−1/2) = 2π/3, arctan(√3) = π/3, arccot(−1) = 3π/4.'
       ],
       realLife: 'Builders and surveyors use sin, cos and tan to find the height of a building or the pitch of a roof from a measured angle and distance.'
     }
