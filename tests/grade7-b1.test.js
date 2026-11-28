@@ -130,7 +130,7 @@
     dragTo(hs[2], { x: 20 + 75, y: 205 }); ok(near(num('m2_CD'), 3, 0.01) && />/.test(val('m2_cmp')), 'tab2: CD=3 → AB > CD');
     dragTo(hs[2], { x: 20 + 152, y: 205 }); ok(near(num('m2_CD'), 6, 0.01), 'tab2: CD snaps to equal AB when dragged close (' + val('m2_CD') + ')');
     ok(near(+$$('#figure-pane svg line').find((l) => l.getAttribute('stroke-width') === '5' && l.getAttribute('stroke') === '#2563eb').getAttribute('x2'), 20 + 150, 0.01), 'tab2: measuring axis bar for AB has length 6 units');
-    dragTo(hs[0], { x: 20, y: 280 }); ok(cxy(hs[0]).y <= 165, 'tab2: A kept above the CD row');
+    dragTo(hs[0], { x: 20, y: 280 }); ok(cxy(hs[0]).y <= 150, 'tab2: A kept above the CD row');
     dragTo(hs[1], { x: 390, y: 20 }); noBad('tab2 long AB'); }
 
   /* ---------- Tab 3 ---------- */

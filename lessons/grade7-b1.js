@@ -15,7 +15,9 @@
   const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
   const mid = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
   const round2 = (x) => Math.round(x * 100) / 100;
-  const fm = (api, v) => (api.fmt ? api.fmt(f1(v)) : f1(v));      // លេខក្នុងរូប (ខ្មែរ/អង់គ្លេស)
+  const fm = (api, v) => (api.fmt ? api.fmt(f1(v)) : f1(v));
+  const t2 = (x) => String(+x.toFixed(2));                         // ២ ខ្ទង់ ដោយលុបសូន្យចុង (7.5 → 7.5, 3.75 → 3.75)
+  const fm2 = (api, v) => (api.fmt ? api.fmt(t2(v)) : t2(v));      // លេខក្នុងរូប (ខ្មែរ/អង់គ្លេស)
 
   /* ---------- មុខងារសុទ្ធ (សម្រាប់តេស្ត) ---------- */
   /** t > 0 ធំបំផុត ដែលចំណុច P + t·d នៅក្នុងស៊ុម [m, W−m] × [m, H−m] */
@@ -50,7 +52,7 @@
   const line = (svg, stroke, w, extra) => el('line', Object.assign({ stroke, 'stroke-width': w || 2.5, 'stroke-linecap': 'round' }, extra || {}), svg);
   const dot = (svg, fill, r) => el('circle', { r: r || 4, fill }, svg);
   const lbl = (svg, str, extra) => text(str, extra || {}, svg);
-  const valText = (svg, color, size) => text('', { 'font-size': size || 13, 'font-style': 'normal', fill: color, 'font-weight': 700, 'text-anchor': 'middle' }, svg);
+  const valText = (svg, color, size) => text('', { 'font-size': size || 13, 'font-style': 'normal', fill: color, 'font-weight': 700, 'text-anchor': 'middle', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, svg);
   const setLine = (l, p, q) => { l.setAttribute('x1', p.x); l.setAttribute('y1', p.y); l.setAttribute('x2', q.x); l.setAttribute('y2', q.y); };
   const setPt = (c, p) => { c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); };
   const place = (t, x, y) => { t.setAttribute('x', clamp(x, 12, W - 12)); t.setAttribute('y', y + 5); };
@@ -200,7 +202,7 @@
   /* =====================================================================
      របៀប ២ — ចំណុចកណ្តាល និងប្រៀបធៀបអង្កត់
      ===================================================================== */
-  const M2 = { A: { x: 60, y: 120 }, B: { x: 240, y: 70 }, C: { x: 20, y: 205 }, D: { x: 240, y: 205 }, MAXY: 165, MAXAB: 13.5, X0: 20 };
+  const M2 = { A: { x: 60, y: 120 }, B: { x: 240, y: 70 }, C: { x: 20, y: 188 }, D: { x: 240, y: 188 }, MAXY: 150, MAXAB: 13.5, X0: 20 };
   const snap5 = (v) => Math.round(v / (UN / 2)) * (UN / 2);
 
   function mountMid(stage, api, L) {
@@ -211,8 +213,8 @@
     const tIA = line(svg, '#059669', 3), tIB = line(svg, '#059669', 3);       // សញ្ញាស្មើគ្នា IA = IB
     const segCD = line(svg, '#dc2626', 3);
     const axis = line(svg, '#6b7280', 1.5, {});
-    for (let k = 0; k <= 14; k++) setLine(line(svg, '#6b7280', 1.2), { x: M2.X0 + k * UN, y: 264 }, { x: M2.X0 + k * UN, y: 270 });
-    setLine(axis, { x: M2.X0, y: 264 }, { x: M2.X0 + 14 * UN, y: 264 });
+    for (let k = 0; k <= 14; k++) setLine(line(svg, '#6b7280', 1.2), { x: M2.X0 + k * UN, y: 284 }, { x: M2.X0 + k * UN, y: 290 });
+    setLine(axis, { x: M2.X0, y: 284 }, { x: M2.X0 + 14 * UN, y: 284 });
     const barAB = line(svg, '#2563eb', 5), barCD = line(svg, '#dc2626', 5);
     const vAB = line(svg, '#2563eb', 1.2, { 'stroke-dasharray': '3 3' }), vCD = line(svg, '#dc2626', 1.2, { 'stroke-dasharray': '3 3' });
     const I = dot(svg, '#059669', 5);
@@ -231,22 +233,22 @@
       const nrm = { x: u.y, y: -u.x };
       place(lA, A.x - u.x * 18 + nrm.x * 8, A.y - u.y * 18 + nrm.y * 8); place(lB, B.x + u.x * 18 + nrm.x * 8, B.y + u.y * 18 + nrm.y * 8);
       place(lI, Im.x - nrm.x * 18, Im.y - nrm.y * 18);
-      tHalf.textContent = `IA = IB = ${fm(api, half)}`; place(tHalf, Im.x + nrm.x * 20, Im.y + nrm.y * 20 - 6);
+      tHalf.textContent = `IA = IB = ${fm2(api, half)}`; place(tHalf, Im.x + nrm.x * 20, Im.y + nrm.y * 20 - 6);
       setLine(segCD, C, Dp);
-      place(lC, C.x, C.y - 20); place(lD, Dp.x, Dp.y - 20);
+      place(lC, C.x, C.y - 20); place(lD, Dp.x, Dp.y - 20);   // y ≈ 168
       const lenAB = ab * UN, lenCD = cd * UN;
-      setLine(barAB, { x: M2.X0, y: 238 }, { x: M2.X0 + lenAB, y: 238 });
-      setLine(barCD, { x: M2.X0, y: 252 }, { x: M2.X0 + lenCD, y: 252 });
-      setLine(vAB, { x: M2.X0 + lenAB, y: 232 }, { x: M2.X0 + lenAB, y: 264 });
-      setLine(vCD, { x: M2.X0 + lenCD, y: 246 }, { x: M2.X0 + lenCD, y: 264 });
-      tAB.textContent = `AB = ${fm(api, ab)}`; place(tAB, Math.min(M2.X0 + lenAB + 38, 358), 232);
-      tCD.textContent = `CD = ${fm(api, cd)}`; place(tCD, Math.min(M2.X0 + lenCD + 38, 358), 252 + 12);
+      setLine(barAB, { x: M2.X0, y: 242 }, { x: M2.X0 + lenAB, y: 242 });
+      setLine(barCD, { x: M2.X0, y: 268 }, { x: M2.X0 + lenCD, y: 268 });
+      setLine(vAB, { x: M2.X0 + lenAB, y: 242 }, { x: M2.X0 + lenAB, y: 284 });
+      setLine(vCD, { x: M2.X0 + lenCD, y: 268 }, { x: M2.X0 + lenCD, y: 284 });
+      tAB.textContent = `AB = ${fm2(api, ab)}`; place(tAB, 200, 221);          // ស្លាកនៅលើរបារ AB មានគម្លាតច្បាស់
+      tCD.textContent = `CD = ${fm2(api, cd)}`; place(tCD, 200, 252);          // ស្លាកនៅលើរបារ CD (ក្រោមរបារ AB)
       const c = cmpLen(ab, cd), sym = c === 0 ? '=' : (c > 0 ? '>' : '<');
-      tCmp.textContent = `AB ${sym} CD`; place(tCmp, 340, 188);
+      tCmp.textContent = `AB ${sym} CD`; place(tCmp, 200, 207);
       setPt(hA, A); setPt(hB, B); setPt(hD, Dp);
       api.emit('m2_', {
-        AB: ab, IA: half, IB: half, half,
-        eq: `IA = IB = AB ÷ 2 = ${fm(api, half)}`, CD: cd,
+        AB: t2(ab), IA: t2(half), IB: t2(half), half: t2(half),
+        eq: `IA = IB = AB ÷ 2 = ${fm2(api, half)}`, CD: t2(cd),
         cmp: (L.cmp || [])[c === 0 ? 0 : (c > 0 ? 1 : 2)] || sym
       }, { AB: ab, IA: half, IB: half, CD: cd, cmp: c });
     }
@@ -359,7 +361,7 @@
 
   function mountPlane(stage, api, L) {
     const { X, Y } = P4;
-    const INIT = { s: 0.4, N: planePt(0.25, 0.8), K: planePt(0.7, 0.2) };
+    const INIT = { s: 0.86, N: planePt(0.25, 0.8), K: planePt(0.7, 0.2) };
     let s = INIT.s, N = { ...INIT.N }, K = { ...INIT.K };
     const svg = newSvg(stage, L.aria);
     const hp1 = el('polygon', { fill: 'rgba(37,99,235,.10)', stroke: 'none' }, svg);
@@ -378,13 +380,13 @@
     hM.setAttribute('fill', '#dc2626'); hN.setAttribute('fill', '#2563eb'); hK.setAttribute('fill', '#7c3aed');
     const nrm = { x: -uXY.y, y: uXY.x };
     place(lP, planePt(0.07, 0.1).x, planePt(0.07, 0.1).y); place(lX, X.x - uXY.x * 24, X.y - uXY.y * 24); place(lY, Y.x + uXY.x * 24, Y.y + uXY.y * 24);
-    place(lD, planePt(0.84, 0.6).x, planePt(0.84, 0.6).y - 4);
+    place(lD, planePt(0.12, 0.34).x, planePt(0.12, 0.34).y);
     place(l1, planePt(0.1, 0.86).x, planePt(0.1, 0.86).y); place(l2, planePt(0.85, 0.12).x, planePt(0.85, 0.12).y);
 
     const sideName = (sd) => (L.sides || [])[sd === 1 ? 0 : (sd === -1 ? 1 : 2)] || String(sd);
     function update() {
       const Mp = { x: X.x + (Y.x - X.x) * s, y: X.y + (Y.y - X.y) * s };
-      setPt(hM, Mp); place(lM, Mp.x - nrm.x * 20, Mp.y - nrm.y * 20);
+      setPt(hM, Mp); place(lM, Mp.x + nrm.x * 22, Mp.y + nrm.y * 22);   // M នៅខាងក្រោមបន្ទាត់ d
       setPt(hN, N); setPt(hK, K);
       place(lN, N.x + 16, N.y - 12); place(lK, K.x + 16, K.y - 12);
       const sN = sideOf(N, X, Y), sK = sideOf(K, X, Y);
@@ -395,7 +397,7 @@
       if (cross) {
         const dx = Y.x - X.x, dy = Y.y - X.y, d1 = dx * (N.y - X.y) - dy * (N.x - X.x), d2 = dx * (K.y - X.y) - dy * (K.x - X.x), w = d1 / (d1 - d2);
         const Hp = { x: N.x + (K.x - N.x) * w, y: N.y + (K.y - N.y) * w };
-        setPt(H, Hp); place(lH, Hp.x + 14, Hp.y + 14);
+        setPt(H, Hp); place(lH, Hp.x + 16, Hp.y - 16);          // H នៅខាងលើស្តាំ
       }
       api.emit('m4_', {
         M: L.mIn || 'M ∈ d ⇒ M ∈ P', sN: sideName(sN), sK: sideName(sK),
