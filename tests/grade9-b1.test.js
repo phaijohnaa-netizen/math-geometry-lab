@@ -1,5 +1,5 @@
 /* តេស្តក្នុង browser សម្រាប់មេរៀនថ្នាក់ទី ៩ Batch 1 — ដំណើរការដោយ tests/run-grade9-b1.sh */
-(function () {
+(async function () {
   const out = []; let fails = 0;
   const ok = (c, m) => { if (!c) fails++; out.push((c ? 'PASS ' : 'FAIL ') + m); };
   const near = (a, b, e) => Math.abs(a - b) <= (e == null ? 1e-6 : e);
@@ -230,8 +230,110 @@
   $('#projector-btn').click(); ok(document.body.classList.contains('projector') && !document.querySelector('.pane-figure').hidden, 'projector mode on with new lesson');
   fuzz('projector fuzz', 20); $('#projector-exit').click(); ok(!document.body.classList.contains('projector'), 'projector mode off');
 
+  /* ---------- ចលនាសង់ដោយដែកឈាន / បន្ទាត់ / បន្ទាត់កែង (មេរៀនទី ១៣–១៤) ---------- */
+  {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    async function until(cond, limit, step) { for (let t = 0; t < (limit || 20000); t += (step || 40)) { if (cond()) return true; await wait(step || 40); } return cond(); }
+    Construct2D.animSpeed = 10;
+    Construct2D.scheduler = { request: (fn) => setTimeout(() => fn(performance.now()), 16), cancel: (h) => clearTimeout(h) };   // rAF មិនដើរក្នុង headless virtual-time
+    $('.lang-switch button[data-lang="km"]').click();
+    const stageSvg = () => $('#figure-pane .mode-stage svg');
+    const bar = () => $('#figure-pane .replay-bar');
+    const btn = (c) => bar().querySelector(c);
+    const tool = () => stageSvg().querySelector('.anim-layer').getAttribute('data-tool');
+    const nanAttr = () => { let bad = 0; stageSvg().querySelectorAll('*').forEach((n) => { for (const a of n.attributes) if (/NaN|undefined|Infinity/.test(a.value)) bad++; }); return bad; };
+    const clean = () => stageSvg().querySelectorAll('mask').length === 0 && stageSvg().querySelectorAll('[mask]').length === 0 && stageSvg().querySelectorAll('.anim-temp').length === 0 && stageSvg().querySelectorAll('.step-hidden').length === 0 && tool() === 'none';
+    // [មេរៀន, របៀប, ឧបករណ៍តាមជំហាន]
+    const PLAN = [
+      ['circle-lines', 1, ['compass', 'ruler', 'square']],
+      ['circle-lines', 2, ['compass', 'ruler', 'compass', 'ruler']],
+      ['circle-lines', 3, ['compass', 'ruler', 'square']],
+      ['circle-lines', 5, ['compass+ruler', 'square', 'square']],
+      ['circle-arcs', 4, ['compass', 'ruler', 'ruler']],
+      ['circle-arcs', 5, ['compass', 'ruler', 'ruler']],
+      ['circle-arcs', 8, ['compass+ruler', 'square', 'ruler']]
+    ];
+    const NOANIM = [['circle-lines', 4], ['circle-arcs', 1], ['circle-arcs', 2], ['circle-arcs', 3], ['circle-arcs', 9]];
+    const fresh = (id, m) => { openLesson(id); setMode(m); };
+    const err0 = window.__errors.length;
+
+    NOANIM.forEach(([id, m]) => { fresh(id, m); ok(!bar(), `anim ${id} mode ${m}: no construction demo (not requested)`); });
+
+    for (const [id, m, tools] of PLAN) {
+      const tag = `anim ${id} m${m}`, N = tools.length;
+      fresh(id, m);
+      ok(!!bar() && !!btn('.rp-play') && /▶ លេងចលនាសង់/.test(btn('.rp-play').textContent), `${tag}: KM «▶ លេងចលនាសង់» button`);
+      ok($$('#figure-pane .replay-bar > *').map((n) => n.className.split(' ')[0]).join() === 'rp-prev,replay-ind,rp-next,rp-play,rp-all', `${tag}: Prev / Next / ▶ / Show all`);
+      // Play ពីជំហាន ១ ដល់ចុង
+      const seen = tools.map(() => []); const steps = new Set(); let bad = 0;
+      btn('.rp-play').click();
+      ok(bar().dataset.anim === 'running' && /⏸ ផ្អាក/.test(btn('.rp-play').textContent), `${tag}: Play → running, «⏸ ផ្អាក»`);
+      for (let k = 0; k < 4000 && bar().dataset.anim !== 'idle'; k++) {
+        await wait(16);
+        const st = +bar().dataset.step; if (st >= 1) { steps.add(st); const t = tool(); if (!seen[st - 1].includes(t)) seen[st - 1].push(t); }
+        if (nanAttr()) bad++;
+      }
+      ok(bar().dataset.anim === 'idle' && bar().dataset.step === String(N) && steps.size === N, `${tag}: Play visits steps 1…${N} then idles`);
+      tools.forEach((want, i) => { const got = seen[i].filter((t) => t !== 'none').sort().join('+') || null; ok(got === want, `${tag}: step ${i + 1} tool = ${want} (saw ${got})`); });
+      ok(bad === 0 && nanAttr() === 0, `${tag}: no NaN while animating`);
+      ok(clean() && /▶/.test(btn('.rp-play').textContent), `${tag}: end state — masks/temp removed, all visible, tools hidden, button back to ▶`);
+      // Pause / resume
+      btn('.rp-all').click(); btn('.rp-play').click(); await until(() => bar().dataset.step === '2', 8000, 16);
+      btn('.rp-play').click();
+      ok(bar().dataset.anim === 'paused' && /▶/.test(btn('.rp-play').textContent), `${tag}: Pause → paused`);
+      const snap = stageSvg().querySelector('.anim-layer').innerHTML; await wait(300);
+      ok(stageSvg().querySelector('.anim-layer').innerHTML === snap, `${tag}: paused animation is frozen`);
+      btn('.rp-play').click(); await until(() => bar().dataset.anim === 'idle', 15000, 16);
+      ok(bar().dataset.step === String(N) && clean(), `${tag}: resume completes`);
+      // សុវត្ថិភាព ១: អូសចំណុចពេលកំពុងលេង
+      btn('.rp-play').click(); await until(() => bar().dataset.step === '2', 8000, 16); await wait(40);
+      dragTo(handles()[0], { x: 150 + rnd() * 100, y: 100 + rnd() * 100 });
+      ok(bar().dataset.anim === 'idle' && tool() === 'none' && stageSvg().querySelectorAll('[mask]').length === 0 && stageSvg().querySelectorAll('.anim-temp').length === 0, `${tag}: dragging a point stops the demo & hides tools`);
+      await wait(200); ok(nanAttr() === 0 && bar().dataset.anim === 'idle', `${tag}: no NaN / no zombie after drag`);
+      // ជំហានបន្ទាប់ — លេងតែជំហានមួយ
+      btn('.rp-all').click(); btn('.rp-next').click();
+      ok(bar().dataset.step === '1' && bar().dataset.anim === 'running', `${tag}: Next animates step 1`);
+      await until(() => bar().dataset.anim === 'idle', 8000, 16);
+      ok(bar().dataset.step === '1' && bar().dataset.anim === 'idle', `${tag}: Next plays ONLY that step`);
+      // សុវត្ថិភាព ២: កំណត់ទីតាំងដើម
+      btn('.rp-all').click(); btn('.rp-play').click(); await until(() => bar().dataset.step === '2', 8000, 16); await wait(40);
+      $('#figure-pane .btn-reset').click();
+      ok(bar().dataset.anim === 'idle' && tool() === 'none', `${tag}: Reset stops the demo & hides tools`);
+      await wait(150); ok(nanAttr() === 0, `${tag}: no NaN after Reset`);
+      // សុវត្ថិភាព ៣: ប្តូរ Tab/របៀប
+      btn('.rp-all').click(); btn('.rp-play').click(); await until(() => bar().dataset.step === '2', 8000, 16);
+      const e1 = window.__errors.length; setMode(m === 1 ? 2 : 1);
+      await wait(300);
+      ok(window.__errors.length === e1 && (!bar() || bar().dataset.anim === 'idle') && nanAttr() === 0, `${tag}: switching mode mid-play → clean, no error`);
+      // សុវត្ថិភាព ៤: ប្តូរមេរៀន
+      fresh(id, m); btn('.rp-play').click(); await until(() => bar().dataset.step === '2', 8000, 16);
+      openLesson(id === 'circle-lines' ? 'circle-arcs' : 'circle-lines'); await wait(300);
+      ok(window.__errors.length === e1 && !!$('#figure-pane svg'), `${tag}: switching lesson mid-play → no error`);
+    }
+    // ភាសា EN និង Projector
+    $('.lang-switch button[data-lang="en"]').click();
+    for (const [id, m] of PLAN) {
+      fresh(id, m);
+      const t0 = btn('.rp-play').textContent;
+      ok(t0 === '▶ Play construction' && !KH.test($('#figure-pane').textContent + $('#text-pane').innerText), `anim EN ${id} m${m}: «${t0}», no Khmer`);
+      btn('.rp-play').click(); ok(btn('.rp-play').textContent === '⏸ Pause', `anim EN ${id} m${m}: «⏸ Pause»`);
+      await until(() => bar().dataset.anim === 'idle', 15000, 16);
+      ok(!KH.test($('#figure-pane').textContent + $('#text-pane').innerText + $$('#figure-pane svg').map((x) => x.getAttribute('aria-label')).join()) && nanAttr() === 0, `anim EN ${id} m${m}: still no Khmer / NaN after play`);
+    }
+    $('.lang-switch button[data-lang="km"]').click();
+    for (const [id, m] of [PLAN[0], PLAN[3], PLAN[6]]) {
+      fresh(id, m); $('#projector-btn').click();
+      ok(document.body.classList.contains('projector') && btn('.rp-play').offsetParent !== null, `anim projector ${id} m${m}: Play button visible`);
+      btn('.rp-play').click(); await until(() => bar().dataset.anim === 'idle', 15000, 16);
+      ok(clean() && nanAttr() === 0, `anim projector ${id} m${m}: play completes cleanly`);
+      $('#projector-exit').click();
+    }
+    ok(window.__errors.length === err0, 'anim: no uncaught JS errors during demos');
+    Construct2D.animSpeed = 1;
+  }
+
   ok(window.__errors.length === 0, 'no uncaught JS errors: ' + window.__errors.join(' | '));
   const pre = document.createElement('pre'); pre.id = '__result';
   pre.textContent = out.join('\n') + `\nSUMMARY: ${out.length - fails}/${out.length} passed, ${fails} failed`;
   document.body.appendChild(pre);
-})();
+})().catch((e) => { const pre = document.createElement('pre'); pre.id = '__result'; pre.textContent = 'FAIL test crashed: ' + e.message + '\n' + e.stack; document.body.appendChild(pre); });

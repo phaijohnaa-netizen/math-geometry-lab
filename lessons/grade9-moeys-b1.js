@@ -77,16 +77,27 @@
     return { sw, set: (i) => btns.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))) };
   }
 
+  /** ចំណុចផ្ចិត O (ត្រឡប់ node ដើម្បីដាក់ក្នុងជំហានចលនា) */
+  const cdot = (svg, O) => el('circle', { cx: O.x, cy: O.y, r: 3.5, fill: '#1f2937' }, svg);
+  /** ប៊ូតុង «▶ លេងចលនាសង់» + ម៉ាស៊ីនចលនា (ដែកឈាន / បន្ទាត់ / បន្ទាត់កែង); groups = ធាតុ SVG តាមជំហាន, plans = segments តាមជំហាន */
+  function addReplay(stage, svg, api, L, groups, plans) {
+    const r = Construct2D.helpers.makeReplay({ labels: L, fmtNum: api.fmt }, groups, { svg, plans });
+    stage.appendChild(r);
+    return r;
+  }
+
   /** មេរៀនដែលមានច្រើនរបៀប: modes = [(stage, api, L) => void]
       api.emit(prefix, values, raw) បញ្ជូនទៅបន្ទះតម្លៃ; api.show(prefix) បង្ហាញតែជួរដែល key ចាប់ផ្តើមដោយ prefix */
   function withModes(modes) {
     return function (container, hooks) {
       const L = hooks.labels || {};
       const names = L.modes || modes.map((m, i) => String(i + 1));
-      let cur = -1;
+      let cur = -1, cleanup = null;
+      const runCleanup = () => { const c = cleanup; cleanup = null; if (c) c(); };    // បញ្ឈប់ចលនា/rAF នៃរបៀបចាស់ ដោយស្អាត
       const stage = document.createElement('div');
       stage.className = 'mode-stage';
       const api = {
+        fmt: hooks.fmtNum,
         show(prefix) {
           document.querySelectorAll('#text-pane .live [id^="v-"]').forEach((s) => {
             const tr = s.closest('tr');
@@ -104,12 +115,14 @@
       function setMode(i) {
         if (i === cur) return;
         cur = i;
+        runCleanup();
         stage.innerHTML = '';
         S.set(i);
         if (hooks.onMode) hooks.onMode('explore');
         api.show('m' + (i + 1) + '_');
-        modes[i](stage, api, L);
+        cleanup = modes[i](stage, api, L) || null;
       }
+      Construct2D.cleanup = runCleanup;
       container.append(S.sw, stage);
       setMode(0);
     };
@@ -313,14 +326,15 @@
   function mountChords(stage, api, L) {
     const { O, R } = CH;
     let ang = CH.INIT.slice();
+    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(stage, L.aria);
-    circleBase(svg, O, R);
+    const circ = circleBase(svg, O, R);
     const ab = line(svg, '#dc2626', 3), cd = line(svg, '#2563eb', 3);
     const om = line(svg, '#dc2626', 1.8, { 'stroke-dasharray': '5 4' }), on = line(svg, '#2563eb', 1.8, { 'stroke-dasharray': '5 4' });
     const rmM = el('polyline', { fill: 'rgba(220,38,38,.12)', stroke: '#dc2626', 'stroke-width': 1.8, 'data-kind': 'right-mark' }, svg);
     const rmN = el('polyline', { fill: 'rgba(37,99,235,.12)', stroke: '#2563eb', 'stroke-width': 1.8, 'data-kind': 'right-mark' }, svg);
     const dM = dot(svg, '#dc2626'), dN = dot(svg, '#2563eb');
-    dot(svg, '#1f2937', 3.5).setAttribute('cx', O.x); svg.lastChild.setAttribute('cy', O.y);
+    const dO = cdot(svg, O);
     const names = ['A', 'B', 'C', 'D'], ls = names.map((n) => lbl(svg, n)), lO = lbl(svg, 'O'), lM = lbl(svg, 'M'), lN = lbl(svg, 'N');
     const hs = names.map((n, i) => { const h = makeHandle(svg, n); h.setAttribute('fill', i < 2 ? '#dc2626' : '#2563eb'); return h; });
     const pts = () => ang.map((a) => onCircle(O, R, a));
@@ -350,16 +364,29 @@
       if (Math.abs(s - other) <= CH.SNAP) { const sg = norm180(na - partner) >= 0 ? 1 : -1; na = partner + sg * other; }
       ang[i] = na; update();
     }));
-    stage.appendChild(resetBar(L, () => { ang = CH.INIT.slice(); update(); }));
+    stage.appendChild(resetBar(L, () => { stopA(); ang = CH.INIT.slice(); update(); }));
     update();
+    hs.forEach((h) => h.addEventListener('pointerdown', stopA));
+    replay = addReplay(stage, svg, api, L, [
+      [circ, dO, lO],
+      [ab, ls[0], ls[1]],
+      [om, dM, lM, rmM, cd, on, dN, lN, rmN, ls[2], ls[3]]
+    ], [
+      () => [{ type: 'compass', c: O, r: R, a0: -Math.PI / 2, sweep: Construct2D.helpers.TAU, reveal: [circ] }],
+      () => { const [A, B] = pts(); return [{ type: 'ruler', a: A, b: B, reveal: [ab] }]; },
+      () => { const [A, B] = pts(), M = mid(A, B); return [{ type: 'square', a: M, b: O, w: unitVec(M, B), reveal: [om] }]; }
+    ]);
+    return () => replay.destroyAnim();
   }
 
   const TG = { O: { x: 150, y: 150 }, R: 55, INIT: { x: 330, y: 90 }, MIN_K: 1.3 };
   function mountTangents(stage, api, L) {
     const { O, R } = TG;
     let P = { ...TG.INIT };
+    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(stage, L.aria);
-    circleBase(svg, O, R, 'rgba(37,99,235,.06)');
+    const circ = circleBase(svg, O, R, 'rgba(37,99,235,.06)');
+    const circI = el('circle', { fill: 'none', stroke: '#0891b2', 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'stroke-opacity': 0.75 }, svg);
     const op = line(svg, '#9ca3af', 1.8, { 'stroke-dasharray': '5 4' });
     const ob = line(svg, '#f59e0b', 2.5), oc = line(svg, '#f59e0b', 2.5);
     const tb = line(svg, '#dc2626', 3), tc = line(svg, '#dc2626', 3);
@@ -368,8 +395,9 @@
     const rmB = el('polyline', { fill: 'rgba(5,150,105,.15)', stroke: '#059669', 'stroke-width': 2, 'data-kind': 'right-mark' }, svg);
     const rmC = el('polyline', { fill: 'rgba(5,150,105,.15)', stroke: '#059669', 'stroke-width': 2, 'data-kind': 'right-mark' }, svg);
     const dB = dot(svg, '#dc2626'), dC = dot(svg, '#dc2626');
-    dot(svg, '#1f2937', 3.5).setAttribute('cx', O.x); svg.lastChild.setAttribute('cy', O.y);
+    const dO = cdot(svg, O);
     const lO = lbl(svg, 'O'), lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C');
+    const dI = dot(svg, '#0891b2', 3.5), lI = lbl(svg, 'I', { fill: '#0891b2', 'font-size': 14 });
     const tA = valText(svg, '#7c3aed'), tO = valText(svg, '#0891b2');
     const hA = makeHandle(svg, 'A'); hA.setAttribute('fill', '#7c3aed');
     function update() {
@@ -382,6 +410,9 @@
       place(tO, O.x + wo.x * 40, O.y + wo.y * 40 - 1); tO.textContent = f1(angleAt(O, B, C)) + '°';
       place(lA, P.x - w.x * 20, P.y - w.y * 20); place(lO, O.x - 14, O.y + 22);
       [[lB, B], [lC, C]].forEach(([l, v]) => { const u = unitVec(O, v); place(l, v.x + u.x * 18, v.y + u.y * 18); });
+      const I = mid(O, P), uI = unitVec(O, P);
+      setPt(dI, I); setPt(circI, I); circI.setAttribute('r', dist(O, I));
+      place(lI, I.x - uI.y * 15, I.y + uI.x * 15);
       setPt(hA, P);
       const AB = dist(P, B) / UN, AC = dist(P, C) / UN, bac = angleAt(P, B, C), boc = angleAt(O, B, C);
       api.emit('m2_', {
@@ -391,8 +422,22 @@
       }, { AB, AC, bac, boc, k: d / R, OA: d / UN, R: R / UN });
     }
     attachDrag(svg, hA, (p) => { if (dist(O, p) < TG.MIN_K * R) return; P = p; update(); });
-    stage.appendChild(resetBar(L, () => { P = { ...TG.INIT }; update(); }));
+    stage.appendChild(resetBar(L, () => { stopA(); P = { ...TG.INIT }; update(); }));
     update();
+    [hA].forEach((h) => h.addEventListener('pointerdown', stopA));
+    replay = addReplay(stage, svg, api, L, [
+      [circ, dO, lO, lA],
+      [op, dI, lI],
+      [circI, dB, dC, lB, lC],
+      [tb, tc, ob, oc, rmB, rmC, arcA, arcO, tA, tO]
+    ], [
+      () => [{ type: 'compass', c: O, r: R, a0: -Math.PI / 2, sweep: Construct2D.helpers.TAU, reveal: [circ] }],
+      () => [{ type: 'ruler', a: O, b: P, reveal: [op] }],
+      () => { const I = mid(O, P); return [{ type: 'compass', c: I, r: dist(O, I), a0: Math.atan2(O.y - I.y, O.x - I.x), sweep: Construct2D.helpers.TAU, reveal: [circI] }]; },
+      () => { const [B, C] = tangentPoints(O, R, P);
+        return [{ type: 'ruler', a: P, b: B, reveal: [tb] }, { type: 'ruler', a: P, b: C, reveal: [tc] }, { type: 'ruler', a: O, b: B, reveal: [ob] }, { type: 'ruler', a: O, b: C, reveal: [oc] }]; }
+    ]);
+    return () => replay.destroyAnim();
   }
 
   /** ចំណុចកំពូលពីបន្ទាត់ប៉ះពីរត្រង់មុំ t1, t2 (មុខងារសុទ្ធ): O + R/cos(Δ/2) · dir(t1 + Δ/2) */
@@ -409,14 +454,21 @@
   function mountCircumQuad(stage, api, L) {
     const { O, R } = CQ;
     let t = CQ.INIT.slice();
+    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(stage, L.aria);
-    const quad = el('polygon', { fill: 'rgba(220,38,38,.07)', stroke: '#dc2626', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
-    circleBase(svg, O, R, 'rgba(37,99,235,.06)');
+    const quad = el('polygon', { fill: 'rgba(220,38,38,.07)', stroke: 'none' }, svg);
+    const circ = circleBase(svg, O, R, 'rgba(37,99,235,.06)');
+    const dO = cdot(svg, O);
+    const rad = [0, 1, 2, 3].map(() => line(svg, '#f59e0b', 1.8, { 'stroke-dasharray': '5 4' }));
+    const edges = [0, 1, 2, 3].map(() => line(svg, '#dc2626', 2.5));
+    const verts = () => [tangentVertex(O, R, t[3], t[0]), tangentVertex(O, R, t[0], t[1]), tangentVertex(O, R, t[1], t[2]), tangentVertex(O, R, t[2], t[3])];
     const vn = ['A', 'B', 'C', 'D'], tn = ['P', 'Q', 'R', 'S'];
     const vl = vn.map((n) => lbl(svg, n)), tl = tn.map((n) => lbl(svg, n, { 'font-size': 14, fill: '#2563eb' }));
     const hs = tn.map((n) => { const h = makeHandle(svg, n); h.setAttribute('fill', '#2563eb'); return h; });
     function update() {
-      const V = [tangentVertex(O, R, t[3], t[0]), tangentVertex(O, R, t[0], t[1]), tangentVertex(O, R, t[1], t[2]), tangentVertex(O, R, t[2], t[3])];
+      const V = verts();
+      edges.forEach((e, i) => setLine(e, V[i], V[(i + 1) % 4]));
+      rad.forEach((r, i) => setLine(r, O, onCircle(O, R, t[i])));
       quad.setAttribute('points', V.map((p) => `${p.x},${p.y}`).join(' '));
       V.forEach((p, i) => { const q = away(O, p, 20); place(vl[i], q.x, q.y); });
       t.forEach((a, i) => { const p = onCircle(O, R, a); setPt(hs[i], p); const q = away(O, p, -17); place(tl[i], q.x, q.y); });
@@ -431,8 +483,19 @@
       if (!cqValid(nt)) return;
       t = nt; update();
     }));
-    stage.appendChild(resetBar(L, () => { t = CQ.INIT.slice(); update(); }));
+    stage.appendChild(resetBar(L, () => { stopA(); t = CQ.INIT.slice(); update(); }));
     update();
+    hs.forEach((h) => h.addEventListener('pointerdown', stopA));
+    replay = addReplay(stage, svg, api, L, [
+      [circ, dO],
+      [...rad, ...tl],
+      [...edges, quad, ...vl]
+    ], [
+      () => [{ type: 'compass', c: O, r: R, a0: -Math.PI / 2, sweep: Construct2D.helpers.TAU, reveal: [circ] }],
+      () => rad.map((r, i) => ({ type: 'ruler', a: O, b: onCircle(O, R, t[i]), reveal: [r] })),
+      () => { const V = verts(); return edges.map((e, i) => { const T = onCircle(O, R, t[i]); return { type: 'square', a: V[i], b: V[(i + 1) % 4], foot: T, w: unitVec(T, O), reveal: [e] }; }); }
+    ]);
+    return () => replay.destroyAnim();
   }
 
   /** ប្រលេខតង់ហ្សង់រួមនៃរង្វង់ពីរ (មុខងារសុទ្ធ) — eps=+1 ខាងក្រៅ, −1 ខាងក្នុង */
@@ -521,13 +584,14 @@
   function mountParTangent(stage, api, L) {
     const { O, R } = PTN;
     let S = { ...PTN.INIT };
+    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(stage, L.aria);
-    circleBase(svg, O, R, 'rgba(37,99,235,.05)');
+    const circ = circleBase(svg, O, R, 'rgba(37,99,235,.05)');
     const arcAC = el('path', { fill: 'none', stroke: '#dc2626', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
     const arcBC = el('path', { fill: 'none', stroke: '#7c3aed', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
     const ef = line(svg, '#dc2626', 3), ab = line(svg, '#2563eb', 3), oc = line(svg, '#f59e0b', 2.5, { 'stroke-dasharray': '6 4' });
     const rmM = el('polyline', RMK, svg), rmC = el('polyline', RMK, svg);
-    dot(svg, '#1f2937', 3.5).setAttribute('cx', O.x); svg.lastChild.setAttribute('cy', O.y);
+    const dO = cdot(svg, O);
     const lO = lbl(svg, 'O'), lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C'), lE = lbl(svg, 'E'), lF = lbl(svg, 'F'), lM = lbl(svg, 'M');
     const hC = makeHandle(svg, 'C'), hM = makeHandle(svg, 'M');
     hC.setAttribute('fill', '#dc2626'); hM.setAttribute('fill', '#2563eb');
@@ -556,8 +620,20 @@
       const u = { x: Math.cos(S.g * D), y: Math.sin(S.g * D) };
       S = { ...S, t: clamp((p.x - O.x) * u.x + (p.y - O.y) * u.y, -PTN.TMAX, PTN.TMAX) }; update();
     });
-    stage.appendChild(resetBar(L, () => { S = { ...PTN.INIT }; update(); }));
+    stage.appendChild(resetBar(L, () => { stopA(); S = { ...PTN.INIT }; update(); }));
     update();
+    [hC, hM].forEach((h) => h.addEventListener('pointerdown', stopA));
+    replay = addReplay(stage, svg, api, L, [
+      [circ, dO, lO, oc, lC],
+      [ef, rmC, lE, lF],
+      [ab, rmM, lA, lB, lM, arcAC, arcBC]
+    ], [
+      () => { const r = chordTangent(O, R, S.g, S.t);
+        return [{ type: 'compass', c: O, r: R, a0: S.g * D, sweep: Construct2D.helpers.TAU, reveal: [circ] }, { type: 'ruler', a: O, b: r.C, reveal: [oc] }]; },
+      () => { const r = chordTangent(O, R, S.g, S.t); return [{ type: 'square', a: r.E, b: r.F, foot: r.C, w: unitVec(r.C, O), reveal: [ef] }]; },
+      () => { const r = chordTangent(O, R, S.g, S.t); return [{ type: 'square', a: r.A, b: r.B, foot: r.M, w: unitVec(r.M, r.C), reveal: [ab] }]; }
+    ]);
+    return () => replay.destroyAnim();
   }
 
   /* =====================================================================
@@ -636,18 +712,21 @@
     const { O, R } = SC;
     const A = { x: O.x - R, y: O.y }, B = { x: O.x + R, y: O.y };
     let g = SC.INIT;
+    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(stage, L.aria);
-    circleBase(svg, O, R);
-    const tri = el('polygon', { fill: 'rgba(37,99,235,.08)', stroke: '#2563eb', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+    const circ = circleBase(svg, O, R);
+    const tri = el('polygon', { fill: 'rgba(37,99,235,.08)', stroke: 'none' }, svg);
+    const ca = line(svg, '#2563eb', 2.5), cb = line(svg, '#2563eb', 2.5);
     const ab = line(svg, '#dc2626', 3);
     const rm = el('polyline', { fill: 'rgba(5,150,105,.2)', stroke: '#059669', 'stroke-width': 2, 'data-kind': 'right-mark' }, svg);
-    dot(svg, '#1f2937', 3.5).setAttribute('cx', O.x); svg.lastChild.setAttribute('cy', O.y);
+    const dO = cdot(svg, O);
     const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C'), lO = lbl(svg, 'O');
     const hC = makeHandle(svg, 'C'); hC.setAttribute('fill', '#7c3aed');
     setLine(ab, A, B);
     function update() {
       const C = onCircle(O, R, g);
       tri.setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+      setLine(ca, C, A); setLine(cb, C, B);
       rightMark(rm, C, A, B, 16);
       place(lA, A.x - 18, A.y + 4); place(lB, B.x + 18, B.y + 4);
       const p = away(O, C, 20); place(lC, p.x, p.y); place(lO, O.x, O.y + (C.y < O.y ? 20 : -14));
@@ -660,8 +739,19 @@
       if (n < SC.MIN || n > 180 - SC.MIN) return;
       g = ng; update();
     });
-    stage.appendChild(resetBar(L, () => { g = SC.INIT; update(); }));
+    stage.appendChild(resetBar(L, () => { stopA(); g = SC.INIT; update(); }));
     update();
+    [hC].forEach((h) => h.addEventListener('pointerdown', stopA));
+    replay = addReplay(stage, svg, api, L, [
+      [circ, dO, lO],
+      [ab, lA, lB],
+      [ca, cb, tri, rm, lC]
+    ], [
+      () => [{ type: 'compass', c: O, r: R, a0: -Math.PI / 2, sweep: Construct2D.helpers.TAU, reveal: [circ] }],
+      () => [{ type: 'ruler', a: A, b: B, reveal: [ab] }],
+      () => { const C = onCircle(O, R, g); return [{ type: 'ruler', a: C, b: A, reveal: [ca] }, { type: 'ruler', a: C, b: B, reveal: [cb] }]; }
+    ]);
+    return () => replay.destroyAnim();
   }
 
   const CY = { O: O0, R: 100, INIT: [200, 290, 20, 130], MIN_GAP: 25 };
@@ -673,9 +763,12 @@
   function mountCyclicQuad(stage, api, L) {
     const { O, R } = CY;
     let t = CY.INIT.slice();
+    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(stage, L.aria);
-    circleBase(svg, O, R);
-    const quad = el('polygon', { fill: 'rgba(124,58,237,.08)', stroke: '#7c3aed', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+    const circ = circleBase(svg, O, R);
+    const quad = el('polygon', { fill: 'rgba(124,58,237,.08)', stroke: 'none' }, svg);
+    const edges = [0, 1, 2, 3].map(() => line(svg, '#7c3aed', 2.5));
+    const extE = (P) => { const u = unitVec(P[1], P[2]); return { x: P[2].x + u.x * 55, y: P[2].y + u.y * 55 }; };
     const ext = line(svg, '#7c3aed', 2, { 'stroke-dasharray': '5 4' });
     const arcs = ['#dc2626', '#2563eb', '#dc2626', '#2563eb'].map((c) => el('path', { fill: 'none', stroke: c, 'stroke-width': 2.5 }, svg));
     const arcE = el('path', { fill: 'none', stroke: '#059669', 'stroke-width': 2.5 }, svg);
@@ -685,7 +778,8 @@
     function update() {
       const P = t.map((a) => onCircle(O, R, a)), [A, B, C, Dd] = P;
       quad.setAttribute('points', P.map((p) => `${p.x},${p.y}`).join(' '));
-      const u = unitVec(B, C), E = { x: C.x + u.x * 55, y: C.y + u.y * 55 };
+      const E = extE(P);
+      edges.forEach((e, i) => setLine(e, P[i], P[(i + 1) % 4]));
       setLine(ext, C, E);
       const ang = [angleAt(A, Dd, B), angleAt(B, A, C), angleAt(C, B, Dd), angleAt(Dd, C, A)];
       [[A, Dd, B], [B, A, C], [C, B, Dd], [Dd, C, A]].forEach(([v, q, s], i) => {
@@ -707,8 +801,19 @@
       if (!cyValid(nt, CY.MIN_GAP)) return;
       t = nt; update();
     }));
-    stage.appendChild(resetBar(L, () => { t = CY.INIT.slice(); update(); }));
+    stage.appendChild(resetBar(L, () => { stopA(); t = CY.INIT.slice(); update(); }));
     update();
+    hs.forEach((h) => h.addEventListener('pointerdown', stopA));
+    replay = addReplay(stage, svg, api, L, [
+      [circ],
+      [...edges, quad, ...ls],
+      [ext, lE, arcE, tE, ...arcs, ...vt]
+    ], [
+      () => [{ type: 'compass', c: O, r: R, a0: -Math.PI / 2, sweep: Construct2D.helpers.TAU, reveal: [circ] }],
+      () => { const P = t.map((a) => onCircle(O, R, a)); return edges.map((e, i) => ({ type: 'ruler', a: P[i], b: P[(i + 1) % 4], reveal: [e] })); },
+      () => { const P = t.map((a) => onCircle(O, R, a)); return [{ type: 'ruler', a: P[2], b: extE(P), reveal: [ext] }]; }
+    ]);
+    return () => replay.destroyAnim();
   }
 
   /* --- ផ្នែក ៤: មុំក្នុង / មុំក្រៅ / មុំបន្ទាត់ប៉ះ-អង្កត់ធ្នូ --- */
@@ -811,14 +916,17 @@
   function mountTangentChord(stage, api, L) {
     const { O, R } = TC;
     let S = { ...TC.INIT };
+    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(stage, L.aria);
-    circleBase(svg, O, R);
+    const circ = circleBase(svg, O, R);
     const tg = line(svg, '#dc2626', 3);
     const ab = line(svg, '#7c3aed', 2.5), ca = line(svg, '#2563eb', 2.5), cb = line(svg, '#2563eb', 2.5);
     const arcT = el('path', { fill: 'none', stroke: '#dc2626', 'stroke-width': 2.5 }, svg), arcC = el('path', { fill: 'none', stroke: '#2563eb', 'stroke-width': 2.5 }, svg);
     const arcAB = el('path', { fill: 'none', stroke: '#f59e0b', 'stroke-width': 5 }, svg);
     const rmA = el('polyline', { fill: 'rgba(5,150,105,.15)', stroke: '#059669', 'stroke-width': 1.8, 'data-kind': 'right-mark' }, svg);
-    dot(svg, '#1f2937', 3.5).setAttribute('cx', O.x); svg.lastChild.setAttribute('cy', O.y);
+    const dO = cdot(svg, O);
+    const oa = line(svg, '#f59e0b', 2, { 'stroke-dasharray': '5 4' });
+    let last = null;
     const lO = lbl(svg, 'O'), lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C'), lT = lbl(svg, 'T');
     const tT = valText(svg, '#dc2626'), tC = valText(svg, '#2563eb');
     const hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B'), hC = makeHandle(svg, 'C');
@@ -827,7 +935,8 @@
       const A = onCircle(O, R, S.a), B = onCircle(O, R, S.b), C = onCircle(O, R, majorPos(S.a, S.b, S.fc));
       const sg = norm180(S.b - S.a) >= 0 ? 1 : -1, tv = { x: -Math.sin(S.a * D) * sg, y: Math.cos(S.a * D) * sg };
       const T = { x: A.x + tv.x * 75, y: A.y + tv.y * 75 }, T2 = { x: A.x - tv.x * 75, y: A.y - tv.y * 75 };
-      setLine(tg, T2, T); setLine(ab, A, B); setLine(ca, C, A); setLine(cb, C, B);
+      setLine(tg, T2, T); setLine(ab, A, B); setLine(ca, C, A); setLine(cb, C, B); setLine(oa, O, A);
+      last = { A, B, C, T, T2 };
       const minor = norm180(S.b - S.a);
       arcAB.setAttribute('d', minor >= 0 ? circArc(O, R, S.a, S.b) : circArc(O, R, S.b, S.a));
       angArc(arcT, A, T, B, 24); angArc(arcC, C, A, B, 24);
@@ -848,8 +957,19 @@
     };
     attachDrag(svg, hA, dEnd('a')); attachDrag(svg, hB, dEnd('b'));
     attachDrag(svg, hC, (p) => { const f = majorFrac(S.a, S.b, angOf(O, p)); if (f < TC.MIN_F || f > 1 - TC.MIN_F) return; S = { ...S, fc: f }; update(); });
-    stage.appendChild(resetBar(L, () => { S = { ...TC.INIT }; update(); }));
+    stage.appendChild(resetBar(L, () => { stopA(); S = { ...TC.INIT }; update(); }));
     update();
+    [hA, hB, hC].forEach((h) => h.addEventListener('pointerdown', stopA));
+    replay = addReplay(stage, svg, api, L, [
+      [circ, dO, lO, oa, lA],
+      [tg, rmA, lT],
+      [ab, lB, ca, cb, lC, arcT, arcC, arcAB, tT, tC]
+    ], [
+      () => [{ type: 'compass', c: O, r: R, a0: S.a * D, sweep: Construct2D.helpers.TAU, reveal: [circ] }, { type: 'ruler', a: O, b: last.A, reveal: [oa] }],
+      () => [{ type: 'square', a: last.T2, b: last.T, foot: last.A, w: unitVec(last.A, O), reveal: [tg] }],
+      () => [{ type: 'ruler', a: last.A, b: last.B, reveal: [ab] }, { type: 'ruler', a: last.C, b: last.A, reveal: [ca] }, { type: 'ruler', a: last.C, b: last.B, reveal: [cb] }]
+    ]);
+    return () => replay.destroyAnim();
   }
 
 
@@ -989,7 +1109,7 @@
     update();
   }
   /** ប្តូរ prefix នៃតម្លៃផ្ទាល់ (ដើម្បីប្រើសំណង់ដើមក្នុងលេខរបៀបថ្មី) */
-  const px = (fn, map) => (stage, api, L) => fn(stage, { show: api.show, emit: (p, v, r) => api.emit(map[p] || p, v, r) }, L);
+  const px = (fn, map) => (stage, api, L) => fn(stage, { fmt: api.fmt, show: api.show, emit: (p, v, r) => api.emit(map[p] || p, v, r) }, L);
 
   const AS = { O: O0, rMin: 40, rMax: 100, INIT: { r: 50, al: 90 }, aMin: 25, aMax: 335 };
   function mountSector(stage, api, L) {

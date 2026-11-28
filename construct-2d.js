@@ -116,6 +116,7 @@
      segment ម្តងៗ:
        {type:'compass', c, r, a0, sweep, reveal:[node], temp:{color}?, openFrom?}  ម្ជុលនៅ c, ខ្មៅដៃបង្វិលពីមុំ a0 ដោយ sweep រ៉ាដ្យង់
        {type:'ruler', a, b, reveal:[node], temp:{color}?}                         បន្ទាត់ដាក់តាម a→b ហើយខ្មៅដៃអូសពី a ទៅ b
+       {type:'square', a, b, foot?, w?, reveal:[node]}                           បន្ទាត់កែង: មុំកែងនៅ foot (លំនាំដើម a), ជើងមួយតាម a→b, ជើងមួយតាមទិស w; ខ្មៅដៃអូស a→b
      reveal = ធាតុពិតដែលបង្ហាញបន្តិចម្តងៗតាមខ្មៅដៃ (mask + stroke-dashoffset); ធាតុផ្សេងទៀតរបស់ជំហាននោះ fade-in នៅចុងជំហាន */
   const TAU = Math.PI * 2;
   const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
@@ -181,18 +182,22 @@
     const rBody = el('polygon', { fill: 'rgba(245,158,11,.22)', stroke: '#d97706', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, gR);
     const rTicks = el('g', {}, gR);
     const rEdge = el('line', { stroke: '#b45309', 'stroke-width': 2 }, gR);
+    // បន្ទាត់កែង (Set Square): ត្រីកោណកែង, មុំកែងនៅ foot; ជើងមួយតាមទិសខ្មៅដៃ ជើងមួយតាមមូលដ្ឋាន
+    const gS = el('g', { class: 'anim-square', display: 'none' }, layer);
+    const sBody = el('polygon', { fill: 'rgba(16,185,129,.22)', stroke: '#059669', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, gS);
+    const sMark = el('polyline', { fill: 'none', stroke: '#047857', 'stroke-width': 1.4 }, gS);
     let tickLen = -1, penAt = null;
     const gPenOut = el('g', { class: 'anim-pen-out', display: 'none' }, layer);     // ខ្មៅដៃបន្ទាត់ (នៅក្រៅ transform របស់បន្ទាត់)
     el('line', { x1: 0, y1: 0, x2: 7, y2: -16, stroke: '#2563eb', 'stroke-width': 4, 'stroke-linecap': 'round' }, gPenOut);
     el('circle', { cx: 0, cy: 0, r: 3, fill: '#1d4ed8' }, gPenOut);
 
-    function hideTools() { gC.setAttribute('display', 'none'); gR.setAttribute('display', 'none'); layer.setAttribute('data-tool', 'none'); }
+    function hideTools() { gC.setAttribute('display', 'none'); gR.setAttribute('display', 'none'); gS.setAttribute('display', 'none'); layer.setAttribute('data-tool', 'none'); }
     function showCompass(a, b, alpha) {
       const q = compassGeom(a, b);
       setA(cLegA, { x1: a.x, y1: a.y, x2: q.H.x, y2: q.H.y }); setA(cLegB, { x1: b.x, y1: b.y, x2: q.H.x, y2: q.H.y });
       setA(cNeedle, { x1: a.x, y1: a.y, x2: q.ns.x, y2: q.ns.y }); setA(cPencil, { x1: b.x, y1: b.y, x2: q.ps.x, y2: q.ps.y });
       setA(cHinge, { cx: q.H.x, cy: q.H.y });
-      gC.setAttribute('opacity', fin(alpha)); gC.setAttribute('display', ''); gR.setAttribute('display', 'none');
+      gC.setAttribute('opacity', fin(alpha)); gC.setAttribute('display', ''); gR.setAttribute('display', 'none'); gS.setAttribute('display', 'none');
       layer.setAttribute('data-tool', 'compass');
     }
     function showRuler(p1, p2, alpha) {                      // p1 → p2 : គែមបន្ទាត់ (ឆ្វេង→ស្តាំ)
@@ -207,9 +212,25 @@
           el('line', { x1: x, y1: 0, x2: x, y2: major ? -10 : -5, stroke: '#b45309', 'stroke-width': major ? 1.3 : 0.9 }, rTicks);
         }
       }
-      gR.setAttribute('opacity', fin(alpha)); gR.setAttribute('display', ''); gC.setAttribute('display', 'none');
+      gR.setAttribute('opacity', fin(alpha)); gR.setAttribute('display', ''); gC.setAttribute('display', 'none'); gS.setAttribute('display', 'none');
       layer.setAttribute('data-tool', 'ruler');
     }
+    function showSquare(P, alpha) {
+      const { V, d, w, Lp, Lb } = P, z = 9, pt = (u, k) => `${fin(V.x + u.x * k)},${fin(V.y + u.y * k)}`;
+      sBody.setAttribute('points', `${pt(d, 0)} ${pt(d, Lp)} ${pt(w, Lb)}`);
+      sMark.setAttribute('points', `${pt(d, z)} ${fin(V.x + (d.x + w.x) * z)},${fin(V.y + (d.y + w.y) * z)} ${pt(w, z)}`);
+      gS.setAttribute('opacity', fin(alpha)); gS.setAttribute('display', ''); gC.setAttribute('display', 'none'); gR.setAttribute('display', 'none');
+      layer.setAttribute('data-tool', 'square');
+    }
+    /** ទីតាំងបន្ទាត់កែង: មុំកែងនៅ foot (លំនាំដើម = a); ខ្មៅដៃអូស a→b; w = ទិសមូលដ្ឋាន (ឯកតា) */
+    function squarePose(o) {
+      const f = o.foot || o.a, len = Math.hypot(o.b.x - o.a.x, o.b.y - o.a.y) || 1, d = { x: (o.b.x - o.a.x) / len, y: (o.b.y - o.a.y) / len };
+      let w = o.w || { x: -d.y, y: d.x };
+      const wl = Math.hypot(w.x, w.y) || 1; w = { x: w.x / wl, y: w.y / wl };
+      return { V: { x: f.x, y: f.y }, d, w, Lp: Math.min(130, Math.max(44, Math.hypot(o.b.x - f.x, o.b.y - f.y) + 14)), Lb: 44 };
+    }
+    const unitOr = (v, fb) => { const m = Math.hypot(v.x, v.y); return m > 1e-6 ? { x: v.x / m, y: v.y / m } : fb; };
+    const lerpPose = (p, q, t) => ({ V: lerpP(p.V, q.V, t), d: unitOr(lerpP(p.d, q.d, t), q.d), w: unitOr(lerpP(p.w, q.w, t), q.w), Lp: lerp(p.Lp, q.Lp, t), Lb: q.Lb });
     function placePen(alpha, on) {
       if (!on || !penAt) { gPenOut.setAttribute('display', 'none'); return; }
       gPenOut.setAttribute('transform', `translate(${fin(penAt.x)} ${fin(penAt.y)})`);
@@ -296,6 +317,17 @@
             a = sp.a; b = { x: o.c.x + o.r * Math.cos(ang), y: o.c.y + o.r * Math.sin(ang) };
           }
           showCompass(a, b, alpha * fade); placePen(0, false);
+        } else if (o.type === 'square') {
+          const want = squarePose(o);
+          let P = want, off = { x: 0, y: 0 }, alpha = 1;
+          if (local < o.dA) {
+            const u = ease(sat(local / o.dA));
+            if (o.same) P = lerpPose(squarePose(prevOf(run, o)), want, u);
+            else { off = { x: -want.w.x * 40 * (1 - u), y: -want.w.y * 40 * (1 - u) }; alpha = u; }
+          }
+          const e = ease(sat((local - o.dA) / o.dD));
+          showSquare(Object.assign({}, P, { V: { x: P.V.x + off.x, y: P.V.y + off.y } }), alpha * fade);
+          penAt = { x: lerp(o.a.x, o.b.x, e) + off.x, y: lerp(o.a.y, o.b.y, e) + off.y }; placePen(alpha * fade, true);
         } else {
           const want = rulerEnds(o, 0);
           let p1 = want[0], p2 = want[1], off = { x: 0, y: 0 }, alpha = 1;
@@ -1039,7 +1071,7 @@
 
   /* helper រួម សម្រាប់ឯកសារមេរៀនក្នុង lessons/ */
   Construct2D.helpers = {
-    W, H, UNIT, MARGIN, el, text, clamp, drawGrid, toSvg, attachDrag, makeHandle, buildControls, arcPath, unitVec
+    W, H, UNIT, MARGIN, el, text, clamp, drawGrid, toSvg, attachDrag, makeHandle, buildControls, arcPath, unitVec, makeReplay, TAU
   };
 
   global.Construct2D = Construct2D;
