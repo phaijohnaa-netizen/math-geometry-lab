@@ -12,7 +12,7 @@
   const D = Math.PI / 180, PI = Math.PI;
 
   function openLesson(id, section) {
-    $(`#section-tabs button[data-section="${section}"]`).click();
+    $('#grade-tabs button[data-grade="all"]').click();
     $('#category-pills button[data-category="all"]').click();
     $(`#lesson-list button[data-lesson="${id}"]`).click();
   }

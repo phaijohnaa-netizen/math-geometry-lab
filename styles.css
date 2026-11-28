@@ -86,8 +86,8 @@ body {
 /* ទូរស័ព្ទ: 1 column */
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }
-  .lesson-list { flex-direction: row; overflow-x: auto; }
   .lesson-list h2 { display: none; }
+  .lesson-items { flex-direction: row; overflow-x: auto; }
   .lesson-list button { white-space: nowrap; }
   .lesson { grid-template-columns: 1fr; }
   .pane-figure { position: static; min-height: 240px; }
@@ -311,7 +311,7 @@ details.theory > summary:focus-visible { outline: 2px solid var(--accent); outli
   border: 2px solid #dc2626; color: #fff; background: #dc2626; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.25);
 }
 .projector-exit[hidden] { display: none; }
-body.projector .topbar, body.projector .sections, body.projector .pills, body.projector .lesson-list { display: none; }
+body.projector .dash, body.projector .lesson-list { display: none; }
 body.projector .layout { grid-template-columns: 1fr; padding: 12px 16px 24px; min-height: 100vh; border-top: 0; }
 body.projector .lesson { grid-template-columns: 1fr; }
 body.projector .pane-figure { position: static; padding: 12px; text-align: center; }
@@ -361,3 +361,46 @@ body.projector .mode-select { font-size: 1.1rem; }
 .pane-text li, .pane-text p, .quiz-opt { line-height: 1.85; }
 body.projector .math-tex .katex { font-size: 1.28em; }
 body.projector .math-display .katex { font-size: 1.5em; }
+
+/* Dashboard ២ ជួរ: ជួរ ១ = ថ្នាក់ + មុខងារប្រព័ន្ធ; ជួរ ២ = ប្រធានបទ (icon + ចំនួន) */
+.dash { background: var(--panel); border-bottom: 1px solid var(--line); }
+.dash-row { display: flex; align-items: center; gap: 8px 14px; padding: 10px 20px; }
+.dash-row-1 { flex-wrap: wrap; }
+.dash-row-1 h1 { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: 1.05rem; line-height: 2; }
+.dash-row-2 { padding: 0; border-top: 1px solid var(--line); background: #fafbff; }
+.dash .pills { border-top: 0; background: transparent; flex: 1 1 auto; padding: 8px 20px; min-width: 0; }
+.dash .topbar-tools { margin-right: 0; }
+.grade-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: #eef0f6; border-radius: 999px; }
+.grade-tabs button {
+  font: inherit; font-size: .92rem; line-height: 1.7; padding: 3px 14px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap;
+}
+.grade-tabs button:hover { background: #fff; }
+.grade-tabs button.active { background: var(--accent); color: #fff; font-weight: 700; }
+.grade-tabs button:focus-visible, .lesson-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; }
+.pill .ico, .lesson-ico .ico { flex: 0 0 auto; width: 16px; height: 16px; }
+.pill:not(.active) .ico { color: var(--accent); }
+.pill-name { white-space: nowrap; }
+
+.lesson-search {
+  width: 100%; font: inherit; font-size: .92rem; line-height: 1.7; padding: 5px 12px; margin: 2px 0 4px;
+  border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink);
+}
+.lesson-items { display: flex; flex-direction: column; gap: 6px; }
+.lesson-head { display: flex; align-items: flex-start; gap: 6px; }
+.lesson-ico { color: var(--accent); display: inline-flex; padding-top: 6px; }
+.lesson-no { flex: 0 0 auto; min-width: 1.6em; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.lesson-head .lesson-name { flex: 1 1 auto; min-width: 0; }
+.lesson-items button.is-done { border-color: #86efac; }
+.lesson-items .done-mark { margin-left: auto; padding-left: 4px; }
+.lesson-items .chips { margin-left: 22px; }
+.lesson-items .grade-chip { font-size: .7rem; padding: 0 7px; }
+
+@media (max-width: 900px) {
+  .dash-row { padding: 8px 14px; }
+  .dash .pills { padding: 6px 14px; }
+  .dash-row-1 h1 { font-size: .95rem; }
+  .dash .topbar-tools { margin-left: 0; width: 100%; }
+  .grade-tabs button { font-size: .85rem; padding: 3px 10px; }
+}

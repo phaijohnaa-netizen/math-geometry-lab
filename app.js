@@ -44,6 +44,14 @@
         'cone': { q: 'កោណមាន $R = 3$ និង $h = 4$ នោះទ្រនុង g ស្មើប៉ុន្មាន?', options: ['7', '5', '12'], answer: 1, explain: '$g = \\sqrt{3^2 + 4^2} = 5$។' }
       },
       tracks: { core: 'ស្នូល · ក្រសួង', extension: 'បន្ថែម · អន្តរជាតិ' },
+      tracksShort: { core: 'ស្នូល', extension: 'បន្ថែម' },
+      nav: {
+        gradesAria: 'កម្រិតថ្នាក់', topicsAria: 'ប្រធានបទធរណីមាត្រ',
+        grades: { all: 'ទាំងអស់', g78: 'ថ្នាក់ទី ៧–៨', g9: 'ថ្នាក់ទី ៩ (ឌីប្លូម)', g1012: 'ថ្នាក់ទី ១០–១២' },
+        searchPlaceholder: 'ស្វែងរកមេរៀន ឬ ទ្រឹស្តីបទ...', searchAria: 'ស្វែងរកមេរៀន',
+        noResults: 'រកមិនឃើញមេរៀនត្រូវនឹងពាក្យស្វែងរកទេ', countAria: 'មេរៀន'
+      },
+      gradeShort: (from, to, kh) => 'ទី' + kh(from) + (to && to !== from ? '–' + kh(to) : ''),
       challenge: {
         heading: 'បេសកកម្មតូច', success: '✓ ជោគជ័យ!',
         next: 'បេសកកម្មបន្ទាប់ ›', allDone: '🎉 អ្នកបានបញ្ចប់បេសកកម្មទាំងអស់!'
@@ -169,6 +177,14 @@
       digits: '0123456789',
       gradeLabel: (from, to, kh) => 'Grade ' + kh(from) + (to && to !== from ? '–' + kh(to) : ''),
       tracks: { core: 'Core · MoEYS', extension: "Extension · Int'l" },
+      tracksShort: { core: 'Core', extension: 'Ext.' },
+      nav: {
+        gradesAria: 'Grade level', topicsAria: 'Geometry topics',
+        grades: { all: 'All', g78: 'Grades 7–8', g9: 'Grade 9 (Diploma)', g1012: 'Grades 10–12' },
+        searchPlaceholder: 'Search lesson or theorem...', searchAria: 'Search lessons',
+        noResults: 'No lessons match your search', countAria: 'lessons'
+      },
+      gradeShort: (from, to, kh) => 'G' + kh(from) + (to && to !== from ? '–' + kh(to) : ''),
       challenge: {
         heading: 'Mini challenge', success: '✓ Success!',
         next: 'Next challenge ›', allDone: '🎉 You have completed all the challenges!'
@@ -469,6 +485,7 @@
     '3d': ['all', 'prism', 'pyramid', 'revolution']
   };
   const LESSONS = [];
+  const hayCache = new Map();                    // haystack ស្វែងរកក្នុងអង្គចងចាំ (សម្អាតពេលមេរៀន/អត្ថបទប្តូរ)
   let ready = false;
 
   function mergeDeep(target, patch) {
@@ -494,6 +511,7 @@
       lesson.track = 'core';
     }
     if (lesson.i18n) Object.keys(lesson.i18n).forEach((lang) => mergeDeep(I18N[lang] = I18N[lang] || {}, lesson.i18n[lang]));
+    hayCache.clear();
     const i = LESSONS.findIndex((l) => l.id === lesson.id);
     if (i >= 0) LESSONS[i] = lesson; else LESSONS.push(lesson);
     if (ready) refreshNav();                     // មេរៀនថ្មី: ធ្វើបច្ចុប្បន្នភាពបញ្ជី មិនប៉ះរូបដែលកំពុងបង្ហាញ
@@ -505,6 +523,7 @@
   const LESSON_I18N = {};
   function extendLesson(lang, id, bundle) {
     const L = LESSON_I18N[lang] = LESSON_I18N[lang] || {};
+    hayCache.clear();
     L[id] = L[id] || {};
     Object.keys(bundle).forEach((k) => { L[id][k] = bundle[k]; });
   }
@@ -661,7 +680,7 @@
   ].forEach(([id, b]) => window.GeoLab.extendLesson('en', id, b));
 
   /* ---------- ស្ថានភាព ---------- */
-  const state = { lang: 'km', section: '2d', category: 'all', lessonId: null };
+  const state = { lang: 'km', section: '2d', grade: 'all', category: 'all', query: '', lessonId: null };
   const t = () => I18N[state.lang];
 
   /* ---------- វឌ្ឍនភាព (localStorage សុវត្ថិភាព) ---------- */
@@ -693,32 +712,71 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------- គូរ UI ---------- */
-  function renderTabs() {
-    const nav = $('section-tabs');
-    nav.innerHTML = Object.keys(t().sections).map((key) =>
-      `<button type="button" data-section="${key}" class="${key === state.section ? 'active' : ''}">${esc(t().sections[key])}</button>`
+  /* ប៊ូតុងថ្នាក់ (ជួរទី ១): ផ្នែក = ថ្នាក់ចម្បងតាម grade.from → ១ មេរៀន = ១ ថ្នាក់ ដូច្នេះផលបូកត្រូវនឹង «ទាំងអស់» ១០០% */
+  const GRADES = ['all', 'g78', 'g9', 'g1012'];
+  const gradeKey = (l) => { const f = l.grade ? l.grade.from : 9; return f <= 8 ? 'g78' : (f === 9 ? 'g9' : 'g1012'); };
+  /* Icon SVG តូច (stroke currentColor) តាមប្រធានបទ */
+  const ICON_PATHS = {
+    all: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    'lines-angles': '<path d="M4 20h16"/><path d="M4 20L16 6"/><path d="M10 20a6 6 0 0 0-1.6-4"/>',
+    triangles: '<path d="M12 4L21 20H3z"/>',
+    polygons: '<path d="M12 3l8.5 6.2-3.2 10H6.7l-3.2-10z"/>',
+    circles: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.2"/>',
+    transformations: '<path d="M4 18V6l6 4z"/><path d="M20 18V6l-6 4z" stroke-dasharray="2 2"/><path d="M12 3v18" stroke-dasharray="1 3"/>',
+    prism: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+    pyramid: '<path d="M12 3L21 18l-9 3-9-3z"/><path d="M12 3v18"/>',
+    revolution: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/>'
+  };
+  const iconSvg = (cat) => `<svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATHS[cat] || ICON_PATHS.all}</svg>`;
+  const ALL_CATS = ['all'].concat(CATEGORIES['2d'].concat(CATEGORIES['3d']).filter((c) => c !== 'all'));
+
+  function renderGradeTabs() {
+    const G = t().nav.grades;
+    $('grade-tabs').setAttribute('aria-label', t().nav.gradesAria);
+    $('grade-tabs').innerHTML = GRADES.map((g) =>
+      `<button type="button" data-grade="${g}" aria-pressed="${g === state.grade}" class="${g === state.grade ? 'active' : ''}">${esc(G[g])}</button>`
     ).join('');
   }
 
   const kh = (n) => String(n).replace(/\d/g, (d) => t().digits[d]);
   const trackLabel = (l) => (t().tracks || {})[l.track || 'core'] || '';
+  const trackShort = (l) => (t().tracksShort || t().tracks || {})[l.track || 'core'] || '';
   const gradeText = (l) => (l.grade ? t().gradeLabel(l.grade.from, l.grade.to, kh) : '');
-  const inSection = () => LESSONS.filter((l) => l.section === state.section);
-  const inCategory = () => inSection().filter((l) => state.category === 'all' || l.category === state.category);
-  const countOf = (cat) => (cat === 'all' ? inSection().length : inSection().filter((l) => l.category === cat).length);
+  const gradeShort = (l) => (l.grade ? t().gradeShort(l.grade.from, l.grade.to, kh) : '');
+  const lessonNo = (l) => LESSONS.indexOf(l) + 1;
 
-  /** ជ្រើសមេរៀនដែលមានក្នុងក្រុមបច្ចុប្បន្ន (បើមិនមាន → null = «ឆាប់ៗនេះ») */
+  /* ស្វែងរក: ឈ្មោះ/ពាក្យគន្លឹះ (KM+EN), លេខមេរៀន, ថ្នាក់, ប្រធានបទ — ផ្គូផ្គងគ្រប់ពាក្យ (AND) មិនប្រកាន់ក្រហែង/ខ្មែរ-ឡាតាំងលេខ */
+  const normQ = (s) => String(s == null ? '' : s).toLowerCase().replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d)).replace(/\s+/g, ' ').trim();
+  const flat = (tx) => tx ? [tx.title, tx.intro, tx.property].concat(tx.steps || [], tx.summary || [], (tx.facts || []).map((r) => r.join(' '))).join(' ') : '';
+  function haystack(l) {
+    const key = l.id + '|' + state.lang;
+    if (hayCache.has(key)) return hayCache.get(key);
+    const en = (LESSON_I18N.en || {})[l.id] || {}, km = (LESSON_I18N.km || {})[l.id] || {};
+    const cats = [I18N.km.categories[l.category], I18N.en.categories[l.category], l.category].join(' ');
+    const g = l.grade ? 'ថ្នាក់ទី grade g' + l.grade.from + ' ' + l.grade.from + ' ' + l.grade.to : '';
+    const h = normQ([flat(l.text && l.text.km), flat(km.text), flat(l.text && l.text.en), flat(en.text), cats, g, l.id, l.id.replace(/-/g, ' '), '#' + lessonNo(l), lessonNo(l)].join(' '));
+    hayCache.set(key, h);
+    return h;
+  }
+  const matchQuery = (l) => { const q = normQ(state.query); return !q || q.split(' ').every((w) => haystack(l).indexOf(w.replace(/^#/, '')) >= 0); };
+  const matchGrade = (l) => state.grade === 'all' || gradeKey(l) === state.grade;
+  const base = () => LESSONS.filter((l) => matchGrade(l) && matchQuery(l));
+  const inCategory = () => base().filter((l) => state.category === 'all' || l.category === state.category);
+  const countOf = (cat) => (cat === 'all' ? base().length : base().filter((l) => l.category === cat).length);
+
+  /** ជ្រើសមេរៀនដែលមានក្នុងតម្រងបច្ចុប្បន្ន (បើមិនមាន → null = «ឆាប់ៗនេះ») */
   function pickLesson() {
     const items = inCategory();
     if (!items.some((l) => l.id === state.lessonId)) state.lessonId = items.length ? items[0].id : null;
   }
 
   function renderPills() {
-    $('category-pills').innerHTML = CATEGORIES[state.section].map((cat) => {
+    $('category-pills').setAttribute('aria-label', t().nav.topicsAria);
+    $('category-pills').innerHTML = ALL_CATS.map((cat) => {
       const n = countOf(cat);
       return `<button type="button" data-category="${cat}" aria-pressed="${cat === state.category}" ` +
         `class="pill${cat === state.category ? ' active' : ''}${n === 0 ? ' empty' : ''}">` +
-        `${esc(t().categories[cat] || cat)} <span class="count">(${kh(n)})</span></button>`;
+        `${iconSvg(cat)}<span class="pill-name">${esc(t().categories[cat] || cat)}</span> <span class="count">(${kh(n)})</span></button>`;
     }).join('');
   }
 
@@ -757,17 +815,20 @@
 
   function renderList() {
     const items = inCategory();
-    $('lesson-list').innerHTML =
-      `<h2>${esc(t().lessonsHeading)}</h2>` +
-      (items.length
-        ? items.map((l) =>
-            `<button type="button" data-lesson="${l.id}" class="${l.id === state.lessonId ? 'active' : ''}">` +
-            `<span class="chips"><span class="grade-chip">${esc(gradeText(l))}</span>` +
-            `<span class="grade-chip track-chip track-${l.track || 'core'}">${esc(trackLabel(l))}</span></span>` +
-            `<span class="lesson-name">${esc(ltext(l).title)}` +
-            (done.has(l.id) ? `<span class="done-mark" role="img" aria-label="${esc(t().progress.doneAria)}">✓</span>` : '') + `</span></button>`).join('')
-        : `<p class="soon-note">${esc(t().soon.list)}</p>`);
-    renderMathInContainer($('lesson-list'));
+    $('lesson-heading').textContent = t().lessonsHeading;
+    const inp = $('lesson-search');
+    inp.placeholder = t().nav.searchPlaceholder; inp.setAttribute('aria-label', t().nav.searchAria);
+    $('lesson-items').innerHTML = items.length
+      ? items.map((l) =>
+          `<button type="button" data-lesson="${l.id}" class="${l.id === state.lessonId ? 'active' : ''}${done.has(l.id) ? ' is-done' : ''}">` +
+          `<span class="lesson-head"><span class="lesson-ico">${iconSvg(l.category)}</span>` +
+          `<span class="lesson-no">${kh(lessonNo(l))}</span>` +
+          `<span class="lesson-name">${esc(ltext(l).title)}</span>` +
+          (done.has(l.id) ? `<span class="done-mark" role="img" aria-label="${esc(t().progress.doneAria)}">✓</span>` : '') + `</span>` +
+          `<span class="chips"><span class="grade-chip" title="${esc(gradeText(l))}">${esc(gradeShort(l))}</span>` +
+          `<span class="grade-chip track-chip track-${l.track || 'core'}" title="${esc(trackLabel(l))}">${esc(trackShort(l))}</span></span></button>`).join('')
+      : `<p class="soon-note">${esc(state.query ? t().nav.noResults : t().soon.list)}</p>`;
+    renderMathInContainer($('lesson-items'));
   }
 
   function renderSoon() {                         // ក្រុមគ្មានមេរៀន: បង្ហាញ «ឆាប់ៗនេះ» ដោយមិនមាន error
@@ -776,20 +837,21 @@
     $('figure-pane').innerHTML = `<div class="placeholder soon-figure">${esc(S.figure)}</div>`;
     $('text-pane').innerHTML =
       `<span class="badge">${esc(t().categories[state.category] || '')}</span>` +
-      `<h2>${esc(S.title)}</h2><p>${esc(S.text)}</p>`;
+      (state.query ? `<h2>${esc(t().nav.noResults)}</h2>` : `<h2>${esc(S.title)}</h2><p>${esc(S.text)}</p>`);
   }
 
   /** ធ្វើបច្ចុប្បន្នភាពបញ្ជី/ក្រុម ដោយរក្សារូបដែលកំពុងបង្ហាញ */
   function refreshNav() {
     const had = state.lessonId;
     pickLesson();
-    renderPills(); renderList(); updateProgress();
+    renderGradeTabs(); renderPills(); renderList(); updateProgress();
     if (state.lessonId !== had) renderLesson();
   }
 
   function renderLesson() {
     const lesson = LESSONS.find((l) => l.id === state.lessonId);
     if (!lesson) { renderSoon(); return; }
+    state.section = lesson.section;
     const tx = ltext(lesson);
     $('text-pane').classList.remove('mode-construct');
     quizSel = { wrong: null };
@@ -1007,20 +1069,19 @@
   $('projector-exit').addEventListener('click', () => setProjector(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('projector')) setProjector(false); });
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('projector')) setProjector(false); });
-  $('section-tabs').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-section]');
-    if (!b) return;
-    state.section = b.dataset.section;
-    state.category = 'all';
-    pickLesson();
-    renderAll();
+  $('grade-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-grade]');
+    if (!b || b.dataset.grade === state.grade) return;
+    state.grade = b.dataset.grade;
+    applyFilters();
   });
+  $('lesson-search').addEventListener('input', (e) => { state.query = e.target.value; applyFilters(); });
+  $('lesson-search').addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.query) { e.stopPropagation(); e.target.value = ''; state.query = ''; applyFilters(); } });
   $('category-pills').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-category]');
     if (!b || b.dataset.category === state.category) return;
     state.category = b.dataset.category;
-    pickLesson();
-    renderPills(); renderList(); renderLesson();
+    applyFilters();
   });
   $('lesson-list').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-lesson]');
@@ -1028,6 +1089,14 @@
     state.lessonId = b.dataset.lesson;
     renderList(); renderLesson();
   });
+
+  /** ប្តូរតម្រង (ថ្នាក់/ប្រធានបទ/ស្វែងរក): ធ្វើបច្ចុប្បន្នភាពចំនួន+បញ្ជី; បង្ហាញមេរៀនឡើងវិញតែពេលមេរៀនសកម្មប្តូរ */
+  function applyFilters() {
+    const had = state.lessonId;
+    pickLesson();
+    renderGradeTabs(); renderPills(); renderList();
+    if (state.lessonId !== had || !state.lessonId) renderLesson();
+  }
 
   function renderAll() {
     document.documentElement.lang = state.lang;
@@ -1041,7 +1110,7 @@
     $('projector-btn').textContent = t().projector.enter;
     $('projector-exit').textContent = '✕ ' + t().projector.exit;
     updateProgress();
-    renderTabs(); renderPills(); renderList(); renderLesson();
+    renderGradeTabs(); renderPills(); renderList(); renderLesson();
   }
 
   pickLesson();

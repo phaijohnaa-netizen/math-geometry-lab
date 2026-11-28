@@ -40,29 +40,37 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <h1 id="app-title"></h1>
-    <div class="topbar-tools">
-      <div class="progress" id="progress-box">
-        <span id="progress-text" role="status"></span>
-        <button type="button" id="progress-reset" class="progress-reset"></button>
+  <header class="dash">
+    <!-- ជួរទី ១: កម្រិតថ្នាក់ + មុខងារប្រព័ន្ធ -->
+    <div class="dash-row dash-row-1">
+      <h1 id="app-title"></h1>
+      <div class="grade-tabs" id="grade-tabs" role="group" aria-label="grades"></div>
+      <div class="topbar-tools">
+        <div class="progress" id="progress-box">
+          <span id="progress-text" role="status"></span>
+          <button type="button" id="progress-reset" class="progress-reset"></button>
+        </div>
+        <button type="button" id="projector-btn" class="projector-btn" aria-pressed="false"></button>
       </div>
-      <button type="button" id="projector-btn" class="projector-btn" aria-pressed="false"></button>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="km" class="active">ខ្មែរ</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
     </div>
-    <div class="lang-switch" role="group" aria-label="Language">
-      <button type="button" data-lang="km" class="active">ខ្មែរ</button>
-      <button type="button" data-lang="en">EN</button>
+    <!-- ជួរទី ២: ប្រធានបទធរណីមាត្រ (icon + ចំនួនមេរៀនពិតប្រាកដ) -->
+    <div class="dash-row dash-row-2">
+      <div class="pills" id="category-pills" role="group" aria-label="categories"></div>
     </div>
   </header>
 
   <button type="button" id="projector-exit" class="projector-exit" hidden></button>
 
-  <nav class="sections" id="section-tabs" aria-label="sections"></nav>
-
-  <div class="pills" id="category-pills" role="group" aria-label="categories"></div>
-
   <div class="layout">
-    <aside class="lesson-list" id="lesson-list" aria-label="lessons"></aside>
+    <aside class="lesson-list" id="lesson-list" aria-label="lessons">
+      <h2 id="lesson-heading"></h2>
+      <input type="search" id="lesson-search" class="lesson-search" autocomplete="off" spellcheck="false">
+      <div class="lesson-items" id="lesson-items"></div>
+    </aside>
 
     <main class="lesson">
       <section class="pane pane-figure" id="figure-pane" aria-label="figure"></section>

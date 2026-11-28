@@ -40,7 +40,7 @@
 
   /* ---------- B. បើកមេរៀននីមួយៗ ទាំង KM និង EN ---------- */
   const open = (l) => {
-    $(`#section-tabs button[data-section="${l.section}"]`).click();
+    $('#grade-tabs button[data-grade="all"]').click();
     $('#category-pills button[data-category="all"]').click();
     $(`#lesson-list button[data-lesson="${l.id}"]`).click();
   };

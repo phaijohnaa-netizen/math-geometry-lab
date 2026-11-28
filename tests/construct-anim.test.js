@@ -15,7 +15,7 @@
   const IDS = ['perp-bisector', 'angle-bisector', 'circumcircle'];
   const TOOLS = { 'perp-bisector': ['ruler', 'compass', 'compass', 'ruler'], 'angle-bisector': [null, 'compass', 'compass', 'ruler'], circumcircle: [null, 'compass+ruler', 'compass+ruler', 'compass'] };
   function openLesson(id) {
-    $('#section-tabs button[data-section="2d"]').click();
+    $('#grade-tabs button[data-grade="all"]').click();
     $('#category-pills button[data-category="all"]').click();
     $(`#lesson-list button[data-lesson="${id}"]`).click();
   }

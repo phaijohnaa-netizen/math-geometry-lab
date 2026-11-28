@@ -1,0 +1,84 @@
+/* តេស្ត Dashboard: ច្រោះថ្នាក់, ចំនួនត្រឹមត្រូវ, Quick Search, icon, ✓, KM/EN — ដំណើរការដោយ tests/run-nav.sh */
+(async function () {
+  const out = []; let fails = 0;
+  const ok = (c, m) => { if (!c) fails++; out.push((c ? 'PASS ' : 'FAIL ') + m); };
+  const KH = /[ក-៿᧠-᧿]/;
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const num = (s) => parseInt(String(s).replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d)).replace(/\D/g, ''), 10);
+  const lessons = window.GeoLab.lessons, total = lessons.length;
+  const gradeBtn = (g) => $(`#grade-tabs button[data-grade="${g}"]`);
+  const pillCount = (c) => num($(`#category-pills button[data-category="${c}"] .count`).textContent);
+  const cats = () => $$('#category-pills button[data-category]').map((b) => b.dataset.category).filter((c) => c !== 'all');
+  const listN = () => $$('#lesson-items button[data-lesson]').length;
+  const search = (q) => { const i = $('#lesson-search'); i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); };
+  const ids = () => $$('#lesson-items button[data-lesson]').map((b) => b.dataset.lesson);
+
+  try {
+    ok(total === 28, 'registry has 28 lessons: ' + total);
+    ok($$('.dash-row').length === 2 && !!$('.dash-row-1 #grade-tabs') && !!$('.dash-row-2 #category-pills'), 'dashboard has 2 rows');
+    ok($$('#grade-tabs button').length === 4 && !!$('.dash-row-1 #projector-btn') && !!$('.dash-row-1 .lang-switch') && !!$('.dash-row-1 #progress-reset'), 'row 1: 4 grade buttons + projector + lang + reset');
+    ok($$('#category-pills button svg.ico').length === cats().length + 1, 'every topic chip has an SVG icon');
+
+    ok(pillCount('all') === total && listN() === total, 'All count = ' + total + ' = list length');
+    ok(cats().reduce((a, c) => a + pillCount(c), 0) === total, 'topic counts sum to total');
+    ok(num($('#progress-text').textContent.split('/')[1]) === total, 'progress denominator = total');
+    let gsum = 0;
+    for (const g of ['g78', 'g9', 'g1012']) {
+      gradeBtn(g).click();
+      const n = listN(); gsum += n;
+      ok(pillCount('all') === n && cats().reduce((a, c) => a + pillCount(c), 0) === n, `${g}: All count ${n} = list = topic sum`);
+      ok(n > 0, `${g}: has lessons`);
+    }
+    ok(gsum === total, 'grade buckets partition all lessons: ' + gsum);
+    gradeBtn('all').click();
+
+    $('#category-pills button[data-category="circles"]').click();
+    ok(listN() === pillCount('circles'), 'circles filter = chip count');
+    $('#category-pills button[data-category="all"]').click();
+
+    search('តាលែស'); ok(listN() >= 1, 'search តាលែស → ' + ids().join(','));
+    search('thales'); ok(listN() >= 1, 'search thales (EN) → ' + ids().join(','));
+    search('កូស៊ីនុស'); ok(listN() >= 1, 'search កូស៊ីនុស → ' + listN());
+    search('cosine'); ok(listN() >= 1, 'search cosine → ' + listN());
+    search('ប៉ះ'); ok(listN() >= 1, 'search ប៉ះ → ' + listN());
+    search('ពន្លា'); ok(listN() >= 1, 'search ពន្លា → ' + listN());
+    search('ពីរ៉ាមីត'); ok(listN() >= 1, 'search ពីរ៉ាមីត → ' + listN());
+    search('pyramid'); ok(listN() >= 1, 'search pyramid → ' + listN());
+    search('#1'); ok(ids().includes(lessons[0].id), 'search by lesson number #1');
+    search('ថ្នាក់ទី ៩'); ok(listN() >= 1, 'search by grade text → ' + listN());
+    search('zzzqqq'); ok(listN() === 0 && !!$('#lesson-items .soon-note'), 'no results message');
+    ok(pillCount('all') === 0, 'chips count follows search (0)');
+    search(''); ok(listN() === total, 'clearing search restores all ' + total);
+    search('circle'); gradeBtn('g1012').click();
+    ok(ids().every((i) => lessons.find((l) => l.id === i).grade.from >= 10), 'grade + search combine');
+    search(''); gradeBtn('all').click();
+
+    localStorage.clear(); $('#progress-reset').click(); $('#progress-reset').click();
+    const first = $('#lesson-items button[data-lesson]'); first.click();
+    ok(!!first.querySelector('.lesson-ico svg') && !!first.querySelector('.lesson-no') && first.querySelectorAll('.grade-chip').length === 2, 'list item: icon + number + short badges');
+    ok(!$('#lesson-items .done-mark'), 'no check mark before completion');
+    const n = $$('#text-pane .quiz-opt').length; ok(n > 0, 'lesson has quiz');
+    for (let i = 0; i < n && !$('#lesson-items .done-mark'); i++) $$('#text-pane .quiz-opt')[i].click();
+    ok(!!$('#lesson-items .done-mark') && /✓/.test($('#lesson-items .done-mark').textContent), 'check mark shown for completed lesson');
+
+    $('.lang-switch button[data-lang="en"]').click(); await wait(50);
+    const enText = $$('.dash-row-1 > :not(.lang-switch), .dash-row-2').map((e) => e.innerText).join(' ') + ' ' + $('#lesson-list').innerText + ' ' + $('#lesson-search').placeholder + ' ' + $('#lesson-search').getAttribute('aria-label') + ' ' + $('#grade-tabs').getAttribute('aria-label') + ' ' + $('#category-pills').getAttribute('aria-label');
+    ok(!KH.test(enText), 'EN: no Khmer in dashboard/list/placeholder' + (KH.test(enText) ? ' → ' + (enText.match(/.{0,20}[ក-៿]+.{0,10}/) || [''])[0] : ''));
+    ok($('#lesson-search').placeholder === 'Search lesson or theorem...', 'EN placeholder');
+    search('zzzqqq'); ok(!KH.test($('#lesson-list').innerText), 'EN no-results has no Khmer'); search('');
+    $('.lang-switch button[data-lang="km"]').click(); await wait(50);
+    ok($('#lesson-search').placeholder === 'ស្វែងរកមេរៀន ឬ ទ្រឹស្តីបទ...', 'KM placeholder');
+    ok(!/[A-Za-z]{4,}/.test($('#grade-tabs').innerText + $('#category-pills').innerText), 'KM: no raw English in grade/topic chips');
+
+    $('#projector-btn').click();
+    ok(getComputedStyle($('.dash')).display === 'none', 'projector hides dashboard');
+    $('#projector-exit').click();
+    ok(getComputedStyle($('.dash')).display !== 'none', 'dashboard returns after projector');
+    ok((window.__errors || []).length === 0, 'no JS errors ' + (window.__errors || []).join('|'));
+  } catch (e) { ok(false, 'EXC ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
+  const pre = document.createElement('pre'); pre.id = '__result';
+  pre.textContent = out.join('\n') + '\n' + (fails ? 'FAIL: ' + fails : 'ALL PASS') + ' (' + out.length + ')';
+  document.body.appendChild(pre);
+})();

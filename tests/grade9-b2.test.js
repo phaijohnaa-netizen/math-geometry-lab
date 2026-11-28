@@ -11,7 +11,7 @@
   Element.prototype.setPointerCapture = function () {};
 
   function openLesson(id) {
-    $('#section-tabs button[data-section="2d"]').click();
+    $('#grade-tabs button[data-grade="all"]').click();
     $('#category-pills button[data-category="all"]').click();
     $(`#lesson-list button[data-lesson="${id}"]`).click();
   }
