@@ -1,5 +1,7 @@
 # Math_Geometry-Lab — ច្បាប់ការងារ / Working Rules
 
+**Language Rule:** Always respond, explain, and report to the user strictly in **Khmer (ភាសាខ្មែរ)** — never reply in Thai or other languages.
+
 ## 1. Token Efficiency & Targeted Editing
 - កុំស្វែងរកទូទាំងគម្រោងដោយគ្មានគោលដៅ។ កុំអានឯកសារធំទាំងមូល បើដឹងថាត្រូវកែត្រង់ណា — អានតែផ្នែក/បន្ទាត់ដែលពាក់ព័ន្ធ។
   ឯកសារសំខាន់: `construct-2d.js`, `lessons/grade9-moeys-b1.js`, `lessons/grade9-moeys-b2.js`, `lessons/grade9-moeys-b3.js`, `index.html`, `styles.css`, `app.js`។
