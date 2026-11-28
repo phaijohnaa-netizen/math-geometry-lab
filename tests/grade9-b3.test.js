@@ -316,7 +316,7 @@
       'pyth-apps': [['d = a√2', 'd = √(l² + w²)', 'd = √(x² + y² + z²)', 'a² + b² = c²'], 5],
       'circle-lines': [['AM = MB', 'OM = ON', '∠BAC + ∠BOC = 180°', 'AB + CD = AD + BC', 'd = r + r′', 'EF ∥ AB'], 5],
       'circle-arcs': [['∠AOB = ធ្នូ AB', '∠A + ∠C = 180°', '½(ធ្នូ AD + ធ្នូ BC)', '∠TAB = ∠ACB', 'S = πr² × α ÷ 360', '∠APB = ∠AQB'], 9],
-      'thales': [['AE÷AB = AF÷AC = EF÷BC', 'AE÷EB = AF÷FC', 'EF = BC ÷ 2', 'AE÷AD = BF÷BC'], 3],
+      'thales': [['AE÷AB = AF÷AC = EF÷BC', 'AE÷EB = AF÷FC', 'EF = BC ÷ 2', 'AE÷AD = BF÷BC'], 4],
       'similar-metric': [['AC² = BC · HC', 'AB² = BC · HB', 'HA² = HC · HB', 'AB · AC = BC · AH', 'BC² = AB² + AC²', '1 ÷ AC² + 1 ÷ AB² = 1 ÷ AH²'], 2],
       'polygons': [['(n − 2) × 180°', '360°', 'd = n(n − 3) ÷ 2', 'S = ½ × a × p'], 3],
       'solids-g9': [['S_L = ½ × p × a', 'V = ⅓ × S_B × h', 'S = 4πR²', 'V = (4/3)πR³', 'S₂ ÷ S₁ = k²', 'S_L = ½ × a × 2πR = πRa'], 4],

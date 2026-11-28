@@ -133,98 +133,262 @@
       const holder = document.createElement('div');
       const sub = makeSwitch(L.sub || subs.map((s, i) => String(i + 1)), (i) => pick(i));
       sub.sw.classList.add('sub-switch');
-      let cur = -1;
+      let cur = -1, subClean = null;
+      const stopSub = () => { const c = subClean; subClean = null; if (c) c(); };
       function pick(i) {
         if (i === cur) return;
+        stopSub();
         cur = i; holder.innerHTML = ''; sub.set(i);
         api.show(pre[i]);
-        subs[i](holder, api, L);
+        subClean = subs[i](holder, api, L) || null;
       }
       stage.append(sub.sw, holder);
       pick(0);
+      return stopSub;
     };
   }
 
   /* =====================================================================
-     មេរៀន D — ទ្រឹស្តីបទតាលែស (thales)
+     មេរៀន D — ទ្រឹស្តីបទតាលែស (thales) — ៤ Tab តាមមេរៀនទី ១៥
+       Tab 1 បន្ទាត់ស្របស្មើចម្ងាយ · Tab 2 តាលែស (បន្ទាត់ស្រប ៣ + ខ្នាត់ ២)
+       Tab 3 ក្នុងត្រីកោណ (+ បាតមធ្យម, ច្រាសតាលែស) · Tab 4 ក្នុងចតុកោណព្នាយ (+ បាតមធ្យម, ច្រាស)
      ===================================================================== */
-  const TH = { A: { x: 170, y: 38 }, B: { x: 45, y: 252 }, C: { x: 355, y: 252 }, T0: 0.4, MIN: 0.1, MAX: 0.9, SNAP: 0.03, PSNAP: 0.02 };
+  const TH = { A: { x: 170, y: 38 }, B: { x: 45, y: 252 }, C: { x: 355, y: 252 }, T0: 0.4, S0: 0.7, MIN: 0.1, MAX: 0.9, SNAP: 0.03, PSNAP: 0.02,
+    BOX: { x0: 22, x1: 378, y0: 30, y1: 272 }, MIN_AREA: 4000 };
+  /** ផលធៀបទាំងអស់ស្មើគ្នា → "a = b = c" បើមិនស្មើ → "a ≠ b" */
+  const eqStr = (xs) => (xs.every((x) => Math.abs(x - xs[0]) < 1e-9) ? xs.map(f3).join(' = ') : xs.map(f3).join(' ≠ '));
+  const joinU = (xs) => xs.map((x) => f2(x / UN)).join(' = ');
+  const snapHalf = (v) => (Math.abs(v - 0.5) < TH.SNAP ? 0.5 : v);
 
+  /** សញ្ញាស្មើគ្នា (tick) n ដើមលើអង្កត់ p–q */
+  function tickSet(svg, n, color) {
+    const ls = Array.from({ length: n }, () => line(svg, color, 2.2));
+    return {
+      nodes: ls,
+      set(p, q) {
+        const m = mid(p, q), u = unitVec(p, q);
+        ls.forEach((l, i) => { const o = (i - (n - 1) / 2) * 5, c = { x: m.x + u.x * o, y: m.y + u.y * o };
+          setLine(l, { x: c.x + u.y * 6, y: c.y - u.x * 6 }, { x: c.x - u.y * 6, y: c.y + u.x * 6 }); });
+      }
+    };
+  }
+  /** ស្លាកស្ថានភាពស្រប/មិនស្រប លើរូប (មិនមានអក្សរតាមភាសា) */
+  const badge = (svg) => lbl(svg, '', { 'font-size': 14, 'font-style': 'normal', 'font-weight': 700 });
+  const setBadge = (b, on, show, txt) => {
+    b.textContent = txt; b.setAttribute('fill', on ? '#059669' : '#d97706'); b.setAttribute('display', show ? 'inline' : 'none'); place(b, 335, 22);
+  };
+  const extend = (P, s) => { const u = unitVec(P[0], P[P.length - 1]); return [{ x: P[0].x - u.x * s, y: P[0].y - u.y * s }, { x: P[P.length - 1].x + u.x * s, y: P[P.length - 1].y + u.y * s }]; };
+
+  /* ---- Tab 1: បន្ទាត់ស្រប ៤ ស្មើចម្ងាយ ---- */
+  const PL3 = { Y0: 60, DX0: 60, DX1: 130, QX: 250, HX0: 320, HMIN: 190, HMAX: 360, GMIN: 20, GMAX: 140, GAP0: 50, GAPMIN: 35, GAPMAX: 55 };
+  /** ចំណុចប្រសព្វនៃ d និង d′ ជាមួយបន្ទាត់ស្រប ៤ (គម្លាត gap) — មុខងារសុទ្ធ */
+  function interceptPoints(Hx, Gx, gap) {
+    if (Gx == null) Gx = PL3.DX1;
+    if (gap == null) gap = PL3.GAP0;
+    const y0 = PL3.Y0, span = 3 * gap;
+    const Y = [0, 1, 2, 3].map((i) => y0 + i * gap);
+    const d = Y.map((y) => ({ x: PL3.DX0 + (Gx - PL3.DX0) * (y - y0) / span, y }));
+    const e = Y.map((y) => ({ x: PL3.QX + (Hx - PL3.QX) * (y - y0) / span, y }));
+    const a = [0, 1, 2].map((i) => dist(d[i], d[i + 1])), b = [0, 1, 2].map((i) => dist(e[i], e[i + 1]));
+    return { d, e, a, b, k: a.map((x, i) => x / b[i]) };
+  }
+  /* ---- Tab 2: បន្ទាត់ស្រប ៣ (AA′ ∥ BB′ ∥ CC′) កាត់ខ្នាត់ d, d′ ---- */
+  const TL = { YA: 60, YC: 235, YB0: 135, YBMIN: 95, YBMAX: 200 };
+  function thalesLines(yB, Gx, Hx) {
+    if (Gx == null) Gx = PL3.DX1;
+    if (Hx == null) Hx = PL3.HX0;
+    const u = (yB - TL.YA) / (TL.YC - TL.YA);
+    const A = { x: PL3.DX0, y: TL.YA }, C = { x: Gx, y: TL.YC }, B = lerp(A, C, u);
+    const A2 = { x: PL3.QX, y: TL.YA }, C2 = { x: Hx, y: TL.YC }, B2 = lerp(A2, C2, u);
+    const AB = dist(A, B), BC = dist(B, C), AC = dist(A, C), A2B2 = dist(A2, B2), B2C2 = dist(B2, C2), A2C2 = dist(A2, C2);
+    return { d: [A, B, C], e: [A2, B2, C2], AB, BC, AC, A2B2, B2C2, A2C2, r1: AB / BC, r2: A2B2 / B2C2, k1: AB / A2B2, k2: BC / B2C2, k3: AC / A2C2 };
+  }
+  /** kind 0 = ស្មើចម្ងាយ (៤ បន្ទាត់), 1 = តាលែស (៣ បន្ទាត់) */
+  function mountLines(kind) {
+    return function (stage, api, L) {
+      const pre = kind ? 'm2_' : 'm1_', n = kind ? 3 : 4, NM = ['A', 'B', 'C', 'D'].slice(0, n);
+      const S0 = { Hx: PL3.HX0, Gx: PL3.DX1, gap: PL3.GAP0, yB: TL.YB0 };
+      let S = Object.assign({}, S0), R = null;
+      let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
+      const svg = newSvg(stage, L.aria);
+      const par = NM.map(() => line(svg, '#9ca3af', 2.5));
+      const dl = line(svg, '#dc2626', 3), el2 = line(svg, '#2563eb', 3);
+      const dd = NM.map(() => dot(svg, '#dc2626', 4)), de = NM.map(() => dot(svg, '#2563eb', 4));
+      const lD = lbl(svg, 'd', { fill: '#dc2626' }), lE = lbl(svg, 'd′', { fill: '#2563eb' });
+      const pD = NM.map((nm) => lbl(svg, nm, { fill: '#dc2626' })), pE = NM.map((nm) => lbl(svg, nm + '′', { fill: '#2563eb' }));
+      const tk = kind === 0 ? { d: [0, 1, 2].map(() => tickSet(svg, 1, '#dc2626')), e: [0, 1, 2].map(() => tickSet(svg, 2, '#2563eb')) } : null;
+      const hE = makeHandle(svg, 'd′'), hD = makeHandle(svg, 'd'), hX = makeHandle(svg, kind ? 'B' : 'gap');
+      hE.setAttribute('fill', '#2563eb'); hD.setAttribute('fill', '#dc2626'); hX.setAttribute('fill', '#7c3aed');
+      function update() {
+        const r = R = kind ? thalesLines(S.yB, S.Gx, S.Hx) : interceptPoints(S.Hx, S.Gx, S.gap);
+        const [d0, d1] = extend(r.d, 25), [e0, e1] = extend(r.e, 25);
+        setLine(dl, d0, d1); setLine(el2, e0, e1);
+        r.d.forEach((p, i) => {
+          setPt(dd[i], p); setPt(de[i], r.e[i]);
+          setLine(par[i], { x: p.x - 22, y: p.y }, { x: r.e[i].x + 22, y: p.y });
+          place(pD[i], p.x - 15, p.y - 10); place(pE[i], r.e[i].x + 16, r.e[i].y - 10);
+        });
+        place(lD, d0.x - 12, d0.y - 4); place(lE, e0.x + 14, e0.y - 4);
+        setPt(hE, r.e[n - 1]); setPt(hD, r.d[n - 1]); setPt(hX, kind ? r.d[1] : mid(r.d[3], r.e[3]));
+        if (tk) [0, 1, 2].forEach((i) => { tk.d[i].set(r.d[i], r.d[i + 1]); tk.e[i].set(r.e[i], r.e[i + 1]); });
+        if (kind === 0) {
+          const eq = r.a.every((x) => Math.abs(x - r.a[0]) < 1e-6) && r.b.every((x) => Math.abs(x - r.b[0]) < 1e-6);
+          api.emit(pre, {
+            AB: f2(r.a[0] / UN), BC: f2(r.a[1] / UN), CD: f2(r.a[2] / UN), A2B2: f2(r.b[0] / UN), B2C2: f2(r.b[1] / UN), C2D2: f2(r.b[2] / UN),
+            ed: joinU(r.a), ee: joinU(r.b), k: eqStr(r.k),
+            eq: `${L.equalNote || 'equal segments'} ${eq ? '✓' : ''} · ${eqStr(r.k)}`
+          }, { Hx: S.Hx, Gx: S.Gx, gap: S.gap, k: r.k[0], equal: eq });
+        } else {
+          api.emit(pre, {
+            AB: f2(r.AB / UN), BC: f2(r.BC / UN), AC: f2(r.AC / UN), A2B2: f2(r.A2B2 / UN), B2C2: f2(r.B2C2 / UN), A2C2: f2(r.A2C2 / UN),
+            one: eqStr([r.r1, r.r2]), two: eqStr([r.k1, r.k2, r.k3]), eq: `${L.holds || 'equal ratios'} ✓`
+          }, { yB: S.yB, Gx: S.Gx, Hx: S.Hx, r1: r.r1, k: r.k1 });
+        }
+      }
+      attachDrag(svg, hE, (p) => { S.Hx = clamp(p.x, PL3.HMIN, PL3.HMAX); update(); });
+      attachDrag(svg, hD, (p) => { S.Gx = clamp(p.x, PL3.GMIN, PL3.GMAX); update(); });
+      attachDrag(svg, hX, kind
+        ? (p) => { let y = clamp(p.y, TL.YBMIN, TL.YBMAX); const m = (TL.YA + TL.YC) / 2; if (Math.abs(y - m) < 4) y = m; S.yB = y; update(); }
+        : (p) => { S.gap = clamp((p.y - PL3.Y0) / 3, PL3.GAPMIN, PL3.GAPMAX); update(); });
+      stage.appendChild(resetBar(L, () => { stopA(); S = Object.assign({}, S0); update(); }));
+      update();
+      [hE, hD, hX].forEach((h) => h.addEventListener('pointerdown', stopA));
+      const ticks = tk ? [].concat(...tk.d.map((t) => t.nodes), ...tk.e.map((t) => t.nodes)) : [];
+      replay = addReplay(stage, svg, api, L, [
+        [dl, el2, lD, lE],
+        [].concat(par, dd, de, pD, pE, ticks, [hE, hD, hX])
+      ], [
+        () => { const [d0, d1] = extend(R.d, 25), [e0, e1] = extend(R.e, 25);                                      // បន្ទាត់គូសខ្នាត់ d និង d′
+          return [{ type: 'ruler', a: d0, b: d1, reveal: [dl] }, { type: 'ruler', a: e0, b: e1, reveal: [el2] }]; },
+        () => { const sg = R.d.map((p, i) => ({ a: { x: p.x - 22, y: p.y }, b: { x: R.e[i].x + 22, y: p.y } })), w = { x: 0, y: 1 };   // គូស AA′ ដោយបន្ទាត់ រួចរំកិលបន្ទាត់កែងគូសបន្ទាត់ស្រប
+          return [{ type: 'ruler', a: sg[0].a, b: sg[0].b, reveal: [par[0]] }, { type: 'square', a: sg[0].a, b: sg[0].b, w }]
+            .concat(sg.slice(1).map((s, i) => ({ type: 'square', a: s.a, b: s.b, w, reveal: [par[i + 1]] }))); }
+      ]);
+      return () => replay.destroyAnim();
+    };
+  }
+
+  /* ---- Tab 3: តាលែសក្នុងត្រីកោណ ---- */
   /** តាលែសក្នុងត្រីកោណ: E លើ AB (AE = t·AB), F លើ AC (AF = s·AC) — មុខងារសុទ្ធ */
   function thalesTriangle(A, B, C, t, s) {
     const E = lerp(A, B, t), F = lerp(A, C, s);
     const AB = dist(A, B), AC = dist(A, C), AE = dist(A, E), EB = dist(E, B), AF = dist(A, F), FC = dist(F, C), EF = dist(E, F), BC = dist(B, C);
     return { E, F, AB, AC, AE, EB, AF, FC, EF, BC, r1: AE / AB, r2: AF / AC, r3: EF / BC, r4: AE / EB, r5: AF / FC, parallel: Math.abs(s - t) < 1e-9 };
   }
-
-  function mountThales1(stage, api, L) {
-    const { A, B, C } = TH;
-    let S = { t: TH.T0, s: TH.T0 };
-    let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
-    const svg = newSvg(stage, L.aria);
-    const triF = el('polygon', { points: `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`, fill: 'rgba(37,99,235,.07)', stroke: 'none' }, svg);
-    const eAB = line(svg, '#1f2937', 2.5), eBC = line(svg, '#1f2937', 2.5), eCA = line(svg, '#1f2937', 2.5);
-    setLine(eAB, A, B); setLine(eBC, B, C); setLine(eCA, C, A);
-    const ef = line(svg, '#dc2626', 3.5);
-    const dE = dot(svg, '#dc2626'), dF = dot(svg, '#2563eb');
-    const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C'), lE = lbl(svg, 'E'), lF = lbl(svg, 'F');
-    const hE = makeHandle(svg, 'E'), hF = makeHandle(svg, 'F');
-    hE.setAttribute('fill', '#dc2626'); hF.setAttribute('fill', '#2563eb');
-    place(lA, A.x, A.y - 14); place(lB, B.x - 16, B.y + 14); place(lC, C.x + 16, C.y + 14);
-    function update() {
-      const r = thalesTriangle(A, B, C, S.t, S.s), par = r.parallel;
-      setLine(ef, r.E, r.F); setPt(dE, r.E); setPt(dF, r.F); setPt(hE, r.E); setPt(hF, r.F);
-      ef.setAttribute('stroke', par ? '#dc2626' : '#f59e0b');
-      place(lE, r.E.x - 16, r.E.y); place(lF, r.F.x + 16, r.F.y);
-      const midOk = par && Math.abs(S.t - 0.5) < 1e-9;
-      const vd = L.verdict || [];
-      api.emit('m1_', {
-        AE: f2(r.AE / UN), EB: f2(r.EB / UN), AF: f2(r.AF / UN), FC: f2(r.FC / UN), EF: f2(r.EF / UN), BC: f2(r.BC / UN),
-        r1: f3(r.r1), r2: f3(r.r2), r3: f3(r.r3), r4: f3(r.r4), r5: f3(r.r5),
-        eq: par ? `${f3(r.r1)} = ${f3(r.r2)} = ${f3(r.r3)} — ${vd[0] || 'EF ∥ BC'}` : `${f3(r.r1)} ≠ ${f3(r.r2)} — ${vd[1] || 'EF not parallel to BC'}`,
-        mid: midOk ? `${(L.mid || [])[0] || 'E, F are midpoints'}: EF = ${f2(r.EF / UN)} = ${f2(r.BC / UN)} ÷ 2` : ((L.mid || [])[1] || 'Not the midpoint')
-      }, { t: S.t, s: S.s, par, r1: r.r1, r2: r.r2, r3: r.r3, r4: r.r4, r5: r.r5, mid: midOk });
-    }
-    attachDrag(svg, hE, (p) => {
-      let t = clamp(projT(p, A, B), TH.MIN, TH.MAX);
-      if (Math.abs(t - 0.5) < TH.SNAP) t = 0.5;
-      if (Math.abs(S.t - S.s) < 1e-9) S = { t, s: t };
-      else { if (Math.abs(t - S.s) < TH.PSNAP) t = S.s; S = { t, s: S.s }; }
+  /** ដែកឈាន: ធ្នូពីចុង X, Y (កាំ 0.75·XY) កាត់គ្នាត្រង់ P, Q → បន្ទាត់ PQ កាត់ XY ត្រង់ចំណុចកណ្តាល */
+  function midpointPlan(X, Y) {
+    const d = dist(X, Y), r = 0.75 * d, M = mid(X, Y), u = unitVec(X, Y), nv = { x: -u.y, y: u.x };
+    const h = Math.sqrt(Math.max(0, r * r - d * d / 4)), P = { x: M.x + nv.x * h, y: M.y + nv.y * h }, Q = { x: M.x - nv.x * h, y: M.y - nv.y * h };
+    const k = 12 * D, tmp = { color: '#f59e0b' };
+    const arc = (c) => {
+      const aP = Math.atan2(P.y - c.y, P.x - c.x); let sw = Math.atan2(Q.y - c.y, Q.x - c.x) - aP;
+      while (sw > Math.PI) sw -= 2 * Math.PI;
+      while (sw <= -Math.PI) sw += 2 * Math.PI;
+      const sg = sw < 0 ? -1 : 1;
+      return { type: 'compass', c, r, a0: aP - sg * k, sweep: sw + sg * 2 * k, temp: tmp };
+    };
+    return [arc(X), arc(Y), { type: 'ruler', a: P, b: Q, temp: tmp }];
+  }
+  /** kind 0 = ទ្រឹស្តីបទ, 1 = បាតមធ្យម, 2 = ច្រាសតាលែស */
+  function mountTri(kind) {
+    const pre = ['m3a_', 'm3b_', 'm3c_'][kind];
+    return function (stage, api, L) {
+      const V0 = () => ({ A: { ...TH.A }, B: { ...TH.B }, C: { ...TH.C } });
+      let P = V0(), S = kind === 1 ? { t: 0.5, s: 0.5 } : { t: TH.T0, s: kind === 2 ? TH.S0 : TH.T0 };
+      let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
+      const svg = newSvg(stage, L.aria);
+      const triF = el('polygon', { fill: 'rgba(37,99,235,.07)', stroke: 'none' }, svg);
+      const eAB = line(svg, '#1f2937', 2.5), eBC = line(svg, '#1f2937', 2.5), eCA = line(svg, '#1f2937', 2.5);
+      const ef = line(svg, '#dc2626', 3.5);
+      const tk = kind === 1 ? { AE: tickSet(svg, 1, '#2563eb'), EB: tickSet(svg, 1, '#2563eb'), AF: tickSet(svg, 2, '#7c3aed'), FC: tickSet(svg, 2, '#7c3aed') } : null;
+      const dE = dot(svg, '#dc2626'), dF = dot(svg, '#2563eb');
+      const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C'), lE = lbl(svg, 'E'), lF = lbl(svg, 'F');
+      const bd = badge(svg);
+      let hs = [];
+      if (kind === 1) hs = ['A', 'B', 'C'].map((n) => { const h = makeHandle(svg, n); h.setAttribute('fill', '#7c3aed'); return h; });
+      else { const hE = makeHandle(svg, 'E'), hF = makeHandle(svg, 'F'); hE.setAttribute('fill', '#dc2626'); hF.setAttribute('fill', '#2563eb'); hs = [hE, hF]; }
+      const Gc = () => centroid([P.A, P.B, P.C]);
+      const put = (l, p) => { const q = away(Gc(), p, 16); place(l, clamp(q.x, 12, W - 12), clamp(q.y - 5, 14, HT - 12)); };
+      function update() {
+        const { A, B, C } = P, r = thalesTriangle(A, B, C, S.t, S.s), par = r.parallel;
+        triF.setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+        setLine(eAB, A, B); setLine(eBC, B, C); setLine(eCA, C, A);
+        setLine(ef, r.E, r.F); setPt(dE, r.E); setPt(dF, r.F);
+        if (kind === 1) { hs.forEach((h, i) => setPt(h, [A, B, C][i])); tk.AE.set(A, r.E); tk.EB.set(r.E, B); tk.AF.set(A, r.F); tk.FC.set(r.F, C); }
+        else { setPt(hs[0], r.E); setPt(hs[1], r.F); }
+        ef.setAttribute('stroke', kind === 2 ? (par ? '#059669' : '#f59e0b') : '#dc2626');
+        eBC.setAttribute('stroke', kind === 2 && par ? '#059669' : '#1f2937');
+        setBadge(bd, par, kind === 2, par ? 'EF ∥ BC ✓' : 'EF ∦ BC ✗');
+        put(lA, A); put(lB, B); put(lC, C); put(lE, r.E); put(lF, r.F);
+        const vd = L.verdict || [], mdl = L.mid || [], U = (v) => f2(v / UN);
+        const midOk = par && Math.abs(S.t - 0.5) < 1e-9;
+        const raw = { t: S.t, s: S.s, par, kind, mid: midOk, r1: r.r1, r2: r.r2, r3: r.r3, r4: r.r4, r5: r.r5 };
+        const base = { AE: U(r.AE), EB: U(r.EB), AF: U(r.AF), FC: U(r.FC), EF: U(r.EF), BC: U(r.BC) };
+        if (kind === 0) {
+          api.emit(pre, Object.assign(base, {
+            one: eqStr([r.r1, r.r2, r.r3]), two: eqStr([r.r4, r.r5]),
+            mid: midOk ? `${mdl[0] || 'E, F are midpoints'}: EF = ${U(r.EF)} = ${U(r.BC)} ÷ 2` : (mdl[1] || 'Not the midpoint'),
+            eq: `${vd[0] || 'EF ∥ BC'}`
+          }), raw);
+        } else if (kind === 1) {
+          api.emit(pre, Object.assign(base, { half: `${U(r.EF)} = ${U(r.BC / 2)}`, eq: mdl[0] || 'E, F are midpoints' }), raw);
+        } else {
+          api.emit(pre, { AE: U(r.AE), AB: U(r.AB), AF: U(r.AF), AC: U(r.AC), EF: U(r.EF), BC: U(r.BC),
+            one: eqStr([r.r1, r.r2]), eq: par ? (vd[0] || 'EF ∥ BC') : (vd[1] || 'EF not parallel to BC') }, raw);
+        }
+      }
+      if (kind === 1) {
+        const nm = ['A', 'B', 'C'];
+        hs.forEach((h, i) => attachDrag(svg, h, (p) => {
+          const q = { x: clamp(p.x, TH.BOX.x0, TH.BOX.x1), y: clamp(p.y, TH.BOX.y0, TH.BOX.y1) };
+          const nt = { A: { ...P.A }, B: { ...P.B }, C: { ...P.C } }; nt[nm[i]] = q;
+          if (triArea(nt.A, nt.B, nt.C) < TH.MIN_AREA) return;
+          P = nt; update();
+        }));
+      } else {
+        attachDrag(svg, hs[0], (p) => {
+          let t = clamp(projT(p, P.A, P.B), TH.MIN, TH.MAX);
+          if (kind === 0) { t = snapHalf(t); S = { t, s: t }; } else { if (Math.abs(t - S.s) < TH.PSNAP) t = S.s; S = { t, s: S.s }; }
+          update();
+        });
+        attachDrag(svg, hs[1], (p) => {
+          let s = clamp(projT(p, P.A, P.C), TH.MIN, TH.MAX);
+          if (kind === 0) { s = snapHalf(s); S = { t: s, s }; } else { if (Math.abs(s - S.t) < TH.PSNAP) s = S.t; S = { t: S.t, s }; }
+          update();
+        });
+      }
+      stage.appendChild(resetBar(L, () => { stopA(); P = V0(); S = kind === 1 ? { t: 0.5, s: 0.5 } : { t: TH.T0, s: kind === 2 ? TH.S0 : TH.T0 }; update(); }));
       update();
-    });
-    attachDrag(svg, hF, (p) => {
-      let s = clamp(projT(p, A, C), TH.MIN, TH.MAX);
-      if (Math.abs(s - S.t) < TH.PSNAP) s = S.t;
-      S = { t: S.t, s }; update();
-    });
-    stage.appendChild(resetBar(L, () => { stopA(); S = { t: TH.T0, s: TH.T0 }; update(); }));
-    update();
-    [hE, hF].forEach((h) => h.addEventListener('pointerdown', stopA));
-    replay = addReplay(stage, svg, api, L, [
-      [triF, eAB, eBC, eCA, lA, lB, lC],
-      [dE, lE, hE],
-      [ef, dF, lF, hF]
-    ], [
-      () => [{ type: 'ruler', a: B, b: C, reveal: [eBC] }, { type: 'ruler', a: B, b: A, reveal: [eAB] }, { type: 'ruler', a: A, b: C, reveal: [eCA] }],   // បន្ទាត់គូសត្រីកោណ ABC
-      () => [],                                                                                                                                              // កំណត់ចំណុច E លើ AB
-      () => { const r = thalesTriangle(A, B, C, S.t, S.s), w = perpToward({ x: C.x - B.x, y: C.y - B.y }, B, A);                                           // បន្ទាត់កែងរំកិលតាមបន្ទាត់ BC → គូស EF
-        return [{ type: 'square', a: B, b: C, w },
-          { type: 'square', a: r.E, b: r.F, w: perpToward({ x: r.F.x - r.E.x, y: r.F.y - r.E.y }, r.E, A), reveal: [ef] }]; }
-    ]);
-    return () => replay.destroyAnim();
+      hs.forEach((h) => h.addEventListener('pointerdown', stopA));
+      const sqEF = () => { const { A, B, C } = P, r = thalesTriangle(A, B, C, S.t, S.s);             // បន្ទាត់កែងរំកិលតាម BC → គូស EF (បើស្រប) ឬបន្ទាត់ត្រង់ (បើមិនស្រប)
+        if (!r.parallel) return [{ type: 'ruler', a: r.E, b: r.F, reveal: [ef] }];
+        return [{ type: 'square', a: B, b: C, w: perpToward({ x: C.x - B.x, y: C.y - B.y }, B, A) },
+          { type: 'square', a: r.E, b: r.F, w: perpToward({ x: r.F.x - r.E.x, y: r.F.y - r.E.y }, r.E, A), reveal: [ef] }]; };
+      const sides = [triF, eAB, eBC, eCA, lA, lB, lC];
+      const rulers = () => [{ type: 'ruler', a: P.B, b: P.C, reveal: [eBC] }, { type: 'ruler', a: P.B, b: P.A, reveal: [eAB] }, { type: 'ruler', a: P.A, b: P.C, reveal: [eCA] }];
+      if (kind === 1) {
+        replay = addReplay(stage, svg, api, L, [sides.concat(hs), [dE, dF, lE, lF].concat(tk.AE.nodes, tk.EB.nodes, tk.AF.nodes, tk.FC.nodes), [ef]],
+          [rulers, () => midpointPlan(P.A, P.B).concat(midpointPlan(P.A, P.C)), sqEF]);
+      } else {
+        replay = addReplay(stage, svg, api, L, [sides, [dE, lE, hs[0]], [ef, dF, lF, hs[1], bd]], [rulers, () => [], sqEF]);
+      }
+      return () => replay.destroyAnim();
+    };
   }
 
-  /* ---- ចតុកោណព្នាយ ABCD (AB ∥ DC) ---- */
+  /* ---- Tab 4: ចតុកោណព្នាយ ABCD (AB ∥ DC) ---- */
   const TP = { A: { x: 130, y: 55 }, B: { x: 285, y: 55 }, D: { x: 45, y: 250 }, C: { x: 355, y: 250 }, T0: 0.4, MIN: 0.1, MAX: 0.9 };
-  /** EF ∥ AB: E = A + t·(D − A), F = B + t·(C − B) — មុខងារសុទ្ធ */
-  function trapezoidParallel(A, B, C, D, t) {
-    const E = lerp(A, D, t), F = lerp(B, C, t);
+  /** E = A + t·(D − A), F = B + s·(C − B) (s = t ⇒ EF ∥ AB ∥ DC) — មុខងារសុទ្ធ */
+  function trapezoidParallel(A, B, C, D, t, s) {
+    if (s == null) s = t;
+    const E = lerp(A, D, t), F = lerp(B, C, s);
     const AE = dist(A, E), DE = dist(D, E), AD = dist(A, D), BF = dist(B, F), FC = dist(F, C), BC = dist(B, C);
-    return { E, F, AE, DE, AD, BF, FC, BC, EF: dist(E, F), AB: dist(A, B), DC: dist(D, C), r1: AE / AD, r2: BF / BC, r3: AE / DE, r4: BF / FC };
+    return { E, F, AE, DE, AD, BF, FC, BC, EF: dist(E, F), AB: dist(A, B), DC: dist(D, C),
+      r1: AE / AD, r2: BF / BC, r3: AE / DE, r4: BF / FC, r5: DE / AD, r6: FC / BC, r7: AD / AE, r8: BC / BF, parallel: Math.abs(s - t) < 1e-9 };
   }
   function mountThalesTrap(stage, api, L) {
     const { A, B, C, D: Dd } = TP;
-    let t = TP.T0;
+    let t = TP.T0, s = TP.T0, conv = false;
     let replay = null; const stopA = () => { if (replay) replay.stopAnim(); };
     const svg = newSvg(stage, L.aria);
     const trF = el('polygon', { points: `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${Dd.x},${Dd.y}`, fill: 'rgba(37,99,235,.07)', stroke: 'none' }, svg);
@@ -233,77 +397,50 @@
     const ef = line(svg, '#dc2626', 3.5);
     const dE = dot(svg, '#dc2626'), dF = dot(svg, '#dc2626');
     const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C'), lD = lbl(svg, 'D'), lE = lbl(svg, 'E'), lF = lbl(svg, 'F');
+    const bd = badge(svg);
     const hE = makeHandle(svg, 'E'), hF = makeHandle(svg, 'F');
     hE.setAttribute('fill', '#dc2626'); hF.setAttribute('fill', '#dc2626');
     place(lA, A.x - 8, A.y - 14); place(lB, B.x + 8, B.y - 14); place(lC, C.x + 16, C.y + 14); place(lD, Dd.x - 16, Dd.y + 14);
+    const bar = resetBar(L, () => { stopA(); t = s = TP.T0; conv = false; update(); });
+    const mkBtn = (cls, txt, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.addEventListener('click', () => { stopA(); fn(); update(); }); return b; };
+    const bMid = mkBtn('btn-mid', L.midBtn || 'Midline', () => { t = s = 0.5; });
+    const bConv = mkBtn('btn-conv', L.convBtn || 'Converse', () => { conv = !conv; if (conv) s = t + 0.2 <= TP.MAX ? t + 0.2 : t - 0.2; else s = t; });
+    bar.prepend(bMid, bConv);
     function update() {
-      const r = trapezoidParallel(A, B, C, Dd, t);
+      const r = trapezoidParallel(A, B, C, Dd, t, s), par = r.parallel, U = (v) => f2(v / UN), vd = L.verdictT || [];
       setLine(ef, r.E, r.F); setPt(dE, r.E); setPt(dF, r.F); setPt(hE, r.E); setPt(hF, r.F);
+      ef.setAttribute('stroke', conv ? (par ? '#059669' : '#f59e0b') : '#dc2626');
+      setBadge(bd, par, conv, par ? 'EF ∥ AB ✓' : 'EF ∦ AB ✗');
+      bConv.setAttribute('aria-pressed', String(conv)); bMid.setAttribute('aria-pressed', String(par && Math.abs(t - 0.5) < 1e-9));
       place(lE, r.E.x - 16, r.E.y); place(lF, r.F.x + 16, r.F.y);
-      api.emit('m2_', {
-        AE: f2(r.AE / UN), DE: f2(r.DE / UN), BF: f2(r.BF / UN), FC: f2(r.FC / UN), EF: f2(r.EF / UN),
-        r1: f3(r.r1), r2: f3(r.r2), r3: f3(r.r3), r4: f3(r.r4),
-        eq: `AE ÷ AD = BF ÷ BC = ${f3(r.r1)} · AE ÷ DE = BF ÷ FC = ${f3(r.r3)}`
-      }, { t, r1: r.r1, r2: r.r2, r3: r.r3, r4: r.r4 });
+      const midOk = par && Math.abs(t - 0.5) < 1e-9;
+      api.emit('m4_', {
+        AB: U(r.AB), DC: U(r.DC), AE: U(r.AE), DE: U(r.DE), BF: U(r.BF), FC: U(r.FC), EF: U(r.EF),
+        r1: eqStr([r.r1, r.r2]), r2: eqStr([r.r5, r.r6]), r3: eqStr([r.r3, r.r4]), r4: eqStr([r.r7, r.r8]),
+        mid: midOk ? `${U(r.EF)} = ${U((r.AB + r.DC) / 2)}` : (L.midOff || 'Not the midline'),
+        eq: par ? (vd[0] || 'EF ∥ AB ∥ DC') : (vd[1] || 'EF not parallel to AB')
+      }, { t, s, par, conv, mid: midOk, r1: r.r1, r2: r.r2, r3: r.r3, r4: r.r4 });
     }
     const snapT = (v) => { v = clamp(v, TP.MIN, TP.MAX); for (const q of [1 / 3, 0.5, 2 / 3]) if (Math.abs(v - q) < 0.02) return q; return v; };
-    attachDrag(svg, hE, (p) => { t = snapT(projT(p, A, Dd)); update(); });
-    attachDrag(svg, hF, (p) => { t = snapT(projT(p, B, C)); update(); });
-    stage.appendChild(resetBar(L, () => { stopA(); t = TP.T0; update(); }));
+    attachDrag(svg, hE, (p) => { let v = snapT(projT(p, A, Dd)); if (conv) { if (Math.abs(v - s) < 0.02) v = s; t = v; } else { t = s = v; } update(); });
+    attachDrag(svg, hF, (p) => { let v = snapT(projT(p, B, C)); if (conv) { if (Math.abs(v - t) < 0.02) v = t; s = v; } else { t = s = v; } update(); });
+    stage.appendChild(bar);
     update();
     [hE, hF].forEach((h) => h.addEventListener('pointerdown', stopA));
     const dir = { x: C.x - Dd.x, y: C.y - Dd.y }, wUp = perpToward(dir, Dd, A);          // បន្ទាត់កែងដាក់លើ DC រំកិលទៅខាង AB
     replay = addReplay(stage, svg, api, L, [
       [trF, eDC, eAB, lC, lD, lA, lB],
       [eAD, eBC],
-      [ef, dE, dF, lE, lF, hE, hF]
+      [ef, dE, dF, lE, lF, hE, hF, bd]
     ], [
       () => [{ type: 'ruler', a: Dd, b: C, reveal: [eDC] },                                                    // គូសបាត DC
         { type: 'square', a: Dd, b: C, w: wUp }, { type: 'square', a: A, b: B, w: wUp, reveal: [eAB] }],       // រំកិលបន្ទាត់កែង គូស AB ∥ DC
       () => [{ type: 'ruler', a: A, b: Dd, reveal: [eAD] }, { type: 'ruler', a: B, b: C, reveal: [eBC] }],      // ភ្ជាប់ AD, BC
-      () => { const r = trapezoidParallel(A, B, C, Dd, t);                                                       // បន្ទាត់កែងរំកិលគូស EF ∥ AB ∥ DC
-        return [{ type: 'square', a: Dd, b: C, w: wUp }, { type: 'square', a: r.E, b: r.F, w: wUp, reveal: [ef] }]; }
+      () => { const r = trapezoidParallel(A, B, C, Dd, t, s);                                                    // បន្ទាត់កែងរំកិលគូស EF ∥ AB ∥ DC (បើមិនស្រប ប្រើបន្ទាត់)
+        return r.parallel ? [{ type: 'square', a: Dd, b: C, w: wUp }, { type: 'square', a: r.E, b: r.F, w: wUp, reveal: [ef] }]
+          : [{ type: 'ruler', a: r.E, b: r.F, reveal: [ef] }]; }
     ]);
     return () => replay.destroyAnim();
-  }
-
-  /* ---- បន្ទាត់ស្របស្មើចម្ងាយ និងខ្នាត ---- */
-  const PL3 = { Y: [60, 110, 160, 210], DX0: 60, DX1: 130, QX: 250, HX0: 320, HMIN: 170, HMAX: 385 };
-  /** ចំណុចប្រសព្វនៃ d និង d′ ជាមួយបន្ទាត់ស្រប ៤ — មុខងារសុទ្ធ */
-  function interceptPoints(Hx) {
-    const y0 = PL3.Y[0], span = PL3.Y[3] - y0;
-    const d = PL3.Y.map((y) => ({ x: PL3.DX0 + (PL3.DX1 - PL3.DX0) * (y - y0) / span, y }));
-    const e = PL3.Y.map((y) => ({ x: PL3.QX + (Hx - PL3.QX) * (y - y0) / span, y }));
-    const a = [0, 1, 2].map((i) => dist(d[i], d[i + 1])), b = [0, 1, 2].map((i) => dist(e[i], e[i + 1]));
-    return { d, e, a, b, k: a.map((x, i) => x / b[i]) };
-  }
-  function mountParallels(stage, api, L) {
-    let Hx = PL3.HX0;
-    const svg = newSvg(stage, L.aria);
-    PL3.Y.forEach((y) => line(svg, '#9ca3af', 2, { x1: 15, y1: y, x2: 385, y2: y }));
-    const dl = line(svg, '#dc2626', 3), el2 = line(svg, '#2563eb', 3);
-    const dd = [0, 1, 2, 3].map(() => dot(svg, '#dc2626', 4)), de = [0, 1, 2, 3].map(() => dot(svg, '#2563eb', 4));
-    const lD = lbl(svg, 'd', { fill: '#dc2626' }), lE = lbl(svg, 'd′', { fill: '#2563eb' });
-    const h = makeHandle(svg, 'd′'); h.setAttribute('fill', '#2563eb');
-    function update() {
-      const r = interceptPoints(Hx);
-      const ext = (P, s) => { const u = unitVec(P[0], P[3]); return [{ x: P[0].x - u.x * s, y: P[0].y - u.y * s }, { x: P[3].x + u.x * s, y: P[3].y + u.y * s }]; };
-      const [d0, d1] = ext(r.d, 25), [e0, e1] = ext(r.e, 25);
-      setLine(dl, d0, d1); setLine(el2, e0, e1);
-      r.d.forEach((p, i) => setPt(dd[i], p)); r.e.forEach((p, i) => setPt(de[i], p));
-      place(lD, d0.x - 12, d0.y - 4); place(lE, e0.x + 14, e0.y - 4);
-      setPt(h, r.e[3]);
-      const eq = Math.abs(r.a[0] - r.a[1]) < 1e-6 && Math.abs(r.a[1] - r.a[2]) < 1e-6 && Math.abs(r.b[0] - r.b[1]) < 1e-6 && Math.abs(r.b[1] - r.b[2]) < 1e-6;
-      api.emit('m3_', {
-        a1: f2(r.a[0] / UN), a2: f2(r.a[1] / UN), a3: f2(r.a[2] / UN),
-        b1: f2(r.b[0] / UN), b2: f2(r.b[1] / UN), b3: f2(r.b[2] / UN),
-        k1: f3(r.k[0]), k2: f3(r.k[1]), k3: f3(r.k[2]),
-        eq: `${L.equalNote || 'equal segments'} ${eq ? '✓' : ''} · ${f3(r.k[0])} = ${f3(r.k[1])} = ${f3(r.k[2])}`
-      }, { Hx, k: r.k[0], equal: eq });
-    }
-    attachDrag(svg, h, (p) => { Hx = clamp(p.x, PL3.HMIN, PL3.HMAX); update(); });
-    stage.appendChild(resetBar(L, () => { Hx = PL3.HX0; update(); }));
-    update();
   }
 
   /* =====================================================================
@@ -633,7 +770,9 @@
   }
 
   /* ---------- ចុះឈ្មោះសំណង់ ---------- */
-  Construct2D.register('thales', withModes([mountThales1, mountThalesTrap, mountParallels]));
+  Construct2D.register('thales', withModes([
+    mountLines(0), mountLines(1), withSubs([mountTri(0), mountTri(1), mountTri(2)], ['m3a_', 'm3b_', 'm3c_']), mountThalesTrap
+  ]));
   Construct2D.register('similar-metric', withModes([
     withSubs([mountSimilar(0), mountSimilar(1), mountSimilar(2)], ['m1a_', 'm1b_', 'm1c_']), mountRightTri
   ]));
@@ -641,7 +780,7 @@
 
   /* ---------- មុខងារសុទ្ធ សម្រាប់តេស្ត ---------- */
   window.Grade9B2 = {
-    thalesTriangle, trapezoidParallel, interceptPoints, similarImage, rightRelations,
+    thalesTriangle, trapezoidParallel, interceptPoints, thalesLines, similarImage, rightRelations,
     regularStats, polyInterior, polyDiagonals, polygonArea, angleAt, POLY
   };
 
@@ -660,14 +799,22 @@
 
   const SPEC = {
     thales: [
-      S1('m1_AE', 'AE', 'u'), S1('m1_EB', 'EB', 'u'), S1('m1_AF', 'AF', 'u'), S1('m1_FC', 'FC', 'u'), S1('m1_EF', 'EF', 'u'), S1('m1_BC', 'BC', 'u'),
-      S1('m1_r1', '$\\frac{AE}{AB}$'), S1('m1_r2', '$\\frac{AF}{AC}$'), S1('m1_r3', '$\\frac{EF}{BC}$'), S1('m1_r4', '$\\frac{AE}{EB}$'), S1('m1_r5', '$\\frac{AF}{FC}$'),
-      ['m1_eq', CK[0], CK[1]], ['m1_mid', 'ទ្រឹស្តីបទចំណុចកណ្តាល', 'Midpoint theorem'],
-      S1('m2_AE', 'AE', 'u'), S1('m2_DE', 'DE', 'u'), S1('m2_BF', 'BF', 'u'), S1('m2_FC', 'FC', 'u'), S1('m2_EF', 'EF', 'u'),
-      S1('m2_r1', '$\\frac{AE}{AD}$'), S1('m2_r2', '$\\frac{BF}{BC}$'), S1('m2_r3', '$\\frac{AE}{DE}$'), S1('m2_r4', '$\\frac{BF}{FC}$'), ['m2_eq', CK[0], CK[1]],
-      ['m3_a1', 'អង្កត់លើ d៖ $a_{1}$', 'Segment on d: $a_{1}$', 'u'], ['m3_a2', 'អង្កត់លើ d៖ $a_{2}$', 'Segment on d: $a_{2}$', 'u'], ['m3_a3', 'អង្កត់លើ d៖ $a_{3}$', 'Segment on d: $a_{3}$', 'u'],
-      ['m3_b1', 'អង្កត់លើ d′៖ $b_{1}$', 'Segment on d′: $b_{1}$', 'u'], ['m3_b2', 'អង្កត់លើ d′៖ $b_{2}$', 'Segment on d′: $b_{2}$', 'u'], ['m3_b3', 'អង្កត់លើ d′៖ $b_{3}$', 'Segment on d′: $b_{3}$', 'u'],
-      S1('m3_k1', '$\\frac{a_{1}}{b_{1}}$'), S1('m3_k2', '$\\frac{a_{2}}{b_{2}}$'), S1('m3_k3', '$\\frac{a_{3}}{b_{3}}$'), ['m3_eq', CK[0], CK[1]]
+      S1('m1_AB', 'AB', 'u'), S1('m1_BC', 'BC', 'u'), S1('m1_CD', 'CD', 'u'), S1('m1_A2B2', 'A′B′', 'u'), S1('m1_B2C2', 'B′C′', 'u'), S1('m1_C2D2', 'C′D′', 'u'),
+      S1('m1_ed', '$AB = BC = CD$'), S1('m1_ee', '$A\'B\' = B\'C\' = C\'D\'$'),
+      S1('m1_k', '$\\frac{AB}{A\'B\'} = \\frac{BC}{B\'C\'} = \\frac{CD}{C\'D\'}$'), ['m1_eq', CK[0], CK[1]],
+      S1('m2_AB', 'AB', 'u'), S1('m2_BC', 'BC', 'u'), S1('m2_AC', 'AC', 'u'), S1('m2_A2B2', 'A′B′', 'u'), S1('m2_B2C2', 'B′C′', 'u'), S1('m2_A2C2', 'A′C′', 'u'),
+      S1('m2_one', '$\\frac{AB}{BC} = \\frac{A\'B\'}{B\'C\'}$'), S1('m2_two', '$\\frac{AB}{A\'B\'} = \\frac{BC}{B\'C\'} = \\frac{AC}{A\'C\'}$'), ['m2_eq', CK[0], CK[1]],
+      S1('m3a_AE', 'AE', 'u'), S1('m3a_EB', 'EB', 'u'), S1('m3a_AF', 'AF', 'u'), S1('m3a_FC', 'FC', 'u'), S1('m3a_EF', 'EF', 'u'), S1('m3a_BC', 'BC', 'u'),
+      S1('m3a_one', '$\\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$'), S1('m3a_two', '$\\frac{AE}{EB} = \\frac{AF}{FC}$'),
+      ['m3a_mid', 'ទ្រឹស្តីបទចំណុចកណ្តាល', 'Midpoint theorem'], ['m3a_eq', CK[0], CK[1]],
+      S1('m3b_AE', 'AE', 'u'), S1('m3b_EB', 'EB', 'u'), S1('m3b_AF', 'AF', 'u'), S1('m3b_FC', 'FC', 'u'), S1('m3b_EF', 'EF', 'u'), S1('m3b_BC', 'BC', 'u'),
+      S1('m3b_half', '$EF = \\frac{BC}{2}$'), ['m3b_eq', CK[0], CK[1]],
+      S1('m3c_AE', 'AE', 'u'), S1('m3c_AB', 'AB', 'u'), S1('m3c_AF', 'AF', 'u'), S1('m3c_AC', 'AC', 'u'), S1('m3c_EF', 'EF', 'u'), S1('m3c_BC', 'BC', 'u'),
+      S1('m3c_one', '$\\frac{AE}{AB} = \\frac{AF}{AC}$'), ['m3c_eq', CK[0], CK[1]],
+      S1('m4_AB', 'AB', 'u'), S1('m4_DC', 'DC', 'u'), S1('m4_AE', 'AE', 'u'), S1('m4_DE', 'DE', 'u'), S1('m4_BF', 'BF', 'u'), S1('m4_FC', 'FC', 'u'), S1('m4_EF', 'EF', 'u'),
+      S1('m4_r1', '$\\frac{AE}{AD} = \\frac{BF}{BC}$'), S1('m4_r2', '$\\frac{DE}{AD} = \\frac{CF}{BC}$'),
+      S1('m4_r3', '$\\frac{AE}{DE} = \\frac{BF}{FC}$'), S1('m4_r4', '$\\frac{AD}{AE} = \\frac{BC}{BF}$'),
+      S1('m4_mid', '$EF = \\frac{AB + DC}{2}$'), ['m4_eq', CK[0], CK[1]]
     ],
     similar: [
       S1('m1a_A', '$\\angle A$', 'd'), S1('m1a_A2', '$\\angle A\'$', 'd'), S1('m1a_B', '$\\angle B$', 'd'), S1('m1a_B2', '$\\angle B\'$', 'd'), S1('m1a_C', '$\\angle C$', 'd'), S1('m1a_C2', '$\\angle C\'$', 'd'),
@@ -701,16 +848,20 @@
   const KM_LIVE_HINT = 'ចាប់ទាញចំណុចពណ៌លើរូប ហើយមើលតម្លៃខាងក្រោមប្រែប្រួលភ្លាមៗ (ជួរតម្លៃប្តូរតាមរបៀបដែលបានជ្រើស)';
   GeoLab.extendI18n('km', {
     figAria: {
-      'thales': 'ទ្រឹស្តីបទតាលែស៖ ត្រីកោណ ចតុកោណព្នាយ និងបន្ទាត់ស្របស្មើចម្ងាយ',
+      'thales': 'ទ្រឹស្តីបទតាលែស៖ បន្ទាត់ស្របស្មើចម្ងាយ ត្រីកោណ និងចតុកោណព្នាយ',
       'similar-metric': 'ត្រីកោណដូចគ្នា និងទំនាក់ទំនងមាត្រក្នុងត្រីកោណកែង',
       'polygons': 'ពហុកោណ៖ មុំ អង្កត់ទ្រូង និងពហុកោណនិយ័ត'
     },
     figToggle: {
       'thales': {
-        modes: ['១. តាលែសក្នុងត្រីកោណ', '២. ចតុកោណព្នាយ', '៣. បន្ទាត់ស្រប និងខ្នាត'],
+        modes: ['១. បន្ទាត់ស្របស្មើចម្ងាយ', '២. ទ្រឹស្តីបទតាលែស', '៣. ក្នុងត្រីកោណ', '៤. ក្នុងចតុកោណព្នាយ'],
+        sub: ['ទ្រឹស្តីបទតាលែស', 'បាតមធ្យម', 'ច្រាសតាលែស'],
         verdict: ['EF ∥ BC (ទ្រឹស្តីបទតាលែសច្រាស)', 'EF មិនស្របនឹង BC'],
+        verdictT: ['EF ∥ AB ∥ DC (ទ្រឹស្តីបទតាលែសច្រាស)', 'EF មិនស្របនឹង AB'],
         mid: ['E, F ជាចំណុចកណ្តាល ⇒ EF ∥ BC និង EF = BC ÷ 2', 'មិនមែនចំណុចកណ្តាលទេ (ទាញ E ទៅកណ្តាល AB)'],
-        equalNote: 'អង្កត់ស្មើគ្នា'
+        midOff: 'មិនមែនបាតមធ្យមទេ (ចុចប៊ូតុង «បាតមធ្យម» ឬទាញ E ទៅកណ្តាល AD)',
+        midBtn: 'បាតមធ្យម', convBtn: 'ច្រាសតាលែស',
+        equalNote: 'អង្កត់ស្មើគ្នា', holds: 'ផលធៀបស្មើគ្នា'
       },
       'similar-metric': {
         modes: ['១. ករណីដូចគ្នា', '២. ទំនាក់ទំនងមាត្រក្នុងត្រីកោណកែង'],
@@ -736,34 +887,40 @@
     id: 'thales', section: '2d', category: 'triangles', grade: { from: 9, to: 9 },
     track: 'core', revealTheory: true,
     challenges: [
-      { text: { km: 'ក្នុងរបៀប ១ ទាញ E ទៅចំណុចកណ្តាល AB (F តាមដោយស្រប BC) ហើយសង្កេត $EF = \\frac{BC}{2}$' }, test: (r) => r.mode === 1 && r.par === true && r.mid === true },
-      { text: { km: 'ក្នុងរបៀប ២ ទាញ EF ឱ្យ $\\frac{AE}{AD} = \\frac{1}{3}$ ហើយអាន $\\frac{AE}{DE} = 0.5$' }, test: (r) => r.mode === 2 && Math.abs(r.t - 1 / 3) < 0.001 }
+      { text: { km: 'ក្នុង Tab ៣ (ទ្រឹស្តីបទតាលែស) ទាញ E ទៅចំណុចកណ្តាល AB (F តាមដោយស្រប BC) ហើយសង្កេត $EF = \\frac{BC}{2}$' }, test: (r) => r.mode === 3 && r.kind === 0 && r.par === true && r.mid === true },
+      { text: { km: 'ក្នុង Tab ៤ ទាញ EF ឱ្យ $\\frac{AE}{AD} = \\frac{1}{3}$ ហើយអាន $\\frac{AE}{DE} = 0.5$' }, test: (r) => r.mode === 4 && Math.abs(r.t - 1 / 3) < 0.001 },
+      { text: { km: 'ក្នុង Tab ៣ របៀបរង «ច្រាសតាលែស» ទាញ F ឱ្យ $\\frac{AF}{AC} = \\frac{AE}{AB}$ ហើយសង្កេតថា EF ស្រប BC' }, test: (r) => r.mode === 3 && r.kind === 2 && r.par === true }
     ],
     live: { km: { heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: KM_LIVE_HINT, rows: rowsOf(SPEC.thales, 'km') } },
     text: {
       km: {
         title: 'ទ្រឹស្តីបទតាលែស (មេរៀនទី ១៥)',
-        intro: 'ទ្រឹស្តីបទតាលែសប្រាប់ថា បន្ទាត់ស្របនឹងជ្រុងមួយនៃត្រីកោណ ហើយកាត់ជ្រុងពីរទៀត នោះកាត់ជាអង្កត់សមាមាត្រគ្នា។ ជ្រើសរបៀបនីមួយៗ ទាញចំណុច ហើយសង្កេតផលធៀបដែលស្មើគ្នាជានិច្ច។',
+        intro: 'ទ្រឹស្តីបទតាលែសប្រាប់ថា បន្ទាត់ស្របកាត់ខ្នាត់ពីរ នោះកាត់ជាអង្កត់សមាមាត្រគ្នា។ មេរៀននេះមាន ៤ Tab តាមសៀវភៅ៖ បន្ទាត់ស្របស្មើចម្ងាយ ទ្រឹស្តីបទតាលែស ការអនុវត្តក្នុងត្រីកោណ (រួមទាំងបាតមធ្យម និងទ្រឹស្តីបទច្រាស) និងក្នុងចតុកោណព្នាយ។ ចុច «▶ លេងចលនាសង់» ដើម្បីមើលបន្ទាត់ និងបន្ទាត់កែងរំកិលគូសបន្ទាត់ស្រប។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
-          'របៀប ១៖ ទាញ E លើ AB (F តាមដោយ $EF \\parallel BC$) ហើយមើល $\\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$ និង $\\frac{AE}{EB} = \\frac{AF}{FC}$។ ទាញ E ទៅកណ្តាល (មានជាប់បន្តិច) ឃើញ $EF = \\frac{BC}{2}$។ ទាញ F ដោយឡែក ដើម្បីសាកល្បងទ្រឹស្តីបទច្រាស៖ ស្មើគ្នាទើប $EF \\parallel BC$។',
-          'របៀប ២៖ ក្នុងចតុកោណព្នាយ $ABCD\\ (AB \\parallel DC)$ ទាញ $EF \\parallel AB$ ហើយមើល $\\frac{AE}{AD} = \\frac{BF}{BC}$ និង $\\frac{AE}{DE} = \\frac{BF}{FC}$។',
-          'របៀប ៣៖ បន្ទាត់ស្របស្មើចម្ងាយកាត់បន្ទាត់ d និង d′។ ទាញប្តូរមុំ d′ ហើយសង្កេតអង្កត់លើបន្ទាត់នីមួយៗស្មើគ្នា និងផលធៀប $\\frac{a}{b}$ ថេរ។'
+          'Tab ១៖ បន្ទាត់ស្រប ៤ ($AA\' \\parallel BB\' \\parallel CC\' \\parallel DD\'$) ស្មើចម្ងាយ កាត់ខ្នាត់ $d$ និង $d\'$។ ទាញចុងខ្នាត់ ឬចំណុចគម្លាតបន្ទាត់ស្រប ហើយសង្កេតថា $AB = BC = CD$ ត្រូវនឹង $A\'B\' = B\'C\' = C\'D\'$ (សញ្ញាស្មើគ្នា)។',
+          'Tab ២៖ បន្ទាត់ស្រប ៣ ($AA\' \\parallel BB\' \\parallel CC\'$) កាត់ខ្នាត់ $d, d\'$។ ទាញបន្ទាត់កណ្តាល $BB\'$ និងចុងខ្នាត់ ហើយមើល $\\frac{AB}{BC} = \\frac{A\'B\'}{B\'C\'}$ និង $\\frac{AB}{A\'B\'} = \\frac{BC}{B\'C\'} = \\frac{AC}{A\'C\'}$។',
+          'Tab ៣៖ ក្នុងត្រីកោណ $ABC$ មាន $E \\in AB,\\ F \\in AC,\\ EF \\parallel BC$។ ទាញ E ហើយមើល $\\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$ និង $\\frac{AE}{EB} = \\frac{AF}{FC}$។ របៀបរង «បាតមធ្យម»៖ E, F ជាចំណុចកណ្តាល ហើយ $EF = \\frac{BC}{2}$។ របៀបរង «ច្រាសតាលែស»៖ ទាញ E និង F ដោយឯករាជ្យ ហើយសង្កេតថាពេល $\\frac{AE}{AB} = \\frac{AF}{AC}$ ទើប $EF \\parallel BC$។',
+          'Tab ៤៖ ក្នុងចតុកោណព្នាយ $ABCD\\ (AB \\parallel DC)$ ទាញ $E$ លើ $AD$ ហើយមើលផលធៀបទាំង ៤។ ចុច «បាតមធ្យម» ឃើញ $EF = \\frac{AB + DC}{2}$។ ចុច «ច្រាសតាលែស» ដើម្បីទាញ E និង F ដោយឡែក ហើយសាកល្បងថាស្មើគ្នាទើបស្រប។'
         ],
         property: 'លក្ខណៈ៖ បើ $EF \\parallel BC$ នោះ $\\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$។ ច្រាសមកវិញ បើ $\\frac{AE}{AB} = \\frac{AF}{AC}$ នោះ $EF \\parallel BC$។',
         facts: [
-          ['ទ្រឹស្តីបទតាលែស', '$EF \\parallel BC \\Rightarrow \\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$'],
+          ['បន្ទាត់ស្របស្មើចម្ងាយ', 'កាត់ខ្នាត់ពីរ ⇒ $AB = BC = CD \\Rightarrow A\'B\' = B\'C\' = C\'D\'$'],
+          ['ទ្រឹស្តីបទតាលែស (បន្ទាត់ស្រប ៣)', '$AA\' \\parallel BB\' \\parallel CC\' \\Rightarrow \\frac{AB}{BC} = \\frac{A\'B\'}{B\'C\'}$ និង $\\frac{AB}{A\'B\'} = \\frac{BC}{B\'C\'} = \\frac{AC}{A\'C\'}$'],
+          ['ទ្រឹស្តីបទតាលែសក្នុងត្រីកោណ', '$EF \\parallel BC \\Rightarrow \\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$'],
           ['ផលធៀបអង្កត់', '$EF \\parallel BC \\Rightarrow \\frac{AE}{EB} = \\frac{AF}{FC}$'],
           ['ទ្រឹស្តីបទតាលែសច្រាស', '$\\frac{AE}{AB} = \\frac{AF}{AC} \\Rightarrow EF \\parallel BC$'],
-          ['ទ្រឹស្តីបទចំណុចកណ្តាល', 'E, F ជាចំណុចកណ្តាលនៃ AB, $AC \\Rightarrow EF \\parallel BC$ និង $EF = \\frac{BC}{2}$'],
-          ['ចតុកោណព្នាយ $ABCD\\ (AB \\parallel DC)$', '$EF \\parallel AB \\Rightarrow \\frac{AE}{AD} = \\frac{BF}{BC}$ និង $\\frac{AE}{DE} = \\frac{BF}{FC}$'],
-          ['បន្ទាត់ស្របស្មើចម្ងាយ', 'កាត់បន្ទាត់ពីរ ⇒ អង្កត់ស្មើគ្នាលើបន្ទាត់មួយ ត្រូវអង្កត់ស្មើគ្នាលើបន្ទាត់មួយទៀត ហើយផលធៀបអង្កត់ត្រូវគ្នាថេរ']
+          ['បាតមធ្យមនៃត្រីកោណ', 'E, F ជាចំណុចកណ្តាលនៃ AB, $AC \\Rightarrow EF \\parallel BC$ និង $EF = \\frac{BC}{2}$'],
+          ['ចតុកោណព្នាយ $ABCD\\ (AB \\parallel DC)$', '$EF \\parallel AB \\Rightarrow \\frac{AE}{AD} = \\frac{BF}{BC},\\ \\frac{DE}{AD} = \\frac{CF}{BC},\\ \\frac{AE}{DE} = \\frac{BF}{FC},\\ \\frac{AD}{AE} = \\frac{BC}{BF}$'],
+          ['បាតមធ្យមនៃចតុកោណព្នាយ', 'E, F ជាចំណុចកណ្តាលនៃ AD, $BC \\Rightarrow EF = \\frac{AB + DC}{2}$'],
+          ['ច្រាសក្នុងចតុកោណព្នាយ', '$\\frac{AE}{AD} = \\frac{BF}{BC} \\Rightarrow EF \\parallel AB \\parallel DC$']
         ],
         summary: [
           'បើ $AE = 3,\\ EB = 6,\\ AF = 4$ នោះ $\\frac{3}{6} = \\frac{4}{FC} \\Rightarrow FC = 8$។',
           'បើ $BC = 10$ ហើយ E, F ជាចំណុចកណ្តាល នោះ $EF = 5$។',
           'ក្នុងចតុកោណព្នាយ បើ $\\frac{AE}{AD} = \\frac{1}{3}$ នោះ $\\frac{AE}{DE} = \\frac{1}{2}$។',
-          'ពីអង្កត់ស្មើគ្នាលើ $d\\ (a_{1} = a_{2} = a_{3})$ ទាញបានអង្កត់ស្មើគ្នាលើ $d\'\\ (b_{1} = b_{2} = b_{3})$។'
+          'ក្នុងចតុកោណព្នាយ បើ $AB = 6,\\ DC = 10$ ហើយ E, F ជាចំណុចកណ្តាល នោះ $EF = \\frac{6 + 10}{2} = 8$។',
+          'ពីអង្កត់ស្មើគ្នាលើ $d\\ (AB = BC = CD)$ ទាញបានអង្កត់ស្មើគ្នាលើ $d\'\\ (A\'B\' = B\'C\' = C\'D\')$។'
         ],
         realLife: 'ជាងសំណង់ និងអ្នកស្ទង់វាស់ប្រើទ្រឹស្តីបទតាលែស ដើម្បីវាស់កម្ពស់ដើមឈើ ឬអគារដែលវាស់ផ្ទាល់មិនបាន ដោយប្រៀបធៀបជាមួយអង្កត់ដែលដឹងប្រវែង។'
       }
@@ -854,16 +1011,20 @@
   const EN_HINT = 'Drag the coloured points on the figure and watch the values below update instantly (the rows change with the selected mode)';
   GeoLab.extendI18n('en', {
     figAria: {
-      'thales': 'Thales’ theorem: a triangle, a trapezium and equally spaced parallel lines',
+      'thales': 'Thales’ theorem: equally spaced parallel lines, a triangle and a trapezium',
       'similar-metric': 'Similar triangles and metric relations in a right-angled triangle',
       'polygons': 'Polygons: angles, diagonals and regular polygons'
     },
     figToggle: {
       'thales': {
-        modes: ['1. Thales in a triangle', '2. Trapezium', '3. Parallel lines and scale'],
+        modes: ['1. Equal intercepts', '2. Thales’ theorem', '3. In a triangle', '4. In a trapezium'],
+        sub: ['Thales’ theorem', 'Midpoint', 'Converse'],
         verdict: ['EF ∥ BC (converse of Thales)', 'EF is not parallel to BC'],
+        verdictT: ['EF ∥ AB ∥ DC (converse of Thales)', 'EF is not parallel to AB'],
         mid: ['E and F are midpoints ⇒ EF ∥ BC and EF = BC ÷ 2', 'Not the midpoint (drag E to the middle of AB)'],
-        equalNote: 'equal segments'
+        midOff: 'Not the midline (press “Midline” or drag E to the middle of AD)',
+        midBtn: 'Midline', convBtn: 'Converse',
+        equalNote: 'equal segments', holds: 'equal ratios'
       },
       'similar-metric': {
         modes: ['1. Similarity cases', '2. Right-angled triangle relations'],
@@ -887,33 +1048,39 @@
 
   GeoLab.extendLesson('en', 'thales', {
     challenges: [
-      'In mode 1, drag E to the midpoint of AB (F follows, keeping $EF \\parallel BC$) and observe $EF = \\frac{BC}{2}$',
-      'In mode 2, drag EF so that $\\frac{AE}{AD} = \\frac{1}{3}$ and read $\\frac{AE}{DE} = 0.5$'
+      'In Tab 3 (Thales’ theorem) drag E to the midpoint of AB (F follows, keeping $EF \\parallel BC$) and observe $EF = \\frac{BC}{2}$',
+      'In Tab 4 drag EF so that $\\frac{AE}{AD} = \\frac{1}{3}$ and read $\\frac{AE}{DE} = 0.5$',
+      'In Tab 3, sub-mode “Converse”, drag F so that $\\frac{AF}{AC} = \\frac{AE}{AB}$ and observe that EF becomes parallel to BC'
     ],
     live: { heading: 'Values change as you drag', hint: EN_HINT, rows: rowsOf(SPEC.thales, 'en') },
     text: {
       title: 'Thales’ theorem (Lesson 15)',
-      intro: 'Thales’ theorem says that a line parallel to one side of a triangle cuts the other two sides into proportional segments. Choose each mode, drag the points and watch the ratios that are always equal.',
+      intro: 'Thales’ theorem says that parallel lines cutting two transversals make proportional segments. The lesson has 4 tabs following the textbook: equally spaced parallel lines, Thales’ theorem, applications in a triangle (with the midpoint theorem and the converse) and in a trapezium. Press “▶ Play construction” to watch a ruler and a sliding set square draw the parallel lines.',
       stepsTitle: 'How to observe',
       steps: [
-        'Mode 1: drag E along AB (F follows so that $EF \\parallel BC$) and read $\\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$ and $\\frac{AE}{EB} = \\frac{AF}{FC}$. Drag E to the middle (it snaps lightly) to see $EF = \\frac{BC}{2}$. Drag F on its own to test the converse: only when the ratios are equal is $EF \\parallel BC$.',
-        'Mode 2: in the trapezium $ABCD\\ (AB \\parallel DC)$ drag $EF \\parallel AB$ and read $\\frac{AE}{AD} = \\frac{BF}{BC}$ and $\\frac{AE}{DE} = \\frac{BF}{FC}$.',
-        'Mode 3: equally spaced parallel lines cut the lines d and d′. Drag to change the angle of d′ and observe that the segments on each line are equal and the ratio $\\frac{a}{b}$ stays constant.'
+        'Tab 1: four equally spaced parallel lines ($AA\' \\parallel BB\' \\parallel CC\' \\parallel DD\'$) cut the transversals $d$ and $d\'$. Drag the ends of the transversals or the spacing handle and observe that $AB = BC = CD$ matches $A\'B\' = B\'C\' = C\'D\'$ (tick marks).',
+        'Tab 2: three parallel lines ($AA\' \\parallel BB\' \\parallel CC\'$) cut the transversals $d, d\'$. Drag the middle line $BB\'$ and the ends of the transversals and read $\\frac{AB}{BC} = \\frac{A\'B\'}{B\'C\'}$ and $\\frac{AB}{A\'B\'} = \\frac{BC}{B\'C\'} = \\frac{AC}{A\'C\'}$.',
+        'Tab 3: in triangle $ABC$ let $E \\in AB,\\ F \\in AC,\\ EF \\parallel BC$. Drag E and read $\\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$ and $\\frac{AE}{EB} = \\frac{AF}{FC}$. Sub-mode “Midpoint”: E, F are midpoints and $EF = \\frac{BC}{2}$. Sub-mode “Converse”: drag E and F independently and see that only when $\\frac{AE}{AB} = \\frac{AF}{AC}$ is $EF \\parallel BC$.',
+        'Tab 4: in the trapezium $ABCD\\ (AB \\parallel DC)$ drag $E$ along $AD$ and read the four ratios. Press “Midline” to see $EF = \\frac{AB + DC}{2}$. Press “Converse” to drag E and F separately and test that the lines are parallel only when the ratios are equal.'
       ],
       property: 'Property: if $EF \\parallel BC$ then $\\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$. Conversely, if $\\frac{AE}{AB} = \\frac{AF}{AC}$ then $EF \\parallel BC$.',
       facts: [
-        ['Thales’ theorem', '$EF \\parallel BC \\Rightarrow \\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$'],
+        ['Equally spaced parallel lines', 'cutting two transversals ⇒ $AB = BC = CD \\Rightarrow A\'B\' = B\'C\' = C\'D\'$'],
+        ['Thales’ theorem (3 parallel lines)', '$AA\' \\parallel BB\' \\parallel CC\' \\Rightarrow \\frac{AB}{BC} = \\frac{A\'B\'}{B\'C\'}$ and $\\frac{AB}{A\'B\'} = \\frac{BC}{B\'C\'} = \\frac{AC}{A\'C\'}$'],
+        ['Thales’ theorem in a triangle', '$EF \\parallel BC \\Rightarrow \\frac{AE}{AB} = \\frac{AF}{AC} = \\frac{EF}{BC}$'],
         ['Ratio of segments', '$EF \\parallel BC \\Rightarrow \\frac{AE}{EB} = \\frac{AF}{FC}$'],
         ['Converse of Thales’ theorem', '$\\frac{AE}{AB} = \\frac{AF}{AC} \\Rightarrow EF \\parallel BC$'],
-        ['Midpoint theorem', 'E, F midpoints of AB, $AC \\Rightarrow EF \\parallel BC$ and $EF = \\frac{BC}{2}$'],
-        ['Trapezium $ABCD\\ (AB \\parallel DC)$', '$EF \\parallel AB \\Rightarrow \\frac{AE}{AD} = \\frac{BF}{BC}$ and $\\frac{AE}{DE} = \\frac{BF}{FC}$'],
-        ['Equally spaced parallel lines', 'cutting two lines ⇒ equal segments on one line match equal segments on the other, and corresponding segments keep a constant ratio']
+        ['Midpoint theorem (triangle)', 'E, F midpoints of AB, $AC \\Rightarrow EF \\parallel BC$ and $EF = \\frac{BC}{2}$'],
+        ['Trapezium $ABCD\\ (AB \\parallel DC)$', '$EF \\parallel AB \\Rightarrow \\frac{AE}{AD} = \\frac{BF}{BC},\\ \\frac{DE}{AD} = \\frac{CF}{BC},\\ \\frac{AE}{DE} = \\frac{BF}{FC},\\ \\frac{AD}{AE} = \\frac{BC}{BF}$'],
+        ['Midline of a trapezium', 'E, F midpoints of AD, $BC \\Rightarrow EF = \\frac{AB + DC}{2}$'],
+        ['Converse in a trapezium', '$\\frac{AE}{AD} = \\frac{BF}{BC} \\Rightarrow EF \\parallel AB \\parallel DC$']
       ],
       summary: [
         'If $AE = 3,\\ EB = 6$ and $AF = 4$ then $\\frac{3}{6} = \\frac{4}{FC} \\Rightarrow FC = 8$.',
         'If $BC = 10$ and E, F are midpoints then $EF = 5$.',
         'In a trapezium, if $\\frac{AE}{AD} = \\frac{1}{3}$ then $\\frac{AE}{DE} = \\frac{1}{2}$.',
-        'Equal segments on $d\\ (a_{1} = a_{2} = a_{3})$ give equal segments on $d\'\\ (b_{1} = b_{2} = b_{3})$.'
+        'In a trapezium with $AB = 6,\\ DC = 10$ and E, F midpoints, $EF = \\frac{6 + 10}{2} = 8$.',
+        'Equal segments on $d\\ (AB = BC = CD)$ give equal segments on $d\'\\ (A\'B\' = B\'C\' = C\'D\')$.'
       ],
       realLife: 'Builders and surveyors use Thales’ theorem to find the height of a tree or a building that cannot be measured directly, by comparing it with a segment of known length.'
     }
