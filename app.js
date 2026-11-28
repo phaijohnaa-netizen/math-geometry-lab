@@ -153,7 +153,7 @@
       },
       fig: {
         replayAria: 'បង្ហាញតាមជំហាន', replayPrev: '‹ ជំហានមុន', replayNext: 'ជំហានបន្ទាប់ ›', replayAll: 'បង្ហាញទាំងអស់',
-        replayStep: 'ជំហាន {k} / {n}', replayAllInd: 'ជំហានទាំងអស់',
+        replayStep: 'ជំហាន {k} / {n}', replayAllInd: 'ជំហានទាំងអស់', replayPlay: '▶ លេងចលនាសង់', replayPause: '⏸ ផ្អាក',
         aria: 'មេដ្យាទ័រនៃអង្កត់ AB', hideArcs: 'លាក់ធ្នូសំណង់', showArcs: 'បង្ហាញធ្នូសំណង់', reset: 'កំណត់ទីតាំងដើម' }
     },
     en: {
@@ -305,7 +305,7 @@
       },
       fig: {
         replayAria: 'Step by step', replayPrev: '‹ Prev', replayNext: 'Next ›', replayAll: 'Show all',
-        replayStep: 'Step {k} / {n}', replayAllInd: 'All steps',
+        replayStep: 'Step {k} / {n}', replayAllInd: 'All steps', replayPlay: '▶ Play construction', replayPause: '⏸ Pause',
         aria: 'Perpendicular bisector of segment AB', hideArcs: 'Hide construction arcs', showArcs: 'Show construction arcs', reset: 'Reset'
       }
     }
@@ -353,8 +353,8 @@
           intro: 'រង្វង់ចារឹកក្រៅត្រីកោណ ABC គឺជារង្វង់ដែលឆ្លងកាត់កំពូលទាំងបី A, B, C។ ផ្ចិតរបស់វា O ជាចំណុចប្រសព្វនៃមេដ្យាទ័រនៃជ្រុងទាំងបី។ ចូរចាប់ទាញកំពូល A, B ឬ C ហើយសង្កេតមើល។',
           steps: [
             'គូរត្រីកោណ ABC។',
-            'គូរមេដ្យាទ័រនៃជ្រុង AB និងជ្រុង BC (បន្ទាត់កែងត្រង់ចំណុចកណ្តាលនៃជ្រុងនីមួយៗ)។',
-            'ចំណុចប្រសព្វនៃមេដ្យាទ័រទាំងពីរ គឺជាផ្ចិត O (មេដ្យាទ័រនៃជ្រុង CA ក៏កាត់ត្រង់ O ដែរ)។',
+            'គូរមេដ្យាទ័រនៃជ្រុងទី ១ (AB) ដោយប្រើដែកឈាន និងបន្ទាត់ (បន្ទាត់កែងត្រង់ចំណុចកណ្តាលនៃជ្រុង)។',
+            'គូរមេដ្យាទ័រនៃជ្រុងទី ២ (BC) វាកាត់មេដ្យាទ័រមុនត្រង់ផ្ចិត O (មេដ្យាទ័រនៃជ្រុង CA ក៏កាត់ត្រង់ O ដែរ)។',
             'ធ្វើផ្ចិត O កាំ R = OA គូររង្វង់ ដែលឆ្លងកាត់ A, B, C។'
           ],
           property: 'លក្ខណៈ៖ ផ្ចិត O មានចម្ងាយស្មើគ្នាពីកំពូលទាំងបី OA = OB = OC = R ព្រោះ O ស្ថិតលើមេដ្យាទ័រនៃគ្រប់ជ្រុង។'
@@ -556,8 +556,8 @@
         intro: 'The circumcircle of triangle ABC is the circle through the three vertices A, B and C. Its centre O is the intersection of the perpendicular bisectors of the three sides. Drag vertex A, B or C and observe.',
         steps: [
           'Draw triangle ABC.',
-          'Draw the perpendicular bisectors of sides AB and BC (the line perpendicular to each side at its midpoint).',
-          'The intersection of the two bisectors is the centre O (the bisector of CA also passes through O).',
+          'Draw the perpendicular bisector of the first side AB with compass and ruler (the line perpendicular to the side at its midpoint).',
+          'Draw the perpendicular bisector of the second side BC; it meets the first bisector at the centre O (the bisector of CA also passes through O).',
           'With centre O and radius R = OA, draw the circle through A, B and C.'
         ],
         property: 'Property: the centre O is equidistant from the three vertices, OA = OB = OC = R, because O lies on the perpendicular bisector of every side.'

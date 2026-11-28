@@ -6,7 +6,9 @@
   const NS = 'http://www.w3.org/2000/svg';
   const W = 400, H = 300, UNIT = 25;           // 1 ឯកតា = 25 ឯកតា SVG
   const MARGIN = 20, MIN_LEN = 25;
-  const INITIAL = { A: { x: 90, y: 190 }, B: { x: 290, y: 120 } };
+  const INITIAL = { A: { x: 90, y: 190 }, B: { x: 290, y: 120 } };          // របៀប «សង់ផ្ទាល់» (មិនប្តូរ)
+  const EXPLORE_INIT = { A: { x: 125, y: 165 }, B: { x: 275, y: 135 } };    // របៀប «រុករក»: រង្វង់ទាំងពីរនៅក្នុងស៊ុមពេញ
+  const FIT_PAD = 4, MIN_ARC = 0.55;                                        // គម្លាតពីគែម / កាំតូចបំផុត = 0.55·AB (> ½AB ដើម្បីកាត់គ្នា)
 
   function el(name, attrs, parent) {
     const e = document.createElementNS(NS, name);
@@ -25,6 +27,8 @@
   const registry = {};
   const Construct2D = {
     cleanup: null,
+    animSpeed: 1,                                 // ×ល្បឿនចលនាសង់ (តេស្តអាចបង្កើនល្បឿន)
+    scheduler: { request: (fn) => requestAnimationFrame(fn), cancel: (h) => cancelAnimationFrame(h) },   // តេស្ត headless អាចជំនួស
     helpers: null,                                // កំណត់នៅខាងក្រោម (attachDrag, makeHandle, ...)
 
     /** ចុះបញ្ជីសំណង់ 2D សម្រាប់មេរៀន id មួយ (បើ id ដដែល នឹងជំនួស) */
@@ -89,6 +93,7 @@
     btnReset.addEventListener('click', onReset);
     bar.append(btnArcs, btnReset);
     setLabel();
+    bar.refresh = setLabel;
     return bar;
   }
 
@@ -107,12 +112,237 @@
     for (let y = 0; y <= H; y += UNIT) el('line', { x1: 0, y1: y, x2: W, y2: y }, g);
   }
 
+  /* ---------- ចលនាសង់ជាមួយ ដែកឈាន (Compass) និង បន្ទាត់ (Ruler) ----------
+     segment ម្តងៗ:
+       {type:'compass', c, r, a0, sweep, reveal:[node], temp:{color}?, openFrom?}  ម្ជុលនៅ c, ខ្មៅដៃបង្វិលពីមុំ a0 ដោយ sweep រ៉ាដ្យង់
+       {type:'ruler', a, b, reveal:[node], temp:{color}?}                         បន្ទាត់ដាក់តាម a→b ហើយខ្មៅដៃអូសពី a ទៅ b
+     reveal = ធាតុពិតដែលបង្ហាញបន្តិចម្តងៗតាមខ្មៅដៃ (mask + stroke-dashoffset); ធាតុផ្សេងទៀតរបស់ជំហាននោះ fade-in នៅចុងជំហាន */
+  const TAU = Math.PI * 2;
+  const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const lerpP = (p, q, t) => ({ x: lerp(p.x, q.x, t), y: lerp(p.y, q.y, t) });
+  const sat = (v) => Math.min(1, Math.max(0, v));
+  const fin = (v) => (Number.isFinite(v) ? v : 0);
+  const shortSweep = (a0, a1) => {
+    let d = a1 - a0;
+    while (d > Math.PI) d -= TAU;
+    while (d <= -Math.PI) d += TAU;
+    return d;
+  };
+  /** ផ្លូវធ្នូ (អាចពេញរង្វង់) ចែកជាបំណែក ≤ 135° */
+  function arcD(c, r, a0, sw) {
+    const n = Math.max(1, Math.ceil(Math.abs(sw) / (Math.PI * 0.75)));
+    let d = '';
+    for (let k = 0; k <= n; k++) {
+      const a = a0 + sw * k / n, x = fin(c.x + r * Math.cos(a)), y = fin(c.y + r * Math.sin(a));
+      d += k ? ` A ${r} ${r} 0 0 ${sw > 0 ? 1 : 0} ${x} ${y}` : `M ${x} ${y}`;
+    }
+    return d;
+  }
+  /** ចន្លោះ t ដែលបន្ទាត់ p + t·d នៅក្នុងស៊ុម SVG */
+  function boxRange(p, d) {
+    let lo = -Infinity, hi = Infinity;
+    [['x', W], ['y', H]].forEach(([k, M]) => {
+      if (Math.abs(d[k]) < 1e-9) return;
+      const t1 = -p[k] / d[k], t2 = (M - p[k]) / d[k];
+      lo = Math.max(lo, Math.min(t1, t2)); hi = Math.min(hi, Math.max(t1, t2));
+    });
+    return [lo, hi];
+  }
+  /** ធរណីមាត្រដែកឈាន (ដូច tools-2d.js): ក្បាល H នៅខាងលើជានិច្ច */
+  function compassGeom(a, b) {
+    const r = Math.hypot(b.x - a.x, b.y - a.y);
+    const leg = Math.max(90, r * 0.6), h = Math.sqrt(leg * leg - (r * r) / 4);
+    let nx = r > 1e-6 ? (b.y - a.y) / r : 0, ny = r > 1e-6 ? -(b.x - a.x) / r : -1;
+    if (ny > 0) { nx = -nx; ny = -ny; }
+    const Hh = { x: (a.x + b.x) / 2 + nx * h, y: (a.y + b.y) / 2 + ny * h };
+    const tip = (from, len) => { const d = Math.hypot(from.x - Hh.x, from.y - Hh.y) || 1; return { x: from.x + (Hh.x - from.x) / d * len, y: from.y + (Hh.y - from.y) / d * len }; };
+    return { H: Hh, ns: tip(a, 14), ps: tip(b, 14) };
+  }
+  const setA = (node, attrs) => { for (const k in attrs) node.setAttribute(k, fin(attrs[k]) === attrs[k] ? attrs[k] : 0); };
+  let animUid = 0;
+
+  /** ស្រទាប់ SVG overlay សម្រាប់ឧបករណ៍ + ដំណើរការរត់ចលនា; គ្មាន state ក្រៅពី run បច្ចុប្បន្ន */
+  function createAnimLayer(svg) {
+    const uid = ++animUid;
+    const defs = el('defs', {}, svg);
+    const layer = el('g', { class: 'anim-layer', 'pointer-events': 'none', 'data-tool': 'none' }, svg);
+    const temp = el('g', { fill: 'none', 'stroke-linecap': 'round' }, layer);
+    // ដែកឈាន
+    const gC = el('g', { class: 'anim-compass', display: 'none' }, layer);
+    const cLegA = el('line', { stroke: '#6b7280', 'stroke-width': 4, 'stroke-linecap': 'round' }, gC);
+    const cLegB = el('line', { stroke: '#6b7280', 'stroke-width': 4, 'stroke-linecap': 'round' }, gC);
+    const cNeedle = el('line', { stroke: '#111827', 'stroke-width': 2, 'stroke-linecap': 'round' }, gC);
+    const cPencil = el('line', { stroke: '#2563eb', 'stroke-width': 4, 'stroke-linecap': 'round' }, gC);
+    const cHinge = el('circle', { r: 6, fill: '#374151', stroke: '#fff', 'stroke-width': 1.5 }, gC);
+    // បន្ទាត់
+    const RW = 30, RUNIT = 25;
+    const gR = el('g', { class: 'anim-ruler', display: 'none' }, layer);
+    const rBody = el('polygon', { fill: 'rgba(245,158,11,.22)', stroke: '#d97706', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, gR);
+    const rTicks = el('g', {}, gR);
+    const rEdge = el('line', { stroke: '#b45309', 'stroke-width': 2 }, gR);
+    let tickLen = -1, penAt = null;
+    const gPenOut = el('g', { class: 'anim-pen-out', display: 'none' }, layer);     // ខ្មៅដៃបន្ទាត់ (នៅក្រៅ transform របស់បន្ទាត់)
+    el('line', { x1: 0, y1: 0, x2: 7, y2: -16, stroke: '#2563eb', 'stroke-width': 4, 'stroke-linecap': 'round' }, gPenOut);
+    el('circle', { cx: 0, cy: 0, r: 3, fill: '#1d4ed8' }, gPenOut);
+
+    function hideTools() { gC.setAttribute('display', 'none'); gR.setAttribute('display', 'none'); layer.setAttribute('data-tool', 'none'); }
+    function showCompass(a, b, alpha) {
+      const q = compassGeom(a, b);
+      setA(cLegA, { x1: a.x, y1: a.y, x2: q.H.x, y2: q.H.y }); setA(cLegB, { x1: b.x, y1: b.y, x2: q.H.x, y2: q.H.y });
+      setA(cNeedle, { x1: a.x, y1: a.y, x2: q.ns.x, y2: q.ns.y }); setA(cPencil, { x1: b.x, y1: b.y, x2: q.ps.x, y2: q.ps.y });
+      setA(cHinge, { cx: q.H.x, cy: q.H.y });
+      gC.setAttribute('opacity', fin(alpha)); gC.setAttribute('display', ''); gR.setAttribute('display', 'none');
+      layer.setAttribute('data-tool', 'compass');
+    }
+    function showRuler(p1, p2, alpha) {                      // p1 → p2 : គែមបន្ទាត់ (ឆ្វេង→ស្តាំ)
+      const len = Math.max(Math.hypot(p2.x - p1.x, p2.y - p1.y), 1), ext = 16, ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+      gR.setAttribute('transform', `translate(${fin(p1.x)} ${fin(p1.y)}) rotate(${fin(ang)})`);
+      rBody.setAttribute('points', `${-ext},0 ${len + ext},0 ${len + ext},${-RW} ${-ext},${-RW}`);
+      setA(rEdge, { x1: -ext, y1: 0, x2: len + ext, y2: 0 });
+      if (Math.abs(len - tickLen) > 0.5) {
+        tickLen = len; rTicks.innerHTML = '';
+        for (let i = 0, n = Math.floor(len / (RUNIT / 5)); i <= n; i++) {
+          const x = i * (RUNIT / 5), major = i % 5 === 0;
+          el('line', { x1: x, y1: 0, x2: x, y2: major ? -10 : -5, stroke: '#b45309', 'stroke-width': major ? 1.3 : 0.9 }, rTicks);
+        }
+      }
+      gR.setAttribute('opacity', fin(alpha)); gR.setAttribute('display', ''); gC.setAttribute('display', 'none');
+      layer.setAttribute('data-tool', 'ruler');
+    }
+    function placePen(alpha, on) {
+      if (!on || !penAt) { gPenOut.setAttribute('display', 'none'); return; }
+      gPenOut.setAttribute('transform', `translate(${fin(penAt.x)} ${fin(penAt.y)})`);
+      gPenOut.setAttribute('opacity', fin(alpha)); gPenOut.setAttribute('display', '');
+    }
+
+    const startPose = (s) => (s.type === 'compass'
+      ? { a: { x: s.c.x, y: s.c.y }, b: { x: s.c.x + s.r * Math.cos(s.a0), y: s.c.y + s.r * Math.sin(s.a0) } }
+      : { a: s.a, b: s.b });
+    const endPose = (s) => (s.type === 'compass'
+      ? { a: { x: s.c.x, y: s.c.y }, b: { x: s.c.x + s.r * Math.cos(s.a0 + s.sweep), y: s.c.y + s.r * Math.sin(s.a0 + s.sweep) } }
+      : { a: s.a, b: s.b });
+    const bodyEnds = (p) => ((p.a.x > p.b.x || (p.a.x === p.b.x && p.a.y > p.b.y)) ? [p.b, p.a] : [p.a, p.b]);
+    /** បន្ទាត់ខ្លី ≤ 240 រអិលតាមខ្មៅដៃ e∈[0,1] ដើម្បីមិនបាំងរូប; ត្រឡប់ចុងគែមបន្ទាត់ [ឆ្វេង, ស្តាំ] */
+    function rulerEnds(o, e) {
+      const len = Math.hypot(o.b.x - o.a.x, o.b.y - o.a.y) || 1, ux = (o.b.x - o.a.x) / len, uy = (o.b.y - o.a.y) / len;
+      const RL = Math.min(len + 32, 240), sOff = lerp(-16, len + 16 - RL, e);
+      const at = (t) => ({ x: o.a.x + ux * t, y: o.a.y + uy * t });
+      return bodyEnds({ a: at(sOff + 16), b: at(sOff + RL - 16) });
+    }
+
+    function createRun(segs, nodes) {
+      let t = 0;
+      const list = segs.map((s, j) => {
+        const same = j > 0 && segs[j - 1].type === s.type;
+        const len = s.type === 'compass' ? Math.abs(s.r * s.sweep) : Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y);
+        const o = Object.assign({}, s, { same, t0: t, dA: same ? 380 : 450, dD: Math.min(2000, Math.max(800, fin(len) / 300 * 1000)), dH: 200, started: false, mp: null, tp: null });
+        t += o.dA + o.dD + o.dH;
+        return o;
+      });
+      const revealed = new Set();
+      list.forEach((o) => (o.reveal || []).forEach((n) => revealed.add(n)));
+      const late = nodes.filter((n) => !revealed.has(n));
+      const tLate = t, dLate = late.length ? (list.length ? 500 : 700) : 0;
+      const total = tLate + dLate + (list.length ? 350 : 150);
+      return { list, late, tLate, dLate, total, elapsed: 0, nodes, masks: 0 };
+    }
+
+    function pathOf(s) {
+      return s.type === 'compass' ? arcD(s.c, s.r, s.a0, s.sweep) : `M ${fin(s.a.x)} ${fin(s.a.y)} L ${fin(s.b.x)} ${fin(s.b.y)}`;
+    }
+    function startSeg(run, o) {
+      o.started = true;
+      const d = pathOf(o);
+      if (o.reveal && o.reveal.length) {
+        const id = `am-${uid}-${++run.masks}`;
+        const mask = el('mask', { id, maskUnits: 'userSpaceOnUse', x: -W, y: -H, width: 3 * W, height: 3 * H }, defs);
+        o.mp = el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': 14, pathLength: 1, 'stroke-dasharray': '1 2', 'stroke-dashoffset': 1, 'stroke-linecap': 'butt' }, mask);
+        o.reveal.forEach((n) => { n.setAttribute('mask', `url(#${id})`); n.classList.remove('step-hidden'); });
+      }
+      if (o.temp) o.tp = el('path', { d, stroke: o.temp.color || '#f59e0b', 'stroke-width': 1.8, 'stroke-dasharray': '1 2', 'stroke-dashoffset': 1, pathLength: 1, class: 'anim-temp' }, temp);
+    }
+
+    function render(run) {
+      const tt = run.elapsed;
+      let active = null;
+      run.list.forEach((o) => {
+        const local = tt - o.t0;
+        if (local < 0) return;
+        if (!o.started) startSeg(run, o);
+        active = o;
+        const e = ease(sat((local - o.dA) / o.dD));
+        if (o.mp) o.mp.setAttribute('stroke-dashoffset', fin(1 - e));
+        if (o.tp) o.tp.setAttribute('stroke-dashoffset', fin(1 - e));
+      });
+      const fade = run.list.length ? 1 - ease(sat((tt - (run.total - 350)) / 350)) : 0;
+      if (!active) { hideTools(); placePen(0, false); }
+      else {
+        const o = active, local = tt - o.t0;
+        if (o.type === 'compass') {
+          const sp = startPose(o);
+          let a, b, alpha = 1;
+          if (local < o.dA) {
+            const u = ease(sat(local / o.dA));
+            if (o.same) { const pe = endPose(prevOf(run, o)); a = lerpP(pe.a, sp.a, u); b = lerpP(pe.b, sp.b, u); }
+            else {
+              const f = o.openFrom != null ? lerp(o.openFrom, 1, u) : 1;
+              a = { x: sp.a.x, y: sp.a.y - 24 * (1 - u) };
+              b = { x: a.x + (sp.b.x - sp.a.x) * f, y: a.y + (sp.b.y - sp.a.y) * f };
+              alpha = u;
+            }
+          } else {
+            const e = ease(sat((local - o.dA) / o.dD)), ang = o.a0 + o.sweep * e;
+            a = sp.a; b = { x: o.c.x + o.r * Math.cos(ang), y: o.c.y + o.r * Math.sin(ang) };
+          }
+          showCompass(a, b, alpha * fade); placePen(0, false);
+        } else {
+          const want = rulerEnds(o, 0);
+          let p1 = want[0], p2 = want[1], off = { x: 0, y: 0 }, alpha = 1;
+          if (local < o.dA) {
+            const u = ease(sat(local / o.dA));
+            if (o.same) { const pe = rulerEnds(prevOf(run, o), 1); p1 = lerpP(pe[0], want[0], u); p2 = lerpP(pe[1], want[1], u); }
+            else {
+              const len = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+              off = { x: -(p2.y - p1.y) / len * 40 * (1 - u), y: (p2.x - p1.x) / len * 40 * (1 - u) };
+              p1 = { x: p1.x + off.x, y: p1.y + off.y }; p2 = { x: p2.x + off.x, y: p2.y + off.y };
+              alpha = u;
+            }
+          }
+          const e = ease(sat((local - o.dA) / o.dD));
+          if (local >= o.dA) { const re = rulerEnds(o, e); p1 = re[0]; p2 = re[1]; }
+          const pen = { x: lerp(o.a.x, o.b.x, e) + off.x, y: lerp(o.a.y, o.b.y, e) + off.y };
+          showRuler(p1, p2, alpha * fade);
+          penAt = pen; placePen(alpha * fade, true);
+        }
+      }
+      if (tt >= run.tLate) {
+        const k = run.dLate ? ease(sat((tt - run.tLate) / run.dLate)) : 1;
+        run.late.forEach((n) => { n.classList.remove('step-hidden'); n.style.opacity = String(fin(k)); });
+      }
+    }
+    const prevOf = (run, o) => run.list[run.list.indexOf(o) - 1];
+
+    function cleanup(run) {
+      if (run) {
+        run.list.forEach((o) => (o.reveal || []).forEach((n) => n.removeAttribute('mask')));
+        run.nodes.forEach((n) => { n.style.opacity = ''; });
+      }
+      defs.innerHTML = ''; temp.innerHTML = '';
+      hideTools(); placePen(0, false);
+    }
+    return { createRun, render, cleanup };
+  }
+
   /** Step-by-Step Replay: steps = [[ធាតុ SVG នៃជំហាន 1], ..., [ជំហាន N]]; ធាតុមិននៅក្នុង steps តែងតែបង្ហាញ
-      step = null → បង្ហាញទាំងអស់ (លំនាំដើម, ដូចដើម) ; 1..N → បង្ហាញដល់ជំហានទី step */
-  function makeReplay(hooks, steps) {
+      step = null → បង្ហាញទាំងអស់ (លំនាំដើម, ដូចដើម) ; 1..N → បង្ហាញដល់ជំហានទី step
+      anim (ជាជម្រើស) = { svg, plans: [() => segments, ...], before?(i) } → បន្ថែមប៊ូតុង «▶ លេងចលនាសង់»
+      ហើយ «ជំហានបន្ទាប់» លេងចលនាឧបករណ៍គូសសម្រាប់ជំហាននោះ */
+  function makeReplay(hooks, steps, anim) {
     const L = hooks.labels || {};
     const N = steps.length, fmt = hooks.fmtNum || String;
-    let step = null;
+    let step = null, run = null, playing = false, paused = false, raf = 0, lastTs = 0, alive = true;
+    const layer = anim ? createAnimLayer(anim.svg) : null;
     const bar = document.createElement('div');
     bar.className = 'replay-bar';
     bar.setAttribute('role', 'group');
@@ -121,11 +351,15 @@
     const bPrev = mk(L.replayPrev || '‹ Previous', 'rp-prev');
     const ind = document.createElement('span'); ind.className = 'replay-ind'; ind.setAttribute('aria-live', 'polite');
     const bNext = mk(L.replayNext || 'Next ›', 'rp-next');
+    const bPlay = anim ? mk(L.replayPlay || '▶ Play construction', 'rp-play') : null;
     const bAll = mk(L.replayAll || 'Show all', 'rp-all');
-    bar.append(bPrev, ind, bNext, bAll);
+    bar.append(bPrev, ind, bNext);
+    if (bPlay) bar.append(bPlay);
+    bar.append(bAll);
 
-    function apply() {
-      steps.forEach((group, i) => group.forEach((node) => node.classList.toggle('step-hidden', step != null && i + 1 > step)));
+    const showNodes = (hideCur) => steps.forEach((group, i) => group.forEach((node) =>
+      node.classList.toggle('step-hidden', step != null && (i + 1 > step || (hideCur && i + 1 === step)))));
+    function syncUI() {
       const k = step == null ? N : step;
       ind.textContent = step == null ? (L.replayAllInd || 'All steps')
         : (L.replayStep || 'Step {k} / {n}').replace('{k}', fmt(step)).replace('{n}', fmt(N));
@@ -133,11 +367,76 @@
       bNext.disabled = step === N;
       bAll.disabled = step == null;
       bar.dataset.step = step == null ? 'all' : String(step);
+      bar.dataset.anim = run ? (paused ? 'paused' : 'running') : 'idle';
+      if (bPlay) {
+        const active = playing && !paused;
+        bPlay.textContent = active ? (L.replayPause || '⏸ Pause') : (L.replayPlay || '▶ Play construction');
+        bPlay.setAttribute('aria-pressed', String(active));
+      }
+    }
+    function apply() {
+      showNodes(false);
+      syncUI();
       if (hooks.onStep) hooks.onStep(step);
     }
-    bPrev.addEventListener('click', () => { step = Math.max(1, (step == null ? N : step) - 1); apply(); });
-    bNext.addEventListener('click', () => { step = step == null ? 1 : Math.min(N, step + 1); apply(); });
-    bAll.addEventListener('click', () => { step = null; apply(); });
+
+    function killRun() {
+      if (raf) Construct2D.scheduler.cancel(raf);
+      raf = 0; paused = false;
+      if (layer) layer.cleanup(run);
+      run = null;
+    }
+    function startStep(i) {
+      killRun();
+      step = i;
+      showNodes(true);                                   // ជំហានមុនៗបង្ហាញពេញ; ជំហាន i លាក់ រង់ចាំឧបករណ៍គូរ
+      if (anim.before) anim.before(i);
+      run = layer.createRun(anim.plans[i - 1]() || [], steps[i - 1]);
+      layer.render(run);
+      syncUI();
+      if (hooks.onStep) hooks.onStep(step);
+      schedule();
+    }
+    function finishRun() {
+      killRun(); showNodes(false);
+      if (playing && step < N) startStep(step + 1);
+      else { playing = false; syncUI(); }
+    }
+    function frame(ts) {
+      raf = 0;
+      if (!alive || !run) return;
+      const dt = lastTs ? Math.min(Math.max(ts - lastTs, 0), 80) : 16;
+      lastTs = ts;
+      if (!paused) {
+        run.elapsed += dt * (Construct2D.animSpeed || 1);
+        layer.render(run);
+        if (run.elapsed >= run.total) { finishRun(); return; }
+      }
+      raf = Construct2D.scheduler.request(frame);
+    }
+    function schedule() { if (alive && run && !raf) { lastTs = 0; raf = Construct2D.scheduler.request(frame); } }
+    /** បញ្ឈប់ចលនាភ្លាមៗ (អូសចំណុច / កំណត់ទីតាំងដើម / ប្តូររបៀប) — បង្ហាញជំហានបច្ចុប្បន្នពេញ គ្មាន error */
+    function stop() {
+      if (!run && !playing) return;
+      killRun(); playing = false;
+      if (step != null) showNodes(false);
+      syncUI();
+    }
+
+    bPrev.addEventListener('click', () => { killRun(); playing = false; step = Math.max(1, (step == null ? N : step) - 1); apply(); });
+    bNext.addEventListener('click', () => {
+      playing = false;
+      const nxt = step == null ? 1 : Math.min(N, step + 1);
+      if (anim) startStep(nxt); else { step = nxt; apply(); }
+    });
+    bAll.addEventListener('click', () => { killRun(); playing = false; step = null; apply(); });
+    if (bPlay) bPlay.addEventListener('click', () => {
+      if (playing && run && !paused) { paused = true; syncUI(); }                  // ⏸ ផ្អាក
+      else if (playing && run && paused) { paused = false; syncUI(); schedule(); } // បន្ត
+      else { playing = true; startStep(1); }                                        // ▶ លេងពីជំហានទី ១
+    });
+    bar.stopAnim = stop;
+    bar.destroyAnim = () => { alive = false; killRun(); playing = false; };
     apply();
     return bar;
   }
@@ -150,8 +449,12 @@
 
   function mountPerpExplore(container, hooks) {
     const labels = hooks.labels || {};
-    const P = { A: { ...INITIAL.A }, B: { ...INITIAL.B } };
-    let showArcs = true;
+    const P = { A: { ...EXPLORE_INIT.A }, B: { ...EXPLORE_INIT.B } };
+    let showArcs = true, replay = null, ctrl = null;
+    const edge = (p) => Math.min(p.x, W - p.x, p.y, H - p.y);
+    const fitR = (A, B) => Math.min(edge(A), edge(B)) - FIT_PAD;           // កាំធំបំផុតដែលរង្វង់ផ្ចិត A, B នៅក្នុងស៊ុម
+    const arcR = (A, B, d) => Math.min(0.75 * d, fitR(A, B));
+    const fits = (A, B) => fitR(A, B) >= MIN_ARC * Math.hypot(B.x - A.x, B.y - A.y);
 
     const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': labels.aria || 'perpendicular bisector' });
     svg.style.touchAction = 'none';            // កុំឱ្យទូរស័ព្ទរំកិលទំព័រពេលអូស
@@ -203,11 +506,11 @@
         `${M.x + ux * s},${M.y + uy * s} ` +
         `${M.x + ux * s + nx * s},${M.y + uy * s + ny * s} ` +
         `${M.x + nx * s},${M.y + ny * s}`);
-      lblRight.setAttribute('x', M.x + (ux + nx) * 26);
-      lblRight.setAttribute('y', M.y + (uy + ny) * 26 + 4);
+      const put = (lbl, x, y) => { lbl.setAttribute('x', clamp(x, 20, W - 20)); lbl.setAttribute('y', clamp(y, 16, H - 8)); };   // ស្លាកមិនដាច់គែម
+      put(lblRight, M.x + (ux + nx) * 26, M.y + (uy + ny) * 26 + 4);
 
       // ធ្នូសំណង់: រង្វង់ផ្ចិត A និង B កាំ 0.75·AB កាត់គ្នាត្រង់ P, Q ដែលនៅលើមេដ្យាទ័រ
-      const r = 0.75 * d, hgt = Math.sqrt(r * r - (d / 2) * (d / 2));
+      const r = arcR(A, B, d), hgt = Math.sqrt(Math.max(0, r * r - (d / 2) * (d / 2)));
       [[arcA, A], [arcB, B]].forEach(([c, p]) => {
         c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', r);
       });
@@ -217,9 +520,9 @@
 
       // ស្លាកឈ្មោះចំណុច ដាក់ក្រៅអង្កត់
       const off = 24;
-      lblA.setAttribute('x', A.x - ux * off); lblA.setAttribute('y', A.y - uy * off + 5);
-      lblB.setAttribute('x', B.x + ux * off); lblB.setAttribute('y', B.y + uy * off + 5);
-      lblM.setAttribute('x', M.x - nx * 14 - ux * 4); lblM.setAttribute('y', M.y - ny * 14 + 5);
+      put(lblA, A.x - ux * off, A.y - uy * off + 5);
+      put(lblB, B.x + ux * off, B.y + uy * off + 5);
+      put(lblM, M.x - nx * 14 - ux * 4, M.y - ny * 14 + 5);
 
       handles.A.setAttribute('cx', A.x); handles.A.setAttribute('cy', A.y);
       handles.B.setAttribute('cx', B.x); handles.B.setAttribute('cy', B.y);
@@ -236,22 +539,40 @@
       const o = key === 'A' ? 'B' : 'A';
       attachDrag(svg, handles[key], (p) => {
         if (Math.hypot(p.x - P[o].x, p.y - P[o].y) < MIN_LEN) return;   // កុំឱ្យ A ត្រូវ B
+        if (!fits(key === 'A' ? p : P.A, key === 'B' ? p : P.B)) return;  // រង្វង់ទាំងពីរត្រូវនៅក្នុងស៊ុម ១០០%
         P[key] = p;
         update();
       });
+      handles[key].addEventListener('pointerdown', () => replay.stopAnim());
     });
 
-    const bar = buildControls(labels, () => showArcs,
-      () => { showArcs = !showArcs; update(); },
-      () => { P.A = { ...INITIAL.A }; P.B = { ...INITIAL.B }; update(); });
+    const geom = () => {
+      const { A, B } = P, d = Math.hypot(B.x - A.x, B.y - A.y), n = { x: -(B.y - A.y) / d, y: (B.x - A.x) / d };
+      return { A, B, d, n, M: { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 }, r: arcR(A, B, d) };
+    };
+    ctrl = buildControls(labels, () => showArcs,
+      () => { replay.stopAnim(); showArcs = !showArcs; update(); },
+      () => { replay.stopAnim(); P.A = { ...EXPLORE_INIT.A }; P.B = { ...EXPLORE_INIT.B }; update(); });
 
-    container.append(svg, bar, makeReplay(hooks, [
-      [tickAM, tickMB, m, lblM],                // ១. អង្កត់ AB និងចំណុចកណ្តាល M
+    replay = makeReplay(hooks, [
+      [seg, tickAM, tickMB, m, lblM],           // ១. អង្កត់ AB និងចំណុចកណ្តាល M
       [arcA],                                   // ២. រង្វង់ផ្ចិត A
       [arcB, pP, pQ],                           // ៣. រង្វង់ផ្ចិត B និងចំណុចប្រសព្វ P, Q
       [bis, rightAngle, lblRight]               // ៤. មេដ្យាទ័រ PQ
-    ]));
+    ], {
+      svg,
+      before: () => { if (!showArcs) { showArcs = true; update(); ctrl.refresh(); } },
+      plans: [
+        () => { const g = geom(); return [{ type: 'ruler', a: g.A, b: g.B, reveal: [seg] }]; },
+        () => { const g = geom(); return [{ type: 'compass', c: g.A, r: g.r, a0: Math.atan2(g.B.y - g.A.y, g.B.x - g.A.x), sweep: TAU, reveal: [arcA] }]; },
+        () => { const g = geom(); return [{ type: 'compass', c: g.B, r: g.r, a0: Math.atan2(g.A.y - g.B.y, g.A.x - g.B.x), sweep: TAU, reveal: [arcB] }]; },
+        () => { const g = geom(), [lo, hi] = boxRange(g.M, g.n);
+          return [{ type: 'ruler', a: { x: g.M.x + g.n.x * lo, y: g.M.y + g.n.y * lo }, b: { x: g.M.x + g.n.x * hi, y: g.M.y + g.n.y * hi }, reveal: [bis] }]; }
+      ]
+    });
+    container.append(svg, ctrl, replay);
     update();
+    return () => replay.destroyAnim();
   }
 
   /* របៀប «សង់ផ្ទាល់»: មានតែ AB; សិស្សប្រើឈាន + បន្ទាត់ (Tools2D) ដើម្បីសង់មេដ្យាទ័រ */
@@ -431,16 +752,19 @@
         b.addEventListener('click', () => setMode(key));
         sw.appendChild(b); return b;
       });
-      let mode = null;
+      let mode = null, cleanup = null;
+      const runCleanup = () => { const c = cleanup; cleanup = null; if (c) c(); };    // បញ្ឈប់ចលនា/rAF នៃរបៀបចាស់ ដោយស្អាត
       function setMode(key) {
         if (key === mode) return;
         mode = key;
+        runCleanup();
         stage.innerHTML = '';
         btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === key)));
         if (hooks.onMode) hooks.onMode(key);
-        if (key === 'explore') mountExplore(stage, hooks);
+        if (key === 'explore') cleanup = mountExplore(stage, hooks) || null;
         else { if (hooks.onStep) hooks.onStep(null); mountConstruct(stage, hooks); }
       }
+      Construct2D.cleanup = runCleanup;
       container.append(sw, stage);
       setMode('explore');
     };
@@ -452,7 +776,7 @@
     const INIT = { A: { x: 340, y: 200 }, B: { x: 100, y: 210 }, C: { x: 260, y: 60 } };
     const P = { A: { ...INIT.A }, B: { ...INIT.B }, C: { ...INIT.C } };
     const MIN_R = 30, MIN_ANGLE = 10, MAX_ANGLE = 170;     // កំហិត (ម៉ែត្រ SVG / ដឺក្រេ)
-    let showArcs = true;
+    let showArcs = true, replay = null, ctrl = null;
 
     const unit = (from, to) => {
       const dx = to.x - from.x, dy = to.y - from.y, d = Math.hypot(dx, dy);
@@ -487,7 +811,7 @@
     }
     const place = (lbl, x, y) => { lbl.setAttribute('x', x); lbl.setAttribute('y', y + 5); };
 
-    function update() {
+    function geom() {
       const { A, B, C } = P;
       const uA = unit(B, A), uC = unit(B, C);
       const sx = uA.x + uC.x, sy = uA.y + uC.y, sl = Math.hypot(sx, sy);
@@ -496,6 +820,11 @@
       const Pp = { x: B.x + r * uA.x, y: B.y + r * uA.y };      // ធ្នូ B កាត់ BA
       const Qp = { x: B.x + r * uC.x, y: B.y + r * uC.y };      // ធ្នូ B កាត់ BC
       const D = { x: B.x + r * sx, y: B.y + r * sy };           // ធ្នូពី P និង Q (កាំ r) កាត់គ្នា
+      return { A, B, C, uA, uC, sx, sy, w, r, Pp, Qp, D };
+    }
+
+    function update() {
+      const { A, B, C, uA, uC, sx, sy, w, r, Pp, Qp, D } = geom();
 
       const L = 500;
       setLine(rayA, B, uA, L); setLine(rayC, B, uC, L); setLine(bis, B, w, L);
@@ -530,28 +859,45 @@
         if (!valid(q)) return;                 // កុំឱ្យមុំរាបជ្រុល ឬចំណុចត្រូវគ្នា
         P[key] = p; update();
       });
+      handles[key].addEventListener('pointerdown', () => replay.stopAnim());
     });
 
-    const bar = buildControls(labels, () => showArcs,
-      () => { showArcs = !showArcs; update(); },
-      () => { ['A', 'B', 'C'].forEach((n) => { P[n] = { ...INIT[n] }; }); update(); });
+    ctrl = buildControls(labels, () => showArcs,
+      () => { replay.stopAnim(); showArcs = !showArcs; update(); },
+      () => { replay.stopAnim(); ['A', 'B', 'C'].forEach((n) => { P[n] = { ...INIT[n] }; }); update(); });
 
-    container.append(svg, bar, makeReplay(hooks, [
-      [],                                       // ១. មុំ ABC (កំពូល B) — កាំ BA, BC បង្ហាញជានិច្ច
+    const ang = (from, to) => Math.atan2(to.y - from.y, to.x - from.x);
+    replay = makeReplay(hooks, [
+      [rayA, rayC],                             // ១. មុំ ABC (កំពូល B)
       [arcB, dotP, dotQ],                       // ២. ធ្នូផ្ចិត B កាត់ BA ត្រង់ P, BC ត្រង់ Q
       [arcP, arcQ, dotD, lblD],                 // ៣. ធ្នូផ្ចិត P, Q កាត់គ្នាត្រង់ D
       [bis, m1a, m1b, m2a, m2b]                 // ៤. កន្លះបន្ទាត់ BD និងសញ្ញាមុំស្មើ
-    ]));
+    ], {
+      svg,
+      before: () => { if (!showArcs) { showArcs = true; update(); ctrl.refresh(); } },
+      plans: [
+        () => [],
+        () => { const g = geom(); const a0 = ang(g.B, g.A);
+          return [{ type: 'compass', c: g.B, r: g.r, a0, sweep: shortSweep(a0, ang(g.B, g.C)), reveal: [arcB] }]; },
+        () => { const g = geom(), tp = ang(g.Pp, g.D), tq = ang(g.Qp, g.D);
+          return [{ type: 'compass', c: g.Pp, r: g.r, a0: tp - 0.5, sweep: 1, reveal: [arcP] },
+                  { type: 'compass', c: g.Qp, r: g.r, a0: tq - 0.5, sweep: 1, reveal: [arcQ] }]; },
+        () => { const g = geom(), hi = boxRange(g.B, g.w)[1];
+          return [{ type: 'ruler', a: g.B, b: { x: g.B.x + g.w.x * hi, y: g.B.y + g.w.y * hi }, reveal: [bis] }]; }
+      ]
+    });
+    container.append(svg, ctrl, replay);
     update();
+    return () => replay.destroyAnim();
   }
 
   /* មេរៀនទី ៣: រង្វង់ចារឹកក្រៅត្រីកោណ — អូសកំពូល A, B, C */
   function mountCircumcircle(container, hooks) {
     const labels = hooks.labels || {};
-    const INIT = { A: { x: 80, y: 220 }, B: { x: 320, y: 230 }, C: { x: 200, y: 60 } };
+    const INIT = { A: { x: 100, y: 200 }, B: { x: 290, y: 210 }, C: { x: 185, y: 70 } };   // រង្វង់ចារឹកក្រៅនៅក្នុងស៊ុមពេញ
     const P = { A: { ...INIT.A }, B: { ...INIT.B }, C: { ...INIT.C } };
     const MIN_SIDE = 30, MIN_ANGLE = 10;       // កំហិត: ជ្រុងខ្លីបំផុត / មុំតូចបំផុត (ដឺក្រេ)
-    let showAux = true;
+    let showAux = true, replay = null, ctrl = null;
 
     const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
     const deg = (x) => Math.acos(clamp(x, -1, 1)) * 180 / Math.PI;
@@ -640,19 +986,45 @@
         if (!valid(q)) return;                 // ចំណុចជាន់គ្នា / ស្ទើរត្រង់ / O ចេញក្រៅស៊ុម
         P[key] = p; update();
       });
+      handles[key].addEventListener('pointerdown', () => replay.stopAnim());
     });
 
-    const bar = buildControls(labels, () => showAux,
-      () => { showAux = !showAux; update(); },
-      () => { ['A', 'B', 'C'].forEach((n) => { P[n] = { ...INIT[n] }; }); update(); });
+    ctrl = buildControls(labels, () => showAux,
+      () => { replay.stopAnim(); showAux = !showAux; update(); },
+      () => { replay.stopAnim(); ['A', 'B', 'C'].forEach((n) => { P[n] = { ...INIT[n] }; }); update(); });
 
-    container.append(svg, bar, makeReplay(hooks, [
-      [],                                       // ១. ត្រីកោណ ABC — បង្ហាញជានិច្ច
-      [bisectors[0], bisectors[1], mids[0], mids[1]],   // ២. មេដ្យាទ័រនៃ AB និង BC
-      [bisectors[2], mids[2], dotO, lblO],      // ៣. ចំណុចប្រសព្វ O (មេដ្យាទ័រ CA ក៏កាត់ត្រង់ O)
-      [circle, radii[0], radii[1], radii[2]]    // ៤. រង្វង់ផ្ចិត O កាំ R = OA
-    ]));
+    /** មេដ្យាទ័រនៃជ្រុង pq: ឈាន (ម្ជុល p) → ឈាន (ម្ជុល q) កាំស្មើគ្នា គូរធ្នូបណ្តោះអាសន្នកាត់គ្នា → បន្ទាត់គូសមេដ្យាទ័រ */
+    function bisectorSegs(p, q, node) {
+      const len = dist(p, q), M = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, u = unitVec(p, q), n = { x: -u.y, y: u.x };
+      const [lo, hi] = boxRange(M, n);
+      const hgt = Math.max(0.12 * len, Math.min(0.45 * len, Math.min(-lo, hi) - 12));
+      const r = Math.hypot(len / 2, hgt);
+      const I1 = { x: M.x + n.x * hgt, y: M.y + n.y * hgt }, I2 = { x: M.x - n.x * hgt, y: M.y - n.y * hgt };
+      const arcAt = (c) => {
+        const t1 = Math.atan2(I1.y - c.y, I1.x - c.x), t2 = Math.atan2(I2.y - c.y, I2.x - c.x), d = shortSweep(t1, t2), sg = d < 0 ? -1 : 1;
+        return { type: 'compass', c, r, a0: t1 - sg * 0.28, sweep: d + sg * 0.56, temp: { color: '#f59e0b' } };
+      };
+      return [arcAt(p), arcAt(q), { type: 'ruler', a: { x: M.x + n.x * lo, y: M.y + n.y * lo }, b: { x: M.x + n.x * hi, y: M.y + n.y * hi }, reveal: [node] }];
+    }
+    replay = makeReplay(hooks, [
+      [tri],                                            // ១. ត្រីកោណ ABC
+      [bisectors[0], mids[0]],                          // ២. មេដ្យាទ័រនៃជ្រុងទី ១ (AB)
+      [bisectors[1], mids[1], bisectors[2], mids[2], dotO, lblO],   // ៣. មេដ្យាទ័រជ្រុងទី ២ (BC) កាត់ត្រង់ O (CA ក៏កាត់ត្រង់ O ដែរ)
+      [circle, radii[0], radii[1], radii[2]]            // ៤. រង្វង់ផ្ចិត O កាំ R = OA
+    ], {
+      svg,
+      before: () => { if (!showAux) { showAux = true; update(); ctrl.refresh(); } },
+      plans: [
+        () => [],
+        () => bisectorSegs(P.A, P.B, bisectors[0]),
+        () => bisectorSegs(P.B, P.C, bisectors[1]),
+        () => { const O = circumcenter(P.A, P.B, P.C);
+          return [{ type: 'compass', c: O, r: dist(O, P.A), a0: Math.atan2(P.A.y - O.y, P.A.x - O.x), sweep: TAU, openFrom: 0.25, reveal: [circle] }]; }
+      ]
+    });
+    container.append(svg, ctrl, replay);
     update();
+    return () => replay.destroyAnim();
   }
 
   function unitVec(from, to) {

@@ -253,6 +253,10 @@ details.theory > summary:focus-visible { outline: 2px solid var(--accent); outli
 .replay-bar button:disabled { opacity: .4; cursor: not-allowed; }
 .replay-bar button:focus-visible { outline: 2px solid var(--accent-3d); outline-offset: 2px; }
 .replay-bar .rp-all { margin-left: auto; }
+.replay-bar .rp-play { background: var(--accent-3d); color: #fff; font-weight: 700; }
+.replay-bar .rp-play:hover:not(:disabled) { background: #6d28d9; }
+.replay-bar .rp-play[aria-pressed="true"], .replay-bar .rp-play[aria-pressed="true"]:hover:not(:disabled) { background: #fff; color: var(--accent-3d); }
+.anim-layer { pointer-events: none; }
 .replay-ind { min-width: 7em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-3d); }
 .pane-text ol.steps > li { border-radius: 6px; padding: 0 6px; transition: background .15s; }
 .pane-text ol.steps > li.step-active { background: #ede9fe; font-weight: 700; box-shadow: inset 3px 0 0 var(--accent-3d); }
