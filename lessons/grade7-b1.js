@@ -5,7 +5,8 @@
      ៣) ប្រមាណវិធីលើអង្កត់ (បូក ដក គុណ ចែក)
      ៤) ប្លង់ និងកន្លះប្លង់
    មេរៀនទី ១៦៖ បរិមាត្រ និងផ្ទៃក្រឡាពហុកោណ (perimeter-area-g7) — ៤ របៀប
-   មេរៀនទី ១៧៖ រង្វង់ (circle-basics-g7) — ៤ របៀប (ចុងឯកសារ)
+   មេរៀនទី ១៧៖ រង្វង់ (circle-basics-g7) — ៤ របៀប
+   មេរៀនទី ១៨៖ មាឌ និងផ្ទៃក្រឡានៃសូលីត (solids-basics-g7) — ៤ របៀប (ចុងឯកសារ)
    ត្រូវផ្ទុកក្រោម app.js (ប្រើ GeoLab, Construct2D.helpers, View3D.helpers) */
 (function () {
   'use strict';
@@ -1187,6 +1188,321 @@
         'When $\\alpha = 360^\\circ$ the arc becomes the circumference and the sector becomes the whole disc.'
       ],
       realLife: 'A car turning on a round track travels an arc length, and a slice of pizza is a sector.'
+    }
+  });
+
+  /* =====================================================================
+     មេរៀនទី ១៨៖ មាឌ និងផ្ទៃក្រឡានៃសូលីត (solids-basics-g7) — ៤ របៀប:
+       ១) ស្គាល់សូលីត (គូប ប្រលេពីប៉ែតកែង ស៊ីឡាំង)  ២) គូប  ៣) ប្រលេពីប៉ែតកែង  ៤) ស៊ីឡាំង
+     ===================================================================== */
+  const SK = 24, SOX = 100, SOY = 255, DEPX = 0.5 * Math.cos(40 * D), DEPY = 0.5 * Math.sin(40 * D);
+  const sProj = (x, y, z) => ({ x: SOX + (x + y * DEPX) * SK, y: SOY - (z + y * DEPY) * SK });
+  const CYX = 200, CYY = 250, KC = 22, RYF = 0.32;
+  const cubeSL = (a) => 4 * a * a, cubeST = (a) => 6 * a * a, cubeV = (a) => a * a * a;
+  const boxSL = (a, b, c) => 2 * (a + b) * c, boxST = (a, b, c) => 2 * (a * b + b * c + c * a), boxV = (a, b, c) => a * b * c;
+  const cylSL = (r, h) => 2 * Math.PI * r * h, cylST = (r, h) => 2 * Math.PI * r * (h + r), cylV = (r, h) => Math.PI * r * r * h;
+  const F_BASE = 'rgba(37,99,235,.38)', F_LAT = 'rgba(245,158,11,.40)', F_NONE = 'rgba(148,163,184,.10)', F_CLEAR = 'rgba(0,0,0,0)';
+
+  /** រូបសូលីត: គូប/ប្រលេពីប៉ែតកែង (ការព្យាករទ្រេត) និងស៊ីឡាំង — គូរម្តង រួចបង្ហាញ/លាក់តាមប្រភេទ */
+  function makeSolidView(svg) {
+    const poly = () => el('polygon', { stroke: '#475569', 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    const hid = () => line(svg, '#64748b', 1.8, { 'stroke-dasharray': '5 4' });
+    const bot = poly(); bot.setAttribute('stroke-dasharray', '5 4');
+    const hl = [hid(), hid(), hid()];
+    const front = poly(), right = poly(), top = poly();
+    const hLine = line(svg, '#dc2626', 4);
+    const cBot = el('ellipse', { stroke: '#475569', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, svg);
+    const cBody = el('path', { stroke: '#475569', 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    const cTop = el('ellipse', { stroke: '#475569', 'stroke-width': 2 }, svg);
+    const axis = line(svg, '#dc2626', 4, { 'stroke-dasharray': '7 5' }), rad = line(svg, '#2563eb', 4);
+    const t1 = lbl(svg, '', { fill: '#2563eb' }), t2 = lbl(svg, '', { fill: '#059669' }), t3 = lbl(svg, '', { fill: '#dc2626' });
+    const boxEls = [bot, ...hl, front, right, top, hLine], cylEls = [cBot, cBody, cTop, axis, rad];
+    return {
+      /** kind 0 គូប · 1 ប្រលេពីប៉ែតកែង · 2 ស៊ីឡាំង; d = {a,b,c,r,h}; fl = {base,height,lateral} */
+      draw(kind, d, fl) {
+        boxEls.forEach((n) => vis(n, kind < 2)); cylEls.forEach((n) => vis(n, kind === 2));
+        const lat = fl.lateral ? F_LAT : F_NONE, bas = fl.base ? F_BASE : F_NONE;
+        if (kind < 2) {
+          const a = d.a, b = kind === 0 ? d.a : d.b, c = kind === 0 ? d.a : d.c;
+          const P = (x, y, z) => sProj(x, y, z);
+          const pts = (arr) => arr.map((p) => `${p.x},${p.y}`).join(' ');
+          bot.setAttribute('points', pts([P(0, 0, 0), P(a, 0, 0), P(a, b, 0), P(0, b, 0)])); bot.setAttribute('fill', fl.base ? F_BASE : F_CLEAR);
+          front.setAttribute('points', pts([P(0, 0, 0), P(a, 0, 0), P(a, 0, c), P(0, 0, c)])); front.setAttribute('fill', lat);
+          right.setAttribute('points', pts([P(a, 0, 0), P(a, b, 0), P(a, b, c), P(a, 0, c)])); right.setAttribute('fill', lat);
+          top.setAttribute('points', pts([P(0, 0, c), P(a, 0, c), P(a, b, c), P(0, b, c)])); top.setAttribute('fill', bas);
+          setLine(hl[0], P(0, 0, 0), P(0, b, 0)); setLine(hl[1], P(0, b, 0), P(a, b, 0)); setLine(hl[2], P(0, b, 0), P(0, b, c));
+          setLine(hLine, P(a, 0, 0), P(a, 0, c)); vis(hLine, !!fl.height);
+          const m1 = mid(P(0, 0, 0), P(a, 0, 0)), m2 = mid(P(a, 0, 0), P(a, b, 0)), m3 = mid(P(0, 0, 0), P(0, 0, c));
+          t1.textContent = 'a'; place(t1, m1.x, m1.y + 18);
+          t2.textContent = kind === 0 ? 'a' : 'b'; place(t2, m2.x + 16, m2.y + 10);
+          t3.textContent = kind === 0 ? 'a' : 'c'; place(t3, m3.x - 14, m3.y);
+          vis(t2, true); vis(t3, true);
+          return { p1: P(a, 0, 0), p2: kind === 0 ? P(0, 0, a) : P(0, 0, c), p3: P(a, b, c) };
+        }
+        const rx = d.r * KC, ry = rx * RYF, yb = CYY, yt = CYY - d.h * KC;
+        const setE = (e, cy, f) => { e.setAttribute('cx', CYX); e.setAttribute('cy', cy); e.setAttribute('rx', rx); e.setAttribute('ry', ry); e.setAttribute('fill', f); };
+        setE(cBot, yb, fl.base ? F_BASE : F_CLEAR); setE(cTop, yt, bas);
+        cBot.setAttribute('stroke-dasharray', '5 4');
+        cBody.setAttribute('d', `M ${CYX - rx} ${yt} L ${CYX - rx} ${yb} A ${rx} ${ry} 0 0 0 ${CYX + rx} ${yb} L ${CYX + rx} ${yt} A ${rx} ${ry} 0 0 1 ${CYX - rx} ${yt} Z`);
+        cBody.setAttribute('fill', lat);
+        setLine(axis, { x: CYX, y: yb }, { x: CYX, y: yt }); vis(axis, !!fl.height);
+        setLine(rad, { x: CYX, y: yb }, { x: CYX + rx, y: yb }); vis(rad, !!fl.base);
+        t1.textContent = 'r'; place(t1, CYX + rx / 2, yb + 18);
+        t3.textContent = 'h'; place(t3, CYX + 14, (yb + yt) / 2);
+        vis(t2, false); vis(t3, true);
+        return { p1: { x: CYX + rx, y: yb }, p2: { x: CYX, y: yt }, p3: { x: CYX, y: yt } };
+      }
+    };
+  }
+  const clampStep = (v, lo, hi) => clamp(snapTo(v, 0.5), lo, hi);
+  const depthOf = (p, a, c) => {            // b ពីចំណុចអូស ដោយចាត់ចំណុច P(a,0,c) ជាគោល
+    const vx = p.x - (SOX + a * SK), vy = p.y - (SOY - c * SK), dx = DEPX * SK, dy = -DEPY * SK;
+    return (vx * dx + vy * dy) / (dx * dx + dy * dy);
+  };
+
+  /* ---- របៀប ១ ---- */
+  function mountSB1(stage, api, L) {
+    const INIT = () => ({ kind: 0, view: 3, a: 3, b: 3, c: 2, r: 2, h: 3, ca: 4 });
+    let s = INIT();
+    const svg = newSvg(stage, L.aria);
+    const sv = makeSolidView(svg);
+    const h1 = makeHandle(svg, 'x'), h2 = makeHandle(svg, 'y');
+    h1.setAttribute('fill', '#2563eb'); h2.setAttribute('fill', '#dc2626');
+    function update() {
+      const fl = { base: s.view === 0 || s.view === 3, height: s.view === 1 || s.view === 3, lateral: s.view === 2 || s.view === 3 };
+      const pos = sv.draw(s.kind, s.kind === 2 ? { r: s.r, h: s.h } : (s.kind === 0 ? { a: s.a } : { a: s.ca, b: 3, c: s.c }), fl);
+      setPt(h1, pos.p1); setPt(h2, pos.p2);
+      const n = (v) => fm2(api, v);
+      const dims = s.kind === 0 ? `a = ${n(s.a)}` : (s.kind === 1 ? `a = ${n(s.ca)}, b = 3, c = ${n(s.c)}` : `r = ${n(s.r)}, h = ${n(s.h)}`);
+      api.emit('m1_', { solid: (L.solids || [])[s.kind] || '', dims, base: (L.bases || [])[s.kind] || '', show: (L.elems || [])[s.view] || '' }, { kind: s.kind, view: s.view, a: s.a, c: s.c, r: s.r, h: s.h });
+    }
+    attachDrag(svg, h1, (p) => {
+      if (s.kind === 0) s.a = clampStep((p.x - SOX) / SK, 1, 6);
+      else if (s.kind === 1) s.ca = clampStep((p.x - SOX) / SK, 1, 6);
+      else s.r = clampStep((p.x - CYX) / KC, 1, 4);
+      update();
+    });
+    attachDrag(svg, h2, (p) => {
+      if (s.kind === 0) s.a = clampStep((SOY - p.y) / SK, 1, 6);
+      else if (s.kind === 1) s.c = clampStep((SOY - p.y) / SK, 1, 5);
+      else s.h = clampStep((CYY - p.y) / KC, 1, 6);
+      update();
+    });
+    const bar = document.createElement('div'); bar.className = 'fig-controls';
+    const kb = (L.solids || []).map((t, i) => mkBtn(t, () => { s.kind = i; sync(); update(); }));
+    kb.forEach((b) => bar.appendChild(b));
+    const eb = (L.elems || []).map((t, i) => mkBtn(t, () => { s.view = i; sync(); update(); }));
+    const sync = () => { kb.forEach((b, i) => b.setAttribute('aria-pressed', String(i === s.kind))); eb.forEach((b, i) => b.setAttribute('aria-pressed', String(i === s.view))); };
+    stage.appendChild(bar);
+    stage.appendChild(resetBar(L, () => { s = INIT(); sync(); update(); }, eb));
+    sync(); update();
+  }
+
+  /* ---- របៀប ២ (គូប) ---- */
+  function mountSB2(stage, api, L) {
+    const INIT = 3; let a = INIT;
+    const svg = newSvg(stage, L.aria), sv = makeSolidView(svg);
+    const hA = makeHandle(svg, 'a'), hT = makeHandle(svg, 'a');
+    hA.setAttribute('fill', '#2563eb'); hT.setAttribute('fill', '#7c3aed');
+    function update() {
+      const pos = sv.draw(0, { a }, { base: true, height: true, lateral: true });
+      setPt(hA, pos.p1); setPt(hT, pos.p2);
+      const n = (v) => fm2(api, v), SL = cubeSL(a), ST = cubeST(a), V = cubeV(a);
+      api.emit('m2_', {
+        a: n(a), SL: `4a² = 4 × ${n(a)}² = ${n(SL)}`, SLv: n(SL), ST: `6a² = 6 × ${n(a)}² = ${n(ST)}`, STv: n(ST), V: `a³ = ${n(a)}³ = ${n(V)}`, Vv: n(V)
+      }, { a, SL, ST, V });
+    }
+    attachDrag(svg, hA, (p) => { a = clampStep((p.x - SOX) / SK, 1, 6); update(); });
+    attachDrag(svg, hT, (p) => { a = clampStep((SOY - p.y) / SK, 1, 6); update(); });
+    stage.appendChild(resetBar(L, () => { a = INIT; update(); }));
+    update();
+  }
+
+  /* ---- របៀប ៣ (ប្រលេពីប៉ែតកែង) ---- */
+  function mountSB3(stage, api, L) {
+    const INIT = { a: 3, b: 2, c: 2 }; let a = INIT.a, b = INIT.b, c = INIT.c;
+    const svg = newSvg(stage, L.aria), sv = makeSolidView(svg);
+    const hA = makeHandle(svg, 'a'), hB = makeHandle(svg, 'b'), hC = makeHandle(svg, 'c');
+    hA.setAttribute('fill', '#2563eb'); hB.setAttribute('fill', '#059669'); hC.setAttribute('fill', '#dc2626');
+    function update() {
+      const pos = sv.draw(1, { a, b, c }, { base: true, height: true, lateral: true });
+      setPt(hA, pos.p1); setPt(hC, pos.p2); setPt(hB, pos.p3);
+      const n = (v) => fm2(api, v), SL = boxSL(a, b, c), ST = boxST(a, b, c), V = boxV(a, b, c);
+      api.emit('m3_', {
+        a: n(a), b: n(b), c: n(c),
+        SL: `2(a+b)c = 2 × (${n(a)}+${n(b)}) × ${n(c)} = ${n(SL)}`, SLv: n(SL),
+        ST: `2(ab+bc+ca) = 2 × (${n(a * b)}+${n(b * c)}+${n(c * a)}) = ${n(ST)}`, STv: n(ST),
+        V: `abc = ${n(a)} × ${n(b)} × ${n(c)} = ${n(V)}`, Vv: n(V)
+      }, { a, b, c, SL, ST, V });
+    }
+    attachDrag(svg, hA, (p) => { a = clampStep((p.x - SOX) / SK, 1, 6); update(); });
+    attachDrag(svg, hC, (p) => { c = clampStep((SOY - p.y) / SK, 1, 5); update(); });
+    attachDrag(svg, hB, (p) => { b = clampStep(depthOf(p, a, c), 1, 5); update(); });
+    stage.appendChild(resetBar(L, () => { a = INIT.a; b = INIT.b; c = INIT.c; update(); }));
+    update();
+  }
+
+  /* ---- របៀប ៤ (ស៊ីឡាំង) ---- */
+  function mountSB4(stage, api, L) {
+    const INIT = { r: 2, h: 3 }; let r = INIT.r, h = INIT.h;
+    const svg = newSvg(stage, L.aria), sv = makeSolidView(svg);
+    const hR = makeHandle(svg, 'r'), hH = makeHandle(svg, 'h');
+    hR.setAttribute('fill', '#2563eb'); hH.setAttribute('fill', '#dc2626');
+    function update() {
+      const pos = sv.draw(2, { r, h }, { base: true, height: true, lateral: true });
+      setPt(hR, pos.p1); setPt(hH, pos.p2);
+      const n = (v) => fm2(api, v), SL = cylSL(r, h), ST = cylST(r, h), V = cylV(r, h);
+      api.emit('m4_', {
+        r: n(r), h: n(h),
+        SL: `2πrh = 2 × π × ${n(r)} × ${n(h)} ≈ ${n(SL)}`, SLv: n(SL),
+        ST: `2πr(h+r) = 2 × π × ${n(r)} × (${n(h)}+${n(r)}) ≈ ${n(ST)}`, STv: n(ST),
+        V: `πr²h = π × ${n(r)}² × ${n(h)} ≈ ${n(V)}`, Vv: n(V)
+      }, { r, h, SL, ST, V });
+    }
+    attachDrag(svg, hR, (p) => { r = clampStep((p.x - CYX) / KC, 1, 4); update(); });
+    attachDrag(svg, hH, (p) => { h = clampStep((CYY - p.y) / KC, 1, 6); update(); });
+    stage.appendChild(resetBar(L, () => { r = INIT.r; h = INIT.h; update(); }));
+    update();
+  }
+
+  Construct2D.register('solids-basics-g7', withModes([mountSB1, mountSB2, mountSB3, mountSB4]));
+  Object.assign(window.Grade7B1, { cubeSL, cubeST, cubeV, boxSL, boxST, boxV, cylSL, cylST, cylV });
+
+  /* ---------- ភាសាខ្មែរ (មេរៀនទី ១៨) ---------- */
+  const SID = 'solids-basics-g7';
+  const KM_CU = ' ឯកតាគូប', UCU = ' cubic units';
+  GeoLab.extendI18n('km', {
+    figAria: { [SID]: 'សូលីត៖ គូប ប្រលេពីប៉ែតកែង និងស៊ីឡាំង ជាមួយបាត កម្ពស់ ផ្ទៃខាង ផ្ទៃក្រឡា និងមាឌ' },
+    figToggle: {
+      [SID]: {
+        modes: ['១. ស្គាល់សូលីត', '២. គូប', '៣. ប្រលេពីប៉ែតកែង', '៤. ស៊ីឡាំង'],
+        solids: ['គូប', 'ប្រលេពីប៉ែតកែង', 'ស៊ីឡាំង'], bases: ['ការេ', 'ចតុកោណកែង', 'រង្វង់'],
+        elems: ['បាត', 'កម្ពស់/ទ្រនុង', 'ផ្ទៃខាង', 'ទាំងអស់']
+      }
+    },
+    quiz: {
+      [SID]: { q: 'ប្រលេពីប៉ែតកែងមានបណ្តោយ $a = 5$ ទទឹង $b = 4$ និងកម្ពស់ $c = 3$។ តើមាឌ $V$ ស្មើប៉ុន្មាន?', options: ['$60$', '$47$', '$94$'], answer: 0, explain: '$V = abc = 5 \\times 4 \\times 3 = 60$។' }
+    }
+  });
+  GeoLab.registerLesson({
+    id: SID, section: '2d', category: 'polygons', grade: { from: 7, to: 7 },
+    track: 'core', revealTheory: true,
+    challenges: [
+      { text: { km: 'ក្នុង Tab ១ ជ្រើសស៊ីឡាំង ហើយចុច «ផ្ទៃខាង» ដើម្បីមើលផ្ទៃខាងតែមួយ' }, test: (r) => r.mode === 1 && r.kind === 2 && r.view === 2 },
+      { text: { km: 'ក្នុង Tab ២ ទាញទ្រនុង $a = 4$ ហើយអាន $S_T = 96$ និង $V = 64$' }, test: (r) => r.mode === 2 && r.a === 4 },
+      { text: { km: 'ក្នុង Tab ៣ កំណត់ $a = 4$, $b = 3$, $c = 2$ ហើយអានមាឌ $V = 24$' }, test: (r) => r.mode === 3 && r.a === 4 && r.b === 3 && r.c === 2 },
+      { text: { km: 'ក្នុង Tab ៤ កំណត់ $r = 3$ និង $h = 4$ ហើយអានមាឌ $V = 36\\pi \\approx 113{,}10$' }, test: (r) => r.mode === 4 && r.r === 3 && r.h === 4 }
+    ],
+    live: {
+      km: {
+        heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: 'ចាប់ទាញចំណុចពណ៌លើរូប ហើយមើលតម្លៃខាងក្រោមប្រែប្រួលភ្លាមៗ (ជួរតម្លៃប្តូរតាម Tab ដែលបានជ្រើស)',
+        rows: [
+          { key: 'm1_solid', label: 'សូលីត' }, { key: 'm1_dims', label: 'វិមាត្រ' }, { key: 'm1_base', label: 'រាងបាត' }, { key: 'm1_show', label: 'កំពុងបង្ហាញ' },
+          { key: 'm2_a', label: 'ទ្រនុង $a$', unit: KM_UNIT },
+          { key: 'm2_SL', label: 'ក្រឡាផ្ទៃខាង $S_L$' }, { key: 'm2_SLv', label: '$S_L$', unit: KM_SQ },
+          { key: 'm2_ST', label: 'ក្រឡាផ្ទៃសរុប $S_T$' }, { key: 'm2_STv', label: '$S_T$', unit: KM_SQ },
+          { key: 'm2_V', label: 'មាឌ $V$' }, { key: 'm2_Vv', label: '$V$', unit: KM_CU },
+          { key: 'm3_a', label: 'បណ្តោយ $a$', unit: KM_UNIT }, { key: 'm3_b', label: 'ទទឹង $b$', unit: KM_UNIT }, { key: 'm3_c', label: 'កម្ពស់ $c$', unit: KM_UNIT },
+          { key: 'm3_SL', label: 'ក្រឡាផ្ទៃខាង $S_L$' }, { key: 'm3_SLv', label: '$S_L$', unit: KM_SQ },
+          { key: 'm3_ST', label: 'ក្រឡាផ្ទៃសរុប $S_T$' }, { key: 'm3_STv', label: '$S_T$', unit: KM_SQ },
+          { key: 'm3_V', label: 'មាឌ $V$' }, { key: 'm3_Vv', label: '$V$', unit: KM_CU },
+          { key: 'm4_r', label: 'កាំ $r$', unit: KM_UNIT }, { key: 'm4_h', label: 'កម្ពស់ $h$', unit: KM_UNIT },
+          { key: 'm4_SL', label: 'ក្រឡាផ្ទៃខាង $S_L$' }, { key: 'm4_SLv', label: '$S_L$', unit: KM_SQ },
+          { key: 'm4_ST', label: 'ក្រឡាផ្ទៃសរុប $S_T$' }, { key: 'm4_STv', label: '$S_T$', unit: KM_SQ },
+          { key: 'm4_V', label: 'មាឌ $V$' }, { key: 'm4_Vv', label: '$V$', unit: KM_CU }
+        ]
+      }
+    },
+    text: {
+      km: {
+        title: 'មាឌ និងផ្ទៃក្រឡានៃសូលីត៖ គូប ប្រលេពីប៉ែតកែង ស៊ីឡាំង (មេរៀនទី ១៨)',
+        intro: 'មេរៀននេះស្គាល់ធាតុនៃសូលីត (បាត កម្ពស់ ទ្រនុង ផ្ទៃខាង) រួចរកក្រឡាផ្ទៃខាង $S_L$ ក្រឡាផ្ទៃសរុប $S_T$ និងមាឌ $V$ នៃគូប ប្រលេពីប៉ែតកែង និងស៊ីឡាំង។',
+        stepsTitle: 'របៀបសង្កេត',
+        steps: [
+          'Tab ១៖ ជ្រើសគូប ប្រលេពីប៉ែតកែង ឬស៊ីឡាំង ហើយចុចប៊ូតុងដើម្បីបង្ហាញបាត (ពណ៌ខៀវ) កម្ពស់/ទ្រនុង (ពណ៌ក្រហម) និងផ្ទៃខាង (ពណ៌ទឹកក្រូច)។',
+          'Tab ២៖ ទាញទ្រនុង $a$ ហើយអាន $S_L = 4a^2$, $S_T = 6a^2$ និង $V = a^3$។',
+          'Tab ៣៖ ទាញ $a$, $b$, $c$ ហើយអាន $S_L = 2(a+b)c$, $S_T = 2(ab+bc+ca)$ និង $V = abc$។',
+          'Tab ៤៖ ទាញកាំ $r$ និងកម្ពស់ $h$ ហើយអាន $S_L = 2\\pi rh$, $S_T = 2\\pi r(h+r)$ និង $V = \\pi r^2 h$។'
+        ],
+        property: 'លក្ខណៈ៖ $S_T = S_L + $ ក្រឡាបាតទាំងពីរ ហើយមាឌ $V$ = ក្រឡាបាត $\\times$ កម្ពស់។',
+        facts: [
+          ['គូប', '$S_L = 4a^2,\\ S_T = 6a^2,\\ V = a^3$'],
+          ['ប្រលេពីប៉ែតកែង', '$S_L = 2(a+b)c,\\ S_T = 2(ab+bc+ca),\\ V = abc$'],
+          ['ស៊ីឡាំង', '$S_L = 2\\pi rh,\\ S_T = 2\\pi r(h+r),\\ V = \\pi r^2 h$']
+        ],
+        summary: [
+          'គូប $a = 3$៖ $S_L = 4 \\times 9 = 36$, $S_T = 6 \\times 9 = 54$ និង $V = 3^3 = 27$។',
+          'ប្រលេពីប៉ែតកែង $a = 4,\\ b = 3,\\ c = 2$៖ $S_L = 2 \\times 7 \\times 2 = 28$, $S_T = 52$ និង $V = 24$។',
+          'ស៊ីឡាំង $r = 3,\\ h = 4$៖ $S_L = 24\\pi$, $S_T = 42\\pi$ និង $V = 36\\pi$។',
+          'ក្រឡាផ្ទៃរាប់ជាឯកតាការេ ហើយមាឌរាប់ជាឯកតាគូប។'
+        ],
+        realLife: 'ប្រអប់ក្រដាសជាប្រលេពីប៉ែតកែង ធុងទឹកជាស៊ីឡាំង ហើយមាឌប្រាប់ថាវាផ្ទុកទឹកបានប៉ុន្មាន។'
+      }
+    }
+  });
+
+  /* ---------- English (មេរៀនទី ១៨) ---------- */
+  GeoLab.extendI18n('en', {
+    figAria: { [SID]: 'Solids: cube, cuboid and cylinder with base, height, lateral surface, surface area and volume' },
+    figToggle: {
+      [SID]: {
+        modes: ['1. Meet the solids', '2. Cube', '3. Cuboid', '4. Cylinder'],
+        solids: ['Cube', 'Cuboid', 'Cylinder'], bases: ['Square', 'Rectangle', 'Circle'],
+        elems: ['Base', 'Height / edge', 'Lateral surface', 'All']
+      }
+    },
+    quiz: {
+      [SID]: { q: 'A cuboid has length $a = 5$, width $b = 4$ and height $c = 3$. What is its volume $V$?', options: ['$60$', '$47$', '$94$'], answer: 0, explain: '$V = abc = 5 \\times 4 \\times 3 = 60$.' }
+    }
+  });
+  GeoLab.extendLesson('en', SID, {
+    challenges: [
+      'In Tab 1 choose the cylinder and press "Lateral surface" to see only the lateral surface',
+      'In Tab 2 drag the edge to $a = 4$ and read $S_T = 96$ and $V = 64$',
+      'In Tab 3 set $a = 4$, $b = 3$, $c = 2$ and read the volume $V = 24$',
+      'In Tab 4 set $r = 3$ and $h = 4$ and read the volume $V = 36\\pi \\approx 113.10$'
+    ],
+    live: {
+      heading: 'Values change as you drag', hint: 'Drag the coloured points on the figure and watch the values below update instantly (the rows change with the selected tab)',
+      rows: [
+        { key: 'm1_solid', label: 'Solid' }, { key: 'm1_dims', label: 'Dimensions' }, { key: 'm1_base', label: 'Shape of base' }, { key: 'm1_show', label: 'Showing' },
+        { key: 'm2_a', label: 'Edge $a$', unit: U },
+        { key: 'm2_SL', label: 'Lateral area $S_L$' }, { key: 'm2_SLv', label: '$S_L$', unit: USQ },
+        { key: 'm2_ST', label: 'Total area $S_T$' }, { key: 'm2_STv', label: '$S_T$', unit: USQ },
+        { key: 'm2_V', label: 'Volume $V$' }, { key: 'm2_Vv', label: '$V$', unit: UCU },
+        { key: 'm3_a', label: 'Length $a$', unit: U }, { key: 'm3_b', label: 'Width $b$', unit: U }, { key: 'm3_c', label: 'Height $c$', unit: U },
+        { key: 'm3_SL', label: 'Lateral area $S_L$' }, { key: 'm3_SLv', label: '$S_L$', unit: USQ },
+        { key: 'm3_ST', label: 'Total area $S_T$' }, { key: 'm3_STv', label: '$S_T$', unit: USQ },
+        { key: 'm3_V', label: 'Volume $V$' }, { key: 'm3_Vv', label: '$V$', unit: UCU },
+        { key: 'm4_r', label: 'Radius $r$', unit: U }, { key: 'm4_h', label: 'Height $h$', unit: U },
+        { key: 'm4_SL', label: 'Lateral area $S_L$' }, { key: 'm4_SLv', label: '$S_L$', unit: USQ },
+        { key: 'm4_ST', label: 'Total area $S_T$' }, { key: 'm4_STv', label: '$S_T$', unit: USQ },
+        { key: 'm4_V', label: 'Volume $V$' }, { key: 'm4_Vv', label: '$V$', unit: UCU }
+      ]
+    },
+    text: {
+      title: 'Volume and surface area of solids: cube, cuboid, cylinder (Lesson 18)',
+      intro: 'This lesson names the parts of a solid (base, height, edge, lateral surface) and then finds the lateral area $S_L$, the total area $S_T$ and the volume $V$ of a cube, a cuboid and a cylinder.',
+      stepsTitle: 'How to observe',
+      steps: [
+        'Tab 1: choose the cube, cuboid or cylinder and press the buttons to show the base (blue), height/edge (red) and lateral surface (orange).',
+        'Tab 2: drag the edge $a$ and read $S_L = 4a^2$, $S_T = 6a^2$ and $V = a^3$.',
+        'Tab 3: drag $a$, $b$, $c$ and read $S_L = 2(a+b)c$, $S_T = 2(ab+bc+ca)$ and $V = abc$.',
+        'Tab 4: drag the radius $r$ and the height $h$ and read $S_L = 2\\pi rh$, $S_T = 2\\pi r(h+r)$ and $V = \\pi r^2 h$.'
+      ],
+      property: 'Property: $S_T = S_L +$ the areas of the two bases, and the volume $V$ = base area $\\times$ height.',
+      facts: [
+        ['Cube', '$S_L = 4a^2,\\ S_T = 6a^2,\\ V = a^3$'],
+        ['Cuboid', '$S_L = 2(a+b)c,\\ S_T = 2(ab+bc+ca),\\ V = abc$'],
+        ['Cylinder', '$S_L = 2\\pi rh,\\ S_T = 2\\pi r(h+r),\\ V = \\pi r^2 h$']
+      ],
+      summary: [
+        'Cube $a = 3$: $S_L = 4 \\times 9 = 36$, $S_T = 6 \\times 9 = 54$ and $V = 3^3 = 27$.',
+        'Cuboid $a = 4,\\ b = 3,\\ c = 2$: $S_L = 2 \\times 7 \\times 2 = 28$, $S_T = 52$ and $V = 24$.',
+        'Cylinder $r = 3,\\ h = 4$: $S_L = 24\\pi$, $S_T = 42\\pi$ and $V = 36\\pi$.',
+        'Areas are measured in square units and volumes in cubic units.'
+      ],
+      realLife: 'A cardboard box is a cuboid and a water tank is a cylinder; the volume tells how much water it can hold.'
     }
   });
 })();
