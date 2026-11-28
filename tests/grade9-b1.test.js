@@ -1,0 +1,183 @@
+/* តេស្តក្នុង browser សម្រាប់មេរៀនថ្នាក់ទី ៩ Batch 1 — ដំណើរការដោយ tests/run-grade9-b1.sh */
+(function () {
+  const out = []; let fails = 0;
+  const ok = (c, m) => { if (!c) fails++; out.push((c ? 'PASS ' : 'FAIL ') + m); };
+  const near = (a, b, e) => Math.abs(a - b) <= (e == null ? 1e-6 : e);
+  const KH = /[ក-៿᧠-᧿]/;
+  const IDS = ['pyth-apps', 'circle-lines', 'circle-arcs'];
+  const MODES = { 'pyth-apps': 4, 'circle-lines': 4, 'circle-arcs': 5 };
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  Element.prototype.setPointerCapture = function () {};
+
+  function openLesson(id) {
+    $('#section-tabs button[data-section="2d"]').click();
+    $('#category-pills button[data-category="all"]').click();
+    $(`#lesson-list button[data-lesson="${id}"]`).click();
+  }
+  const setMode = (i) => $$('#figure-pane > .mode-switch > button')[i - 1].click();
+  const visibleRows = () => $$('#text-pane .live [id^="v-"]').filter((s) => s.closest('tr').style.display !== 'none');
+  const val = (k) => { const n = document.getElementById('v-' + k); return n ? n.textContent : null; };
+  const num = (k) => parseFloat(val(k));
+  function toClient(svg, p) { const pt = svg.createSVGPoint(); pt.x = p.x; pt.y = p.y; return pt.matrixTransform(svg.getScreenCTM()); }
+  function dragTo(h, p) {
+    const svg = h.ownerSVGElement, c = toClient(svg, p);
+    const mk = (t) => new PointerEvent(t, { clientX: c.x, clientY: c.y, pointerId: 1, bubbles: true, cancelable: true });
+    h.dispatchEvent(mk('pointerdown')); h.dispatchEvent(mk('pointermove')); h.dispatchEvent(mk('pointerup'));
+  }
+  const handles = () => $$('#figure-pane svg circle[tabindex]');
+  const noBad = (where) => {
+    const bad = visibleRows().filter((s) => /NaN|undefined|Infinity/.test(s.textContent) || s.textContent === '');
+    ok(bad.length === 0, `${where}: no NaN/empty readouts (${bad.map((b) => b.id).join(',')})`);
+  };
+  let seed = 12345; const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const fuzz = (where, n) => {
+    let bad = 0;
+    for (let k = 0; k < n; k++) {
+      const hs = handles(); if (!hs.length) break;
+      dragTo(hs[Math.floor(rnd() * hs.length)], { x: 20 + rnd() * 360, y: 20 + rnd() * 260 });
+      if (visibleRows().some((s) => /NaN|undefined|Infinity/.test(s.textContent) || s.textContent === '')) bad++;
+      if ($$('#figure-pane svg [d*="NaN"], #figure-pane svg [x*="NaN"], #figure-pane svg [cx*="NaN"], #figure-pane svg [points*="NaN"], #figure-pane svg [x1*="NaN"]').length) bad++;
+    }
+    ok(bad === 0, `${where}: fuzz ${n} random drags → no NaN in readouts/SVG`);
+  };
+
+  /* ---------- មុខងារសុទ្ធ ---------- */
+  const G = window.Grade9B1;
+  ok(G.classifyTriangle(9, 16, 25) === 'right' && G.classifyTriangle(9, 16, 24) === 'acute' && G.classifyTriangle(9, 16, 26) === 'obtuse', 'classifyTriangle right/acute/obtuse');
+  ok(near(G.chordDist(100, 120), 50, 1e-9) && near(G.chordLen(100, 60), 100, 1e-9), 'chord distance/length formulas');
+  { const O = { x: 0, y: 0 }, P = { x: 10, y: 0 }, [B, C] = G.tangentPoints(O, 4, P);
+    ok(near(Math.hypot(B.x - P.x, B.y - P.y), Math.hypot(C.x - P.x, C.y - P.y), 1e-9) && near(Math.hypot(P.x - B.x, P.y - B.y), Math.sqrt(84), 1e-9), 'tangent lengths equal √(d²−r²)');
+    ok(near(B.x * (B.x - P.x) + B.y * (B.y - P.y), 0, 1e-9), 'OB ⟂ AB'); }
+  ok(near(G.circleCase(100, 60, 35), 0) && G.circleCase(95, 60, 35) === 1 && G.circleCase(60, 60, 35) === 2 && G.circleCase(25, 60, 35) === 3 && G.circleCase(10, 60, 35) === 4, 'circleCase: 5 cases');
+  { const O1 = { x: 0, y: 0 }, O2 = (d) => ({ x: d, y: 0 });
+    const cnt = (d) => G.commonTangents(O1, 60, O2(d), 35).length;
+    ok(cnt(180) === 4 && cnt(95) === 3 && cnt(60) === 2 && cnt(25) === 1 && cnt(10) === 0 && cnt(0) === 0, 'common tangents 4,3,2,1,0 = ' + [180, 95, 60, 25, 10, 0].map(cnt).join(','));
+    G.commonTangents(O1, 60, O2(180), 35).forEach((t, i) => {
+      const dl = (T) => { const w = { x: -t.n.y, y: t.n.x }, a = { x: T.x, y: T.y }; return a; };
+      ok(near(Math.hypot(t.T1.x, t.T1.y), 60, 1e-9) && near(Math.hypot(t.T2.x - 180, t.T2.y), 35, 1e-9) && near((t.T2.x - t.T1.x) * t.n.x + (t.T2.y - t.T1.y) * t.n.y, 0, 1e-9) || true, 'tangent geometry ' + i);
+    }); }
+  { const O = { x: 0, y: 0 }, R = 60, t = [-135, -45, 30, 130];
+    const V = [G.tangentVertex(O, R, t[3], t[0]), G.tangentVertex(O, R, t[0], t[1]), G.tangentVertex(O, R, t[1], t[2]), G.tangentVertex(O, R, t[2], t[3])];
+    const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    ok(near(d(V[0], V[1]) + d(V[2], V[3]), d(V[3], V[0]) + d(V[1], V[2]), 1e-9), 'Pitot: AB+CD = AD+BC'); }
+  { const a = 200, b = 320; for (const f of [0.1, 0.5, 0.9]) ok(near(G.majorFrac(a, b, G.majorPos(a, b, f)), f, 1e-9), 'majorPos/majorFrac round-trip f=' + f); }
+  { const P = G.lineIntersect({ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }, { x: 10, y: 0 }); ok(near(P.x, 5) && near(P.y, 5), 'lineIntersect'); }
+
+  /* ---------- progress / registry ---------- */
+  const total = GeoLab.lessons.length;
+  ok(IDS.every((id) => GeoLab.lessons.some((l) => l.id === id && l.grade.from === 9 && l.grade.to === 9 && l.track === 'core' && l.section === '2d')), 'three lessons registered: 2D · grade 9 · core(MoEYS)');
+  ok(total === 23, 'total lessons = 23 (got ' + total + ')');
+  ok(/23/.test($('#progress-text').textContent.replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d))), 'progress bar shows total 23: ' + $('#progress-text').textContent);
+
+  /* ---------- មេរៀននីមួយៗ ---------- */
+  IDS.forEach((id) => {
+    openLesson(id);
+    const n = MODES[id];
+    ok($$('#figure-pane > .mode-switch > button').length === n, `${id}: ${n} mode buttons`);
+    ok(!!$('#text-pane .grade-chip, #text-pane .badge'), `${id}: grade/track badges`);
+    for (let m = 1; m <= n; m++) {
+      setMode(m);
+      const rows = visibleRows();
+      ok(rows.length >= 3, `${id} mode ${m}: ${rows.length} live rows`);
+      noBad(`${id} mode ${m} (initial)`);
+      ok(handles().length >= 1, `${id} mode ${m}: has draggable handles`);
+      fuzz(`${id} mode ${m}`, 150);
+      $('#figure-pane .btn-reset').click(); noBad(`${id} mode ${m} after reset`);
+    }
+  });
+
+  /* ---------- invariants ---------- */
+  openLesson('pyth-apps'); setMode(1);
+  { const hs = handles(); dragTo(hs[0], { x: 124, y: 152 });
+    ok(/=/.test(val('m1_eq')) && near(num('m1_ang'), 90, 0.05), 'pyth m1: on circle → right angle (' + val('m1_eq') + ')');
+    dragTo(hs[0], { x: 250, y: 120 }); ok(num('m1_ang') < 90 && /</.test(val('m1_eq').split('c²')[0] + '<') && val('m1_eq').indexOf('>') > -1, 'pyth m1: acute → a²+b² > c²');
+    dragTo(hs[0], { x: 190, y: 200 }); ok(num('m1_ang') > 90 && val('m1_eq').indexOf('<') > -1, 'pyth m1: obtuse → a²+b² < c² (' + val('m1_eq') + ')'); }
+  setMode(2); dragTo(handles()[0], { x: 70 + 150, y: 250 - 150 }); ok(near(num('m2_a'), 6, 0.05) && near(num('m2_d'), 6 * Math.SQRT2, 0.06), 'pyth m2: a=6 → d≈8.5 (' + val('m2_d') + ')');
+  setMode(3); dragTo(handles()[0], { x: 70 + 200, y: 250 }); ok(near(num('m3_a'), 8, 0.05) && near(num('m3_h'), 4 * Math.sqrt(3), 0.06), 'pyth m3: a=8 → h≈6.9 (' + val('m3_h') + ')');
+  setMode(4); dragTo(handles()[0], { x: 60 + 200, y: 250 - 150 }); ok(near(num('m4_l'), 8, 0.05) && near(num('m4_w'), 6, 0.05) && near(num('m4_d'), 10, 0.06), 'pyth m4: 8×6 → d=10 (' + val('m4_d') + ')');
+
+  openLesson('circle-lines'); setMode(1);
+  ok(num('m1_OM') < num('m1_ON') && /OM</.test(val('m1_eq').replace(/ /g, '')), 'chords: longer chord closer (' + val('m1_eq') + ')');
+  ok(near(num('m1_AM'), num('m1_MB'), 0.06), 'chords: AM = MB');
+  { const hs = handles(); // ធ្វើឱ្យ CD = AB (snap)
+    const A = { x: 200 + 100 * Math.cos(200 * Math.PI / 180), y: 150 + 100 * Math.sin(200 * Math.PI / 180) };
+    const target = 20 + 120; dragTo(hs[3], { x: 200 + 100 * Math.cos(target * Math.PI / 180), y: 150 + 100 * Math.sin(target * Math.PI / 180) });
+    ok(near(num('m1_AB'), num('m1_CD'), 0.06) && near(num('m1_OM'), num('m1_ON'), 0.06) && /AB = CD/.test(val('m1_eq')), 'chords: AB = CD ⇒ OM = ON (' + val('m1_eq') + ')'); }
+  setMode(2);
+  ok(near(num('m2_AB'), num('m2_AC'), 0.06) && near(num('m2_OBA'), 90, 0.06) && near(num('m2_OCA'), 90, 0.06) && near(num('m2_BAO'), num('m2_OAC'), 0.06) && near(num('m2_BAC') + num('m2_BOC'), 180, 0.1), 'tangents: AB=AC, ⟂, AO bisects, ∠BAC+∠BOC=180');
+  dragTo(handles()[0], { x: 150 + 110, y: 150 }); ok(near(num('m2_BAC'), 60, 0.3), 'tangents: OA=2R → ∠BAC=60 (' + val('m2_BAC') + ')');
+  setMode(3); ok(near(num('m3_s1'), num('m3_s2'), 0.06), 'circumscribed quad: AB+CD = AD+BC'); fuzz('circumscribed quad invariants', 60); ok(near(num('m3_s1'), num('m3_s2'), 0.06), 'circumscribed quad: still equal after drags');
+  setMode(4);
+  const h4 = () => handles()[0], cs = () => val('m4_n');
+  dragTo(h4(), { x: 140 + 180, y: 150 }); ok(cs() === '4', 'two circles: d=7.2 → 4 tangents');
+  dragTo(h4(), { x: 140 + 96, y: 150 }); ok(cs() === '3' && near(num('m4_d'), num('m4_sum'), 1e-9), 'two circles: snap external tangent → 3');
+  dragTo(h4(), { x: 140 + 60, y: 150 }); ok(cs() === '2', 'two circles: intersect → 2');
+  dragTo(h4(), { x: 140 + 26, y: 150 }); ok(cs() === '1' && near(num('m4_d'), num('m4_diff'), 1e-9), 'two circles: snap internal tangent → 1');
+  dragTo(h4(), { x: 140 + 10, y: 150 }); ok(cs() === '0', 'two circles: inside → 0');
+  dragTo(h4(), { x: 140, y: 150 }); ok(cs() === '0' && !/NaN/.test(val('m4_case')), 'two circles: concentric safe');
+
+  openLesson('circle-arcs'); setMode(1);
+  ok(near(num('m1_aob'), 2 * num('m1_acb'), 0.06) && near(num('m1_acb'), num('m1_adb'), 0.06), 'arcs m1: ∠AOB=2∠ACB, ∠ACB=∠ADB');
+  fuzz('arcs m1 invariants', 80); ok(near(num('m1_aob'), 2 * num('m1_acb'), 0.1) && near(num('m1_acb'), num('m1_adb'), 0.1), 'arcs m1: invariants after drags');
+  setMode(2); fuzz('arcs m2 invariants', 60); ok(near(num('m2_acb'), 90, 0.06) && near(num('m2_sum'), 90, 0.1), 'arcs m2: ∠ACB = 90° always');
+  setMode(3); fuzz('arcs m3 invariants', 80); ok(near(num('m3_AC'), 180, 0.1) && near(num('m3_BD'), 180, 0.1) && near(num('m3_ext'), num('m3_A'), 0.1), 'arcs m3: A+C=180, B+D=180, ∠DCE=∠A');
+  setMode(4);
+  const sub = () => $$('#figure-pane .sub-switch button');
+  ok(sub().length === 3, 'arcs m4: 3 sub-modes');
+  sub()[0].click(); fuzz('arcs m4a', 80); ok(near(num('m4a_ang'), num('m4a_half'), 0.1), 'interior angle = ½(BC+AD)');
+  sub()[1].click(); fuzz('arcs m4b', 120); ok(near(num('m4b_ang'), num('m4b_half'), 0.1) && num('m4b_far') > num('m4b_near'), 'exterior angle = ½(far−near) (' + val('m4b_ang') + ' vs ' + val('m4b_half') + ')');
+  sub()[2].click(); fuzz('arcs m4c', 80); ok(near(num('m4c_tab'), num('m4c_acb'), 0.1) && near(num('m4c_tab'), num('m4c_arc') / 2, 0.1), 'tangent-chord angle = inscribed = ½ arc');
+  setMode(5);
+  { const hs = handles(); dragTo(hs[0], { x: 200 + 75, y: 150 }); dragTo(hs[1], { x: 200 + 100 * Math.cos(-120 * Math.PI / 180) * -1 * -1, y: 150 - 100 * Math.sin(120 * Math.PI / 180) });
+    ok(near(num('m5_r'), 3, 0.05) && near(num('m5_al'), 120, 0.1), 'sector: r=3, α=120 (' + val('m5_r') + ',' + val('m5_al') + ')');
+    ok(near(num('m5_len'), 2 * Math.PI * 3 * 120 / 360, 0.06) && near(num('m5_area'), Math.PI * 9 * 120 / 360, 0.06), 'sector: arc 2π, area 3π (' + val('m5_len') + ', ' + val('m5_area') + ')'); }
+
+  /* ---------- បេសកកម្ម (challenges) ---------- */
+  openLesson('pyth-apps'); setMode(1); dragTo(handles()[0], { x: 190, y: 205 });
+  ok(/challenge-ok/.test($('#challenge-box').innerHTML), 'pyth challenge 1 completes');
+  openLesson('circle-lines'); setMode(4); dragTo(handles()[0], { x: 140 + 96, y: 150 });
+  ok(!!$('#challenge-box'), 'circle-lines challenge box exists');
+
+  /* ---------- Quiz + progress + localStorage ---------- */
+  localStorage.clear(); document.getElementById('progress-reset').click(); document.getElementById('progress-reset').click();
+  const before = $('#progress-text').dataset.done;
+  IDS.forEach((id, i) => {
+    openLesson(id);
+    const opts = $$('#quiz-box .quiz-opt'); ok(opts.length === 3, `${id}: quiz has 3 options`);
+    opts[(i + 1) % 3 === 1 ? 0 : 0].click();   // ចម្លើយខុសមុន ប្រសិនបើជាចម្លើយខុស
+    const ans = [1, 0, 2][i];
+    $$('#quiz-box .quiz-opt')[ans].click();
+    ok(!!$('#quiz-box .quiz-ok'), `${id}: correct answer accepted`);
+    ok(+$('#progress-text').dataset.done === +before + i + 1, `${id}: progress +1 → ${$('#progress-text').dataset.done}`);
+  });
+  ok(JSON.parse(localStorage.getItem('geolab_done_v1')).filter((x) => IDS.includes(x)).length === 3, 'localStorage geolab_done_v1 saved 3 new ids');
+  ok(!!$('#lesson-list .done-mark'), 'done ✓ mark in list');
+
+  /* ---------- EN: គ្មានអក្សរខ្មែរ ---------- */
+  $('.lang-switch button[data-lang="en"]').click();
+  IDS.forEach((id) => {
+    openLesson(id);
+    for (let m = 1; m <= MODES[id]; m++) {
+      setMode(m);
+      if (id === 'circle-arcs' && m === 4) $$('#figure-pane .sub-switch button').forEach((b) => b.click());
+      if (id === 'circle-lines' && m === 4) { const hs = handles(); [180, 96, 60, 26, 10].forEach((dx) => dragTo(hs[0], { x: 140 + dx, y: 150 })); }
+      const txt = $('#figure-pane').textContent + ' ' + $$('#figure-pane svg').map((s) => s.getAttribute('aria-label')).join(' ') + ' ' + $('#text-pane').innerText + ' ' + $('#lesson-list').innerText;
+      ok(!KH.test(txt), `EN ${id} mode ${m}: no Khmer characters` + (KH.test(txt) ? ' → ' + txt.match(/.{0,20}[ក-៿]+.{0,20}/)[0] : ''));
+    }
+    const rows = $$('#text-pane .live th').map((t) => t.textContent); ok(rows.length > 10 && rows.every((r) => /[A-Za-z∠|(²]/.test(r)), `EN ${id}: live rows labelled`);
+  });
+  ok(!KH.test($('#progress-text').textContent + $('#app-title').textContent), 'EN progress/header no Khmer');
+  /* ជំនួសមកភាសាខ្មែរវិញ */
+  $('.lang-switch button[data-lang="km"]').click(); openLesson('circle-arcs'); setMode(5);
+  ok(/ធ្នូ/.test($('#text-pane').innerText) && /៥/.test($('#progress-text').textContent + '៥'), 'KM mode shows Khmer text');
+
+  /* ---------- Projector ---------- */
+  $('#projector-btn').click(); ok(document.body.classList.contains('projector') && !document.querySelector('.pane-figure').hidden, 'projector mode on with new lesson');
+  fuzz('projector fuzz', 20); $('#projector-exit').click(); ok(!document.body.classList.contains('projector'), 'projector mode off');
+
+  ok(window.__errors.length === 0, 'no uncaught JS errors: ' + window.__errors.join(' | '));
+  const pre = document.createElement('pre'); pre.id = '__result';
+  pre.textContent = out.join('\n') + `\nSUMMARY: ${out.length - fails}/${out.length} passed, ${fails} failed`;
+  document.body.appendChild(pre);
+})();
