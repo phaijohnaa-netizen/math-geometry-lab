@@ -219,7 +219,7 @@
     { const m = G.triMetrics({ x: 50, y: 50 }, { x: 50, y: 50 }, { x: 80, y: 90 }); ok(isFinite(m.h) && isFinite(m.S), 'pure: degenerate base → finite'); }
     const les = GeoLab.lessons.find((l) => l.id === PID);
     ok(!!les && les.grade.from === 7 && les.grade.to === 7 && les.section === '2d' && les.track === 'core' && les.category === 'polygons', 'perimeter-area-g7 registered: 2D · grade 7 · core · polygons');
-    ok(les.challenges.length === 4 && GeoLab.lessons.length === 30, '4 challenges, 30 lessons in total');
+    ok(les.challenges.length === 4 && GeoLab.lessons.length === 31, '4 challenges, 31 lessons in total');
     openLesson(PID);
     $('#grade-tabs button[data-grade="g7"]').click(); ok(!!$(`#lesson-list button[data-lesson="${PID}"]`), 'PA: appears under Grade 7 filter'); openLesson(PID);
     ok($$('#figure-pane > .mode-switch > button').length === 4, 'PA: 4 tabs');
@@ -280,6 +280,72 @@
       ok(opts().length === 3, 'PA quiz: 3 options'); opts()[0].click(); ok(!!$('#text-pane .quiz-bad'), 'PA quiz: wrong → hint'); opts()[1].click();
       ok(!!$('#text-pane .quiz-ok') && /20/.test($('#text-pane .quiz-ok').textContent) && !/\$/.test($('#text-pane .quiz-ok').textContent), 'PA quiz: correct → explanation');
       $('#projector-btn').click(); ok(document.body.classList.contains('projector') && handles().length >= 2, 'PA projector: figure + handles'); fuzz('PA projector', 20); $('#projector-exit').click();
+      $('.lang-switch button[data-lang="km"]').click(); openLesson(PID); setMode(1); }
+  }
+
+  /* ====================== មេរៀនទី ១៧: circle-basics-g7 ====================== */
+  { const PID = 'circle-basics-g7';
+    const val = (k) => { const n = document.getElementById('v-' + k); return n ? (n.dataset.plain != null ? n.dataset.plain : n.textContent).replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d)) : null; };
+    const num = (k) => parseFloat(val(k));
+    const at = (r, deg) => ({ x: 200 + r * 25 * Math.cos(deg * Math.PI / 180), y: 150 - r * 25 * Math.sin(deg * Math.PI / 180) });
+    ok(near(G.circC(3), 6 * Math.PI) && near(G.circS(3), 9 * Math.PI) && near(G.arcLen(4, 90), 2 * Math.PI) && near(G.sectorS(3, 120), 3 * Math.PI), 'pure: C, S, L, sector S');
+    ok(near(G.chordLen(3, 180), 6) && near(G.chordLen(3, 60), 3) && G.angDiff(350, 10) === 20 && G.angDiff(10, 350) === -20 && G.angDiff(0, 180) === 180, 'pure: chord length, angDiff');
+    const les = GeoLab.lessons.find((l) => l.id === PID);
+    ok(!!les && les.grade.from === 7 && les.grade.to === 7 && les.section === '2d' && les.track === 'core' && les.category === 'circles', 'circle-basics-g7 registered: 2D · grade 7 · core · circles');
+    ok(les.challenges.length === 4 && GeoLab.lessons.length === 31 && !!GeoLab.lessons.find((l) => l.id === 'circle-angles'), '4 challenges, existing circle lessons kept, 31 lessons');
+    openLesson(PID);
+    $('#grade-tabs button[data-grade="g7"]').click(); ok(!!$(`#lesson-list button[data-lesson="${PID}"]`), 'CB: appears under Grade 7 filter'); openLesson(PID);
+    ok($$('#figure-pane > .mode-switch > button').length === 4, 'CB: 4 tabs');
+    for (let m = 1; m <= 4; m++) {
+      setMode(m);
+      ok(visibleRows().length >= 5 && handles().length >= 2 && handles().every((h) => h.style.touchAction === 'none') && $$('#figure-pane svg').every((s) => s.style.touchAction === 'none'), `CB tab ${m}: ${visibleRows().length} rows, ${handles().length} touch handles`);
+      noBad(`CB tab ${m}`); fuzz(`CB tab ${m}`, 150); ok(inView(), `CB tab ${m}: handles inside viewBox`);
+      $('#figure-pane .btn-reset').click(); noBad(`CB tab ${m} reset`); ok(nanSvg() === 0, `CB tab ${m}: no NaN attrs`);
+      ok(!/\$/.test($('#text-pane .live').textContent), `CB tab ${m}: no raw $ in readouts`);
+    }
+    // Tab 1
+    setMode(1);
+    { let hs = handles();
+      ok(num('m1_r') === 3 && /= 6$/.test(val('m1_D')), 'CB1 initial: r=3, ' + val('m1_D'));
+      dragTo(hs[0], at(4, 0)); ok(num('m1_r') === 4 && /= 8$/.test(val('m1_D')), 'CB1: r=4 → D = 8 (' + val('m1_D') + ')');
+      dragTo(hs[1], at(4, 180)); ok(parseFloat(val('m1_theta')) === 180 && near(num('m1_chord'), 8, 0.01) && near(num('m1_arc'), 4 * Math.PI, 0.01), 'CB1: B opposite A → chord = D = 8, arc = πr (' + val('m1_chord') + ', ' + val('m1_arc') + ')');
+      dragTo(hs[1], at(4, 60)); ok(near(num('m1_chord'), 4, 0.01) && parseFloat(val('m1_theta')) === 60, 'CB1: 60° → chord = r');
+      const vb = $$('#figure-pane .fig-controls button[aria-pressed]'), lines = () => $$('#figure-pane svg line[stroke-width="3.5"]').filter((l) => l.style.display !== 'none').length;
+      ok(vb.length === 6 && lines() === 3, 'CB1: 6 element buttons, "all" shows radius+diameter+chord');
+      vb[1].click(); ok(lines() === 1, 'CB1: radius view shows 1 line');
+      vb[4].click(); ok(lines() === 0 && !!$$('#figure-pane svg path').find((p) => p.getAttribute('stroke') === '#f59e0b' && p.style.display !== 'none'), 'CB1: arc view shows only the arc');
+      vb[5].click(); dragTo(hs[0], { x: 200, y: 150 }); noBad('CB1 drag to centre'); dragTo(hs[0], { x: 399, y: 299 }); ok(num('m1_r') <= 5 && inView(), 'CB1: r clamped ≤ 5'); }
+    // Tab 2
+    setMode(2);
+    { const hs = handles();
+      ok(num('m2_r') === 3 && near(num('m2_Cv'), 18.85, 0.01) && near(num('m2_Sv'), 28.27, 0.01), `CB2 initial: C=${val('m2_Cv')}, S=${val('m2_Sv')}`);
+      dragTo(hs[0], at(4, 0)); ok(num('m2_r') === 4 && near(num('m2_Cv'), 25.13, 0.01) && near(num('m2_Sv'), 50.27, 0.01), `CB2: r=4 → C=25.13, S=50.27 (${val('m2_Cv')}, ${val('m2_Sv')})`);
+      ok(/2πr/.test(val('m2_C')) && /πD/.test(val('m2_Cd')) && /πr²/.test(val('m2_S')), 'CB2: formulas shown as plain text');
+      dragTo(hs[1], at(2, 90)); ok(num('m2_r') === 2, 'CB2: top handle also sets r'); dragTo(hs[0], { x: 5, y: 150 }); ok(num('m2_r') >= 1, 'CB2: r ≥ 1'); }
+    // Tab 3
+    setMode(3);
+    { const hs = handles();
+      ok(num('m3_r') === 4 && near(num('m3_Lv'), 6.28, 0.01), `CB3 initial: r=4, α=90 → L=${val('m3_Lv')}`);
+      dragTo(hs[1], at(4, 180)); ok(near(num('m3_Lv'), 12.57, 0.01) && /180/.test(val('m3_alpha')), 'CB3: α=180 → L = C/2 = 12.57');
+      dragTo(hs[0], at(3, 0)); ok(num('m3_r') === 3 && near(num('m3_Lv'), 9.42, 0.01), 'CB3: r=3, α=180 → L=9.42');
+      dragTo(hs[1], at(3, 358)); ok(/330/.test(val('m3_alpha')), 'CB3: α clamped to 330°'); dragTo(hs[1], at(3, 2)); ok(/^30/.test(val('m3_alpha')), 'CB3: α clamped to 30°');
+      ok($$('#figure-pane svg path').some((p) => p.getAttribute('stroke') === '#f59e0b' && p.getAttribute('stroke-width') === '6'), 'CB3: coloured arc on the circle'); }
+    // Tab 4
+    setMode(4);
+    { const hs = handles(), wedge = () => $$('#figure-pane svg path').find((p) => /rgba\(245,158,11/.test(p.getAttribute('fill') || ''));
+      dragTo(hs[0], at(3, 0)); dragTo(hs[1], at(3, 120));
+      ok(num('m4_r') === 3 && near(num('m4_Sv'), 9.42, 0.01), `CB4: r=3, α=120 → S=${val('m4_Sv')}`);
+      ok(!!wedge() && wedge().style.display !== 'none' && /Z/.test(wedge().getAttribute('d')) && !/NaN/.test(wedge().getAttribute('d')), 'CB4: sector is shaded');
+      dragTo(hs[1], at(3, 270)); ok(/ 1 0 /.test(wedge().getAttribute('d')) && near(num('m4_Sv'), Math.PI * 9 * 0.75, 0.01), 'CB4: α=270 → large-arc flag, S = 0.75·πr²'); }
+    // KM / EN
+    { const checkCB = (lang) => { ok($$('#text-pane .katex').length >= 8 && $$('#text-pane .katex-error, #figure-pane .katex-error').length === 0 && !/\$/.test($('#text-pane').textContent + $('#figure-pane').textContent) && !/NaN|undefined|Infinity/.test($('#text-pane').textContent + $('#figure-pane').textContent), `CB ${lang}: KaTeX ok, no raw $/NaN`); };
+      openLesson(PID); for (let m = 1; m <= 4; m++) { setMode(m); checkCB('KM tab ' + m); }
+      $('.lang-switch button[data-lang="en"]').click(); openLesson(PID);
+      for (let m = 1; m <= 4; m++) { setMode(m); ok(!KH.test($('#text-pane').textContent) && !KH.test($('#figure-pane').textContent), `CB EN tab ${m}: no Khmer`); checkCB('EN tab ' + m); noBad('CB EN tab ' + m); }
+      const opts = () => $$('#quiz-box .quiz-opt, #text-pane .quiz-opt');
+      ok(opts().length === 3, 'CB quiz: 3 options'); opts()[1].click(); ok(!!$('#text-pane .quiz-bad'), 'CB quiz: wrong → hint'); opts()[0].click();
+      ok(!!$('#text-pane .quiz-ok') && /9/.test($('#text-pane .quiz-ok').textContent) && !/\$/.test($('#text-pane .quiz-ok').textContent), 'CB quiz: correct → explanation');
+      $('#projector-btn').click(); ok(document.body.classList.contains('projector') && handles().length >= 2, 'CB projector: figure + handles'); fuzz('CB projector', 20); $('#projector-exit').click();
       $('.lang-switch button[data-lang="km"]').click(); openLesson(PID); setMode(1); }
   }
 

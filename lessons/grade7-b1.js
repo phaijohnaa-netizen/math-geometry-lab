@@ -4,7 +4,8 @@
      ២) ចំណុចកណ្តាល និងប្រៀបធៀបអង្កត់
      ៣) ប្រមាណវិធីលើអង្កត់ (បូក ដក គុណ ចែក)
      ៤) ប្លង់ និងកន្លះប្លង់
-   មេរៀនទី ១៦៖ បរិមាត្រ និងផ្ទៃក្រឡាពហុកោណ (perimeter-area-g7) — ៤ របៀប (ចុងឯកសារ)
+   មេរៀនទី ១៦៖ បរិមាត្រ និងផ្ទៃក្រឡាពហុកោណ (perimeter-area-g7) — ៤ របៀប
+   មេរៀនទី ១៧៖ រង្វង់ (circle-basics-g7) — ៤ របៀប (ចុងឯកសារ)
    ត្រូវផ្ទុកក្រោម app.js (ប្រើ GeoLab, Construct2D.helpers, View3D.helpers) */
 (function () {
   'use strict';
@@ -912,6 +913,280 @@
         'Equal perimeters do not mean equal areas.'
       ],
       realLife: 'Fencing a field is measured by perimeter, while covering the ground with tiles is measured by area.'
+    }
+  });
+
+  /* =====================================================================
+     មេរៀនទី ១៧៖ រង្វង់ (circle-basics-g7) — ៤ របៀប:
+       ១) ធាតុនៃរង្វង់  ២) បរិមាត្រ និងផ្ទៃក្រឡាថាស  ៣) មុំផ្ចិត និងប្រវែងធ្នូ  ៤) ផ្ទៃក្រឡាចម្រៀកថាស
+     ===================================================================== */
+  const CX = 200, CY = 150, RMAX = 5;
+  const circC = (r) => 2 * Math.PI * r;
+  const circS = (r) => Math.PI * r * r;
+  const arcLen = (r, a) => 2 * Math.PI * r * a / 360;
+  const sectorS = (r, a) => Math.PI * r * r * a / 360;
+  /** ប្រវែងអង្កត់ធ្នូ ដែលជាប់មុំផ្ចិត θ (°) */
+  const chordLen = (r, th) => 2 * r * Math.sin(th * D / 2);
+  /** ផលដកមុំ (°) ធ្វើឱ្យចូលចន្លោះ (−180, 180] */
+  const angDiff = (a, b) => { let d = (b - a) % 360; if (d > 180) d -= 360; if (d <= -180) d += 360; return d; };
+  const onC = (r, deg) => ({ x: CX + r * UN * Math.cos(deg * D), y: CY - r * UN * Math.sin(deg * D) });
+  const degOf = (p) => Math.atan2(CY - p.y, p.x - CX) / D;
+  const arcD = (R, a0, a1, sweepCcw) => {            // ធ្នូពីមុំ a0 ទៅ a1 (°) កាំ R px
+    const s = { x: CX + R * Math.cos(a0 * D), y: CY - R * Math.sin(a0 * D) }, e = { x: CX + R * Math.cos(a1 * D), y: CY - R * Math.sin(a1 * D) };
+    const span = Math.abs(a1 - a0);
+    return `M ${s.x} ${s.y} A ${R} ${R} 0 ${span > 180 ? 1 : 0} ${sweepCcw ? 0 : 1} ${e.x} ${e.y}`;
+  };
+  const dN = (api, v) => fm2(api, v) + '°';
+
+  function baseCircle(svg, fill) {
+    return el('circle', { cx: CX, cy: CY, fill: fill || 'rgba(37,99,235,.08)', stroke: '#64748b', 'stroke-width': 2 }, svg);
+  }
+  const setR = (c, r) => c.setAttribute('r', r * UN);
+
+  /* ---- របៀប ១ ---- */
+  function mountCB1(stage, api, L) {
+    const INIT = { r: 3, phi: 30, beta: 140, view: 5 };
+    let r = INIT.r, phi = INIT.phi, beta = INIT.beta, view = INIT.view;
+    const svg = newSvg(stage, L.aria);
+    const circ = baseCircle(svg); setR(circ, r);
+    const arc = el('path', { fill: 'none', stroke: '#f59e0b', 'stroke-width': 6, 'stroke-linecap': 'round' }, svg);
+    const diam = line(svg, '#2563eb', 3.5), rad = line(svg, '#dc2626', 3.5), chord = line(svg, '#059669', 3.5);
+    const ring = el('circle', { cx: CX, cy: CY, r: 11, fill: 'none', stroke: '#dc2626', 'stroke-width': 2.5 }, svg);
+    const O = dot(svg, '#1f2937', 4.5); setPt(O, { x: CX, y: CY });
+    const lO = lbl(svg, 'O'), lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lr = lbl(svg, 'r', { fill: '#dc2626' }), lD = lbl(svg, 'D', { fill: '#2563eb' });
+    const hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B');
+    hA.setAttribute('fill', '#dc2626'); hB.setAttribute('fill', '#f59e0b');
+    function update() {
+      const A = onC(r, phi), B = onC(r, beta), A2 = onC(r, phi + 180), d = angDiff(phi, beta), th = Math.abs(d);
+      setR(circ, r); setPt(hA, A); setPt(hB, B);
+      setLine(rad, { x: CX, y: CY }, A); setLine(diam, A, A2); setLine(chord, A, B);
+      arc.setAttribute('d', th < 0.5 ? '' : arcD(r * UN, phi, phi + d, d > 0));
+      vis(ring, view === 0 || view === 5); vis(rad, view === 1 || view === 5); vis(lr, view === 1 || view === 5);
+      vis(diam, view === 2 || view === 5); vis(lD, view === 2 || view === 5);
+      vis(chord, view === 3 || view === 5); vis(arc, view === 4 || view === 5);
+      const u = { x: Math.cos(phi * D), y: -Math.sin(phi * D) };
+      place(lO, CX - 14, CY + 14); place(lA, A.x + u.x * 20, A.y + u.y * 20);
+      const ub = { x: Math.cos(beta * D), y: -Math.sin(beta * D) }; place(lB, B.x + ub.x * 20, B.y + ub.y * 20);
+      place(lr, (CX + A.x) / 2 - u.y * 14, (CY + A.y) / 2 + u.x * 14);
+      place(lD, A2.x - u.x * 20, A2.y - u.y * 20);
+      const n = (v) => fm2(api, v), ch = chordLen(r, th), al = arcLen(r, th);
+      api.emit('m1_', {
+        r: n(r), D: `D = 2r = 2 × ${n(r)} = ${n(2 * r)}`, chord: n(ch), theta: dN(api, th), arc: n(al),
+        show: (L.views || [])[view] || ''
+      }, { r, D: 2 * r, chord: ch, theta: th, arc: al, view });
+    }
+    attachDrag(svg, hA, (p) => { r = clamp(snapTo(Math.hypot(p.x - CX, p.y - CY) / UN, 0.5), 1, RMAX); phi = snapTo(degOf(p), 5); update(); });
+    attachDrag(svg, hB, (p) => { beta = snapTo(degOf(p), 5); update(); });
+    const btns = (L.views || []).map((s, i) => mkBtn(s, () => { view = i; sync(); update(); }));
+    const sync = () => btns.forEach((x, i) => x.setAttribute('aria-pressed', String(i === view)));
+    stage.appendChild(resetBar(L, () => { r = INIT.r; phi = INIT.phi; beta = INIT.beta; view = INIT.view; sync(); update(); }, btns));
+    sync(); update();
+  }
+
+  /* ---- របៀប ២ ---- */
+  function mountCB2(stage, api, L) {
+    const INIT = 3;
+    let r = INIT;
+    const svg = newSvg(stage, L.aria);
+    const disc = el('circle', { cx: CX, cy: CY, fill: 'rgba(37,99,235,.16)', stroke: '#dc2626', 'stroke-width': 5 }, svg);
+    const rad = line(svg, '#2563eb', 3.5), diam = line(svg, '#7c3aed', 2, { 'stroke-dasharray': '6 4' });
+    const O = dot(svg, '#1f2937', 4.5); setPt(O, { x: CX, y: CY });
+    const lr = lbl(svg, 'r', { fill: '#2563eb' }), lO = lbl(svg, 'O'), lD = lbl(svg, 'D', { fill: '#7c3aed' });
+    const hR = makeHandle(svg, 'r'), hT = makeHandle(svg, 'r');
+    hR.setAttribute('fill', '#2563eb'); hT.setAttribute('fill', '#7c3aed');
+    function update() {
+      setR(disc, r); setPt(hR, { x: CX + r * UN, y: CY }); setPt(hT, { x: CX, y: CY - r * UN });
+      setLine(rad, { x: CX, y: CY }, { x: CX + r * UN, y: CY }); setLine(diam, { x: CX, y: CY - r * UN }, { x: CX, y: CY + r * UN });
+      place(lr, CX + r * UN / 2, CY + 16); place(lO, CX - 14, CY + 14); place(lD, CX - 14, CY + r * UN * 0.55);
+      const n = (v) => fm2(api, v), C = circC(r), S = circS(r);
+      api.emit('m2_', {
+        r: n(r), D: `D = 2r = 2 × ${n(r)} = ${n(2 * r)}`,
+        C: `C = 2πr = 2 × π × ${n(r)} ≈ ${n(C)}`, Cd: `C = πD = π × ${n(2 * r)} ≈ ${n(C)}`, Cv: n(C),
+        S: `S = πr² = π × ${n(r)}² ≈ ${n(S)}`, Sv: n(S)
+      }, { r, D: 2 * r, C, S });
+    }
+    const sr = (p) => clamp(snapTo(Math.hypot(p.x - CX, p.y - CY) / UN, 0.5), 1, RMAX);
+    attachDrag(svg, hR, (p) => { r = sr(p); update(); });
+    attachDrag(svg, hT, (p) => { r = sr(p); update(); });
+    stage.appendChild(resetBar(L, () => { r = INIT; update(); }));
+    update();
+  }
+
+  /* ---- របៀប ៣ និង ៤ (រូបរួម: មុំផ្ចិត α និងកាំ r) ---- */
+  function mountSectorMode(sector) {
+    return function (stage, api, L) {
+      const INIT = { r: 4, a: sector ? 120 : 90 };
+      let r = INIT.r, a = INIT.a;
+      const pre = sector ? 'm4_' : 'm3_';
+      const svg = newSvg(stage, L.aria);
+      const circ = baseCircle(svg, 'rgba(148,163,184,.10)'); setR(circ, r);
+      const wedge = el('path', { fill: 'rgba(245,158,11,.38)', stroke: 'none' }, svg);
+      const arc = el('path', { fill: 'none', stroke: '#f59e0b', 'stroke-width': 6, 'stroke-linecap': 'round' }, svg);
+      const r1 = line(svg, '#dc2626', 3), r2 = line(svg, '#dc2626', 3);
+      const mark = el('path', { fill: 'none', stroke: '#1f2937', 'stroke-width': 2 }, svg);
+      const O = dot(svg, '#1f2937', 4.5); setPt(O, { x: CX, y: CY });
+      const lO = lbl(svg, 'O'), lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lr = lbl(svg, 'r', { fill: '#dc2626' }), la = lbl(svg, 'α', { fill: '#1f2937' });
+      const hR = makeHandle(svg, 'r'), hA = makeHandle(svg, 'α');
+      hR.setAttribute('fill', '#dc2626'); hA.setAttribute('fill', '#f59e0b');
+      function update() {
+        const A = onC(r, 0), B = onC(r, a), R = r * UN;
+        setR(circ, r); setPt(hR, A); setPt(hA, B);
+        setLine(r1, { x: CX, y: CY }, A); setLine(r2, { x: CX, y: CY }, B);
+        const ad = arcD(R, 0, a, true);
+        arc.setAttribute('d', ad); mark.setAttribute('d', arcD(14, 0, a, true));
+        wedge.setAttribute('d', ad.replace(/^M [^A]*/, `M ${CX} ${CY} L ${A.x} ${A.y} `) + ' Z');
+        vis(wedge, sector);
+        const lab = { x: CX + 30 * Math.cos(a * D / 2), y: CY - 30 * Math.sin(a * D / 2) };
+        place(lO, CX - 14, CY + 14); place(lA, A.x + 18, A.y + 4); place(lB, B.x + 20 * Math.cos(a * D), B.y - 20 * Math.sin(a * D));
+        place(lr, CX + R / 2, CY + 16); place(la, lab.x, lab.y);
+        const n = (v) => fm2(api, v), C = circC(r), Lv = arcLen(r, a), S = sectorS(r, a), fr = `${n(a)}/360 = ${n(a / 360)}`;
+        if (sector) api.emit(pre, {
+          r: n(r), alpha: dN(api, a), frac: fr, Sfull: `πr² = π × ${n(r)}² ≈ ${n(circS(r))}`,
+          S: `S = πr² × α/360° = π × ${n(r)}² × ${n(a)}/360 ≈ ${n(S)}`, Sv: n(S)
+        }, { r, alpha: a, S, L: Lv });
+        else api.emit(pre, {
+          r: n(r), alpha: dN(api, a), frac: fr, C: `C = 2πr = 2 × π × ${n(r)} ≈ ${n(C)}`,
+          L: `L = 2πr × α/360° = 2 × π × ${n(r)} × ${n(a)}/360 ≈ ${n(Lv)}`, Lv: n(Lv)
+        }, { r, alpha: a, S, L: Lv });
+      }
+      attachDrag(svg, hR, (p) => { r = clamp(snapTo(Math.hypot(p.x - CX, p.y - CY) / UN, 0.5), 1.5, RMAX); update(); });
+      attachDrag(svg, hA, (p) => { const d = degOf(p); a = clamp(snapTo(d < 0 ? d + 360 : d, 5), 30, 330); update(); });
+      stage.appendChild(resetBar(L, () => { r = INIT.r; a = INIT.a; update(); }));
+      update();
+    };
+  }
+
+  Construct2D.register('circle-basics-g7', withModes([mountCB1, mountCB2, mountSectorMode(false), mountSectorMode(true)]));
+  Object.assign(window.Grade7B1, { circC, circS, arcLen, sectorS, chordLen, angDiff });
+
+  /* ---------- ភាសាខ្មែរ (មេរៀនទី ១៧) ---------- */
+  const CID = 'circle-basics-g7';
+  GeoLab.extendI18n('km', {
+    figAria: { [CID]: 'រង្វង់៖ ធាតុនៃរង្វង់ បរិមាត្រ ផ្ទៃក្រឡាថាស មុំផ្ចិត ប្រវែងធ្នូ និងចម្រៀកថាស' },
+    figToggle: {
+      [CID]: {
+        modes: ['១. ធាតុនៃរង្វង់', '២. បរិមាត្រ និងផ្ទៃថាស', '៣. មុំផ្ចិត និងធ្នូ', '៤. ចម្រៀកថាស'],
+        views: ['ផ្ចិត O', 'កាំ r', 'អង្កត់ផ្ចិត D', 'អង្កត់ធ្នូ', 'ធ្នូ', 'ទាំងអស់']
+      }
+    },
+    quiz: {
+      [CID]: { q: 'ចម្រៀកថាសមានកាំ $r = 6$ និងមុំផ្ចិត $\\alpha = 90^\\circ$។ តើផ្ទៃក្រឡា $S$ ស្មើប៉ុន្មាន?', options: ['$9\\pi$', '$36\\pi$', '$3\\pi$'], answer: 0, explain: '$S = \\pi r^2 \\times \\frac{\\alpha}{360^\\circ} = \\pi \\times 6^2 \\times \\frac{90^\\circ}{360^\\circ} = 9\\pi$។' }
+    }
+  });
+  GeoLab.registerLesson({
+    id: CID, section: '2d', category: 'circles', grade: { from: 7, to: 7 },
+    track: 'core', revealTheory: true,
+    challenges: [
+      { text: { km: 'ក្នុង Tab ១ ទាញចំណុច $B$ ឱ្យអង្កត់ធ្នូ $AB$ ក្លាយជាអង្កត់ផ្ចិត (ស្មើ $D = 2r$)' }, test: (r) => r.mode === 1 && Math.abs(r.theta - 180) < 0.01 },
+      { text: { km: 'ក្នុង Tab ២ ទាញកាំ $r = 4$ ហើយអាន $C \\approx 25{,}13$ និង $S \\approx 50{,}27$' }, test: (r) => r.mode === 2 && r.r === 4 },
+      { text: { km: 'ក្នុង Tab ៣ ធ្វើឱ្យធ្នូជាកន្លះរង្វង់ $\\alpha = 180^\\circ$ ហើយប្រៀបធៀប $L$ នឹង $\\frac{C}{2}$' }, test: (r) => r.mode === 3 && r.alpha === 180 },
+      { text: { km: 'ក្នុង Tab ៤ ធ្វើឱ្យ $r = 3$ និង $\\alpha = 120^\\circ$ (ចម្រៀកថាសមួយភាគបីនៃថាស)' }, test: (r) => r.mode === 4 && r.r === 3 && r.alpha === 120 }
+    ],
+    live: {
+      km: {
+        heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: 'ចាប់ទាញចំណុចពណ៌លើរូប ហើយមើលតម្លៃខាងក្រោមប្រែប្រួលភ្លាមៗ (ជួរតម្លៃប្តូរតាម Tab ដែលបានជ្រើស)',
+        rows: [
+          { key: 'm1_r', label: 'កាំ $r$', unit: KM_UNIT }, { key: 'm1_D', label: 'អង្កត់ផ្ចិត $D$' }, { key: 'm1_chord', label: 'អង្កត់ធ្នូ $AB$', unit: KM_UNIT },
+          { key: 'm1_theta', label: 'មុំផ្ចិតនៃធ្នូ' }, { key: 'm1_arc', label: 'ប្រវែងធ្នូ $AB$', unit: KM_UNIT }, { key: 'm1_show', label: 'កំពុងបង្ហាញ' },
+          { key: 'm2_r', label: 'កាំ $r$', unit: KM_UNIT }, { key: 'm2_D', label: 'អង្កត់ផ្ចិត $D$' },
+          { key: 'm2_C', label: 'បរិមាត្រ $C$' }, { key: 'm2_Cd', label: 'បរិមាត្រ $C$ (តាម $D$)' }, { key: 'm2_Cv', label: '$C$', unit: KM_UNIT },
+          { key: 'm2_S', label: 'ផ្ទៃក្រឡា $S$' }, { key: 'm2_Sv', label: '$S$', unit: KM_SQ },
+          { key: 'm3_r', label: 'កាំ $r$', unit: KM_UNIT }, { key: 'm3_alpha', label: 'មុំផ្ចិត $\\alpha$' }, { key: 'm3_frac', label: 'សមាមាត្រ $\\frac{\\alpha}{360^\\circ}$' },
+          { key: 'm3_C', label: 'បរិមាត្រ $C$' }, { key: 'm3_L', label: 'ប្រវែងធ្នូ $L$' }, { key: 'm3_Lv', label: '$L$', unit: KM_UNIT },
+          { key: 'm4_r', label: 'កាំ $r$', unit: KM_UNIT }, { key: 'm4_alpha', label: 'មុំផ្ចិត $\\alpha$' }, { key: 'm4_frac', label: 'សមាមាត្រ $\\frac{\\alpha}{360^\\circ}$' },
+          { key: 'm4_Sfull', label: 'ផ្ទៃថាសទាំងមូល' }, { key: 'm4_S', label: 'ផ្ទៃចម្រៀកថាស $S$' }, { key: 'm4_Sv', label: '$S$', unit: KM_SQ }
+        ]
+      }
+    },
+    text: {
+      km: {
+        title: 'រង្វង់ បរិមាត្រ ផ្ទៃក្រឡា និងចម្រៀកថាស (មេរៀនទី ១៧)',
+        intro: 'មេរៀននេះស្គាល់ធាតុនៃរង្វង់ (ផ្ចិត កាំ អង្កត់ផ្ចិត អង្កត់ធ្នូ ធ្នូ) រួចរកបរិមាត្រ ផ្ទៃក្រឡាថាស ប្រវែងធ្នូ និងផ្ទៃក្រឡាចម្រៀកថាស។',
+        stepsTitle: 'របៀបសង្កេត',
+        steps: [
+          'Tab ១៖ ទាញ $A$ ដើម្បីប្តូរកាំ $r$ ហើយទាញ $B$ ដើម្បីប្តូរអង្កត់ធ្នូ និងធ្នូ។ ចុចប៊ូតុងដើម្បីបង្ហាញធាតុនីមួយៗ ហើយសង្កេតថា $D = 2r$។',
+          'Tab ២៖ ទាញកាំ $r$ ហើយអានបរិមាត្រ $C = 2\\pi r$ និងផ្ទៃក្រឡា $S = \\pi r^2$។',
+          'Tab ៣៖ ទាញ $\\alpha$ និង $r$ ហើយមើលធ្នូពណ៌លឿង៖ $L = 2\\pi r \\times \\frac{\\alpha}{360^\\circ}$។',
+          'Tab ៤៖ ទាញ $\\alpha$ និង $r$ ហើយមើលចម្រៀកថាសដែលផាត់ពណ៌៖ $S = \\pi r^2 \\times \\frac{\\alpha}{360^\\circ}$។'
+        ],
+        property: 'លក្ខណៈ៖ អង្កត់ផ្ចិតជាអង្កត់ធ្នូវែងបំផុត ហើយស្មើពីរដងនៃកាំ ($D = 2r$)។',
+        facts: [
+          ['អង្កត់ផ្ចិត', '$D = 2r$'],
+          ['បរិមាត្រ', '$C = 2\\pi r = \\pi D$'],
+          ['ផ្ទៃក្រឡាថាស', '$S = \\pi r^2$'],
+          ['ប្រវែងធ្នូ', '$L = 2\\pi r \\times \\frac{\\alpha}{360^\\circ}$'],
+          ['ផ្ទៃចម្រៀកថាស', '$S = \\pi r^2 \\times \\frac{\\alpha}{360^\\circ}$']
+        ],
+        summary: [
+          'រង្វង់ $r = 3$៖ $D = 6$, $C = 2\\pi \\times 3 = 6\\pi$ និង $S = \\pi \\times 3^2 = 9\\pi$។',
+          'ធ្នូ $r = 4,\\ \\alpha = 90^\\circ$៖ $L = 2\\pi \\times 4 \\times \\frac{90^\\circ}{360^\\circ} = 2\\pi$។',
+          'ចម្រៀកថាស $r = 3,\\ \\alpha = 120^\\circ$៖ $S = \\pi \\times 3^2 \\times \\frac{120^\\circ}{360^\\circ} = 3\\pi$។',
+          'ពេល $\\alpha = 360^\\circ$ ធ្នូក្លាយជាបរិមាត្រ ហើយចម្រៀកថាសក្លាយជាថាសទាំងមូល។'
+        ],
+        realLife: 'ឡានបត់ជុំរង្វង់មូលរាប់ប្រវែងធ្នូ ហើយចម្រៀកនំភីហ្សាជាចម្រៀកថាស។'
+      }
+    }
+  });
+
+  /* ---------- English (មេរៀនទី ១៧) ---------- */
+  GeoLab.extendI18n('en', {
+    figAria: { [CID]: 'Circle: elements of a circle, circumference, area of a disc, central angle, arc length and sector' },
+    figToggle: {
+      [CID]: {
+        modes: ['1. Elements', '2. Circumference & area', '3. Central angle & arc', '4. Sector'],
+        views: ['Centre O', 'Radius r', 'Diameter D', 'Chord', 'Arc', 'All']
+      }
+    },
+    quiz: {
+      [CID]: { q: 'A sector has radius $r = 6$ and central angle $\\alpha = 90^\\circ$. What is its area $S$?', options: ['$9\\pi$', '$36\\pi$', '$3\\pi$'], answer: 0, explain: '$S = \\pi r^2 \\times \\frac{\\alpha}{360^\\circ} = \\pi \\times 6^2 \\times \\frac{90^\\circ}{360^\\circ} = 9\\pi$.' }
+    }
+  });
+  GeoLab.extendLesson('en', CID, {
+    challenges: [
+      'In Tab 1 drag $B$ so that the chord $AB$ becomes a diameter (equal to $D = 2r$)',
+      'In Tab 2 drag the radius to $r = 4$ and read $C \\approx 25.13$ and $S \\approx 50.27$',
+      'In Tab 3 make the arc a half circle $\\alpha = 180^\\circ$ and compare $L$ with $\\frac{C}{2}$',
+      'In Tab 4 set $r = 3$ and $\\alpha = 120^\\circ$ (a sector that is one third of the disc)'
+    ],
+    live: {
+      heading: 'Values change as you drag', hint: 'Drag the coloured points on the figure and watch the values below update instantly (the rows change with the selected tab)',
+      rows: [
+        { key: 'm1_r', label: 'Radius $r$', unit: U }, { key: 'm1_D', label: 'Diameter $D$' }, { key: 'm1_chord', label: 'Chord $AB$', unit: U },
+        { key: 'm1_theta', label: 'Central angle of the arc' }, { key: 'm1_arc', label: 'Arc length $AB$', unit: U }, { key: 'm1_show', label: 'Showing' },
+        { key: 'm2_r', label: 'Radius $r$', unit: U }, { key: 'm2_D', label: 'Diameter $D$' },
+        { key: 'm2_C', label: 'Circumference $C$' }, { key: 'm2_Cd', label: 'Circumference $C$ (via $D$)' }, { key: 'm2_Cv', label: '$C$', unit: U },
+        { key: 'm2_S', label: 'Area $S$' }, { key: 'm2_Sv', label: '$S$', unit: USQ },
+        { key: 'm3_r', label: 'Radius $r$', unit: U }, { key: 'm3_alpha', label: 'Central angle $\\alpha$' }, { key: 'm3_frac', label: 'Ratio $\\frac{\\alpha}{360^\\circ}$' },
+        { key: 'm3_C', label: 'Circumference $C$' }, { key: 'm3_L', label: 'Arc length $L$' }, { key: 'm3_Lv', label: '$L$', unit: U },
+        { key: 'm4_r', label: 'Radius $r$', unit: U }, { key: 'm4_alpha', label: 'Central angle $\\alpha$' }, { key: 'm4_frac', label: 'Ratio $\\frac{\\alpha}{360^\\circ}$' },
+        { key: 'm4_Sfull', label: 'Whole disc area' }, { key: 'm4_S', label: 'Sector area $S$' }, { key: 'm4_Sv', label: '$S$', unit: USQ }
+      ]
+    },
+    text: {
+      title: 'Circle: circumference, area and sector (Lesson 17)',
+      intro: 'This lesson names the elements of a circle (centre, radius, diameter, chord, arc) and then finds the circumference, the area of the disc, the arc length and the area of a sector.',
+      stepsTitle: 'How to observe',
+      steps: [
+        'Tab 1: drag $A$ to change the radius $r$ and drag $B$ to change the chord and the arc. Press the buttons to show each element and notice that $D = 2r$.',
+        'Tab 2: drag the radius $r$ and read the circumference $C = 2\\pi r$ and the area $S = \\pi r^2$.',
+        'Tab 3: drag $\\alpha$ and $r$ and watch the yellow arc: $L = 2\\pi r \\times \\frac{\\alpha}{360^\\circ}$.',
+        'Tab 4: drag $\\alpha$ and $r$ and watch the shaded sector: $S = \\pi r^2 \\times \\frac{\\alpha}{360^\\circ}$.'
+      ],
+      property: 'Property: the diameter is the longest chord and is twice the radius ($D = 2r$).',
+      facts: [
+        ['Diameter', '$D = 2r$'],
+        ['Circumference', '$C = 2\\pi r = \\pi D$'],
+        ['Area of a disc', '$S = \\pi r^2$'],
+        ['Arc length', '$L = 2\\pi r \\times \\frac{\\alpha}{360^\\circ}$'],
+        ['Area of a sector', '$S = \\pi r^2 \\times \\frac{\\alpha}{360^\\circ}$']
+      ],
+      summary: [
+        'Circle $r = 3$: $D = 6$, $C = 2\\pi \\times 3 = 6\\pi$ and $S = \\pi \\times 3^2 = 9\\pi$.',
+        'Arc $r = 4,\\ \\alpha = 90^\\circ$: $L = 2\\pi \\times 4 \\times \\frac{90^\\circ}{360^\\circ} = 2\\pi$.',
+        'Sector $r = 3,\\ \\alpha = 120^\\circ$: $S = \\pi \\times 3^2 \\times \\frac{120^\\circ}{360^\\circ} = 3\\pi$.',
+        'When $\\alpha = 360^\\circ$ the arc becomes the circumference and the sector becomes the whole disc.'
+      ],
+      realLife: 'A car turning on a round track travels an arc length, and a slice of pizza is a sector.'
     }
   });
 })();
