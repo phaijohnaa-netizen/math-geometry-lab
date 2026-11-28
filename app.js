@@ -928,7 +928,14 @@
     if (raw) checkChallenge(raw);
     Object.keys(v).forEach((k) => {
       const n = document.getElementById('v-' + k);
-      if (n) n.textContent = typeof v[k] === 'number' ? v[k].toFixed(1) : String(v[k]);   // string = lesson ធ្វើទ្រង់ទ្រាយខ្លួនឯង
+      if (!n) return;
+      const x = v[k];
+      if (x && typeof x === 'object' && typeof x.tex === 'string' && window.renderMathTex) {   // {tex, plain} = បង្ហាញជា KaTeX; plain ទុកសម្រាប់ផ្ទៀងផ្ទាត់
+        n.innerHTML = window.renderMathTex(x.tex); n.dataset.plain = x.plain == null ? '' : String(x.plain);
+      } else {
+        n.textContent = typeof x === 'number' ? x.toFixed(1) : String(x);   // string = lesson ធ្វើទ្រង់ទ្រាយខ្លួនឯង
+        delete n.dataset.plain;
+      }
     });
   }
 

@@ -8,6 +8,29 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&family=Noto+Sans+Khmer:wght@400;700&display=swap">
+  <!-- KaTeX: ពុម្ពអក្សរគណិតវិទ្យាស្តង់ដារ (ប្រសិនបើគ្មានអ៊ីនធឺណិត window.renderMathTex ប្តូរទៅអត្ថបទធម្មតាដោយស្វ័យប្រវត្តិ) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script>
+    /* renderMathTex(tex, displayMode) → HTML string. ប្រើ katex.renderToString; បើ KaTeX មិនមាន (offline/jsdom) ឬ tex មិនត្រឹមត្រូវ → អត្ថបទសុវត្ថិភាព (escape) */
+    window.renderMathTex = function (tex, displayMode) {
+      tex = String(tex == null ? '' : tex);
+      try {
+        if (window.katex && typeof window.katex.renderToString === 'function') {
+          return window.katex.renderToString(tex, { displayMode: !!displayMode, throwOnError: false, strict: 'ignore', output: 'htmlAndMathml' });
+        }
+      } catch (e) { /* ធ្លាក់ទៅ fallback */ }
+      var plain = tex
+        .replace(/\\(?:d|t)?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '$1/$2')
+        .replace(/\\sqrt\s*\{([^{}]*)\}/g, '\u221a$1')
+        .replace(/\\(pi|theta)\b/g, function (m, k) { return k === 'pi' ? '\u03c0' : '\u03b8'; })
+        .replace(/\^\s*\{?\\circ\}?/g, '\u00b0').replace(/\\approx/g, '\u2248').replace(/\\cdot/g, '\u00b7')
+        .replace(/\\(sin|cos|tan|cot|text|mathrm)\b\s*/g, function (m, k) { return /^(sin|cos|tan|cot)$/.test(k) ? k + ' ' : ''; })
+        .replace(/\\[,;! ]/g, ' ').replace(/[{}]/g, '').replace(/(^|[^\d])-(?=\S)/g, '$1\u2212').replace(/\s+/g, ' ').trim();
+      var esc = plain.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return '<span class="math-fallback' + (displayMode ? ' math-fallback-display' : '') + '">' + esc + '</span>';
+    };
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>

@@ -19,9 +19,12 @@
   const open3 = (id) => openLesson(id, '3d'), open2 = (id) => openLesson(id, '2d');
   const openAny2 = (id) => openLesson(id, id === 'solids-g9' ? '3d' : '2d');
   const openAny = (id) => (id === 'solids-g9' ? open3(id) : open2(id));
-  const setMode = (i) => $$('#figure-pane > .mode-switch > button')[i - 1].click();
+  const modeSel = () => $('#figure-pane > .mode-select-wrap > select.mode-select');
+  const setMode = (i) => { const s = modeSel(); if (s) { s.selectedIndex = i - 1; s.dispatchEvent(new Event('change', { bubbles: true })); } else $$('#figure-pane > .mode-switch > button')[i - 1].click(); };
+  const modeCount = () => { const s = modeSel(); return s ? s.options.length : $$('#figure-pane > .mode-switch > button').length; };
   const visibleRows = () => $$('#text-pane .live [id^="v-"]').filter((s) => s.closest('tr').style.display !== 'none');
-  const val = (k) => { const n = document.getElementById('v-' + k); return n ? n.textContent : null; };
+  const val = (k) => { const n = document.getElementById('v-' + k); return n ? (n.dataset.plain != null ? n.dataset.plain : n.textContent) : null; };   // KaTeX: data-plain = អត្ថបទធម្មតា
+  const plainOf = (n) => (n.dataset.plain != null ? n.dataset.plain : n.textContent);
   const num = (k) => parseFloat(val(k));
   const last = (k) => { const m = val(k).match(/[=≈]\s*(-?[\d.]+)\s*$/); return m ? parseFloat(m[1]) : NaN; };
   const netN = (k) => parseFloat(val(k).match(/([\d.]+) = [^=]*$/)[1]);
@@ -102,7 +105,8 @@
   IDS.forEach((id) => {
     openAny(id);
     const n = MODES[id];
-    ok($$('#figure-pane > .mode-switch > button').length === n, `${id}: ${n} mode buttons`);
+    ok(modeCount() === n, `${id}: ${n} modes (${modeSel() ? 'dropdown' : 'buttons'})`);
+    ok((id === 'trig-ratios') === !!modeSel() && (id !== 'trig-ratios' || ($$('#figure-pane > .mode-switch').length === 0 && $$('#figure-pane select.mode-select').length === 1)), `${id}: ${id === 'trig-ratios' ? 'one <select class="mode-select"> replaces the tab buttons' : 'keeps its tab buttons'}`);
     ok(!!$('#text-pane .grade-chip, #text-pane .badge'), `${id}: grade/track badges`);
     for (let m = 1; m <= n; m++) {
       setMode(m);
@@ -191,9 +195,33 @@
   setMode(3);
   { const cols = () => $$('#figure-pane .trig-col'); ok(cols().length === 17, 'unit circle table: 17 rows/buttons (0°…360°)');
     ok($$('#figure-pane circle[data-deg]').length === 17, '17 special-angle markers on the circle');
-    ok($$('#figure-pane svg text').map((t) => t.textContent).filter((t) => /^(0°\/360°|\d+°)$/.test(t)).length === 17 && $$('#figure-pane svg text').map((t) => t.textContent).filter((t) => /π|^0\/2π$/.test(t)).length >= 16, 'circle labels show degrees and radians for all special angles');
+    ok($$('#figure-pane svg text').map((t) => t.textContent).filter((t) => /^(0°\/360°|\d+°)$/.test(t)).length === 17 && $$('#figure-pane svg g[data-rad]').length === 16, 'circle labels: 17 degree labels (inner ring) + 16 radian labels (outer ring)');
+    ok($$('#figure-pane svg g[data-rad] line').length === 28 && ['π/6', 'π/2', '2π/3', '7π/6', '11π/6'].every((r) => !!$(`#figure-pane svg g[data-rad="${r}"] line`)), 'radians drawn as SVG stacked fractions (π/6, 2π/3, 7π/6… with a horizontal bar)');
+    ok($$('#figure-pane svg g[data-rad] tspan').some((t) => /KaTeX_Math/.test(t.getAttribute('font-family')) && t.getAttribute('font-style') === 'italic') && !$$('#figure-pane svg text').some((t) => /^\d+π\/\d+$/.test(t.textContent)), 'radian labels use the KaTeX_Math italic font, not flat "5π/6" strings');
+    { const five = $$('#figure-pane svg text').filter((t) => /^(P|sin θ|cos θ|tan θ|cot θ)$/.test(t.textContent));
+      ok(five.length === 5 && five.every((t) => t.style.paintOrder === 'stroke' && t.style.strokeWidth === '4px' && /255, 255, 255|fff/i.test(t.style.stroke + t.getAttribute('stroke'))), 'P / sin θ / cos θ / tan θ / cot θ labels have a white halo (paint-order: stroke, 4px)'); }
+    { const R0 = G.UC.R; ok(R0 >= 100, `unit circle enlarged (R = ${R0} > 76)`);
+      const bb = (n) => { const b = n.getBBox(); return { x0: b.x, x1: b.x + b.width, y0: b.y, y1: b.y + b.height }; };
+      const inRange = (n) => { const b = bb(n); return b.x0 >= -1 && b.x1 <= 401 && b.y0 >= -1 && b.y1 <= 301; };
+      const hit = (a, b) => a.x0 < b.x1 - 0.5 && a.x1 > b.x0 + 0.5 && a.y0 < b.y1 - 0.5 && a.y1 > b.y0 + 0.5;
+      const bad = [];
+      G.SPECIAL.forEach((d, i) => { cols()[i].click();
+        const fixedBoxes = $$('#figure-pane svg text:not([data-tag]):not(g[data-rad] text), #figure-pane svg g[data-rad]').filter((n) => n.style.display !== 'none' && n.textContent.trim() !== '' && !/^(O|I|II|III|IV|Ox|Oy)$/.test(n.textContent.trim())).map((n) => ({ n, b: bb(n) }));
+        const movers = $$('#figure-pane svg text[data-tag]').filter((n) => n.style.display !== 'none');
+        movers.forEach((m, mi) => {
+          const mb = bb(m); if (!inRange(m)) bad.push(`${d}°: ${m.dataset.tag} outside the figure`);
+          fixedBoxes.forEach(({ n, b }) => { if (hit(mb, b)) bad.push(`${d}°: ${m.dataset.tag} overlaps "${n.textContent}"`); });
+          movers.slice(mi + 1).forEach((o) => { if (hit(mb, bb(o))) bad.push(`${d}°: ${m.dataset.tag} overlaps ${o.dataset.tag}`); });
+        });
+        if (d === 0) fixedBoxes.forEach(({ n, b }, ix) => fixedBoxes.slice(ix + 1).forEach(({ n: n2, b: b2 }) => { if (hit(b, b2)) bad.push(`static "${n.textContent}" overlaps "${n2.textContent}"`); }));
+      });
+      cols()[3].click();
+      ok(bad.length === 0, 'no overlapping labels at all 17 angles (P, θ°, sin/cos/tan/cot tags vs. degree & radian labels)' + (bad.length ? ' → ' + bad.slice(0, 8).join(' | ') : '')); }
+    if (window.katex) ok($$('#figure-pane .trig-table .katex').length >= 17 * 5 && $$('#figure-pane .trig-table .katex .mfrac').length >= 17 && $$('#figure-pane .trig-table .katex .sqrt').length >= 8, `table is 100% KaTeX (${$$('#figure-pane .trig-table .katex').length} formulas, stacked fractions + radicals)`);
+    ok($$('#figure-pane .trig-table td[data-fn]').every((td) => td.dataset.plain != null || td.textContent === '—') && $$('#figure-pane .trig-table td:nth-child(2)').every((td) => td.dataset.plain != null), 'table: every value cell is a formula (or — when undefined)');
+    { if (window.katex) ok(!!$('#v-m3_sin .katex') && !!$('#v-m3_rad .katex'), 'live panel values are rendered with KaTeX'); ok(window.renderMathTex('\\frac{1}{2}', false).length > 5 && !/<script/i.test(window.renderMathTex('<script>alert(1)</script>')), 'renderMathTex returns safe HTML'); }
     ok($('#figure-pane td[data-deg="90"][data-fn="tan"]').textContent === '—' && $('#figure-pane td[data-deg="270"][data-fn="tan"]').textContent === '—' && $('#figure-pane td[data-deg="180"][data-fn="cot"]').textContent === '—' && $('#figure-pane td[data-deg="0"][data-fn="cot"]').textContent === '—' && $('#figure-pane td[data-deg="360"][data-fn="cot"]').textContent === '—', 'table shows — where tan/cot are undefined');
-    ok($('#figure-pane td[data-deg="210"][data-fn="sin"]').textContent === '−1/2' && $('#figure-pane td[data-deg="225"][data-fn="cos"]').textContent === '−√2/2', 'table exact values: sin 210° = −1/2, cos 225° = −√2/2');
+    ok(plainOf($('#figure-pane td[data-deg="210"][data-fn="sin"]')) === '−1/2' && plainOf($('#figure-pane td[data-deg="225"][data-fn="cos"]')) === '−√2/2' && G.exTex('−√3/3') === '-\\frac{\\sqrt{3}}{3}' && G.radTex(210) === '\\frac{7\\pi}{6}', 'table exact values: sin 210° = −1/2, cos 225° = −√2/2');
     ok(!!$('#figure-pane svg [stroke="#2563eb"]') && $$('#figure-pane svg line').length >= 8, 'circle has axes and cos/sin/tan/cot segments');
     G.SPECIAL.forEach((d, i) => { cols()[i].click(); const t = G.trigTable(d);
       ok(num('m3_ang') === d && near(approx('m3_sin'), t[0].val, 0.0006) && near(approx('m3_cos'), t[1].val, 0.0006), `circle ${d}°: sin ≈ ${val('m3_sin')}, cos ≈ ${val('m3_cos')}`);
@@ -206,7 +234,7 @@
     cols()[9].click(); ok(/−1\/2/.test(val('m3_sin')) && /−√3\/2/.test(val('m3_cos')) && /√3\/3/.test(val('m3_tan')) && val('m3_quad') === 'III' && /−sin 30°/.test(val('m3_rel')), '210°: sin −1/2, cos −√3/2, tan √3/3, quadrant III');
     cols()[14].click(); ok(/−√2\/2/.test(val('m3_sin')) && /√2\/2/.test(val('m3_cos')) && /−1/.test(val('m3_tan')) && val('m3_quad') === 'IV', '315°: sin −√2/2, cos √2/2, tan −1, quadrant IV');
     cols()[8].click(); ok(val('m3_quad') === 'Ox⁻', '180° lies on the Ox axis');
-    const P = (deg) => ({ x: 200 + 76 * Math.cos(deg * D), y: 150 - 76 * Math.sin(deg * D) });
+    const P = (deg) => ({ x: 200 + G.UC.R * Math.cos(deg * D), y: 150 - G.UC.R * Math.sin(deg * D) });
     dragTo(handles()[0], P(212)); ok(num('m3_ang') === 210, 'drag P near 212° → snaps to 210°');
     dragTo(handles()[0], P(268)); ok(num('m3_ang') === 270, 'drag P near 268° → snaps to 270°');
     dragTo(handles()[0], P(333)); ok(num('m3_ang') === 330, 'drag P near 333° → snaps to 330°');
@@ -251,7 +279,7 @@
     chkF('arcsin', 1, 90, 'x=1'); chkF('arcsin', -1, -90, 'x=−1'); chkF('arcsin', 0, 0, 'x=0'); chkF('arcsin', 0.3, Math.asin(0.3) / D, 'x=0.3');
     ok(/π ≈/.test(val('m5_rad')) && !/NaN/.test(val('m5_rad')), 'non-special arcsin shows decimal multiple of π');
     ok(val('m5_dom') === '[−1, 1]' && val('m5_rng') === '[−π/2, π/2]' && val('m5_quad') === 'IV–I', 'arcsin domain [−1,1], range [−π/2, π/2], quadrants IV–I');
-    ok($$('#figure-pane svg path').some((p) => p.getAttribute('stroke') === '#16a34a' && /A 76 76/.test(p.getAttribute('d'))) && $$('#figure-pane svg circle').filter((c) => c.getAttribute('stroke') === '#16a34a').every((c) => c.getAttribute('fill') === '#16a34a'), 'arcsin: principal arc highlighted, closed end-points');
+    ok($$('#figure-pane svg path').some((p) => p.getAttribute('stroke') === '#16a34a' && new RegExp('A ' + G.UC.R + ' ' + G.UC.R).test(p.getAttribute('d'))) && $$('#figure-pane svg circle').filter((c) => c.getAttribute('stroke') === '#16a34a').every((c) => c.getAttribute('fill') === '#16a34a'), 'arcsin: principal arc highlighted, closed end-points');
     fnBtn('arccos').click(); ok(fnBtn('arccos').getAttribute('aria-pressed') === 'true' && +sl().min === -1 && +sl().max === 1, 'arccos: slider range [−1, 1]');
     chkF('arccos', 0.5, 60, 'x=1/2'); chkF('arccos', -0.5, 120, 'x=−1/2'); ok(/^2π\/3/.test(val('m5_rad')), 'arccos(−1/2) = 2π/3'); chkF('arccos', -0.71, 135, 'x=−√2/2'); ok(/^3π\/4/.test(val('m5_rad')), 'arccos(−√2/2) = 3π/4');
     chkF('arccos', 1, 0, 'x=1'); chkF('arccos', -1, 180, 'x=−1'); ok(/^π ≈ 3\.142$/.test(val('m5_rad')), 'arccos(−1) = π'); ok(val('m5_rng') === '[0, π]' && val('m5_quad') === 'I–II', 'arccos range [0, π], quadrants I–II');
@@ -299,10 +327,11 @@
       const needs = COV[id][0], nm = COV[id][1], txt = $('#text-pane').textContent;
       const missing = needs.filter((x) => txt.indexOf(x) < 0);
       ok(missing.length === 0, `coverage ${id}: all key formulas present` + (missing.length ? ' → missing ' + missing.join(' | ') : ''));
-      const sw = $('#figure-pane > .mode-switch'), btns = $$('#figure-pane > .mode-switch > button');
-      ok(btns.length === nm && getComputedStyle(sw).flexWrap === 'wrap', `coverage ${id}: ${nm} mode tabs, flex-wrap: wrap`);
+      const sw = $('#figure-pane > .mode-switch, #figure-pane > .mode-select-wrap'), btns = $$('#figure-pane > .mode-switch > button, #figure-pane > .mode-select-wrap > select');
+      if (modeSel()) ok(modeSel().options.length === nm && getComputedStyle(modeSel()).borderRadius !== '0px' && modeSel().offsetParent !== null, `coverage ${id}: ${nm}-option dropdown, styled`);
+      else ok(btns.length === nm && getComputedStyle(sw).flexWrap === 'wrap', `coverage ${id}: ${nm} mode tabs, flex-wrap: wrap`);
       const fp = $('#figure-pane'), old = fp.style.width; fp.style.width = '280px';
-      ok(sw.scrollWidth <= sw.clientWidth + 1 && btns.every((b) => b.offsetParent !== null), `coverage ${id}: tabs wrap inside a narrow (280px) figure pane`); fp.style.width = old;
+      ok(sw.scrollWidth <= sw.clientWidth + 1 && btns.every((b) => b.offsetParent !== null), `coverage ${id}: mode picker fits inside a narrow (280px) figure pane`); fp.style.width = old;
       for (let m = 1; m <= nm; m++) { setMode(m); ok(visibleRows().length >= 3, `coverage ${id} mode ${m}: live values shown (${visibleRows().length})`); }
       ok($$('#text-pane .live tr').length >= 8 && !!$('#challenge-box') && !!$('#quiz-box'), `coverage ${id}: live table, challenges and quiz present`);
     }); }

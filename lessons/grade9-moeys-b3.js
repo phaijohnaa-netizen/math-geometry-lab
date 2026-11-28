@@ -64,6 +64,17 @@
     });
     return { sw, set: (i) => btns.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))) };
   }
+  /** Dropdown ជ្រើសរបៀប (<select class="mode-select">) ជំនួសប៊ូតុង Tab ច្រើនជួរ — interface ដូច makeSwitch */
+  function makeSelect(labels, onSelect, ariaLabel) {
+    const sw = document.createElement('div');
+    sw.className = 'mode-select-wrap';
+    const sel = document.createElement('select');
+    sel.className = 'mode-select'; sel.setAttribute('aria-label', ariaLabel || 'Mode');
+    labels.forEach((txt, i) => { const o = document.createElement('option'); o.value = String(i + 1); o.textContent = txt; sel.appendChild(o); });
+    sel.addEventListener('change', () => onSelect(sel.selectedIndex));
+    sw.appendChild(sel);
+    return { sw, set: (i) => { sel.selectedIndex = i; } };
+  }
   const showRows = (prefix) => {
     document.querySelectorAll('#text-pane .live [id^="v-"]').forEach((s) => {
       const tr = s.closest('tr');
@@ -72,7 +83,7 @@
   };
 
   /** មេរៀនច្រើនរបៀប (2D): modes = [(stage, api, L) => void] */
-  function withModes(modes) {
+  function withModes(modes, opts) {
     return function (container, hooks) {
       const L = hooks.labels || {};
       let cur = -1;
@@ -87,7 +98,8 @@
           hooks.onUpdate(v, Object.assign({ mode: cur + 1 }, raw || {}));
         }
       };
-      const S = makeSwitch(L.modes || modes.map((m, i) => String(i + 1)), (i) => setMode(i));
+      const names = L.modes || modes.map((m, i) => String(i + 1));
+      const S = opts && opts.select ? makeSelect(names, (i) => setMode(i), L.modeLabel) : makeSwitch(names, (i) => setMode(i));
       function setMode(i) {
         if (i === cur) return;
         cur = i; stage.innerHTML = ''; S.set(i);
@@ -410,6 +422,23 @@
     });
     return best;
   }
+  /* ---- KaTeX: បម្លែងតម្លៃពិតប្រាកដជា TeX (ប្រភាគឈរ + ឫសការេ) — មុខងារសុទ្ធ ---- */
+  const sqTex = (s) => s.replace(/√(\d+)/g, '\\sqrt{$1}');
+  /** '−√3/2' → '-\\frac{\\sqrt{3}}{2}'; null → '—' */
+  function exTex(s) {
+    if (s === null) return '—';
+    const neg = s[0] === '−', b = neg ? s.slice(1) : s, m = b.split('/');
+    return (neg ? '-' : '') + (m.length === 2 ? `\\frac{${sqTex(m[0])}}{${m[1]}}` : sqTex(b));
+  }
+  /** មុំដឺក្រេ → រ៉ាដ្យង់ជា TeX (150 → \\frac{5\\pi}{6}) */
+  function radTex(deg) {
+    if (deg < 0) return '-' + radTex(-deg);
+    if (deg === 0) return '0';
+    const g = gcd(deg, 180), n = deg / g, m = 180 / g, head = n === 1 ? '\\pi' : n + '\\pi';
+    return m === 1 ? head : `\\frac{${head}}{${m}}`;
+  }
+  const mathHtml = (tex, display) => (window.renderMathTex ? window.renderMathTex(tex, display) : String(tex));
+  const trigTex = (s) => s.replace(/sin|cos|tan|cot/g, (m) => '\\' + m).replace(/°/g, '^{\\circ}').replace(/−/g, '-');
   function trigTable(deg) {
     const s = Math.sin(deg * D), c = Math.cos(deg * D), ex = EXACT[deg];
     const t = ex[2] === null ? null : s / c, ct = ex[3] === null ? null : c / s;
@@ -429,6 +458,8 @@
     if (q === 0) return `sin ${deg}° = cos ${90 - deg}°, cos ${deg}° = sin ${90 - deg}°`;
     return `sin ${deg}° = ${q < 2 ? '' : '−'}sin ${r}°, cos ${deg}° = ${q === 0 || q === 3 ? '' : '−'}cos ${r}°`;
   }
+
+  const relTex = (deg) => trigTex(relText(deg)).replace(/,\s*/, ',\\ \\ ');
 
   /** ត្រីកោណទូទៅ ABC (ចំណុចជា px, k = ឯកតា/px): ជ្រុង a b c, មុំ A B C (ដឺក្រេ), កាំចារឹកក្រៅ R — មុខងារសុទ្ធ */
   function solveTriangle(A, B, C, k) {
@@ -551,10 +582,12 @@
   }
 
   /* ---- រង្វង់ត្រីកោណមាត្រ (ប្រើក្នុងរបៀប ៣ និង ៥) ---- */
-  const UC = { O: { x: 200, y: 150 }, R: 76 };
+  const UC = { O: { x: 200, y: 150 }, R: 100 };
   const pol = (deg, r) => ({ x: UC.O.x + r * Math.cos(deg * D), y: UC.O.y - r * Math.sin(deg * D) });
-  const halo = (n) => { n.setAttribute('paint-order', 'stroke'); n.setAttribute('stroke', '#fff'); n.setAttribute('stroke-width', '3'); n.style.pointerEvents = 'none'; return n; };
+  /** ស៊ុមសស្រាលជុំវិញស្លាក (paint-order: stroke; stroke: #fff; stroke-width: 4px) កុំឱ្យបន្ទាត់កាត់ស្លាក */
+  const halo = (n) => { n.setAttribute('paint-order', 'stroke'); n.setAttribute('stroke', '#fff'); n.setAttribute('stroke-width', '4'); n.setAttribute('stroke-linejoin', 'round'); n.style.paintOrder = 'stroke'; n.style.stroke = '#fff'; n.style.strokeWidth = '4px'; n.style.pointerEvents = 'none'; return n; };
   const NUM = { 'font-style': 'normal' };
+  const MATH_FONT = "KaTeX_Math, 'Times New Roman', serif", MAIN_FONT = "KaTeX_Main, 'Times New Roman', serif";
   /** ធ្នូពី 0 ដល់ deg (ទ្រនិចច្រាស) កាំ r ជុំវិញ O; deg អវិជ្ជមានបានដែរ; 360 = រង្វង់ពេញ */
   function sweepD(r, deg) {
     const O = UC.O;
@@ -565,26 +598,87 @@
     return `M ${O.x + r} ${O.y} A ${r} ${r} 0 ${a > 180 ? 1 : 0} ${sg} ${pt(deg)}`;
   }
   const arcBetween = (r, a0, a1) => `M ${pol(a0, r).x} ${pol(a0, r).y} A ${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 0 ${pol(a1, r).x} ${pol(a1, r).y}`;
+
+  /* ---- គេចស្លាកកុំឱ្យជាន់គ្នា (មុខងារសុទ្ធ): ប្រអប់ប៉ាន់ស្មាន + ជ្រើសទីតាំងទំនេរដំបូងបំផុតក្នុងបញ្ជីបេក្ខភាព ---- */
+  const boxOf = (x, y, w, h) => ({ x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 });
+  const boxHit = (a, b, g) => a.x0 < b.x1 + g && a.x1 > b.x0 - g && a.y0 < b.y1 + g && a.y1 > b.y0 - g;
+  const textBox = (str, size, x, y, bold) => boxOf(x, y, String(str).length * size * (bold ? 0.5 : 0.46) + 3, size * 1.2);
+  function pickSpot(w, h, cands, taken) {
+    for (const c of cands) {
+      const b = boxOf(c.x, c.y, w, h);
+      if (b.x0 >= 3 && b.x1 <= W - 3 && b.y0 >= 2 && b.y1 <= HT - 2 && !taken.some((t) => boxHit(b, t, 1))) return { c, b };
+    }
+    return { c: cands[0], b: boxOf(cands[0].x, cands[0].y, w, h) };
+  }
+  /** បេក្ខភាពជុំវិញចំណុច base តាមលំដាប់ជិតមុន (dxs/dys តាមអាទិភាព) */
+  const spread = (base, dxs, dys) => {
+    const out = [];
+    dys.forEach((dy) => dxs.forEach((dx) => out.push({ x: base.x + dx, y: base.y + dy })));
+    return out.sort((p, q) => Math.hypot(p.x - base.x, p.y - base.y) - Math.hypot(q.x - base.x, q.y - base.y));
+  };
+  /** បេក្ខភាពជុំវិញចំណុច p: ចម្ងាយ dists × ទិស (ចាប់ពីទិសចេញពី O មុន) */
+  function ringSpots(p, a0, dists) {
+    const out = [];
+    dists.forEach((r) => {
+      const ds = []; for (let k = 0; k < 24; k++) ds.push(k % 2 ? Math.ceil(k / 2) * 15 : -(k / 2) * 15);
+      ds.sort((a, b) => Math.abs(a) - Math.abs(b)).forEach((d) => out.push({ x: p.x + r * Math.cos((a0 + d) * D), y: p.y - r * Math.sin((a0 + d) * D) }));
+    });
+    return out;
+  }
+  /** ប្រភាគឈរ SVG (ដូចក្នុងសៀវភៅ): ភាគយក/ភាគបែង + បន្ទាត់ប្រភាគផ្ដេក; π ទ្រេតតាម KaTeX_Math */
+  function mathText(svg, str, size, fill) {
+    const t = lbl(svg, '', { 'font-size': size, 'font-style': 'normal', 'font-family': MAIN_FONT, fill });
+    String(str).split(/(π)/).filter(Boolean).forEach((part) => { const s = el('tspan', part === 'π' ? { 'font-style': 'italic', 'font-family': MATH_FONT } : { 'font-style': 'normal' }, t); s.textContent = part; });
+    return halo(t);
+  }
+  function svgFrac(svg, num, den, size, fill) {
+    const g = el('g', { 'data-rad': den === null ? num : num + '/' + den, 'aria-hidden': 'true' }, svg); g.style.pointerEvents = 'none';
+    const n = mathText(g, num, size, fill);
+    if (den === null) return { g, w: String(num).length * size * 0.5 + 4, h: size * 1.2, at(x, y) { n.setAttribute('x', x); n.setAttribute('y', y + size * 0.35); } };
+    const bar = line(g, fill, 1.1, { 'stroke-linecap': 'butt' }), barHalo = line(g, '#fff', 4, { 'stroke-linecap': 'butt' });
+    g.insertBefore(barHalo, n); g.insertBefore(bar, n);
+    const d = mathText(g, den, size, fill), w = Math.max(String(num).length, String(den).length) * size * 0.52 + 3;
+    return {
+      g, w, h: size * 2.3,
+      at(x, y) {
+        [bar, barHalo].forEach((b) => setLine(b, { x: x - w / 2 + 1, y }, { x: x + w / 2 - 1, y }));
+        n.setAttribute('x', x); n.setAttribute('y', y - 2.5); d.setAttribute('x', x); d.setAttribute('y', y + size * 0.85 + 1.5);
+      }
+    };
+  }
+  /** គូរអ័ក្ស + រង្វង់ + (បើ labelled) ស្លាកដឺក្រេខាងក្នុង និងរ៉ាដ្យង់ជាប្រភាគខាងក្រៅ; ត្រឡប់បញ្ជីប្រអប់ស្លាកថេរ */
   function circleBase(svg, labelled) {
-    const { O, R } = UC;
+    const { O, R } = UC, fixed = [];
     el('circle', { cx: O.x, cy: O.y, r: R, fill: 'rgba(37,99,235,.05)', stroke: '#9ca3af', 'stroke-width': 2 }, svg);
     line(svg, '#6b7280', 1.5, { x1: O.x - 138, y1: O.y, x2: O.x + 138, y2: O.y });
     line(svg, '#6b7280', 1.5, { x1: O.x, y1: O.y + 138, x2: O.x, y2: O.y - 138 });
     el('polygon', { points: `${O.x + 142},${O.y} ${O.x + 133},${O.y - 4} ${O.x + 133},${O.y + 4}`, fill: '#6b7280' }, svg);
     el('polygon', { points: `${O.x},${O.y - 142} ${O.x - 4},${O.y - 133} ${O.x + 4},${O.y - 133}`, fill: '#6b7280' }, svg);
-    const ox = lbl(svg, 'Ox', Object.assign({ 'font-size': 12 }, NUM)); place(ox, O.x + 146, O.y + 14);
-    const oy = lbl(svg, 'Oy', Object.assign({ 'font-size': 12 }, NUM)); place(oy, O.x + 14, O.y - 142);
-    [['I', 45], ['II', 135], ['III', 225], ['IV', 315]].forEach(([n, a]) => { const q = lbl(svg, n, Object.assign({ 'font-size': 15, fill: '#cbd5e1', 'font-weight': 700 }, NUM)); const p = pol(a, R * 0.52); place(q, p.x, p.y); q.style.pointerEvents = 'none'; });
+    const ox = lbl(svg, 'Ox', Object.assign({ 'font-size': 12 }, NUM)); place(ox, O.x + 152, O.y + 14); fixed.push(textBox('Ox', 12, O.x + 152, O.y + 15));
+    const oy = lbl(svg, 'Oy', Object.assign({ 'font-size': 12 }, NUM)); place(oy, O.x - 14, O.y - 142); fixed.push(textBox('Oy', 12, O.x - 14, O.y - 141));
+    [['I', 45], ['II', 135], ['III', 225], ['IV', 315]].forEach(([n, a]) => { const q = lbl(svg, n, Object.assign({ 'font-size': 15, fill: '#cbd5e1', 'font-weight': 700 }, NUM)); const p = pol(a, R * 0.5); place(q, p.x, p.y); q.style.pointerEvents = 'none'; });
     if (labelled) {
       SPECIAL.forEach((d) => {
         if (d === 360) return;
-        const full = d === 0;
-        const pd = full ? { x: O.x + R + 26, y: O.y - 4 } : pol(d, R + 14), pr = full ? { x: O.x + R + 26, y: O.y + 10 } : pol(d, R + 26);
-        const dn = halo(lbl(svg, full ? '0°/360°' : d + '°', Object.assign({ 'font-size': 10, fill: '#1f2937' }, NUM)));
-        const rn = halo(lbl(svg, full ? '0/2π' : radLabel(d), Object.assign({ 'font-size': 9.5, fill: '#6b7280' }, NUM)));
-        place(dn, pd.x, pd.y); place(rn, pr.x, pr.y);
+        /* ដឺក្រេ: ជួរក្នុង (ជិតគែមរង្វង់); រ៉ាដ្យង់: ជួរក្រៅ — ពីរជួរដាច់ពីគ្នា មិនជាន់ */
+        let pd = pol(d, R - 20), pr = pol(d, R + 27);
+        if (d === 0) { pd = { x: O.x + R - 31, y: O.y - 11 }; pr = { x: O.x + R + 25, y: O.y + 15 }; }
+        else if (d === 90) { pd = { x: O.x + 17, y: O.y - R + 20 }; pr = { x: O.x + 17, y: O.y - R - 27 }; }
+        else if (d === 180) { pd = { x: O.x - R + 22, y: O.y - 11 }; pr = { x: O.x - R - 20, y: O.y + 15 }; }
+        else if (d === 270) { pd = { x: O.x + 17, y: O.y + R - 20 }; pr = { x: O.x + 17, y: O.y + R + 27 }; }
+        const dtxt = d === 0 ? '0°/360°' : d + '°';
+        const dn = halo(lbl(svg, dtxt, Object.assign({ 'font-size': 10.5, fill: '#1f2937' }, NUM)));
+        place(dn, pd.x, pd.y); fixed.push(textBox(dtxt, 10.5, pd.x, pd.y + 1));
+        let fr;
+        if (d === 0) { fr = svgFrac(svg, '0 / 2π', null, 10.5, '#4b5563'); fr.at(pr.x, pr.y); }
+        else {
+          const g = gcd(d, 180), n = d / g, m = 180 / g;
+          fr = svgFrac(svg, n === 1 ? 'π' : n + 'π', m === 1 ? null : String(m), 10.5, '#4b5563'); fr.at(pr.x, pr.y);
+        }
+        fixed.push(boxOf(pr.x, pr.y, fr.w, fr.h));
       });
     }
+    return fixed;
   }
 
   /* ---- របៀប ៣: រង្វង់ត្រីកោណមាត្រ 360° (ដឺក្រេ & រ៉ាដ្យង់) ---- */
@@ -592,7 +686,8 @@
     const { O, R } = UC;
     let deg = 30;
     const svg = newSvg(stage, L.aria);
-    circleBase(svg, true);
+    const fixed = circleBase(svg, true);
+    fixed.push(textBox('O', 16, O.x - 10, O.y + 15));
     const COL = { cos: '#2563eb', sin: '#dc2626', tan: '#d97706', cot: '#059669' };
     const guideV = line(svg, '#9ca3af', 1.2, { 'stroke-dasharray': '4 3' }), guideH = line(svg, '#9ca3af', 1.2, { 'stroke-dasharray': '4 3' });
     const tanLine = line(svg, COL.tan, 3.4), cotLine = line(svg, COL.cot, 3.4), tanRay = line(svg, COL.tan, 1.2, { 'stroke-dasharray': '5 3' });
@@ -606,24 +701,31 @@
       return m;
     });
     const tags = {};
-    [['cos', 'cos θ'], ['sin', 'sin θ'], ['tan', 'tan θ'], ['cot', 'cot θ']].forEach(([k, s]) => { tags[k] = halo(lbl(svg, s, Object.assign({ 'font-size': 11, fill: COL[k], 'font-weight': 700 }, NUM))); });
-    const lO = lbl(svg, 'O'), lP = lbl(svg, 'P'), tA = halo(lbl(svg, '', Object.assign({ 'font-size': 11, 'font-weight': 700, fill: '#7c3aed' }, NUM)));
+    [['cos', 'cos θ'], ['sin', 'sin θ'], ['tan', 'tan θ'], ['cot', 'cot θ']].forEach(([k, s]) => { tags[k] = halo(lbl(svg, s, Object.assign({ 'font-size': 11, fill: COL[k], 'font-weight': 700 }, NUM))); tags[k].dataset.tag = k; });
+    const lO = lbl(svg, 'O'), lP = halo(lbl(svg, 'P', Object.assign({ 'font-size': 14, 'font-weight': 700, fill: '#7c3aed' }, NUM))), tA = halo(lbl(svg, '', Object.assign({ 'font-size': 11, 'font-weight': 700, fill: '#7c3aed' }, NUM)));
+    lP.dataset.tag = 'P'; tA.dataset.tag = 'angle';
     place(lO, O.x - 10, O.y + 14);
     const hP = makeHandle(svg, 'P'); hP.setAttribute('fill', '#7c3aed');
     const show = (n, on) => { n.style.display = on ? '' : 'none'; };
-    /* តារាង HTML: ១ ជួរក្នុងមួយមុំ (១៧ ជួរ) */
+    /* តារាង HTML: ១ ជួរក្នុងមួយមុំ (១៧ ជួរ) — តម្លៃទាំងអស់ជា KaTeX (data-plain = អត្ថបទធម្មតាសម្រាប់ផ្ទៀងផ្ទាត់) */
     const wrap = document.createElement('div'); wrap.className = 'trig-table-wrap'; wrap.style.cssText = 'overflow:auto;max-height:230px;margin-top:8px';
     const tbl = document.createElement('table'); tbl.className = 'trig-table'; tbl.style.cssText = 'border-collapse:collapse;margin:0 auto;font-size:13px;text-align:center';
     const head = document.createElement('tr');
-    ['θ°', 'θ rad', 'sin θ', 'cos θ', 'tan θ', 'cot θ'].forEach((h) => { const th = document.createElement('th'); th.textContent = h; th.style.cssText = 'position:sticky;top:0;background:#f3f4f6'; head.appendChild(th); });
+    [['θ°', '\\theta^{\\circ}'], ['θ rad', '\\theta\\ \\mathrm{rad}'], ['sin θ', '\\sin\\theta'], ['cos θ', '\\cos\\theta'], ['tan θ', '\\tan\\theta'], ['cot θ', '\\cot\\theta']].forEach(([plain, tex]) => {
+      const th = document.createElement('th'); th.innerHTML = mathHtml(tex); th.dataset.plain = plain; th.style.cssText = 'position:sticky;top:0;z-index:3;background:#f3f4f6'; head.appendChild(th);
+    });
     tbl.appendChild(head);
     const cells = {}, rows = {}, colBtn = [];
     SPECIAL.forEach((d) => {
       const tr = document.createElement('tr'); tr.dataset.deg = String(d); rows[d] = tr;
       const t0 = document.createElement('td'), b = document.createElement('button');
       b.type = 'button'; b.className = 'trig-col'; b.dataset.deg = String(d); b.textContent = d + '°'; b.addEventListener('click', () => select(d)); t0.appendChild(b); tr.appendChild(t0); colBtn.push(b);
-      const t1 = document.createElement('td'); t1.textContent = radLabel(d); tr.appendChild(t1);
-      ['sin', 'cos', 'tan', 'cot'].forEach((n, ri) => { const td = document.createElement('td'); td.dataset.deg = String(d); td.dataset.fn = n; td.textContent = EXACT[d][ri] === null ? '—' : EXACT[d][ri]; cells[n + d] = td; tr.appendChild(td); });
+      const t1 = document.createElement('td'); t1.innerHTML = mathHtml(radTex(d)); t1.dataset.plain = radLabel(d); tr.appendChild(t1);
+      ['sin', 'cos', 'tan', 'cot'].forEach((n, ri) => {
+        const td = document.createElement('td'), ex = EXACT[d][ri]; td.dataset.deg = String(d); td.dataset.fn = n;
+        if (ex === null) td.textContent = '—'; else { td.innerHTML = mathHtml(exTex(ex)); td.dataset.plain = ex; }
+        cells[n + d] = td; tr.appendChild(td);
+      });
       tbl.appendChild(tr);
     });
     tbl.querySelectorAll('td,th').forEach((c) => { c.style.border = '1px solid #d1d5db'; c.style.padding = '2px 6px'; });
@@ -635,31 +737,42 @@
       const t = trigTable(deg), s = t[0].val, c = t[1].val;
       const tv = t[2].val, cv = t[3].val;
       show(tanLine, tv !== null); show(tanRay, tv !== null); show(tags.tan, tv !== null);
+      /* ស្លាកផ្លាស់ទីដាក់ទៅកន្លែងទំនេរ: រក្សាបញ្ជីប្រអប់ដែលបានកាន់ (ស្លាកដឺក្រេ/រ៉ាដ្យង់ + ស្លាកដែលបានដាក់រួច) */
+      const taken = fixed.slice(), wdt = (n, sz, bold) => String(n.textContent).length * sz * (bold ? 0.5 : 0.46) + 3;
+      const put = (node, sz, bold, cands) => { const w = wdt(node, sz, bold), h = sz * 1.2, r = pickSpot(w, h + 2, cands.map((p) => ({ x: p.x, y: p.y + 1 })), taken); place(node, r.c.x, r.c.y - 1); taken.push(r.b); };
+      taken.push(boxOf(P.x, P.y, 16, 16));                 // ចំណុចអូស P
       if (tv !== null) {
         const ty = clamp(O.y - R * tv, O.y - 140, O.y + 140), T = { x: O.x + R, y: ty };
         setLine(tanLine, { x: O.x + R, y: O.y }, T); setLine(tanRay, O, T);
-        place(tags.tan, O.x + R + 22, (O.y + ty) / 2 + (Math.abs(ty - O.y) < 14 ? -12 : 0));
+        const my = (O.y + ty) / 2, bx = O.x + R + 22;
+        put(tags.tan, 11, true, spread({ x: bx, y: my }, [0, 8, 16, -44, -52], [0, -12, 12, -24, 24, -36, 36, -50, 50]).concat(spread({ x: O.x + R - 24, y: my }, [0, -10], [0, -14, 14, -28, 28])));
       }
       show(cotLine, cv !== null); show(tags.cot, cv !== null);
       if (cv !== null) {
-        const cx = clamp(O.x + R * cv, O.x - 140, O.x + 140);
+        const cx = clamp(O.x + R * cv, O.x - 140, O.x + 140), mx = (O.x + cx) / 2, up = O.y - R - 11, dn = O.y - R + 13;
         setLine(cotLine, { x: O.x, y: O.y - R }, { x: cx, y: O.y - R });
-        place(tags.cot, (O.x + cx) / 2, O.y - R - (Math.abs(cx - O.x) < 14 ? 22 : 10));
+        put(tags.cot, 11, true, spread({ x: mx, y: up }, [0, 14, -14, 28, -28, 42, -42, 56, -56], [0]).concat(spread({ x: mx, y: dn }, [0, 14, -14, 28, -28, 42, -42], [0, 12])));
       }
-      place(tags.cos, (O.x + Px.x) / 2, O.y + (s >= 0 ? 12 : -14)); show(tags.cos, Math.abs(c) > 0.05);
-      place(tags.sin, O.x + (c >= 0 ? -22 : 22), (O.y + Py.y) / 2); show(tags.sin, Math.abs(s) > 0.05);
+      const side = s >= 0 ? 1 : -1;
+      show(tags.cos, Math.abs(c) > 0.05); show(tags.sin, Math.abs(s) > 0.05);
+      put(tags.cos, 11, true, spread({ x: (O.x + Px.x) / 2, y: O.y + side * 13 }, [0, 12, -12, 24, -24, 36, -36], [0, -2 * side * 13 + 0.001, side * 12]));
+      put(tags.sin, 11, true, spread({ x: O.x + (c >= 0 ? -23 : 23), y: (O.y + Py.y) / 2 }, [0, (c >= 0 ? -6 : 6), (c >= 0 ? 46 : -46)], [0, -12, 12, -24, 24, -36, 36]));
+      /* ស្លាកដែលមានកន្លែងជ្រើសច្រើន (P និងមុំ θ) ដាក់ក្រោយគេ ដើម្បីគេចស្លាកបន្ទាត់ដែលមានកន្លែងតិច */
+      const mA = deg === 0 ? 0 : (deg === 360 ? 45 : deg / 2); tA.textContent = deg + '°';
+      put(tA, 11, true, [30, 36, 42, 48, 54].map((r) => pol(mA, r)).concat(ringSpots(pol(mA, 40), mA, [10, 18])));
+      put(lP, 14, true, ringSpots(P, deg, [15, 21, 27, 34]));
       arc.setAttribute('d', sweepD(24, deg));
-      const mA = deg === 0 ? 0 : (deg === 360 ? 45 : deg / 2); const pa = pol(mA, 38); place(tA, pa.x, pa.y - 1); tA.textContent = deg + '°';
-      const q = away(O, P, 16); place(lP, q.x, q.y);
       SPECIAL.forEach((d, i) => { marks[i].setAttribute('fill', d === deg ? '#7c3aed' : '#9ca3af'); colBtn[i].setAttribute('aria-pressed', String(d === deg)); });
       Object.keys(cells).forEach((k) => { const sel = +cells[k].dataset.deg === deg; cells[k].style.background = sel ? '#ede9fe' : ''; cells[k].style.fontWeight = sel ? '700' : ''; });
       colBtn.forEach((b) => { b.style.background = +b.dataset.deg === deg ? '#7c3aed' : ''; b.style.color = +b.dataset.deg === deg ? '#fff' : ''; });
       rows[deg].querySelectorAll('td:nth-child(2)').forEach((x) => { x.style.background = '#ede9fe'; });
       SPECIAL.forEach((d) => { if (d !== deg) rows[d].querySelectorAll('td:nth-child(2)').forEach((x) => { x.style.background = ''; }); });
       const rt = rows[deg].offsetTop; if (wrap.clientHeight) wrap.scrollTop = Math.max(0, rt - wrap.clientHeight / 2);
+      const mv = (tex, plain) => ({ tex, plain });
+      const ft = (e) => (e.exact === null ? '—' : mv(`${exTex(e.exact)} \\approx ${f3(e.val)}`, fmtTrig(e)));
       api.emit('m3_', {
-        ang: deg, rad: `${radLabel(deg)} ≈ ${f3(deg * D)}`, quad: quadText(deg), sin: fmtTrig(t[0]), cos: fmtTrig(t[1]), tan: fmtTrig(t[2]), cot: fmtTrig(t[3]),
-        eq: `${f3(s * s)} + ${f3(c * c)} = ${f3(s * s + c * c)}`, rel: relText(deg)
+        ang: deg, rad: mv(`${radTex(deg)} \\approx ${f3(deg * D)}`, `${radLabel(deg)} ≈ ${f3(deg * D)}`), quad: quadText(deg), sin: ft(t[0]), cos: ft(t[1]), tan: ft(t[2]), cot: ft(t[3]),
+        eq: mv(`${f3(s * s)} + ${f3(c * c)} = ${f3(s * s + c * c)}`, `${f3(s * s)} + ${f3(c * c)} = ${f3(s * s + c * c)}`), rel: mv(relTex(deg), relText(deg))
       }, { deg, sin: s, cos: c, tan: tv, cot: cv });
     }
     function select(d) { deg = d; update(); }
@@ -772,10 +885,10 @@
     setRange(); update();
   }
 
-  Construct2D.register('trig-ratios', withModes([mountTrig1, withSubs([mountSpecial(30), mountSpecial(45)], ['m2a_', 'm2b_']), mountTable, mountLaws, mountInverse]));
+  Construct2D.register('trig-ratios', withModes([mountTrig1, withSubs([mountSpecial(30), mountSpecial(45)], ['m2a_', 'm2b_']), mountTable, mountLaws, mountInverse], { select: true }));
 
   /* ---------- មុខងារសុទ្ធ សម្រាប់តេស្ត ---------- */
-  window.Grade9B3 = { similarRects, pyramidNet, coneNet, pyramidStats, coneStats, sphereStats, similarSolids, trigRatios, trigTable, SPECIAL, EXACT, TRI_K, radLabel, snapAngle, relText, solveTriangle, inverseTrig, INV, snapX, angText };
+  window.Grade9B3 = { similarRects, pyramidNet, coneNet, pyramidStats, coneStats, sphereStats, similarSolids, trigRatios, trigTable, SPECIAL, EXACT, TRI_K, radLabel, exTex, radTex, pickSpot, boxOf, boxHit, UC, snapAngle, relText, solveTriangle, inverseTrig, INV, snapX, angText };
 
   /* =====================================================================
      តារាងតម្លៃផ្ទាល់ (KM/EN): [key, label KM, label EN, unit]
@@ -845,7 +958,7 @@
     },
     figToggle: {
       'trig-ratios': {
-        modes: ['១. ផលធៀបក្នុងត្រីកោណកែង', '២. ត្រីកោណពិសេស', '៣. រង្វង់ត្រីកោណមាត្រ 360°', '៤. ទ្រឹស្តីបទស៊ីនុស-កូស៊ីនុស', '៥. អនុគមន៍ត្រីកោណមាត្រច្រាស'],
+        modes: ['១. ផលធៀបក្នុងត្រីកោណកែង', '២. ត្រីកោណពិសេស', '៣. រង្វង់ត្រីកោណមាត្រ 360°', '៤. ទ្រឹស្តីបទស៊ីនុស-កូស៊ីនុស', '៥. អនុគមន៍ត្រីកោណមាត្រច្រាស'], modeLabel: 'ជ្រើសរបៀបរៀន',
         hideCirc: 'លាក់រង្វង់ចារឹកក្រៅ', showCirc: 'បង្ហាញរង្វង់ចារឹកក្រៅ',
         sub: ['30°-60°-90° (កន្លះសម័ង្ស)', '45°-45°-90° (កែងសមបាត)']
       }
@@ -978,7 +1091,7 @@
     },
     figToggle: {
       'trig-ratios': {
-        modes: ['1. Ratios in a right-angled triangle', '2. Special triangles', '3. The 360° unit circle', '4. Law of Sines and Cosines', '5. Inverse trigonometric functions'],
+        modes: ['1. Ratios in a right-angled triangle', '2. Special triangles', '3. The 360° unit circle', '4. Law of Sines and Cosines', '5. Inverse trigonometric functions'], modeLabel: 'Choose a mode',
         hideCirc: 'Hide circumcircle', showCirc: 'Show circumcircle',
         sub: ['30°-60°-90° (half equilateral)', '45°-45°-90° (isosceles right-angled)']
       }
