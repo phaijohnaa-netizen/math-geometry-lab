@@ -57,7 +57,7 @@
   /* ---------- ចុះឈ្មោះ + រចនាសម្ព័ន្ធ ---------- */
   const les = GeoLab.lessons.find((l) => l.id === ID);
   ok(!!les && les.grade.from === 8 && les.grade.to === 8 && les.section === '2d' && les.track === 'core', 'pythagoras-g8 registered: 2D · grade 8 · core');
-  ok(les.challenges.length === 4 && GeoLab.lessons.length === 35, '4 challenges, 35 lessons in total');
+  ok(les.challenges.length === 4 && GeoLab.lessons.length === 36, '4 challenges, 36 lessons in total');
   ok(['angle-bisector', 'circumcircle', 'geo-basics-g7', 'reflection-basics-g7'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'older lessons kept');
   openLesson(ID);
   $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID}"]`), 'appears under Grade 8 filter'); openLesson(ID);
@@ -282,6 +282,175 @@
       $('.lang-switch button[data-lang="km"]').click(); openLesson(ID2);
       ok(opts().length === 3, 'c-quiz KM: 3 options'); opts()[2].click(); opts()[0].click();
       ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane').textContent), 'c-quiz KM: correct answer ✓'); }
+  }
+
+  /* =====================================================================
+     មេរៀនទី ១៤ — quadrilaterals-g8
+     ===================================================================== */
+  {
+    const ID3 = 'quadrilaterals-g8', D = Math.PI / 180;
+    const pol = (r, deg) => ({ x: 200 + r * Math.cos(deg * D), y: 150 - r * Math.sin(deg * D) });
+    const vis = (sel) => $$(sel).filter((p) => p.style.display !== 'none').length;
+    const visArcs = () => vis('#figure-pane svg path[stroke]');
+    const visTicks = () => vis('#figure-pane svg > line[stroke-width="2"]');
+    const visRight = () => vis('#figure-pane svg polygon[fill="none"]');
+    const visArrows = () => vis('#figure-pane svg polyline');
+    const svgText = () => $$('#figure-pane svg text').map((t) => t.textContent).join('');
+    $('.lang-switch button[data-lang="km"]').click();
+    const Q = window.Grade8B1;
+    ok(near(Q.polar({ x: 10, y: 20 }, 5, 90).x, 10) && near(Q.polar({ x: 10, y: 20 }, 5, 90).y, 15), 'pure: polar (y points down)');
+    { const i = Q.inter({ x: 0, y: 0 }, { x: 2, y: 2 }, { x: 0, y: 2 }, { x: 2, y: 0 }); const p = Q.inter({ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 0, y: 1 }, { x: 2, y: 1 });
+      ok(near(i.x, 1) && near(i.y, 1) && Number.isFinite(p.x) && Number.isFinite(p.y), 'pure: inter = (1,1); parallel lines → finite point'); }
+    ok(near(Q.angQ([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }], 2), 90), 'pure: angQ of a square = 90°');
+    const les3 = GeoLab.lessons.find((l) => l.id === ID3);
+    ok(!!les3 && les3.grade.from === 8 && les3.grade.to === 8 && les3.section === '2d' && les3.track === 'core' && les3.challenges.length === 4, 'quadrilaterals-g8 registered: 2D · grade 8 · core · 4 challenges');
+    ok(['quad-types', 'regular-polygon', 'triangle-congruence-g8', 'pythagoras-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)) && GeoLab.lessons.length === 36, 'existing quadrilateral lesson kept, 36 lessons');
+    openLesson(ID3);
+    $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID3}"]`), 'quads: appears under Grade 8 filter'); openLesson(ID3);
+    ok($$('#figure-pane > .mode-switch > button').length === 4, 'quads: 4 tabs');
+
+    /* Tab 1 — ប្រលេឡូក្រាម */
+    setMode(1);
+    ok(handles().length === 2 && handles().every((h) => h.style.touchAction === 'none') && $$('#figure-pane svg').every((s) => s.style.touchAction === 'none') && btns().length === 0, 'q-tab1: 2 handles + touch-action none');
+    ok(/AD ∥ BC · AB ∥ DC/.test(val('m1_par')) && visArrows() === 6 && visArcs() === 6 && visTicks() === 6, `q-tab1: parallel arrows ×6, angle arcs ×6, diagonal ticks ×6 (arrows ${visArrows()}, arcs ${visArcs()}, ticks ${visTicks()})`);
+    ok(/∠A = ∠C = 68\.2° · ∠B = ∠D = 111\.8°/.test(val('m1_opp')) && /∠A \+ ∠B = 180° · ∠B \+ ∠C = 180°/.test(val('m1_adj')) && /AO = CO = 5\.15 · BO = DO = 3\.54/.test(val('m1_diag')), `q-tab1: default angles 68.2/111.8, sums 180, AO = CO, BO = DO (${val('m1_opp')} | ${val('m1_diag')})`);
+    ok(!/\$/.test(val('m1_par') + val('m1_opp') + val('m1_adj') + val('m1_diag') + val('m1_res')), 'q-tab1: plain-text readouts (no $)');
+    { const hs = handles();
+      dragTo(hs[0], { x: 60, y: 230 }); dragTo(hs[1], { x: 160, y: 270 });
+      ok(/∠A = ∠C = 90°/.test(val('m1_opp')) && /∠A \+ ∠B = 180°/.test(val('m1_adj')), 'q-tab1: B = (160,270) → ∠A = ∠C = 90° (' + val('m1_opp') + ')');
+      dragTo(hs[0], { x: 5, y: 5 }); ok(cxy(hs[0]).x === 20 && cxy(hs[0]).y === 130 && cxy(hs[1]).y <= 170, 'q-tab1: A clamped to (20,130), B follows the limits');
+      dragTo(hs[1], { x: 395, y: 395 }); ok(cxy(hs[1]).x === 340, 'q-tab1: B clamped to x = 340');
+      ok(shapesInView() && nanSvg() === 0, 'q-tab1: shape inside viewBox'); noBad('q-tab1'); }
+    fuzz('q-tab1', 300, true);
+    { // ឆែកលក្ខណៈជានិច្ចក្រោយអូសចៃដន្យ
+      let badProp = 0;
+      for (let k = 0; k < 60; k++) {
+        const hs = handles(); dragTo(hs[k % 2], { x: rnd() * 400, y: rnd() * 300 });
+        const opp = val('m1_opp').match(/∠A = ∠C = ([\d.]+)° · ∠B = ∠D = ([\d.]+)°/), adj = val('m1_adj').match(/∠A \+ ∠B = ([\d.]+)°/);
+        if (!opp || !adj || Math.abs(+adj[1] - 180) > 0.011 || Math.abs(+opp[1] + +opp[2] - 180) > 0.021) badProp++;
+      }
+      ok(badProp === 0, 'q-tab1: after random drags ∠A + ∠B = 180° and opposite angles equal every time'); }
+    $('#figure-pane .btn-reset').click(); ok(/68\.2/.test(val('m1_opp')), 'q-tab1: reset');
+
+    /* Tab 2 — ចតុកោណកែង / ចតុកោណស្មើ */
+    setMode(2);
+    ok(handles().length === 2 && btns().length === 2 && !/\$/.test(val('m2_sides') + val('m2_angles') + val('m2_diag') + val('m2_extra') + val('m2_res')), 'q-tab2: 2 handles + 2 kind buttons, plain-text readouts');
+    ok(/AB = DC = 8\.19 · AD = BC = 5\.74/.test(val('m2_sides')) && /∠A = 90° · ∠B = 90° · ∠C = 90° · ∠D = 90°/.test(val('m2_angles')) && /AC = BD = 10/.test(val('m2_diag')) && /AO = BO = CO = DO = 5/.test(val('m2_extra')), `q-tab2: rectangle → 4 right angles, AC = BD = 10 (${val('m2_sides')} | ${val('m2_diag')})`);
+    ok(visRight() === 4 && visTicks() === 10 && visArcs() === 0, `q-tab2: rectangle shows 4 right marks + side/half-diagonal ticks (right ${visRight()}, ticks ${visTicks()})`);
+    { const hs = handles();
+      dragTo(hs[1], pol(100, -55)); ok(/AB = DC = 7\.07 · AD = BC = 7\.07/.test(val('m2_sides')) && /∠A = 90°/.test(val('m2_angles')), 'q-tab2: B drag → still right angles (here a square, 7.07) (' + val('m2_sides') + ')');
+      dragTo(hs[0], { x: 395, y: 150 }); ok(/AC = BD = 12/.test(val('m2_diag')), 'q-tab2: C clamped → AC = BD = 12');
+      dragTo(hs[1], { x: 395, y: 150 }); ok(/∠A = 90°/.test(val('m2_angles')) && /AC = BD = 12/.test(val('m2_diag')), 'q-tab2: φ clamped, still rectangle (' + val('m2_angles') + ')');
+      dragTo(hs[0], { x: 200, y: 150 }); ok(/AC = BD = 3/.test(val('m2_diag')), 'q-tab2: C at O → clamped AC = BD = 3 (no NaN)');
+      ok(shapesInView() && nanSvg() === 0, 'q-tab2: rectangle inside viewBox'); noBad('q-tab2 rect'); }
+    fuzz('q-tab2 rect', 250, true);
+    { let badP = 0;
+      for (let k = 0; k < 50; k++) { dragTo(handles()[k % 2], { x: rnd() * 400, y: rnd() * 300 }); if (!/∠A = 90° · ∠B = 90° · ∠C = 90° · ∠D = 90°/.test(val('m2_angles')) || !/AC = BD = /.test(val('m2_diag'))) badP++; }
+      ok(badP === 0, 'q-tab2: rectangle keeps 4 right angles and AC = BD after random drags'); }
+    btns()[1].click();
+    ok(/rhombus|ចតុកោណស្មើ/i.test(val('m2_kind')) && visRight() === 1 && visArcs() === 4 && visTicks() === 4 + 6, `q-tab2: rhombus → ⟂ mark at O, 4 bisector arcs, 4 side ticks (right ${visRight()}, arcs ${visArcs()}, ticks ${visTicks()})`);
+    $('#figure-pane .btn-reset').click(); btns()[1].click();
+    ok(/AB = BC = CD = DA = 5\.83/.test(val('m2_sides')) && /AC = 10 · BD = 6 · ∠AOB = 90°/.test(val('m2_diag')) && /∠BAC = 30\.96° · ∠DAC = 30\.96°/.test(val('m2_extra')), `q-tab2: rhombus 4 equal sides 5.83, AC ⊥ BD, diagonals bisect angles (${val('m2_sides')} | ${val('m2_diag')} | ${val('m2_extra')})`);
+    { const hs = handles();
+      dragTo(hs[1], pol(100, -55)); ok(/AC = 10 · BD = 10/.test(val('m2_diag')) && /∠AOB = 90°/.test(val('m2_diag')), 'q-tab2: q = p → AC = BD (square)');
+      dragTo(hs[1], pol(5, -55)); ok(/BD = 2 /.test(val('m2_diag') + ' '), 'q-tab2: q clamped to 20 → BD = 2');
+      ok(shapesInView() && nanSvg() === 0, 'q-tab2: rhombus inside viewBox'); noBad('q-tab2 rhombus'); }
+    { let badP = 0;
+      for (let k = 0; k < 50; k++) { dragTo(handles()[k % 2], { x: rnd() * 400, y: rnd() * 300 }); const m = val('m2_sides').match(/AB = BC = CD = DA = [\d.]+/); if (!m || !/∠AOB = 90°/.test(val('m2_diag'))) badP++; }
+      ok(badP === 0, 'q-tab2: rhombus keeps 4 equal sides and AC ⊥ BD after random drags'); }
+    fuzz('q-tab2 rhombus', 250, true);
+    $('#figure-pane .btn-reset').click(); ok(btns()[0].getAttribute('aria-pressed') === 'true' && /AC = BD = 10/.test(val('m2_diag')), 'q-tab2: reset → rectangle');
+
+    /* Tab 3 — ការេ */
+    setMode(3);
+    ok(handles().length === 1 && handles()[0].style.touchAction === 'none' && btns().length === 0, 'q-tab3: 1 handle');
+    ok(/AB = BC = CD = DA = 4\.95/.test(val('m3_sides')) && /∠A = 90° · ∠B = 90° · ∠C = 90° · ∠D = 90°/.test(val('m3_angles')) && /AC = BD = 7 · AO = BO = CO = DO = 3\.5/.test(val('m3_diag')) && /AC ⊥ BD · ∠AOB = 90°/.test(val('m3_perp')), `q-tab3: square 4.95, 4 right angles, AC = BD = 7, AC ⊥ BD (${val('m3_sides')} | ${val('m3_diag')})`);
+    ok(visRight() === 5 && visTicks() === 8 && /ចតុកោណកែង ✓ · ចតុកោណស្មើ ✓/.test(svgText()), `q-tab3: 4 right marks + ⟂ at O, 8 ticks, rectangle ✓ rhombus ✓ badge (right ${visRight()}, ticks ${visTicks()})`);
+    { const h = handles()[0];
+      dragTo(h, { x: 395, y: 150 }); ok(/AC = BD = 11/.test(val('m3_diag')), 'q-tab3: C clamped → AC = BD = 11 (' + val('m3_diag') + ')');
+      dragTo(h, { x: 200, y: 150 }); ok(/AC = BD = 3/.test(val('m3_diag')), 'q-tab3: C at O → clamped AC = 3 (no NaN)');
+      ok(shapesInView() && nanSvg() === 0, 'q-tab3: square inside viewBox'); noBad('q-tab3'); }
+    { let badP = 0;
+      for (let k = 0; k < 60; k++) { dragTo(handles()[0], { x: rnd() * 400, y: rnd() * 300 }); if (!/∠A = 90° · ∠B = 90° · ∠C = 90° · ∠D = 90°/.test(val('m3_angles')) || !/AC ⊥ BD · ∠AOB = 90°/.test(val('m3_perp')) || !/AC = BD = /.test(val('m3_diag'))) badP++; }
+      ok(badP === 0, 'q-tab3: square keeps 4 right angles, AC = BD and AC ⊥ BD after random drags'); }
+    fuzz('q-tab3', 250, true);
+    $('#figure-pane .btn-reset').click(); ok(/4\.95/.test(val('m3_sides')), 'q-tab3: reset');
+
+    /* Tab 4 — ចតុកោណព្នាយ */
+    setMode(4);
+    ok(handles().length === 3 && handles().every((h) => h.style.touchAction === 'none') && btns().length === 2, 'q-tab4: 3 handles (A, B, C) + 2 kind buttons');
+    ok(/AB ∥ DC · a = 5 · b = 12 · h = 7/.test(val('m4_bases')) && /∠A \+ ∠D = 180° · ∠B \+ ∠C = 180°/.test(val('m4_sum')) && /∠D = 77\.91° · ∠C = 51\.8/.test(val('m4_base')), `q-tab4: general trapezoid a = 5, b = 12, h = 7, ∠A + ∠D = 180° (${val('m4_bases')} | ${val('m4_sum')} | ${val('m4_base')})`);
+    ok(visArrows() === 2 && visArcs() === 6 && visTicks() === 0, `q-tab4: 2 parallel arrows on AB, DC; angle arcs (arrows ${visArrows()}, arcs ${visArcs()}, ticks ${visTicks()})`);
+    ok(!/\$/.test(val('m4_bases') + val('m4_sum') + val('m4_base') + val('m4_diag') + val('m4_res')), 'q-tab4: plain-text readouts');
+    { const hs = handles();
+      dragTo(hs[2], { x: 395, y: 255 }); ok(/b = 17/.test(val('m4_bases')), 'q-tab4: C clamped → b = 17');
+      dragTo(hs[0], { x: 5, y: 255 }); ok(cxy(hs[0]).x === 20 && /h = 2\.5/.test(val('m4_bases')), 'q-tab4: A clamped (x = 20, h = 2.5)');
+      dragTo(hs[1], { x: 200, y: 0 }); ok(/h = 10/.test(val('m4_bases')) && /∠A \+ ∠D = 180°/.test(val('m4_sum')), 'q-tab4: h clamped to 10, ∠A + ∠D = 180°');
+      ok(shapesInView() && nanSvg() === 0, 'q-tab4: trapezoid inside viewBox'); noBad('q-tab4 general'); }
+    fuzz('q-tab4 general', 250, true);
+    { let badP = 0;
+      for (let k = 0; k < 60; k++) { dragTo(handles()[k % 3], { x: rnd() * 400, y: rnd() * 300 }); const m = val('m4_sum').match(/∠A \+ ∠D = ([\d.]+)° · ∠B \+ ∠C = ([\d.]+)°/); if (!m || Math.abs(+m[1] - 180) > 0.011 || Math.abs(+m[2] - 180) > 0.011) badP++; }
+      ok(badP === 0, 'q-tab4: general trapezoid keeps ∠A + ∠D = 180° and ∠B + ∠C = 180° after random drags'); }
+    $('#figure-pane .btn-reset').click(); btns()[1].click();
+    ok(/∠D = 63\.43° · ∠C = 63\.43°/.test(val('m4_base')) && /AC = ([\d.]+) · BD = \1(?!\d)/.test(val('m4_diag')) && visTicks() === 6 && visArcs() === 6, `q-tab4: isosceles → equal base angles 63.43°, AC = BD (${val('m4_base')} | ${val('m4_diag')}, ticks ${visTicks()}, arcs ${visArcs()})`);
+    { const hs = handles();
+      dragTo(hs[1], { x: 240, y: 115 }); dragTo(hs[2], { x: 280, y: 255 });
+      ok(/a = 4 · b = 8 · h = 7/.test(val('m4_bases')) && /∠A \+ ∠D = 180°/.test(val('m4_sum')), 'q-tab4: isosceles a = 4, b = 8 (' + val('m4_bases') + ')');
+      dragTo(hs[2], { x: 395, y: 255 }); ok(/b = 17/.test(val('m4_bases')), 'q-tab4: iso b clamped to 17');
+      dragTo(hs[0], { x: 200, y: 0 }); ok(/h = 10/.test(val('m4_bases')) && /a = /.test(val('m4_bases')), 'q-tab4: iso A drag clamps height');
+      ok(shapesInView() && nanSvg() === 0, 'q-tab4: isosceles inside viewBox'); noBad('q-tab4 iso'); }
+    { let badP = 0;
+      for (let k = 0; k < 60; k++) { dragTo(handles()[k % 3], { x: rnd() * 400, y: rnd() * 300 }); const d = val('m4_base').match(/∠D = ([\d.]+)° · ∠C = ([\d.]+)°/), g = val('m4_diag').match(/AC = ([\d.]+) · BD = ([\d.]+)/); if (!d || !g || Math.abs(+d[1] - +d[2]) > 0.011 || Math.abs(+g[1] - +g[2]) > 0.011) badP++; }
+      ok(badP === 0, 'q-tab4: isosceles keeps ∠D = ∠C and AC = BD after random drags'); }
+    fuzz('q-tab4 iso', 250, true);
+    $('#figure-pane .btn-reset').click(); ok(/a = 5 · b = 12/.test(val('m4_bases')) && btns()[0].getAttribute('aria-pressed') === 'true', 'q-tab4: reset → general');
+
+    /* Challenges */
+    { openLesson(ID3);
+      const done = () => !!$('#challenge-box .challenge-ok'), next = () => $('#challenge-box [data-challenge-next]').click();
+      setMode(1); ok(!done(), 'q-challenge 1: not done initially'); let hs = handles();
+      dragTo(hs[0], { x: 60, y: 230 }); dragTo(hs[1], { x: 160, y: 270 }); ok(done(), 'q-challenge 1 completes (∠A = 90°)'); next();
+      setMode(2); ok(!done(), 'q-challenge 2: not done initially'); btns()[1].click(); ok(!done(), 'q-challenge 2: rhombus alone is not enough');
+      dragTo(handles()[1], pol(100, -55)); ok(done(), 'q-challenge 2 completes (rhombus, AC = BD)'); next();
+      setMode(3); ok(!done(), 'q-challenge 3: not done initially'); dragTo(handles()[0], { x: 280, y: 150 }); ok(done(), 'q-challenge 3 completes (AC = 8)'); next();
+      setMode(4); ok(!done(), 'q-challenge 4: not done initially'); btns()[1].click(); hs = handles();
+      dragTo(hs[1], { x: 240, y: 115 }); dragTo(hs[2], { x: 280, y: 255 }); ok(done() && !!$('#challenge-box .challenge-all'), 'q-challenge 4 completes (isosceles a = 4, b = 8) — all done'); }
+
+    /* Projector + rapid tab switching */
+    { openLesson(ID3); setMode(1); $('#projector-btn').click();
+      ok(document.body.classList.contains('projector') && !document.querySelector('.pane-figure').hidden && handles().length === 2, 'q-projector: figure + handles visible');
+      fuzz('q-projector', 20, true); setMode(2); noBad('q-projector tab 2'); setMode(3); noBad('q-projector tab 3'); setMode(4); noBad('q-projector tab 4');
+      ok($$('#text-pane .katex').length > 5, 'q-projector: KaTeX formulas kept');
+      $('#projector-exit').click(); ok(!document.body.classList.contains('projector'), 'q-projector off'); }
+    for (let r = 0; r < 3; r++) for (let m = 1; m <= 4; m++) setMode(m);
+    ok(nanSvg() === 0 && $$('#figure-pane .mode-stage').length === 1, 'q-rapid tab switching: single stage, no NaN');
+
+    /* KM / EN + KaTeX + Quiz */
+    const checkText3 = (lang) => {
+      const pane = $('#text-pane'), fig = $('#figure-pane');
+      ok($$('#text-pane .katex').length >= 10 && $$('#text-pane .katex-error, #figure-pane .katex-error').length === 0, `${lang}: KaTeX rendered (${$$('#text-pane .katex').length} formulas), 0 .katex-error`);
+      ok(!/\$/.test(pane.textContent) && !/\$/.test(fig.textContent), `${lang}: no raw $ in text pane / figure`);
+      ok(!/NaN|undefined|Infinity/.test(pane.textContent + fig.textContent), `${lang}: no NaN/undefined/Infinity in text`);
+    };
+    { openLesson(ID3); checkText3('q-KM');
+      ok(KH.test($('#text-pane').textContent) && KH.test($$('#figure-pane > .mode-switch')[0].textContent), 'q-KM: Khmer title/intro and tab names');
+      for (let m = 1; m <= 4; m++) { setMode(m); checkText3('q-KM tab ' + m); noBad('q-KM tab ' + m); }
+      const kmTitle = $('#text-pane h2').textContent;
+      $('.lang-switch button[data-lang="en"]').click(); openLesson(ID3);
+      for (let m = 1; m <= 4; m++) { setMode(m); ok(!KH.test($('#text-pane').textContent) && !KH.test($('#figure-pane').textContent), `q-EN tab ${m}: no Khmer characters`); checkText3('q-EN tab ' + m); noBad('q-EN tab ' + m); }
+      ok(!KH.test($(`#lesson-list button[data-lesson="${ID3}"]`).textContent), 'q-EN: lesson list entry has no Khmer');
+      ok($('#text-pane h2').textContent !== kmTitle && /quadrilaterals/i.test($('#text-pane h2').textContent), 'q-EN: title: ' + $('#text-pane h2').textContent);
+      ok($$('#figure-pane > .mode-switch > button').map((b) => b.textContent).join('|') === '1. Parallelogram|2. Rectangle and rhombus|3. Square|4. Trapezoid', 'q-EN: tab names');
+      setMode(2); ok(btns().map((b) => b.textContent).join('|') === 'Rectangle|Rhombus', 'q-EN: tab2 buttons');
+      setMode(3); ok(/Rectangle ✓ · Rhombus ✓/.test(svgText()), 'q-EN: tab3 badge');
+      setMode(4); ok(btns().map((b) => b.textContent).join('|') === 'General trapezoid|Isosceles trapezoid', 'q-EN: tab4 buttons');
+      const opts = () => $$('#quiz-box .quiz-opt, #text-pane .quiz-opt');
+      ok(opts().length === 3, 'q-quiz: 3 options'); opts()[1].click();
+      ok(!!$('#text-pane .quiz-bad'), 'q-quiz: wrong answer shows hint'); opts()[0].click();
+      ok(!!$('#text-pane .quiz-ok') && /rhombus/i.test($('#text-pane .quiz-ok').textContent) && !/\$/.test($('#text-pane .quiz-ok').textContent), 'q-quiz: correct answer shows explanation');
+      $('.lang-switch button[data-lang="km"]').click(); openLesson(ID3);
+      ok(opts().length === 3, 'q-quiz KM: 3 options'); opts()[2].click(); opts()[0].click();
+      ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane').textContent), 'q-quiz KM: correct answer ✓'); }
   }
 
   ok(window.__errors.length === 0, 'no uncaught JS errors: ' + window.__errors.join(' | '));

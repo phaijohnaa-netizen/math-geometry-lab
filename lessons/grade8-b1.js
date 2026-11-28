@@ -1,4 +1,4 @@
-/* មេរៀនថ្នាក់ទី ៨ — Batch 1
+/* មេរៀនថ្នាក់ទី ៨ — Batch 1  (មេរៀនទី ១២–១៤៖ pythagoras-g8, triangle-congruence-g8, quadrilaterals-g8)
    មេរៀនទី ១២៖ ទ្រឹស្តីបទពីតាគ័រ (pythagoras-g8) — ៤ របៀប:
      ១) ទ្រឹស្តីបទពីតាគ័រ  a² = b² + c²  (ការ៉េលើជ្រុងទាំង ៣)
      ២) គណនាជ្រុងដែលបាត់ (អ៊ីប៉ូតេនុស ឬ ជ្រុងមុំកែង)
@@ -814,6 +814,409 @@
         'Right triangles: HA or HL. Similar ($\\sim$) is not congruent ($\\cong$) unless $k = 1$.'
       ],
       realLife: 'Builders make identical roof trusses by measuring only a few sides or angles, and a small map is a triangle similar to the real land.'
+    }
+  });
+
+  /* =====================================================================
+     មេរៀនទី ១៤៖ ចតុកោណ (quadrilaterals-g8) — ៤ របៀប:
+       ១) ប្រលេឡូក្រាម  ២) ចតុកោណកែង / ចតុកោណស្មើ  ៣) ការេ  ៤) ចតុកោណព្នាយ / សមបាត
+     រាល់លក្ខណៈត្រូវបានគណនាពីចំណុចពិត (មិនមែនសរសេរថេរ) ហើយរូបនៅក្នុង viewBox ជានិច្ច
+     ===================================================================== */
+  const ID3 = 'quadrilaterals-g8';
+  const OC = { x: 200, y: 150 };
+  const mid = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+  /** ចំណុចកូអរដោនេប៉ូលពី O (មុំគណិតវិទ្យា — y ចុះក្រោម) */
+  const polar = (O, r, deg) => ({ x: O.x + r * Math.cos(deg * D), y: O.y - r * Math.sin(deg * D) });
+  /** ចំណុចប្រសព្វ PQ និង RS (បើស្របគ្នា → ចំណុចកណ្តាល PQ — គ្មាន NaN) */
+  const inter = (P, Q, R, S) => {
+    const d = (Q.x - P.x) * (S.y - R.y) - (Q.y - P.y) * (S.x - R.x);
+    if (Math.abs(d) < 1e-9) return mid(P, Q);
+    const t = ((R.x - P.x) * (S.y - R.y) - (R.y - P.y) * (S.x - R.x)) / d;
+    return { x: P.x + t * (Q.x - P.x), y: P.y + t * (Q.y - P.y) };
+  };
+  /** មុំក្នុងត្រង់កំពូល i នៃចតុកោណ (ដឺក្រេ) */
+  const angQ = (P, i) => ang3(P[i], P[(i + 1) % 4], P[(i + 3) % 4]);
+  const modDeg = (x) => ((x % 360) + 360) % 360;
+  /** សញ្ញាព្រួញស្រប n (1–2) លើជ្រុង PQ */
+  function setArrows(set, P, Q, n) {
+    const dx = Q.x - P.x, dy = Q.y - P.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, mx = (P.x + Q.x) / 2, my = (P.y + Q.y) / 2;
+    set.forEach((c, i) => {
+      vis(c, i < n);
+      if (i < n) {
+        const o = (i - (n - 1) / 2) * 8 + 4, tx = mx + ux * o, ty = my + uy * o;
+        c.setAttribute('points', `${tx - ux * 7 - uy * 5},${ty - uy * 7 + ux * 5} ${tx},${ty} ${tx - ux * 7 + uy * 5},${ty - uy * 7 - ux * 5}`);
+      }
+    });
+  }
+  /** ចតុកោណ ABCD + សញ្ញាគ្រប់ប្រភេទ (ព្រួញស្រប, ឆូតជ្រុង, ធ្នូមុំ, មុំកែង, អង្កត់ទ្រូង, ចំណុច O) */
+  function quadView(svg, names) {
+    const pg = poly(svg, 'rgba(250,204,21,.30)', '#1f2937', 3);
+    const dg = [0, 1].map(() => line(svg, '#64748b', 1.8, { 'stroke-dasharray': '5 4' }));
+    const arrows = [0, 1, 2, 3].map(() => [0, 1].map(() => el('polyline', { fill: 'none', stroke: BLUE, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg)));
+    const mk3 = () => [0, 1, 2].map(() => line(svg, '#1f2937', 2));
+    const ticks = [0, 1, 2, 3].map(mk3), hticks = [0, 1, 2, 3].map(mk3), dticks = [0, 1].map(mk3);
+    const arcCol = [GREEN, PURP, GREEN, PURP];
+    const arcs = [0, 1, 2, 3].map((i) => [0, 1].map(() => el('path', { fill: 'none', stroke: arcCol[i], 'stroke-width': 2.4 }, svg)));
+    const bis = [0, 1, 2, 3].map(() => el('path', { fill: 'none', stroke: RED, 'stroke-width': 2.4 }, svg));
+    const rights = [0, 1, 2, 3].map(() => poly(svg, 'none', '#1f2937', 1.8));
+    const oRt = poly(svg, 'none', '#1f2937', 1.8);
+    const oDot = el('circle', { r: 3.5, fill: '#1f2937' }, svg);
+    const oLab = lbl(svg, 'O', { 'font-weight': 700 });
+    const labs = names.map((n) => lbl(svg, n, { 'font-weight': 700 }));
+    return {
+      set(P, o) {
+        o = o || {};
+        setPoly(pg, P);
+        const G = { x: (P[0].x + P[1].x + P[2].x + P[3].x) / 4, y: (P[0].y + P[1].y + P[2].y + P[3].y) / 4 };
+        dg.forEach((d, i) => { vis(d, !!o.diag); if (o.diag) setLine(d, P[i], P[i + 2]); });
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4, V = P[i], U = P[j], X = P[(i + 3) % 4];
+          // ជ្រុង 0,1 ទិសទៅមុខ; ជ្រុង 2,3 ត្រឡប់ ដើម្បីឱ្យព្រួញស្របទិសតែមួយ (AB↔DC, BC↔AD)
+          const fwd = i < 2;
+          setArrows(arrows[i], fwd ? V : U, fwd ? U : V, (o.arrows || [])[i] || 0);
+          setTicks(ticks[i], V, U, (o.ticks || [])[i] || 0);
+          const na = (o.arcs || [])[i] || 0;
+          arcs[i].forEach((a, k) => { vis(a, k < na); if (k < na) a.setAttribute('d', arcD(V, U, X, 18 + k * 5)); });
+          const r = (o.rights || [])[i];
+          vis(rights[i], !!r);
+          if (r) {
+            const lu = dist(V, U) || 1, lx = dist(V, X) || 1;
+            rights[i].setAttribute('points', rightMark(V, { x: (U.x - V.x) / lu, y: (U.y - V.y) / lu }, { x: (X.x - V.x) / lx, y: (X.y - V.y) / lx }, 11));
+          }
+          const gl = Math.hypot(V.x - G.x, V.y - G.y) || 1;
+          place(labs[i], V.x + ((V.x - G.x) / gl) * 16, V.y + ((V.y - G.y) / gl) * 16);
+        }
+        const O = o.showO ? inter(P[0], P[2], P[1], P[3]) : G;
+        for (let i = 0; i < 4; i++) {
+          const n = o.showO ? (o.hticks || [])[i] || 0 : 0;
+          setTicks(hticks[i], P[i], O, n);
+        }
+        dticks.forEach((t, i) => setTicks(t, P[i], P[i + 2], (o.dticks || [])[i] || 0));
+        vis(oDot, !!o.showO); vis(oLab, !!o.showO);
+        if (o.showO) { setPt(oDot, O); place(oLab, O.x + 12, O.y - 14); }
+        vis(oRt, !!(o.showO && o.oRight));
+        if (o.showO && o.oRight) {
+          const l0 = dist(O, P[0]) || 1, l1 = dist(O, P[1]) || 1;
+          oRt.setAttribute('points', rightMark(O, { x: (P[0].x - O.x) / l0, y: (P[0].y - O.y) / l0 }, { x: (P[1].x - O.x) / l1, y: (P[1].y - O.y) / l1 }, 10));
+        }
+        const b = !!(o.showO && o.bis);
+        bis.forEach((a, i) => {
+          vis(a, b);
+          if (b) { const V = i < 2 ? 0 : 2, W2 = i % 2 === 0 ? V + 1 : (V + 3) % 4; a.setAttribute('d', arcD(P[V], P[W2], O, 28)); }
+        });
+        return O;
+      }
+    };
+  }
+
+  /* ---------- របៀប ១ — ប្រលេឡូក្រាម (អូស A, B; AD = BC = E ថេរ) ---------- */
+  function mountQd1(stage, api, L) {
+    const E = { x: 40, y: -100 }, INIT = { A: { x: 60, y: 230 }, B: { x: 200, y: 230 } };
+    let A = { ...INIT.A }, B = { ...INIT.B };
+    const f = (v) => fm2(api, v);
+    const svg = newSvg(stage, L.aria);
+    const V = quadView(svg, ['A', 'B', 'C', 'D']);
+    const hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B');
+    hA.setAttribute('fill', RED); hB.setAttribute('fill', BLUE);
+    const fix = () => {
+      A = { x: clamp(A.x, 20, 150), y: clamp(A.y, 130, 230) };
+      B = { x: clamp(B.x, A.x + 60, 340), y: clamp(B.y, Math.max(130, A.y - 40), Math.min(270, A.y + 40)) };
+    };
+    attachDrag(svg, hA, (p) => { A = { x: snapN(p.x, 10), y: snapN(p.y, 10) }; fix(); update(); });
+    attachDrag(svg, hB, (p) => { B = { x: snapN(p.x, 10), y: snapN(p.y, 10) }; fix(); update(); });
+    function update() {
+      const C = { x: B.x + E.x, y: B.y + E.y }, Dd = { x: A.x + E.x, y: A.y + E.y }, P = [A, B, C, Dd];
+      const O = V.set(P, { arrows: [2, 1, 2, 1], arcs: [1, 2, 1, 2], diag: true, showO: true, hticks: [1, 2, 1, 2] });
+      setPt(hA, A); setPt(hB, B);
+      const a = [0, 1, 2, 3].map((i) => angQ(P, i)), ao = dist(A, O) / UN, co = dist(C, O) / UN, bo = dist(B, O) / UN, dO = dist(Dd, O) / UN;
+      api.emit('m1_', {
+        par: 'AD ∥ BC · AB ∥ DC',
+        opp: `∠A = ∠C = ${f(a[0])}° · ∠B = ∠D = ${f(a[1])}°`,
+        adj: `∠A + ∠B = ${f(a[0] + a[1])}° · ∠B + ∠C = ${f(a[1] + a[2])}°`,
+        diag: `AO = CO = ${f(ao)} · BO = DO = ${f(bo)}`, res: L.res1 || ''
+      }, { angA: round2(a[0]), angB: round2(a[1]), angC: round2(a[2]), angD: round2(a[3]), ao: round2(ao), co: round2(co), bo: round2(bo), dO: round2(dO), sumAB: round2(a[0] + a[1]) });
+    }
+    stage.appendChild(resetBar(L, () => { A = { ...INIT.A }; B = { ...INIT.B }; update(); }));
+    update();
+  }
+
+  /* ---------- របៀប ២ — ចតុកោណកែង / ចតុកោណស្មើ (កណ្តាល O ថេរ) ---------- */
+  function mountQd2(stage, api, L) {
+    const INIT = { p: 100, th: 35, phi: 70, q: 60 };
+    let st = { ...INIT }, kind = 0;
+    const f = (v) => fm2(api, v);
+    const svg = newSvg(stage, L.aria);
+    const V = quadView(svg, ['A', 'B', 'C', 'D']);
+    const hC = makeHandle(svg, 'C'), hB = makeHandle(svg, 'B');
+    hC.setAttribute('fill', BLUE); hB.setAttribute('fill', ORANGE);
+    const rel = (p) => ({ dx: p.x - OC.x, dy: OC.y - p.y });
+    attachDrag(svg, hC, (p) => { const r = rel(p); st.p = clamp(snapN(Math.hypot(r.dx, r.dy), 10), 30, 120); st.th = snapN(Math.atan2(r.dy, r.dx) / D, 5); update(); });
+    attachDrag(svg, hB, (p) => {
+      const r = rel(p);
+      if (kind === 0) {
+        let phi = modDeg(st.th - Math.atan2(r.dy, r.dx) / D); if (phi > 180) phi = 360 - phi;
+        st.phi = clamp(snapN(phi, 5), 30, 150);
+      } else {
+        const a = (st.th - 90) * D;
+        st.q = clamp(snapN(Math.abs(r.dx * Math.cos(a) + r.dy * Math.sin(a)), 10), 20, 100);
+      }
+      update();
+    });
+    function update() {
+      const C = polar(OC, st.p, st.th), A = polar(OC, st.p, st.th + 180);
+      const B = kind === 0 ? polar(OC, st.p, st.th - st.phi) : polar(OC, st.q, st.th - 90);
+      const Dd = { x: 2 * OC.x - B.x, y: 2 * OC.y - B.y }, P = [A, B, C, Dd];
+      const o = kind === 0
+        ? { ticks: [1, 2, 1, 2], rights: [1, 1, 1, 1], diag: true, showO: true, hticks: [1, 1, 1, 1] }
+        : { ticks: [1, 1, 1, 1], diag: true, showO: true, hticks: [1, 2, 1, 2], oRight: true, bis: true };
+      V.set(P, o);
+      setPt(hC, C); setPt(hB, B);
+      const a = [0, 1, 2, 3].map((i) => angQ(P, i)), ac = dist(A, C) / UN, bd = dist(B, Dd) / UN;
+      const sd = [dist(A, B), dist(B, C), dist(C, Dd), dist(Dd, A)].map((v) => v / UN);
+      const aoB = ang3(OC, A, B), h1 = ang3(A, B, OC), h2 = ang3(A, Dd, OC);
+      api.emit('m2_', {
+        kind: (L.kinds2 || [])[kind] || '',
+        sides: kind === 0 ? `AB = DC = ${f(sd[0])} · AD = BC = ${f(sd[1])}` : `AB = BC = CD = DA = ${f(sd[0])}`,
+        angles: `∠A = ${f(a[0])}° · ∠B = ${f(a[1])}° · ∠C = ${f(a[2])}° · ∠D = ${f(a[3])}°`,
+        diag: kind === 0 ? `AC = BD = ${f(ac)}` : `AC = ${f(ac)} · BD = ${f(bd)} · ∠AOB = ${f(aoB)}°`,
+        extra: kind === 0 ? `AO = BO = CO = DO = ${f(ac / 2)}` : `∠BAC = ${f(h1)}° · ∠DAC = ${f(h2)}°`,
+        res: (L.res2 || [])[kind] || ''
+      }, { kind, p: round2(st.p / UN), q: kind === 1 ? round2(st.q / UN) : null, ac: round2(ac), bd: round2(bd), side: round2(sd[0]), angA: round2(a[0]), aoB: round2(aoB), h1: round2(h1), h2: round2(h2) });
+      cb.sync(kind);
+    }
+    const cb = choiceBar(L.kinds2 || ['1', '2'], (i) => { kind = i; update(); });
+    stage.appendChild(cb.bar);
+    stage.appendChild(resetBar(L, () => { st = { ...INIT }; kind = 0; update(); }));
+    update();
+  }
+
+  /* ---------- របៀប ៣ — ការេ (ចតុកោណកែង + ចតុកោណស្មើ) ---------- */
+  function mountQd3(stage, api, L) {
+    const INIT = { p: 70, th: 45 };
+    let st = { ...INIT };
+    const f = (v) => fm2(api, v);
+    const svg = newSvg(stage, L.aria);
+    const V = quadView(svg, ['A', 'B', 'C', 'D']);
+    const badge = valText(svg, GREEN, 14); badge.setAttribute('x', W / 2); badge.setAttribute('y', 292);
+    const hC = makeHandle(svg, 'C'); hC.setAttribute('fill', BLUE);
+    attachDrag(svg, hC, (p) => {
+      const dx = p.x - OC.x, dy = OC.y - p.y;
+      st.p = clamp(snapN(Math.hypot(dx, dy), 10), 30, 110); st.th = snapN(Math.atan2(dy, dx) / D, 5); update();
+    });
+    function update() {
+      const C = polar(OC, st.p, st.th), A = polar(OC, st.p, st.th + 180), B = polar(OC, st.p, st.th - 90), Dd = polar(OC, st.p, st.th + 90), P = [A, B, C, Dd];
+      V.set(P, { ticks: [1, 1, 1, 1], rights: [1, 1, 1, 1], diag: true, showO: true, hticks: [1, 1, 1, 1], oRight: true });
+      setPt(hC, C);
+      badge.textContent = L.sqBadge || '';
+      const a = [0, 1, 2, 3].map((i) => angQ(P, i)), ac = dist(A, C) / UN, bd = dist(B, Dd) / UN, s = dist(A, B) / UN, aoB = ang3(OC, A, B);
+      api.emit('m3_', {
+        sides: `AB = BC = CD = DA = ${f(s)}`,
+        angles: `∠A = ${f(a[0])}° · ∠B = ${f(a[1])}° · ∠C = ${f(a[2])}° · ∠D = ${f(a[3])}°`,
+        diag: `AC = BD = ${f(ac)} · AO = BO = CO = DO = ${f(ac / 2)}`,
+        perp: `AC ⊥ BD · ∠AOB = ${f(aoB)}°`, res: L.res3 || ''
+      }, { diag: round2(ac), diag2: round2(bd), side: round2(s), angA: round2(a[0]), aoB: round2(aoB) });
+    }
+    stage.appendChild(resetBar(L, () => { st = { ...INIT }; update(); }));
+    update();
+  }
+
+  /* ---------- របៀប ៤ — ចតុកោណព្នាយ / ព្នាយសមបាត (AB ∥ DC; a = AB, b = DC) ---------- */
+  function mountQd4(stage, api, L) {
+    const Y = 255, DX = 30, INIT = { a: 100, b: 240, h: 140, s: 30 };
+    let st = { ...INIT }, kind = 0;
+    const f = (v) => fm2(api, v);
+    const svg = newSvg(stage, L.aria);
+    const hLine = line(svg, GREEN, 1.8, { 'stroke-dasharray': '5 4' });
+    const V = quadView(svg, ['A', 'B', 'C', 'D']);
+    const tA = lbl(svg, 'a', { fill: RED, 'font-weight': 700 }), tB = lbl(svg, 'b', { fill: BLUE, 'font-weight': 700 }), tH = lbl(svg, 'h', { fill: GREEN, 'font-weight': 700 });
+    const hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B'), hC = makeHandle(svg, 'C');
+    hA.setAttribute('fill', RED); hB.setAttribute('fill', RED); hC.setAttribute('fill', BLUE);
+    const fix = () => {
+      st.h = clamp(st.h, 50, 200); st.b = clamp(st.b, 60, 340); st.a = clamp(st.a, 20, st.b - 20);
+      st.s = clamp(st.s, -10, 350 - st.a);
+    };
+    const pts = () => {
+      if (kind === 1) return { A: { x: 200 - st.a / 2, y: Y - st.h }, B: { x: 200 + st.a / 2, y: Y - st.h }, C: { x: 200 + st.b / 2, y: Y }, D: { x: 200 - st.b / 2, y: Y } };
+      return { A: { x: DX + st.s, y: Y - st.h }, B: { x: DX + st.s + st.a, y: Y - st.h }, C: { x: DX + st.b, y: Y }, D: { x: DX, y: Y } };
+    };
+    attachDrag(svg, hA, (p) => {
+      st.h = snapN(Y - p.y, 10);
+      if (kind === 1) st.a = snapN(2 * (200 - p.x), 20);
+      else { const bx = DX + st.s + st.a; st.a = bx - snapN(p.x, 10); st.s = snapN(p.x, 10) - DX; }
+      fix(); update();
+    });
+    attachDrag(svg, hB, (p) => {
+      st.h = snapN(Y - p.y, 10);
+      if (kind === 1) st.a = snapN(2 * (p.x - 200), 20);
+      else st.a = snapN(p.x, 10) - DX - st.s;
+      fix(); update();
+    });
+    attachDrag(svg, hC, (p) => { st.b = kind === 1 ? snapN(2 * (p.x - 200), 20) : snapN(p.x, 10) - DX; fix(); update(); });
+    function update() {
+      fix();
+      const Q = pts(), P = [Q.A, Q.B, Q.C, Q.D];
+      const iso = kind === 1;
+      V.set(P, iso
+        ? { arrows: [1, 0, 1, 0], ticks: [0, 1, 0, 1], arcs: [2, 2, 1, 1], diag: true, dticks: [2, 2] }
+        : { arrows: [1, 0, 1, 0], arcs: [1, 2, 2, 1], diag: true });
+      setPt(hA, Q.A); setPt(hB, Q.B); setPt(hC, Q.C);
+      setLine(hLine, Q.A, { x: Q.A.x, y: Y });
+      place(tA, (Q.A.x + Q.B.x) / 2, Q.A.y - 22); place(tB, (Q.D.x + Q.C.x) / 2, Y + 18); place(tH, Q.A.x + 12, Y - st.h / 2);
+      const a = [0, 1, 2, 3].map((i) => angQ(P, i)), ac = dist(Q.A, Q.C) / UN, bd = dist(Q.B, Q.D) / UN;
+      api.emit('m4_', {
+        kind: (L.kinds4 || [])[kind] || '',
+        bases: `AB ∥ DC · a = ${f(st.a / UN)} · b = ${f(st.b / UN)} · h = ${f(st.h / UN)}`,
+        sum: `∠A + ∠D = ${f(a[0] + a[3])}° · ∠B + ∠C = ${f(a[1] + a[2])}°`,
+        base: `∠D = ${f(a[3])}° · ∠C = ${f(a[2])}°`,
+        diag: `AC = ${f(ac)} · BD = ${f(bd)}`, res: (L.res4 || [])[kind] || ''
+      }, { kind, a: round2(st.a / UN), b: round2(st.b / UN), h: round2(st.h / UN), sumAD: round2(a[0] + a[3]), sumBC: round2(a[1] + a[2]), angC: round2(a[2]), angD: round2(a[3]), ac: round2(ac), bd: round2(bd) });
+      cb.sync(kind);
+    }
+    const cb = choiceBar(L.kinds4 || ['1', '2'], (i) => { kind = i; update(); });
+    stage.appendChild(cb.bar);
+    stage.appendChild(resetBar(L, () => { st = { ...INIT }; kind = 0; update(); }));
+    update();
+  }
+
+  Construct2D.register(ID3, withModes([mountQd1, mountQd2, mountQd3, mountQd4]));
+  Object.assign(window.Grade8B1, { polar, inter, angQ });
+
+  /* ---------- ភាសាខ្មែរ ---------- */
+  GeoLab.extendI18n('km', {
+    figAria: { [ID3]: 'ចតុកោណ៖ ប្រលេឡូក្រាម ចតុកោណកែង ចតុកោណស្មើ ការេ និងចតុកោណព្នាយ' },
+    figToggle: {
+      [ID3]: {
+        modes: ['១. ប្រលេឡូក្រាម', '២. ចតុកោណកែង និង ចតុកោណស្មើ', '៣. ការេ', '៤. ចតុកោណព្នាយ'],
+        kinds2: ['ចតុកោណកែង', 'ចតុកោណស្មើ'],
+        kinds4: ['ចតុកោណព្នាយទូទៅ', 'ចតុកោណព្នាយសមបាត'],
+        sqBadge: 'ចតុកោណកែង ✓ · ចតុកោណស្មើ ✓',
+        res1: 'ជ្រុងឈមស្របគ្នា មុំឈមប៉ុនគ្នា មុំជាប់គ្នាបូកបាន 180° និងអង្កត់ទ្រូងពុះគ្នាត្រង់ O',
+        res2: ['មុំកែងទាំង ៤ និងអង្កត់ទ្រូងប៉ុនគ្នា AC = BD', 'ជ្រុងទាំង ៤ ប៉ុនគ្នា អង្កត់ទ្រូងកែងគ្នា AC ⊥ BD និងពុះមុំ'],
+        res3: 'ការេមានទាំងលក្ខណៈចតុកោណកែង និងចតុកោណស្មើ៖ ជ្រុង ៤ ប៉ុនគ្នា មុំកែង ៤ អង្កត់ទ្រូងប៉ុនគ្នា និងកែងគ្នា',
+        res4: ['មានតែបាត AB ស្រប DC ប៉ុណ្ណោះ ហើយ ∠A + ∠D = 180°', 'ជ្រុងឆៀងប៉ុនគ្នា មុំបាតប៉ុនគ្នា និងអង្កត់ទ្រូងប៉ុនគ្នា AC = BD']
+      }
+    },
+    quiz: {
+      [ID3]: { q: 'ចតុកោណមួយមានអង្កត់ទ្រូងពុះគ្នា និងកែងគ្នា ប៉ុន្តែអង្កត់ទ្រូងមិនប៉ុនគ្នា។ តើវាជាអ្វី?', options: ['ចតុកោណស្មើ', 'ចតុកោណកែង', 'ការេ'], answer: 0, explain: 'អង្កត់ទ្រូងពុះគ្នា ⇒ ប្រលេឡូក្រាម; កែងគ្នា ⇒ ចតុកោណស្មើ។ ការេត្រូវការអង្កត់ទ្រូងប៉ុនគ្នាផង។' }
+    }
+  });
+  GeoLab.registerLesson({
+    id: ID3, section: '2d', category: 'polygons', grade: { from: 8, to: 8 },
+    track: 'core', revealTheory: true,
+    challenges: [
+      { text: { km: 'ក្នុង Tab ១ ទាញកំពូល $A, B$ ឱ្យ $\\angle A = 90^\\circ$ (ប្រលេឡូក្រាមក្លាយជាចតុកោណកែង)' }, test: (r) => r.mode === 1 && Math.abs(r.angA - 90) < 0.5 },
+      { text: { km: 'ក្នុង Tab ២ ជ្រើសចតុកោណស្មើ ហើយទាញឱ្យអង្កត់ទ្រូង $AC = BD$ (ក្លាយជាការេ)' }, test: (r) => r.mode === 2 && r.kind === 1 && r.p === r.q },
+      { text: { km: 'ក្នុង Tab ៣ ទាញចំណុច $C$ ឱ្យអង្កត់ទ្រូង $AC = 8$ ហើយអានជ្រុងការេ' }, test: (r) => r.mode === 3 && r.diag === 8 },
+      { text: { km: 'ក្នុង Tab ៤ ជ្រើសចតុកោណព្នាយសមបាត ហើយទាញឱ្យ $a = 4$ និង $b = 8$' }, test: (r) => r.mode === 4 && r.kind === 1 && r.a === 4 && r.b === 8 }
+    ],
+    live: {
+      km: {
+        heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: 'ចាប់ទាញចំណុចពណ៌លើរូប ហើយមើលតម្លៃខាងក្រោមប្រែប្រួលភ្លាមៗ (ជួរតម្លៃប្តូរតាម Tab ដែលបានជ្រើស)',
+        rows: [
+          { key: 'm1_par', label: 'ជ្រុងស្រប' }, { key: 'm1_opp', label: 'មុំឈម' }, { key: 'm1_adj', label: 'មុំជាប់គ្នា' },
+          { key: 'm1_diag', label: 'អង្កត់ទ្រូងពុះគ្នាត្រង់ $O$' }, { key: 'm1_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm2_kind', label: 'ប្រភេទ' }, { key: 'm2_sides', label: 'ជ្រុង' }, { key: 'm2_angles', label: 'មុំ' },
+          { key: 'm2_diag', label: 'អង្កត់ទ្រូង' }, { key: 'm2_extra', label: 'កំណត់សម្គាល់' }, { key: 'm2_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm3_sides', label: 'ជ្រុង' }, { key: 'm3_angles', label: 'មុំ' }, { key: 'm3_diag', label: 'អង្កត់ទ្រូង' },
+          { key: 'm3_perp', label: 'អង្កត់ទ្រូងកែងគ្នា' }, { key: 'm3_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm4_kind', label: 'ប្រភេទ' }, { key: 'm4_bases', label: 'បាត និងកម្ពស់' }, { key: 'm4_sum', label: 'មុំជាប់គ្នាលើជ្រុងឆៀង' },
+          { key: 'm4_base', label: 'មុំបាតធំ' }, { key: 'm4_diag', label: 'អង្កត់ទ្រូង' }, { key: 'm4_res', label: 'សេចក្តីសន្និដ្ឋាន' }
+        ]
+      }
+    },
+    text: {
+      km: {
+        title: 'ចតុកោណ (មេរៀនទី ១៤)',
+        intro: 'មេរៀននេះសិក្សាលក្ខណៈនៃចតុកោណពិសេស៖ ប្រលេឡូក្រាម, ចតុកោណកែង, ចតុកោណស្មើ, ការេ និងចតុកោណព្នាយ។ ទាញកំពូលរួចសង្កេតលក្ខណៈដែលនៅតែពិតជានិច្ច។',
+        stepsTitle: 'របៀបសង្កេត',
+        steps: [
+          'Tab ១៖ ទាញ $A, B$ ហើយមើលព្រួញ $AD \\parallel BC$, $AB \\parallel DC$ មុំឈម $\\angle A = \\angle C$, $\\angle A + \\angle B = 180^\\circ$ និង $AO = CO$, $BO = DO$។',
+          'Tab ២៖ ជ្រើសចតុកោណកែង (មុំកែង ៤, $AC = BD$) ឬចតុកោណស្មើ (ជ្រុង ៤ ប៉ុនគ្នា, $AC \\perp BD$) រួចទាញចំណុច $C$ និង $B$។',
+          'Tab ៣៖ ទាញ $C$ ដើម្បីប្តូរទំហំការេ ហើយសង្កេតថាការេមានលក្ខណៈទាំងចតុកោណកែង និងចតុកោណស្មើ។',
+          'Tab ៤៖ ជ្រើសចតុកោណព្នាយទូទៅ ឬសមបាត រួចទាញ $A, B, C$ ដើម្បីប្តូរ $a$, $b$ និងកម្ពស់ $h$។'
+        ],
+        property: 'ប្រលេឡូក្រាម៖ ជ្រុងឈមស្របគ្នា មុំឈមប៉ុនគ្នា មុំជាប់គ្នាបូកបាន $180^\\circ$ អង្កត់ទ្រូងពុះគ្នា។ ចតុកោណកែង៖ មុំកែង ៤ និង $AC = BD$។ ចតុកោណស្មើ៖ ជ្រុង ៤ ប៉ុនគ្នា និង $AC \\perp BD$។ ការេ៖ ទាំងពីរ។ ចតុកោណព្នាយ៖ $AB \\parallel DC$ ហើយ $\\angle A + \\angle D = 180^\\circ$។',
+        facts: [
+          ['ប្រលេឡូក្រាម', '$AB \\parallel DC,\\ AD \\parallel BC,\\ \\angle A = \\angle C,\\ AO = CO,\\ BO = DO$'],
+          ['ចតុកោណកែង', '$\\angle A = \\angle B = \\angle C = \\angle D = 90^\\circ,\\ AC = BD$'],
+          ['ចតុកោណស្មើ', '$AB = BC = CD = DA,\\ AC \\perp BD$'],
+          ['ការេ', 'ទាំងចតុកោណកែង និងចតុកោណស្មើ៖ $AB = BC = CD = DA,\\ AC = BD,\\ AC \\perp BD$'],
+          ['ចតុកោណព្នាយ', '$AB \\parallel DC,\\ \\angle A + \\angle D = 180^\\circ$; សមបាត៖ $\\angle D = \\angle C,\\ AC = BD$']
+        ],
+        summary: [
+          'ប្រលេឡូក្រាម៖ អង្កត់ទ្រូងពុះគ្នាត្រង់ $O$ ហើយមុំឈមប៉ុនគ្នា។',
+          'ចតុកោណកែងមានអង្កត់ទ្រូងប៉ុនគ្នា; ចតុកោណស្មើមានអង្កត់ទ្រូងកែងគ្នា។',
+          'ការេ = ចតុកោណកែង + ចតុកោណស្មើ ($AB = BC$ និង $\\angle A = 90^\\circ$)។',
+          'ចតុកោណព្នាយសមបាតមានមុំបាតប៉ុនគ្នា និង $AC = BD$។'
+        ],
+        realLife: 'ទ្វារ បង្អួច និងអេក្រង់ជាចតុកោណកែង ក្រឡាឥដ្ឋជាការេ ហើយទ្វារដែកបត់ជាប្រលេឡូក្រាមដែលប្តូរទ្រង់ទ្រាយបាន។'
+      }
+    }
+  });
+  /* ---------- English ---------- */
+  GeoLab.extendI18n('en', {
+    figAria: { [ID3]: 'Quadrilaterals: parallelogram, rectangle, rhombus, square and trapezoid' },
+    figToggle: {
+      [ID3]: {
+        modes: ['1. Parallelogram', '2. Rectangle and rhombus', '3. Square', '4. Trapezoid'],
+        kinds2: ['Rectangle', 'Rhombus'],
+        kinds4: ['General trapezoid', 'Isosceles trapezoid'],
+        sqBadge: 'Rectangle ✓ · Rhombus ✓',
+        res1: 'Opposite sides are parallel, opposite angles are equal, adjacent angles add up to 180° and the diagonals bisect each other at O',
+        res2: ['4 right angles and equal diagonals AC = BD', '4 equal sides, perpendicular diagonals AC ⊥ BD that bisect the angles'],
+        res3: 'A square is both a rectangle and a rhombus: 4 equal sides, 4 right angles, equal and perpendicular diagonals',
+        res4: ['Only the bases AB and DC are parallel, and ∠A + ∠D = 180°', 'Equal legs, equal base angles and equal diagonals AC = BD']
+      }
+    },
+    quiz: {
+      [ID3]: { q: 'A quadrilateral has diagonals that bisect each other and are perpendicular, but the diagonals are not equal. What is it?', options: ['Rhombus', 'Rectangle', 'Square'], answer: 0, explain: 'Diagonals that bisect each other ⇒ parallelogram; perpendicular ⇒ rhombus. A square would also need equal diagonals.' }
+    }
+  });
+  GeoLab.extendLesson('en', ID3, {
+    challenges: [
+      'In Tab 1 drag the vertices $A, B$ so that $\\angle A = 90^\\circ$ (the parallelogram becomes a rectangle)',
+      'In Tab 2 choose the rhombus and drag so that the diagonals $AC = BD$ (it becomes a square)',
+      'In Tab 3 drag point $C$ so that the diagonal $AC = 8$, then read the side of the square',
+      'In Tab 4 choose the isosceles trapezoid and drag so that $a = 4$ and $b = 8$'
+    ],
+    live: {
+      heading: 'Values change as you drag', hint: 'Drag the coloured points on the figure and watch the values below update instantly (the rows change with the selected tab)',
+      rows: [
+        { key: 'm1_par', label: 'Parallel sides' }, { key: 'm1_opp', label: 'Opposite angles' }, { key: 'm1_adj', label: 'Adjacent angles' },
+        { key: 'm1_diag', label: 'Diagonals bisect at $O$' }, { key: 'm1_res', label: 'Conclusion' },
+        { key: 'm2_kind', label: 'Type' }, { key: 'm2_sides', label: 'Sides' }, { key: 'm2_angles', label: 'Angles' },
+        { key: 'm2_diag', label: 'Diagonals' }, { key: 'm2_extra', label: 'Note' }, { key: 'm2_res', label: 'Conclusion' },
+        { key: 'm3_sides', label: 'Sides' }, { key: 'm3_angles', label: 'Angles' }, { key: 'm3_diag', label: 'Diagonals' },
+        { key: 'm3_perp', label: 'Perpendicular diagonals' }, { key: 'm3_res', label: 'Conclusion' },
+        { key: 'm4_kind', label: 'Type' }, { key: 'm4_bases', label: 'Bases and height' }, { key: 'm4_sum', label: 'Angles on each leg' },
+        { key: 'm4_base', label: 'Angles at the long base' }, { key: 'm4_diag', label: 'Diagonals' }, { key: 'm4_res', label: 'Conclusion' }
+      ]
+    },
+    text: {
+      title: 'Quadrilaterals (Lesson 14)',
+      intro: 'This lesson studies the properties of special quadrilaterals: the parallelogram, rectangle, rhombus, square and trapezoid. Drag the vertices and watch the properties that always stay true.',
+      stepsTitle: 'How to observe',
+      steps: [
+        'Tab 1: drag $A, B$ and watch the arrows $AD \\parallel BC$, $AB \\parallel DC$, opposite angles $\\angle A = \\angle C$, $\\angle A + \\angle B = 180^\\circ$ and $AO = CO$, $BO = DO$.',
+        'Tab 2: choose the rectangle (4 right angles, $AC = BD$) or the rhombus (4 equal sides, $AC \\perp BD$), then drag points $C$ and $B$.',
+        'Tab 3: drag $C$ to resize the square and notice it has the properties of both a rectangle and a rhombus.',
+        'Tab 4: choose the general or isosceles trapezoid and drag $A, B, C$ to change $a$, $b$ and the height $h$.'
+      ],
+      property: 'Parallelogram: opposite sides parallel, opposite angles equal, adjacent angles add up to $180^\\circ$, diagonals bisect each other. Rectangle: 4 right angles and $AC = BD$. Rhombus: 4 equal sides and $AC \\perp BD$. Square: both. Trapezoid: $AB \\parallel DC$ and $\\angle A + \\angle D = 180^\\circ$.',
+      facts: [
+        ['Parallelogram', '$AB \\parallel DC,\\ AD \\parallel BC,\\ \\angle A = \\angle C,\\ AO = CO,\\ BO = DO$'],
+        ['Rectangle', '$\\angle A = \\angle B = \\angle C = \\angle D = 90^\\circ,\\ AC = BD$'],
+        ['Rhombus', '$AB = BC = CD = DA,\\ AC \\perp BD$'],
+        ['Square', 'Both a rectangle and a rhombus: $AB = BC = CD = DA,\\ AC = BD,\\ AC \\perp BD$'],
+        ['Trapezoid', '$AB \\parallel DC,\\ \\angle A + \\angle D = 180^\\circ$; isosceles: $\\angle D = \\angle C,\\ AC = BD$']
+      ],
+      summary: [
+        'Parallelogram: the diagonals bisect each other at $O$ and opposite angles are equal.',
+        'A rectangle has equal diagonals; a rhombus has perpendicular diagonals.',
+        'Square = rectangle + rhombus ($AB = BC$ and $\\angle A = 90^\\circ$).',
+        'An isosceles trapezoid has equal base angles and $AC = BD$.'
+      ],
+      realLife: 'Doors, windows and screens are rectangles, floor tiles are squares, and a folding gate is a parallelogram whose shape can change.'
     }
   });
 })();
