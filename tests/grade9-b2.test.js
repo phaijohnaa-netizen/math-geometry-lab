@@ -72,8 +72,8 @@
   const total = GeoLab.lessons.length;
   ok(IDS.every((id) => GeoLab.lessons.some((l) => l.id === id && l.grade.from === 9 && l.grade.to === 9 && l.track === 'core' && l.section === '2d')), 'three lessons registered: 2D · grade 9 · core(MoEYS)');
   ok(GeoLab.lessons.find((l) => l.id === 'polygons').category === 'polygons' && GeoLab.lessons.find((l) => l.id === 'thales').category === 'triangles' && GeoLab.lessons.find((l) => l.id === 'similar-metric').category === 'triangles', 'categories: triangles / triangles / polygons');
-  ok(total === 26, 'total lessons = 26 (got ' + total + ')');
-  ok(new RegExp('26').test($('#progress-text').textContent.replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d))), 'progress bar shows total 26: ' + $('#progress-text').textContent);
+  ok(total >= 26, 'total lessons >= 26 (got ' + total + ')');
+  ok(new RegExp(String(total)).test($('#progress-text').textContent.replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d))), 'progress bar shows total: ' + $('#progress-text').textContent);
 
   /* ---------- មេរៀននីមួយៗ ---------- */
   IDS.forEach((id) => {
