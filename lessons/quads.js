@@ -77,7 +77,8 @@
       angTxt.push(text('', { 'font-size': 11, 'font-style': 'normal', fill: '#374151', 'text-anchor': 'middle' }, svg));
       lbls.push(text('ABCD'[i], {}, svg));
     }
-    const lblName = khText('', { x: 12, y: 24, 'font-size': 16, 'font-weight': 700, fill: '#1f2937' }, svg);
+    const lblName = khText('', { x: W / 2, y: 26, 'font-size': 16, 'font-weight': 400, fill: '#1f2937', 'text-anchor': 'middle' }, svg);
+    lblName.style.fontFamily = "'Khmer OS Muol Light', 'Moul', serif";
     const handles = [0, 1, 2, 3].map((i) => makeHandle(svg, 'ABCD'[i]));
 
     function update() {
