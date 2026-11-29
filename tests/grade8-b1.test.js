@@ -1,4 +1,4 @@
-/* តេស្តក្នុង browser សម្រាប់មេរៀនថ្នាក់ទី ៨ (pythagoras-g8 … pyramid-g8) — ដំណើរការដោយ tests/run-grade8-b1.sh */
+/* តេស្តក្នុង browser សម្រាប់មេរៀនថ្នាក់ទី ៨ (pythagoras-g8 … triangular-prism-g8) — ដំណើរការដោយ tests/run-grade8-b1.sh */
 (async function () {
   const out = []; let fails = 0;
   const ok = (c, m) => { if (!c) fails++; out.push((c ? 'PASS ' : 'FAIL ') + m); };
@@ -57,7 +57,7 @@
   /* ---------- ចុះឈ្មោះ + រចនាសម្ព័ន្ធ ---------- */
   const les = GeoLab.lessons.find((l) => l.id === ID);
   ok(!!les && les.grade.from === 8 && les.grade.to === 8 && les.section === '2d' && les.track === 'core', 'pythagoras-g8 registered: 2D · grade 8 · core');
-  ok(les.challenges.length === 4 && GeoLab.lessons.length === 38, '4 challenges, 38 lessons in total');
+  ok(les.challenges.length === 4 && GeoLab.lessons.length === 39, '4 challenges, 39 lessons in total');
   ok(['angle-bisector', 'circumcircle', 'geo-basics-g7', 'reflection-basics-g7'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'older lessons kept');
   openLesson(ID);
   $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID}"]`), 'appears under Grade 8 filter'); openLesson(ID);
@@ -376,7 +376,7 @@
     ok(near(Q.angQ([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }], 2), 90), 'pure: angQ of a square = 90°');
     const les3 = GeoLab.lessons.find((l) => l.id === ID3);
     ok(!!les3 && les3.grade.from === 8 && les3.grade.to === 8 && les3.section === '2d' && les3.track === 'core' && les3.challenges.length === 4, 'quadrilaterals-g8 registered: 2D · grade 8 · core · 4 challenges');
-    ok(['quad-types', 'regular-polygon', 'triangle-congruence-g8', 'pythagoras-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)) && GeoLab.lessons.length === 38, 'existing quadrilateral lesson kept, 38 lessons');
+    ok(['quad-types', 'regular-polygon', 'triangle-congruence-g8', 'pythagoras-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)) && GeoLab.lessons.length === 39, 'existing quadrilateral lesson kept, 39 lessons');
     openLesson(ID3);
     $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID3}"]`), 'quads: appears under Grade 8 filter'); openLesson(ID3);
     ok($$('#figure-pane > .mode-switch > button').length === 4, 'quads: 4 tabs');
@@ -560,7 +560,7 @@
     /* ចុះឈ្មោះ */
     const les4 = GeoLab.lessons.find((l) => l.id === ID4);
     ok(!!les4 && les4.grade.from === 8 && les4.grade.to === 8 && les4.section === '2d' && les4.track === 'core' && les4.category === 'polygons' && les4.challenges.length === 4, 'polygon-area-g8 registered: 2D · grade 8 · core · polygons · 4 challenges');
-    ok(GeoLab.lessons.length === 38 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'pa: 38 lessons in total, lessons 12–14 kept');
+    ok(GeoLab.lessons.length === 39 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'pa: 39 lessons in total, lessons 12–14 kept');
     ok(les4.challenges[0].test({ mode: 1, b: 6, h: 4 }) && !les4.challenges[0].test({ mode: 1, b: 6, h: 5 }) && les4.challenges[1].test({ mode: 2, kind: 1, area: 12 }) && !les4.challenges[1].test({ mode: 2, kind: 0, area: 12 })
       && les4.challenges[2].test({ mode: 3, a: 3, b: 5, h: 4 }) && les4.challenges[3].test({ mode: 4, d1: 8, d2: 5 }) && !les4.challenges[3].test({ mode: 3, d1: 8, d2: 5 }), 'pa: 4 challenge predicates');
     openLesson(ID4);
@@ -772,7 +772,7 @@
     /* ចុះឈ្មោះ */
     const les5 = GeoLab.lessons.find((l) => l.id === ID5);
     ok(!!les5 && les5.grade.from === 8 && les5.grade.to === 8 && les5.section === '2d' && les5.track === 'core' && les5.category === 'transformations' && les5.challenges.length === 4, 'transformations-g8 registered: 2D · grade 8 · core · transformations · 4 challenges');
-    ok(GeoLab.lessons.length === 38 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8', 'polygon-area-g8', 'geo-transforms'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'tf: 38 lessons in total, lessons 12–15 and geo-transforms kept');
+    ok(GeoLab.lessons.length === 39 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8', 'polygon-area-g8', 'geo-transforms'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'tf: 39 lessons in total, lessons 12–15 and geo-transforms kept');
     ok(les5.challenges[0].test({ mode: 1, dx: 3, dy: 2 }) && !les5.challenges[0].test({ mode: 1, dx: 3, dy: 1 }) && les5.challenges[1].test({ mode: 2, axis: 2, ax: 3, ay: 1 }) && !les5.challenges[1].test({ mode: 2, axis: 0, ax: 3, ay: 1 })
       && les5.challenges[2].test({ mode: 3, ang: 90, ax: 3, ay: 1 }) && !les5.challenges[2].test({ mode: 3, ang: 180, ax: 3, ay: 1 }) && les5.challenges[3].test({ mode: 4, kind: 2, AB: 5, AB2: 5 }) && !les5.challenges[3].test({ mode: 4, kind: 1, AB: 5, AB2: 5 }), 'tf: 4 challenge predicates');
     openLesson(ID5);
@@ -981,7 +981,7 @@
     /* ចុះឈ្មោះ */
     const les6 = GeoLab.lessons.find((l) => l.id === ID6);
     ok(!!les6 && les6.grade.from === 8 && les6.grade.to === 8 && les6.section === '3d' && les6.track === 'core' && les6.category === 'pyramid' && les6.challenges.length === 4, 'pyramid-g8 registered: grade 8 · core · category pyramid · 4 challenges');
-    ok(GeoLab.lessons.length === 38 && GeoLab.lessons.filter((l) => l.category === 'pyramid').length >= 2 && ['pythagoras-g8', 'transformations-g8', 'pyramid-view', 'solids-g9'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'py: 38 lessons in total, pyramid category holds pyramid-g8 + the older pyramid lessons');
+    ok(GeoLab.lessons.length === 39 && GeoLab.lessons.filter((l) => l.category === 'pyramid').length >= 2 && ['pythagoras-g8', 'transformations-g8', 'pyramid-view', 'solids-g9'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'py: 39 lessons in total, pyramid category holds pyramid-g8 + the older pyramid lessons');
     ok(les6.challenges[0].test({ mode: 1, a: 3, h: 2, s: 2.5 }) && !les6.challenges[0].test({ mode: 1, a: 3, h: 3, s: 2.5 }) && les6.challenges[1].test({ mode: 2, a: 3, h: 2, u: 100, St: 24 }) && !les6.challenges[1].test({ mode: 2, a: 3, h: 2, u: 95, St: 24 })
       && les6.challenges[2].test({ mode: 3, a: 3, h: 4, Vb: 36, Vp: 12 }) && !les6.challenges[2].test({ mode: 3, a: 3, h: 3, Vb: 27, Vp: 9 }) && les6.challenges[3].test({ mode: 4, a: 2, h: 3, V: 1.73 }) && !les6.challenges[3].test({ mode: 4, a: 2, h: 3, V: 2 }), 'py: 4 challenge predicates');
     openLesson(ID6);
@@ -1132,6 +1132,211 @@
       ok(opts().length === 3, 'py quiz KM: 3 options'); opts()[2].click(); opts()[0].click();
       ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane').textContent), 'py quiz KM: correct answer ✓');
       ok(les6.challenges.length === 4 && $$('#text-pane .challenge, #text-pane [class*="challenge"]').length > 0, 'py KM: challenges panel present'); }
+  }
+
+  /* =====================================================================
+     មេរៀនទី 18 — triangular-prism-g8 (ព្រីសត្រង់បាតត្រីកោណ): ៤ Tab × ចលនា seek(t) × handle/slider × KM/EN
+     ===================================================================== */
+  { const ID7 = 'triangular-prism-g8', KHD = /[០-៩]/, P = window.Grade8B1;
+    $('.lang-switch button[data-lang="km"]').click();
+    const ab = () => $('#figure-pane .mode-stage .btn-anim');
+    const shown = (n) => n.style.display !== 'none';
+    const pts = (p) => (p.getAttribute('points') || '').trim().split(/\s+/).filter(Boolean).map((s) => s.split(',').map(Number)).map(([x, y]) => ({ x, y }));
+    const polys = () => $$('#figure-pane svg polygon').filter((p) => shown(p) && shown(p.parentNode));
+    const bbox = (ps) => { const a = ps.flatMap(pts), xs = a.map((q) => q.x), ys = a.map((q) => q.y); return { w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys), cx: (Math.max(...xs) + Math.min(...xs)) / 2, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
+    const area = (p) => { const a = pts(p); let s = 0; a.forEach((q, i) => { const r = a[(i + 1) % a.length]; s += q.x * r.y - r.x * q.y; }); return Math.abs(s) / 2; };
+    const inV = () => $$('#figure-pane svg text, #figure-pane svg line, #figure-pane svg circle').filter(shown).every((n) => {
+      const g = (a) => n.getAttribute(a); const v = (a, lo, hi) => g(a) == null || (+g(a) >= lo && +g(a) <= hi);
+      return v('x', 0, 400) && v('y', 0, 300) && v('x1', 0, 400) && v('x2', 0, 400) && v('y1', 0, 300) && v('y2', 0, 300) && v('cx', 0, 400) && v('cy', 0, 300);
+    });
+    const polyView = () => $$('#figure-pane svg polygon').every((p) => pts(p).every((q) => q.x >= 0 && q.x <= 400 && q.y >= 0 && q.y <= 300));
+    const sane = (tag) => ok(nanSvg() === 0 && polyView() && inV(), tag);
+    const okOn = () => { const t = $$('#figure-pane svg text').find((x) => x.getAttribute('fill') === '#15803d'); return !!t && shown(t) && +t.style.opacity > 0.99; };
+    const okTxt = () => ($$('#figure-pane svg text').find((x) => x.getAttribute('fill') === '#15803d') || {}).textContent || '';
+    const svgTxt = () => $('#figure-pane svg').textContent;
+    const sliders = () => $$('#figure-pane .mode-stage input[type="range"]');
+    const setSl = (i, v) => { const s = sliders()[i]; s.value = String(v); s.dispatchEvent(new Event('input', { bubbles: true })); };
+    const ptsEq = (a, b, e) => a.length === b.length && a.every((q, i) => near(q.x, b[i].x, e == null ? 0.01 : e) && near(q.y, b[i].y, e == null ? 0.01 : e));
+    const seeks = [0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.89, 0.9, 0.95, 1];
+    const KT = ['1. ធាតុព្រីស', '2. រូបពន្លា', '3. មាឌព្រីស', '4. ព្រីស និងប្រលេឡេពីប៉ែតកែង'];
+    const BTN = ['▶ មើលចលនា', '▶ ពន្លាជារូប 2D', '▶ មើលចលនា', '▶ មើលចលនា'];
+    const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+    /* មុខងារសុទ្ធ */
+    { const g = P.prGeo(6, 4, 5), c = P.prCub(4, 5, 3);
+      ok(near(g.s, 5) && near(g.P, 16) && near(g.Sb, 12) && near(g.Sl, 80) && near(g.St, 104) && near(g.V, 60), 'pr pure: b=6, h_t=4, L=5 → s 5, P 16, S_base 12, S_lat 80, S_total 104, V 60');
+      ok(near(c.Vc, 60) && near(c.Vp, 30) && near(c.Vp * 2, c.Vc) && near(c.Sb, 10), 'pr pure: cuboid 4×5×3 → V_cuboid 60, V_prism 30 = ½ V_cuboid');
+      let closed = true, rigid = true, flat = true;
+      [[4, 3, 4], [6, 4, 5], [2, 2, 2]].forEach(([b, ht, L]) => { const gg = P.prGeo(b, ht, L), F0 = P.prFold(gg, 0), F1 = P.prFold(gg, 1);
+        const d3 = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
+        closed = closed && near(F0[1][2].x, gg.T[2].x) && near(F0[1][2].y, gg.T[2].y) && near(F0[2][2].x, gg.T[2].x) && near(F0[2][2].y, gg.T[2].y) && near(F0[3][2].x, 0) && near(F0[3][2].y, gg.T[2].y) && near(F0[3][2].z, L) && near(F0[4][2].y, gg.T[2].y) && near(F0[4][2].z, 0);
+        flat = flat && F1.every((fc) => fc.every((p) => near(p.y, -ht / 2))) && near(F1[1][1].x, b / 2 + gg.s) && near(F1[2][1].x, -b / 2 - gg.s) && near(F1[3][2].z, L + ht) && near(F1[4][2].z, -ht);
+        for (const u of [0, 0.25, 0.5, 0.75, 1]) { const F = P.prFold(gg, u);
+          rigid = rigid && near(d3(F[1][0], F[1][1]), gg.s) && near(d3(F[2][0], F[2][1]), gg.s) && near(d3(F[1][0], F[1][3]), L) && near(d3(F[3][0], F[3][2]), gg.s) && near(d3(F[3][1], F[3][2]), gg.s) && near(d3(F[4][0], F[4][2]), gg.s) && near(d3(F[4][1], F[4][2]), gg.s); } });
+      ok(closed, 'pr pure: u = 0 → the 5 folded faces close into the prism (apexes meet at the top / bottom triangle)');
+      ok(flat, 'pr pure: u = 1 → net lies flat in one plane, rectangles s × L beside b × L, triangles above / below');
+      ok(rigid, 'pr pure: folding is rigid — face edge lengths constant for u ∈ {0, ¼, ½, ¾, 1}'); }
+    { let bad = 0, n = 0, sd = 17; const r2 = () => (sd = (sd * 1664525 + 1013904223) % 4294967296) / 4294967296;
+      for (let tab = 0; tab < 4; tab++) for (let k = 0; k < 600; k++) { n++; if (P.prBad(tab, { a: -3 + r2() * 12, b: -3 + r2() * 12, ht: -3 + r2() * 12, L: -3 + r2() * 12, u: -30 + r2() * 160 })) bad++; }
+      ok(bad === 0 && n === 2400, `pr pure: ${n} random parameters × 4 tabs — figure, rotation, unfold and separation never leave the viewBox (bad ${bad})`);
+      ok(P.prBad(0, { b: NaN, ht: Infinity, L: undefined }) === 0 && P.prBad(3, { a: 'x', b: null }) === 0, 'pr pure: NaN / Infinity / undefined inputs are repaired'); }
+
+    /* ចុះឈ្មោះ */
+    const les7 = GeoLab.lessons.find((l) => l.id === ID7);
+    ok(!!les7 && les7.grade.from === 8 && les7.grade.to === 8 && les7.section === '3d' && les7.track === 'core' && les7.category === 'prism' && les7.challenges.length === 4, 'triangular-prism-g8 registered: grade 8 · core · category prism · 4 challenges');
+    ok(GeoLab.lessons.length === 39 && ['pyramid-g8', 'cube-view', 'pythagoras-g8', 'transformations-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'pr: 39 lessons in total, earlier lessons kept');
+    ok(les7.challenges[0].test({ mode: 1, b: 6, ht: 4, L: 5, F: 5 }) && !les7.challenges[0].test({ mode: 1, b: 6, ht: 4, L: 4, F: 5 }) && les7.challenges[1].test({ mode: 2, b: 6, ht: 4, L: 5, u: 100, St: 104 }) && !les7.challenges[1].test({ mode: 2, b: 6, ht: 4, L: 5, u: 95, St: 104 })
+      && les7.challenges[2].test({ mode: 3, b: 4, ht: 3, L: 5, V: 30 }) && !les7.challenges[2].test({ mode: 3, b: 4, ht: 3, L: 4, V: 24 }) && les7.challenges[3].test({ mode: 4, a: 4, b: 5, L: 3, Vc: 60, Vp: 30 }) && !les7.challenges[3].test({ mode: 4, a: 4, b: 4, L: 3, Vc: 48, Vp: 24 }), 'pr: 4 challenge predicates');
+    openLesson(ID7);
+    $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID7}"]`), 'pr: appears under Grade 8');
+    const chipN = () => parseInt($('#category-pills button[data-category="prism"] .count').textContent.replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d)).replace(/[^0-9]/g, ''), 10);
+    ok(chipN() === GeoLab.lessons.filter((l) => l.category === 'prism' && l.grade.from <= 8 && l.grade.to >= 8).length && chipN() >= 1, 'pr: prism chip counts the Grade 8 prism lessons (' + chipN() + ')');
+    $('#grade-tabs button[data-grade="all"]').click();
+    ok(chipN() === GeoLab.lessons.filter((l) => l.category === 'prism').length && chipN() >= 2, 'pr: prism chip counts all prism lessons overall (' + chipN() + ')');
+    openLesson(ID7);
+    ok($$('#figure-pane > .mode-switch > button').map((b) => b.textContent).join('|') === KT.join('|'), 'pr KM: 4 tab names');
+
+    /* រចនាសម្ព័ន្ធគ្រប់ Tab */
+    const NH = [3, 1, 3, 3], NS = [3, 4, 3, 3];
+    for (let m = 1; m <= 4; m++) {
+      setMode(m);
+      ok(handles().length === NH[m - 1] && handles().every((h) => h.style.touchAction === 'none') && $$('#figure-pane svg').every((s) => s.style.touchAction === 'none'), `pr tab${m}: ${NH[m - 1]} handle(s) built with makeHandle + touch-action none`);
+      ok(sliders().length === NS[m - 1], `pr tab${m}: ${NS[m - 1]} sliders`);
+      ok(!!ab() && ab().textContent === BTN[m - 1] && ab().nextElementSibling.classList.contains('btn-reset'), `pr tab${m}: KM button "${BTN[m - 1]}" beside reset`);
+      ok(!KHD.test(svgTxt()) && visibleRows().every((r) => !KHD.test(r.textContent)) && !KHD.test($('#figure-pane .mode-stage').textContent), `pr tab${m} KM: SVG, sliders and readouts use Arabic numerals 0–9 only`);
+      sane(`pr tab${m}: default figure inside viewBox, no NaN`); noBad(`pr tab${m}`);
+      const b = bbox(polys().filter((p) => p.getAttribute('fill') !== 'none'));
+      if (m !== 2) ok(b.w >= 280 && b.w <= 320 && Math.abs(b.cx - 200) <= 14, `pr tab${m}: figure ${Math.round(b.w / 4)}% of canvas width, centred (cx ${Math.round(b.cx)})`);
+    }
+
+    /* ---------- Tab 1: ធាតុព្រីស ---------- */
+    setMode(1);
+    ok(val('m1_b') === 'b = 6' && val('m1_ht') === 'h_t = 4' && val('m1_L') === 'L = 3' && val('m1_faces') === 'មុខ = 5 = 2 + 3' && val('m1_edges') === 'ទ្រនុង = 9 = 3 × 3' && val('m1_verts') === 'កំពូល = 6 = 2 × 3' && val('m1_euler') === 'កំពូល − ទ្រនុង + មុខ = 6 − 9 + 5 = 2', 'pr tab1: default b = 6, h_t = 4, L = 3; 5 faces, 9 edges, 6 vertices (' + val('m1_faces') + ')');
+    ok(polys().length >= 2 && polys().length <= 5 && $$('#figure-pane svg line[stroke-dasharray="6 5"]').filter(shown).length >= 1, 'pr tab1: front faces coloured, hidden edges dashed');
+    ok(new Set($$('#figure-pane svg polygon').map((p) => p.getAttribute('fill'))).size === 4, 'pr tab1: bases (orange) and 3 lateral faces (blue / green / purple) coloured separately');
+    setSl(0, 3); setSl(1, 2); setSl(2, 5);
+    ok(val('m1_b') === 'b = 3' && val('m1_ht') === 'h_t = 2' && val('m1_L') === 'L = 5', 'pr tab1: sliders b = 3, h_t = 2, L = 5');
+    $('#figure-pane .btn-reset').click(); ok(val('m1_b') === 'b = 6' && val('m1_L') === 'L = 3', 'pr tab1: reset restores b = 6, L = 3');
+    { const at = (k, st) => P.prHandlePos(0, Object.assign({ b: 6, ht: 4, L: 3 }, st), k), hs = handles();
+      dragTo(hs[0], at('b', { b: 5 })); ok(val('m1_b') === 'b = 5' && dist2(cxy(handles()[0]), at('b', { b: 5 })) < 0.5, `pr tab1: drag b handle → b = 5 (${val('m1_b')})`);
+      dragTo(hs[1], at('ht', { b: 5, ht: 2.5 })); ok(val('m1_ht') === 'h_t = 2.5', `pr tab1: drag h_t handle → 2.5 (${val('m1_ht')})`);
+      dragTo(hs[2], at('L', { b: 5, ht: 2.5, L: 4 })); ok(val('m1_L') === 'L = 4', `pr tab1: drag L handle → 4 (${val('m1_L')})`);
+      hs.forEach((h, i) => dragTo(h, { x: i % 2 ? 395 : 5, y: i ? 5 : 295 })); sane('pr tab1: handles dragged to the corners stay clamped'); noBad('pr tab1 clamp'); }
+    $('#figure-pane .btn-reset').click();
+    { const idle = pts(polys()[0]); ab().click(); ab().seek(0);
+      ok(ptsEq(pts(polys()[0]), idle) && !okOn() && handles().every((h) => !shown(h)), 'pr anim1: t=0 same as the static prism, drag handles hidden');
+      for (const k of seeks) { ab().seek(k); sane(`pr anim1: t=${k} no NaN, in view (rotating)`); }
+      ab().seek(0.4); ok(!ptsEq(pts(polys()[0]), idle, 3), 'pr anim1: t=0.4 the view has rotated');
+      let seen = new Set(); for (let i = 0; i <= 100; i++) { ab().seek(0.8 * i / 100); $$('#figure-pane svg polygon').filter(shown).forEach((p) => seen.add(p.getAttribute('fill') + '|' + $$('#figure-pane svg polygon').indexOf(p))); }
+      ok(seen.size === 5, `pr anim1: during the turn all 5 faces become visible (${seen.size})`);
+      ab().seek(0.8); ok(ptsEq(pts(polys()[0]), idle, 0.5), 'pr anim1: t=0.8 full turn → back to the start view');
+      ab().seek(1); ok(okOn() && okTxt() === 'កំពូល 6 − ទ្រនុង 9 + មុខ 5 = 2', 'pr anim1: t=1 "' + okTxt() + '"');
+      ab().seek(0.5); ab().click(); ok(handles().every(shown) && !okOn(), 'pr anim1: stop → handles back'); }
+    fuzz('pr tab1', 200, true);
+
+    /* ---------- Tab 2: រូបពន្លា ---------- */
+    setMode(2);
+    ok(val('m2_s') === 's = √((b/2)² + h_t²) = 5' && val('m2_P') === 'P = b + 2s = 6 + 2 × 5 = 16' && val('m2_base') === 'S_បាត = ½ × b × h_t = 12' && val('m2_lat') === 'S_ចំហៀង = P × L = 16 × 3 = 48' && val('m2_tot') === 'S_សរុប = 2 × S_បាត + S_ចំហៀង = 2 × 12 + 48 = 72' && val('m2_fold') === '0%', 'pr tab2: default readouts (' + val('m2_tot') + ')');
+    { const fa = () => $$('#figure-pane svg g polygon'); ok(fa().length === 5, 'pr tab2: 5 faces (3 rectangles + 2 triangles)');
+      setSl(3, 100); const A = fa().map(area), g = P.prGeo(6, 4, 3), k2 = A[0] / (g.b * g.L), bb = bbox(fa());
+      ok(near(A[1] / A[0], g.s / g.b, 0.003) && near(A[2] / A[0], g.s / g.b, 0.003) && near(A[3] / A[0], (g.b * g.ht / 2) / (g.b * g.L), 0.003) && near(A[4], A[3], 0.01) && k2 > 0, 'pr tab2: unfold 100% → true-scale areas b×L : s×L : ½bh_t');
+      ok(bb.x0 >= 0 && bb.x1 <= 400 && bb.y0 >= 0 && bb.y1 <= 300 && (bb.w >= 0.7 * 400 || bb.h >= 0.85 * 300), `pr tab2: flat net ${Math.round(bb.w)}×${Math.round(bb.h)} px fills the canvas, inside viewBox`);
+      ok(near(bb.w / bb.h, (g.b + 2 * g.s) / (g.L + 2 * g.ht), 0.01), 'pr tab2: net proportions = (b + 2s) : (L + 2h_t)');
+      ok(shown($$('#figure-pane svg text').find((x) => x.textContent === 'b × L')) && $$('#figure-pane svg text').filter((x) => x.textContent === '½ b h_t' && shown(x)).length === 2, 'pr tab2: face area labels visible when unfolded');
+      setSl(3, 0); }
+    setSl(0, 6); setSl(1, 4); setSl(2, 5); setSl(3, 100);
+    ok(val('m2_s') === 's = √((b/2)² + h_t²) = 5' && val('m2_P') === 'P = b + 2s = 6 + 2 × 5 = 16' && val('m2_base') === 'S_បាត = ½ × b × h_t = 12' && val('m2_lat') === 'S_ចំហៀង = P × L = 16 × 5 = 80' && val('m2_tot') === 'S_សរុប = 2 × S_បាត + S_ចំហៀង = 2 × 12 + 80 = 104', 'pr tab2: b = 6, h_t = 4, L = 5 → S_total = 104 (' + val('m2_tot') + ')');
+    $('#figure-pane .btn-reset').click(); ok(val('m2_fold') === '0%' && sliders()[3].value === '0', 'pr tab2: reset → folded prism 0%');
+    { const g = P.prGeo(6, 4, 3), fit = P.prNetFit(g), q = P.pyProj(P.prFold(g, 0.5)[1][2], P.prNetCam(0.5, fit));
+      dragTo(handles()[0], q); ok(val('m2_fold') === '50%' && sliders()[3].value === '50', `pr tab2: drag fold handle along its path → 50% (${val('m2_fold')})`);
+      dragTo(handles()[0], { x: 395, y: 395 }); sane('pr tab2: fold handle dragged to a corner'); noBad('pr tab2 clamp'); }
+    $('#figure-pane .btn-reset').click();
+    { ab().click(); ab().seek(0);
+      ok(ab().textContent === '⏹ បិទចលនា' && !okOn() && handles().every((h) => !shown(h)), 'pr anim2: running → "⏹ បិទចលនា", handle hidden');
+      for (const k of seeks) { ab().seek(k); sane(`pr anim2: t=${k} no NaN, in view (unfolding)`); }
+      ab().seek(0); { const F = $$('#figure-pane svg g polygon'), tri = F.filter((p) => pts(p).length === 3); ok(tri.length === 2 && F.length === 5, 'pr anim2: t=0 closed prism built from 3 quads + 2 triangles'); }
+      ab().seek(0.5); { const a0 = $$('#figure-pane svg g polygon').map((p) => Math.round(area(p))).join(','); ab().seek(0); ok(a0 !== $$('#figure-pane svg g polygon').map((p) => Math.round(area(p))).join(','), 'pr anim2: t=0.5 faces half open (projected areas differ from the closed prism)'); }
+      ab().seek(1); { const fa = $$('#figure-pane svg g polygon'), A0 = area(fa[0]); ok(okOn() && okTxt() === 'រូបពន្លា = ចតុកោណកែង 3 + ត្រីកោណ 2' && near(area(fa[1]) / A0, 5 / 6, 0.01), 'pr anim2: t=1 flat 2D net "' + okTxt() + '"'); }
+      ok(ab().textContent === '↺ មើលម្តងទៀត', 'pr anim2: after the animation → "↺ មើលម្តងទៀត"');
+      ab().click(); $('#figure-pane .btn-reset').click(); }
+    fuzz('pr tab2', 120, true);
+    { let bad = 0; for (let k = 0; k < 60; k++) { setSl(0, 2 + Math.floor(rnd() * 9) * 0.5); setSl(1, 2 + Math.floor(rnd() * 5) * 0.5); setSl(2, 2 + Math.floor(rnd() * 7) * 0.5); setSl(3, Math.floor(rnd() * 21) * 5); if (nanSvg() || !polyView() || !inV() || visibleRows().some((s) => /NaN|undefined|Infinity/.test(s.textContent))) bad++; }
+      ok(bad === 0, 'pr tab2: 60 random slider states (b, h_t, L, unfold) → no NaN, all inside viewBox'); $('#figure-pane .btn-reset').click(); }
+
+    /* ---------- Tab 3: មាឌ ---------- */
+    setMode(3);
+    ok(val('m3_base') === 'S_បាត = ½ × b × h_t = ½ × 6 × 4 = 12' && val('m3_V') === 'V_ព្រីស = S_បាត × L = 12 × 3 = 36', 'pr tab3: default S_base = 12, V = 36 (' + val('m3_V') + ')');
+    setSl(0, 4); setSl(1, 3); setSl(2, 5); ok(val('m3_V') === 'V_ព្រីស = S_បាត × L = 6 × 5 = 30', 'pr tab3: b = 4, h_t = 3, L = 5 → V = 30 (' + val('m3_V') + ')');
+    $('#figure-pane .btn-reset').click();
+    { const dim = () => $$('#figure-pane svg polygon').filter((p) => shown(p) && p.getAttribute('stroke') === '#0284c7');
+      ab().click(); ab().seek(0);
+      ok(dim().length === 0 && !okOn(), 'pr anim3: t=0 no slices yet');
+      for (const k of seeks) { ab().seek(k); sane(`pr anim3: t=${k} no NaN, in view (extruding)`); }
+      ab().seek(0.3); const n3 = dim().length; ab().seek(0.6); const n6 = dim().length; ab().seek(0.75);
+      ok(n3 >= 1 && n6 > n3 && dim().length === 9, `pr anim3: slices accumulate along L (${n3} → ${n6} → ${dim().length})`);
+      ab().seek(0.4); ok(/^V = 12 × [0-9.]+ = [0-9.]+$/.test($$('#figure-pane svg text').filter(shown).map((x) => x.textContent).find((s) => /^V = /.test(s)) || ''), 'pr anim3: running V = S_base × z readout');
+      ab().seek(1); ok(okOn() && okTxt() === 'V = 12 × 3 = 36', 'pr anim3: t=1 "' + okTxt() + '"');
+      ab().click(); $('#figure-pane .btn-reset').click(); }
+    fuzz('pr tab3', 200, true);
+
+    /* ---------- Tab 4: ព្រីស vs ប្រលេឡេពីប៉ែតកែង ---------- */
+    setMode(4);
+    ok(val('m4_Vc') === 'V_ប្រលេឡេពីប៉ែតកែង = a × b × L = 5 × 4 × 4 = 80' && val('m4_base') === 'S_បាត = ½ × a × b = 10' && val('m4_Vp') === 'V_ព្រីស = S_បាត × L = 10 × 4 = 40' && val('m4_ratio') === 'V_ព្រីស : V_ប្រលេឡេពីប៉ែតកែង = 1 : 2', 'pr tab4: default V_cuboid = 80, V_prism = 40 (' + val('m4_Vp') + ')');
+    ok(polys().length >= 4, 'pr tab4: cuboid built from 2 coloured prisms');
+    setSl(0, 4); setSl(1, 5); setSl(2, 3); ok(val('m4_Vc').endsWith('= 60') && val('m4_Vp').endsWith('= 30'), 'pr tab4: a = 4, b = 5, L = 3 → 60 and 30');
+    $('#figure-pane .btn-reset').click();
+    { const half2 = () => { const f = $$('#figure-pane svg polygon').filter(shown); return { o: f.filter((p) => p.getAttribute('fill') === 'rgba(251,146,60,.42)'), b: f.filter((p) => p.getAttribute('fill') === 'rgba(96,165,250,.42)') }; };
+      const cut = () => $$('#figure-pane svg polygon').find((p) => p.getAttribute('stroke-dasharray') === '7 4' && p.getAttribute('stroke') === '#dc2626');
+      ab().click(); ab().seek(0);
+      ok(handles().every((h) => !shown(h)) && !okOn(), 'pr anim4: running → handles hidden');
+      for (const k of seeks) { ab().seek(k); sane(`pr anim4: t=${k} no NaN, in view (cut + separate)`); }
+      ab().seek(0.1); ok(shown(cut()) && +cut().style.opacity > 0.5, 'pr anim4: t=0.1 the diagonal cutting plane appears');
+      ab().seek(0); const c0 = bbox(polys().filter((p) => p.getAttribute('fill') !== 'none')); ab().seek(0.9); const c1 = bbox(polys().filter((p) => p.getAttribute('fill') !== 'none'));
+      ok(c1.w > c0.w + 5 || c1.h > c0.h + 5, `pr anim4: the 2 prisms move apart (${Math.round(c0.w)}×${Math.round(c0.h)} → ${Math.round(c1.w)}×${Math.round(c1.h)})`);
+      ok(half2().o.length >= 2 && half2().b.length >= 2 && !shown(cut()), 'pr anim4: t=0.9 two separate coloured prisms, cutting plane gone');
+      { const vo = $$('#figure-pane svg line').filter(shown).length; ok(vo >= 12, 'pr anim4: both prisms drawn with edges'); }
+      ab().seek(1); ok(okOn() && okTxt() === 'V_ព្រីស = ½ × V_ប្រលេឡេពីប៉ែតកែង', 'pr anim4: t=1 "' + okTxt() + '"');
+      ab().click(); $('#figure-pane .btn-reset').click(); }
+    { const at = (k, st) => P.prHandlePos(3, Object.assign({ a: 5, b: 4, L: 4 }, st), k), hs = handles();
+      dragTo(hs[0], at('a', { a: 3 })); ok(val('m4_a') === 'a = 3', `pr tab4: drag a handle → 3 (${val('m4_a')})`);
+      dragTo(hs[1], at('b', { a: 3, b: 2 })); ok(val('m4_b') === 'b = 2', `pr tab4: drag b handle → 2 (${val('m4_b')})`);
+      dragTo(hs[2], at('L', { a: 3, b: 2, L: 3 })); ok(val('m4_L') === 'L = 3', `pr tab4: drag L handle → 3 (${val('m4_L')})`);
+      $('#figure-pane .btn-reset').click(); }
+    fuzz('pr tab4', 200, true);
+
+    /* ---------- ចំណុចប្រកួតប្រជែង ---------- */
+    { const done = () => !!$('#challenge-box .challenge-ok'), next = () => $('#challenge-box [data-challenge-next]').click();
+      openLesson(ID7);
+      setMode(1); ok(!done(), 'pr challenge 1: not done initially'); setSl(0, 6); setSl(1, 4); setSl(2, 5); ok(done(), 'pr challenge 1 completes (b = 6, h_t = 4, L = 5)'); next();
+      setMode(2); setSl(0, 6); setSl(1, 4); setSl(2, 5); ok(!done(), 'pr challenge 2: needs unfold 100%'); setSl(3, 100); ok(done(), 'pr challenge 2 completes (S_total = 104)'); next();
+      setMode(3); setSl(0, 4); setSl(1, 3); setSl(2, 5); ok(done(), 'pr challenge 3 completes (V = 30)'); next();
+      setMode(4); setSl(0, 4); setSl(1, 5); setSl(2, 3); ok(done() && !!$('#challenge-box .challenge-all'), 'pr challenge 4 completes (60 and 30) — all done'); }
+
+    /* ---------- English ---------- */
+    { const EN = $('.lang-switch button[data-lang="en"]'), kmTitle = $('#text-pane h2').textContent;
+      EN.click(); openLesson(ID7);
+      for (let m = 1; m <= 4; m++) {
+        setMode(m); sane('pr EN tab ' + m); noBad('pr EN tab ' + m);
+        ok(!KH.test($('#text-pane').textContent) && !KH.test($('#figure-pane').textContent) && !KHD.test(svgTxt()), `pr EN tab ${m}: no Khmer characters, Arabic numerals only`);
+        const want = ['▶ Animate', '▶ Unfold Net', '▶ Animate', '▶ Animate'][m - 1];
+        ok(ab().textContent === want, `pr EN tab ${m}: "${want}"`);
+        ab().click(); ok(ab().textContent === '⏹ Stop animation', `pr EN tab ${m}: "⏹ Stop animation"`); ab().seek(1);
+        ok(ab().textContent === '↺ Replay' && okOn() && !KH.test($('#figure-pane').textContent), `pr EN tab ${m}: "↺ Replay" after the animation, ✓ shown, no Khmer`); $('#figure-pane .btn-reset').click();
+      }
+      ok($('#text-pane h2').textContent !== kmTitle && /prism/i.test($('#text-pane h2').textContent), 'pr EN: title: ' + $('#text-pane h2').textContent);
+      ok($$('#figure-pane > .mode-switch > button').map((b) => b.textContent).join('|') === '1. Prism elements|2. Net & area|3. Volume|4. Prism vs cuboid', 'pr EN: tab names');
+      ok(!KH.test($(`#lesson-list button[data-lesson="${ID7}"]`).textContent), 'pr EN: lesson list entry has no Khmer');
+      setMode(1); ok(val('m1_faces') === 'faces = 5 = 2 + 3' && val('m1_euler') === 'vertices − edges + faces = 6 − 9 + 5 = 2', 'pr EN tab1: ' + val('m1_euler'));
+      setMode(2); ok(val('m2_base') === 'S_base = ½ × b × h_t = 12' && val('m2_tot') === 'S_total = 2 × S_base + S_lateral = 2 × 12 + 48 = 72', 'pr EN tab2: readouts (' + val('m2_tot') + ')');
+      setMode(4); ok(val('m4_Vp') === 'V_prism = S_base × L = 10 × 4 = 40' && val('m4_ratio') === 'V_prism : V_cuboid = 1 : 2', 'pr EN tab4: ' + val('m4_Vp'));
+      const opts = () => $$('#quiz-box .quiz-opt, #text-pane .quiz-opt');
+      ok(opts().length === 3, 'pr quiz: 1 question, 3 options'); opts()[1].click();
+      ok(!!$('#text-pane .quiz-bad'), 'pr quiz: wrong answer shows hint'); opts()[0].click();
+      ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane .quiz-ok').textContent), 'pr quiz EN: correct answer shows explanation');
+      $('.lang-switch button[data-lang="km"]').click(); openLesson(ID7);
+      ok(opts().length === 3, 'pr quiz KM: 3 options'); opts()[2].click(); opts()[0].click();
+      ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane').textContent), 'pr quiz KM: correct answer ✓');
+      ok(les7.challenges.length === 4 && $$('#text-pane .challenge, #text-pane [class*="challenge"]').length > 0, 'pr KM: challenges panel present'); }
   }
 
   ok(window.__errors.length === 0, 'no uncaught JS errors: ' + window.__errors.join(' | '));

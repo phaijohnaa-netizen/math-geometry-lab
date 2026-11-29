@@ -1,4 +1,4 @@
-/* មេរៀនថ្នាក់ទី ៨ — Batch 1  (មេរៀនទី ១២–១៧៖ pythagoras-g8, triangle-congruence-g8, quadrilaterals-g8, polygon-area-g8, transformations-g8, pyramid-g8)
+/* មេរៀនថ្នាក់ទី ៨ — Batch 1  (មេរៀនទី ១២–១៨៖ pythagoras-g8, triangle-congruence-g8, quadrilaterals-g8, polygon-area-g8, transformations-g8, pyramid-g8, triangular-prism-g8)
    មេរៀនទី ១២៖ ទ្រឹស្តីបទពីតាគ័រ (pythagoras-g8) — ៤ របៀប:
      ១) ទ្រឹស្តីបទពីតាគ័រ  a² = b² + c²  (ការ៉េលើជ្រុងទាំង ៣)
      ២) គណនាជ្រុងដែលបាត់ (អ៊ីប៉ូតេនុស ឬ ជ្រុងមុំកែង)
@@ -2658,6 +2658,501 @@
         'An equilateral-triangle pyramid has 3 lateral faces, and $V = \\frac{1}{3} \\times S_{base} \\times h$.'
       ],
       realLife: 'The Egyptian pyramids, pyramid-shaped roofs and pyramid gift boxes all use the surface-area and volume formulas of a pyramid to work out materials and capacity.'
+    }
+  });
+  /* =====================================================================
+     មេរៀនទី ១៨៖ ព្រីសត្រង់បាតត្រីកោណ (triangular-prism-g8) — ៤ របៀប (មានចលនា + slider/handle គ្រប់ Tab):
+       ១) ធាតុព្រីស (មុខ 5, ទ្រនុង 9, កំពូល 6)   ២) រូបពន្លា + ផ្ទៃក្រឡា (បត់ជុំវិញគែមបញ្ឈរ/ផ្តេក)
+       ៣) មាឌ V = S_បាត × L (រុញបាតតាមបណ្តោយ L)   ៤) កាត់ប្រលេឡេពីប៉ែតកែងតាមអង្កត់ទ្រូង → ព្រីស 2 ប៉ុនគ្នា
+     3D projection ដោយ SVG (pyProj/pyFront ពីមេរៀនទី 17) · k បត់បែន (fit) ហើយ handle ស្វែងរកតម្លៃជិតបំផុត · លេខ 0–9 ជានិច្ច
+     ===================================================================== */
+  const ID7 = 'triangular-prism-g8';
+  const PRFILL = ['rgba(251,146,60,.42)', 'rgba(251,146,60,.42)', 'rgba(96,165,250,.38)', 'rgba(52,211,153,.38)', 'rgba(167,139,250,.40)'];
+  const PRGMAX = 0.7;                                               // ចម្ងាយញែកព្រីសនីមួយៗ (ឯកតា) ក្នុង Tab 4
+  const prR = (tab) => (tab === 3 ? { a: [2, 5], b: [2, 5], L: [2, 5] } : { b: [2, 6], ht: [2, 4], L: [2, 5] });
+  const prDef = (tab) => (tab === 3 ? { a: 5, b: 4, L: 4, u: 0 } : { b: 6, ht: 4, L: 3, u: 0 });
+  function prFix(tab, st) {
+    const r = prR(tab);
+    Object.keys(r).forEach((k) => { st[k] = clamp(half(+st[k] || r[k][0]), r[k][0], r[k][1]); });
+    st.u = clamp(Math.round((+st.u || 0) / 5) * 5, 0, 100);
+    return st;
+  }
+  /** ព្រីសត្រង់បាតត្រីកោណសមបាត្រ: បាត b, កម្ពស់ត្រីកោណ ht, កម្ពស់ព្រីស L, ជ្រុងទ្រេត s */
+  function prGeo(b, ht, L) {
+    const s = Math.hypot(b / 2, ht), P = b + 2 * s, Sb = (b * ht) / 2;
+    return { b, ht, L, s, P, Sb, Sl: P * L, St: 2 * Sb + P * L, V: Sb * L, T: [{ x: -b / 2, y: -ht / 2 }, { x: b / 2, y: -ht / 2 }, { x: 0, y: ht / 2 }] };
+  }
+  const prCub = (a, b, L) => ({ a, b, L, Vc: a * b * L, Vp: (a * b * L) / 2, Sb: (a * b) / 2, d: Math.hypot(a, b) });
+  const prV = (T, z0, z1, off) => ({ bot: T.map((t) => ({ x: t.x + (off ? off.x : 0), y: t.y + (off ? off.y : 0), z: z0 })), top: T.map((t) => ({ x: t.x + (off ? off.x : 0), y: t.y + (off ? off.y : 0), z: z1 })) });
+  /** ត្រីកោណកែង 2 នៃប្រលេឡេពីប៉ែតកែង (កាត់តាមអង្កត់ទ្រូងបាត) + វ៉ិចទ័រកែងនឹងអង្កត់ទ្រូង */
+  function prHalves(c, sep) {
+    const a = c.a, b = c.b, nx = -b / c.d, ny = a / c.d, g = PRGMAX * sep;
+    return [
+      prV([{ x: -a / 2, y: -b / 2 }, { x: a / 2, y: -b / 2 }, { x: a / 2, y: b / 2 }], 0, c.L, { x: -g * nx, y: -g * ny }),
+      prV([{ x: -a / 2, y: -b / 2 }, { x: a / 2, y: b / 2 }, { x: -a / 2, y: b / 2 }], 0, c.L, { x: g * nx, y: g * ny })
+    ];
+  }
+  /** ព្រីសបត់/ពន្លា u ∈ [0, 1]: មុខចំហៀងកណ្តាល (b × L) ថេរ; មុខ s × L ពីរបត់ជុំវិញគែមបញ្ឈរ; ត្រីកោណ 2 បត់ជុំវិញគែមផ្តេក */
+  function prFold(g, u) {
+    const { b, ht, L, s } = g, y0 = -ht / 2, psi = Math.atan2(ht, -b / 2) * (1 - u), th = (Math.PI / 2) * (1 - u);
+    const face = (X, dir, ang) => { const x = X + dir * s * Math.cos(ang), y = y0 + dir * s * Math.sin(ang); return [{ x: X, y: y0, z: 0 }, { x, y, z: 0 }, { x, y, z: L }, { x: X, y: y0, z: L }]; };
+    return [
+      [{ x: -b / 2, y: y0, z: 0 }, { x: b / 2, y: y0, z: 0 }, { x: b / 2, y: y0, z: L }, { x: -b / 2, y: y0, z: L }],
+      face(b / 2, 1, psi), face(-b / 2, -1, -psi),
+      [{ x: -b / 2, y: y0, z: L }, { x: b / 2, y: y0, z: L }, { x: 0, y: y0 + ht * Math.sin(th), z: L + ht * Math.cos(th) }],
+      [{ x: -b / 2, y: y0, z: 0 }, { x: b / 2, y: y0, z: 0 }, { x: 0, y: y0 + ht * Math.sin(th), z: -ht * Math.cos(th) }]
+    ];
+  }
+  /** cam ទូទៅ: ដាក់រូបនៅកណ្តាល idle (75% ទទឹង) ហើយបន្ថយ k ឱ្យគ្រប់ frame បង្វិល / ចំណុចបន្ថែម នៅក្នុង viewBox */
+  function prFit(pts, frames, extra) {
+    const zs = pts.map((p) => p.z), oz = (Math.min(...zs) + Math.max(...zs)) / 2;
+    const box = (arr, yaw, pitch) => arr.map((p) => pyProj(p, { yaw, pitch, k: 1, cx: 0, cy: 0, oz }));
+    const q0 = box(pts, PYAW, PPITCH), xs = q0.map((q) => q.x), ys = q0.map((q) => q.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    let k = Math.min((0.75 * W) / Math.max(x1 - x0, 1e-6), (0.9 * HT) / Math.max(y1 - y0, 1e-6));
+    const lim = (qs) => qs.forEach((q) => { const dx = Math.abs(q.x - mx), dy = Math.abs(q.y - my); if (dx > 1e-9) k = Math.min(k, (0.47 * W) / dx); if (dy > 1e-9) k = Math.min(k, (0.47 * HT) / dy); });
+    (frames || []).forEach((f) => lim(box(pts, f.yaw, f.pitch)));
+    if (extra) lim(box(extra, PYAW, PPITCH));
+    return { yaw: PYAW, pitch: PPITCH, k, cx: W / 2 - k * mx, cy: HT / 2 - k * my, oz };
+  }
+  const prRot = (p) => ({ yaw: PYAW + 360 * p, pitch: PPITCH * Math.cos(2 * Math.PI * p) });   // បង្វិលពេញ 1 ជុំ + មើលពីលើ → ពីក្រោម → ពីលើ
+  /** បង្រួម cam ដោយរក្សាកណ្តាល viewBox ឱ្យគ្រប់ចំណុចនៅក្នុង viewBox (ប្រើពេលបង្វិល — zoom តិចៗ) */
+  function prShrink(cam, pts) {
+    let s = 1;
+    pts.forEach((p) => { const q = pyProj(p, cam), dx = Math.abs(q.x - W / 2), dy = Math.abs(q.y - HT / 2); if (dx > 1e-9) s = Math.min(s, (0.47 * W) / dx); if (dy > 1e-9) s = Math.min(s, (0.47 * HT) / dy); });
+    return Object.assign({}, cam, { k: cam.k * s, cx: W / 2 + s * (cam.cx - W / 2), cy: HT / 2 + s * (cam.cy - HT / 2) });
+  }
+  const prPts = (g) => g.T.map((t) => ({ x: t.x, y: t.y, z: 0 })).concat(g.T.map((t) => ({ x: t.x, y: t.y, z: g.L })));
+  /** cam idle នៃ Tab 1, 3, 4 (tab = 0, 2, 3) */
+  function prCamFor(tab, st0) {
+    const st = prFix(tab, Object.assign({}, st0));
+    if (tab === 3) {
+      const c = prCub(st.a, st.b, st.L), hv = prHalves(c, 1), ex = [];
+      hv.forEach((v) => v.bot.concat(v.top).forEach((p) => ex.push(p)));
+      const cor = [];
+      [-1, 1].forEach((i) => [-1, 1].forEach((j) => [0, c.L].forEach((z) => cor.push({ x: (i * c.a) / 2, y: (j * c.b) / 2, z }))));
+      return prFit(cor, [], ex);
+    }
+    const g = prGeo(st.b, st.ht, st.L);
+    return prFit(prPts(g), [], null);
+  }
+  function prHandlePos(tab, st0, key) {
+    const st = prFix(tab, Object.assign({}, st0)), cam = prCamFor(tab, st);
+    let p;
+    if (tab === 3) p = key === 'a' ? { x: st.a / 2, y: -st.b / 2, z: 0 } : key === 'b' ? { x: st.a / 2, y: st.b / 2, z: 0 } : { x: -st.a / 2, y: -st.b / 2, z: st.L };
+    else p = key === 'b' ? { x: st.b / 2, y: -st.ht / 2, z: 0 } : key === 'ht' ? { x: 0, y: st.ht / 2, z: st.L } : { x: -st.b / 2, y: -st.ht / 2, z: st.L };
+    return pyProj(p, cam);
+  }
+  /** តម្លៃ half-step នៃ param key ដែល handle ជិត p បំផុត (ប្រើជំនួស pyInvert ព្រោះ k បត់បែន) */
+  function prSearch(tab, st, key, p) {
+    const r = prR(tab)[key]; let best = r[0], bd = Infinity;
+    for (let v = r[0]; v <= r[1] + 1e-9; v += 0.5) {
+      const q = prHandlePos(tab, Object.assign({}, st, { [key]: v }), key), d = (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y);
+      if (d < bd) { bd = d; best = v; }
+    }
+    return best;
+  }
+  function prNetFit(g) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let j = 0; j <= 20; j++) {
+      const u = j / 20, cam = { yaw: PYAW * (1 - u), pitch: PPITCH * (1 - u), k: 1, cx: 0, cy: 0, oz: g.L / 2 };
+      prFold(g, u).forEach((f) => f.forEach((p) => { const q = pyProj(p, cam); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }));
+    }
+    const k = Math.min((0.8 * W) / (x1 - x0), (0.93 * HT) / (y1 - y0));
+    return { k, cx: W / 2 - (k * (x0 + x1)) / 2, cy: HT / 2 - (k * (y0 + y1)) / 2, oz: g.L / 2 };
+  }
+  const prNetCam = (u, fit) => ({ yaw: PYAW * (1 - u), pitch: PPITCH * (1 - u), k: fit.k, cx: fit.cx, cy: fit.cy, oz: fit.oz });
+  /** ចំនួនចំណុចក្រៅ viewBox (រូប + ផ្លូវបង្វិល/ពន្លា/ញែក) — សម្រាប់តេស្ត */
+  function prBad(tab, st0) {
+    const st = prFix(tab, Object.assign({}, st0));
+    let bad = 0;
+    const chk = (q) => { if (!(q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= HT)) bad++; };
+    if (tab === 1) {
+      const g = prGeo(st.b, st.ht, st.L), fit = prNetFit(g);
+      for (let j = 0; j <= 20; j++) { const cam = prNetCam(j / 20, fit); prFold(g, j / 20).forEach((f) => f.forEach((p) => chk(pyProj(p, cam)))); }
+      return bad;
+    }
+    const cam = prCamFor(tab, st);
+    if (tab === 3) {
+      const c = prCub(st.a, st.b, st.L);
+      [0, 0.5, 1].forEach((sp) => prHalves(c, sp).forEach((v) => v.bot.concat(v.top).forEach((p) => chk(pyProj(p, cam)))));
+      return bad;
+    }
+    const g = prGeo(st.b, st.ht, st.L), fr = tab === 0 ? Array.from({ length: 37 }, (_, i) => prRot(i / 36)) : [{ yaw: PYAW, pitch: PPITCH }];
+    fr.forEach((f) => { const c2 = tab === 0 ? prShrink(Object.assign({}, cam, f), prPts(g)) : cam; prPts(g).forEach((p) => chk(pyProj(p, c2))); });
+    return bad;
+  }
+  /** ព្រីសត្រីកោណ 1 ដុំ (5 មុខ + 9 ទ្រនុង): មុខខាងក្រោយលាក់ ទ្រនុងខាងក្រោយបន្ទាត់ដាច់ */
+  function prSolid(parent, fills, lw, ecol) {
+    const g = el('g', {}, parent);
+    const fp = fills.map((c) => poly(g, c, 'none', 0));
+    const pe = Array.from({ length: 9 }, () => line(g, ecol || '#1f2937', lw || 2.6));
+    const sub = (p, q) => ({ x: p.x - q.x, y: p.y - q.y, z: p.z - q.z });
+    const avg = (a) => ({ x: a.reduce((s, p) => s + p.x, 0) / a.length, y: a.reduce((s, p) => s + p.y, 0) / a.length, z: a.reduce((s, p) => s + p.z, 0) / a.length });
+    return {
+      g,
+      set(V, cam) {
+        const cen = avg(V.bot.concat(V.top)), faces = [V.bot, V.top];
+        for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; faces.push([V.bot[i], V.bot[j], V.top[j], V.top[i]]); }
+        const fr = faces.map((f) => {
+          const a = sub(f[1], f[0]), b = sub(f[2], f[0]), fc = sub(avg(f), cen);
+          let n = { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
+          if (n.x * fc.x + n.y * fc.y + n.z * fc.z < 0) n = { x: -n.x, y: -n.y, z: -n.z };
+          return pyFront(cam, n.x, n.y, n.z);
+        });
+        const Pb = V.bot.map((p) => pyProj(p, cam)), Pt = V.top.map((p) => pyProj(p, cam));
+        faces.forEach((f, i) => { setPoly(fp[i], f.map((p) => pyProj(p, cam))); vis(fp[i], fr[i]); });
+        for (let i = 0; i < 3; i++) {
+          const j = (i + 1) % 3;
+          setLine(pe[i], Pb[i], Pb[j]); pyDash(pe[i], !fr[0] && !fr[2 + i]);
+          setLine(pe[3 + i], Pt[i], Pt[j]); pyDash(pe[3 + i], !fr[1] && !fr[2 + i]);
+          setLine(pe[6 + i], Pb[i], Pt[i]); pyDash(pe[6 + i], !fr[2 + ((i + 2) % 3)] && !fr[2 + i]);
+        }
+        return { Pb, Pt, d: Pb.concat(Pt).reduce((s, q) => s + q.d, 0) / 6 };
+      },
+      show(on) { vis(g, on); }
+    };
+  }
+  const prCen = (pts) => ({ x: pts.reduce((s, q) => s + q.x, 0) / pts.length, y: pts.reduce((s, q) => s + q.y, 0) / pts.length });
+  /** ទ្រនុង slider + handle រួម: param key ក្នុង tab */
+  function prHandles(svg, tab, st, an, update, specs) {
+    return specs.map((sp) => {
+      const h = makeHandle(svg, sp.key); h.setAttribute('fill', sp.col);
+      attachDrag(svg, h, (p) => { an.stop(); st[sp.key] = prSearch(tab, st, sp.key, p); update(); });
+      return h;
+    });
+  }
+
+  /** Tab 1 (tab = 0): ធាតុព្រីស · Tab 3 (tab = 2): មាឌ V = S_បាត × L */
+  function mountPrSolid(tab) {
+    return function (stage, api, L) {
+      const vol = tab === 2, st = prFix(tab, prDef(tab));
+      const f = (v) => fm2(api, v);
+      const svg = pySvg(stage, L.aria);
+      const base = prSolid(svg, vol ? ['none', 'none', 'none', 'none', 'none'] : PRFILL, vol ? 2 : 2.6, vol ? '#94a3b8' : '#1f2937');
+      const slices = vol ? Array.from({ length: 9 }, () => poly(svg, 'rgba(14,165,233,.16)', '#0284c7', 1.3)) : [];
+      const sweep = vol ? prSolid(svg, ['rgba(251,146,60,.5)', 'rgba(251,146,60,.55)', 'rgba(14,165,233,.36)', 'rgba(14,165,233,.36)', 'rgba(14,165,233,.36)'], 2.6) : null;
+      const hline = line(svg, RED, 2.4, { 'stroke-dasharray': '6 4' });
+      const lb = pyTx(svg, 'b', BLUE), lh = pyTx(svg, 'h_t', RED), lL = pyTx(svg, 'L', GREEN), lS = vol ? pyTx(svg, `S_${L.nb || 'base'}`, ORANGE, 12) : null;
+      const info = [RED, BLUE, GREEN].map((c) => valText(svg, c, 13)), okT = valText(svg, '#15803d', 14);
+      const hs = prHandles(svg, tab, st, { stop: () => an.stop() }, () => update(), [{ key: 'b', col: BLUE }, { key: 'ht', col: RED }, { key: 'L', col: GREEN }]);
+      const nb = L.nb || 'base', npr = L.npr || 'prism', nF = L.nF || 'faces', nE = L.nE || 'edges', nV = L.nV || 'vertices';
+      let an = null;
+
+      function draw(cam, zc, ns, anim) {
+        const g = prGeo(st.b, st.ht, st.L), V = prV(g.T, 0, g.L), P = (p) => pyProj(p, cam);
+        const r = base.set(V, cam);
+        const T = V.top, B = V.bot;
+        setLine(hline, P(T[2]), P({ x: 0, y: -g.ht / 2, z: g.L }));
+        setPt(hs[0], r.Pb[1]); setPt(hs[1], r.Pt[2]); setPt(hs[2], r.Pt[0]);
+        hs.forEach((h) => vis(h, !anim));
+        const m1 = pyMid(r.Pb[0], r.Pb[1]), m2 = pyMid(P(T[2]), P({ x: 0, y: -g.ht / 2, z: g.L })), m3 = pyMid(r.Pb[0], r.Pt[0]);
+        place(lb, m1.x, m1.y + 15); place(lh, m2.x + 16, m2.y); place(lL, m3.x - 12, m3.y);
+        if (vol) {
+          const sv = prV(g.T, 0, Math.max(zc, 1e-9));
+          vis(sweep.g, zc > 1e-6);
+          if (zc > 1e-6) sweep.set(sv, cam);
+          slices.forEach((s, j) => { const z = (g.L * (j + 1)) / 10; setPoly(s, B.map((p) => P({ x: p.x, y: p.y, z }))); vis(s, ns && z < zc - 1e-9); });
+          const c = prCen(r.Pb); place(lS, c.x, c.y + 4);
+        }
+        return { g, r };
+      }
+      const camOf = () => prCamFor(tab, st);
+      function renderAnim(t) {
+        const g = prGeo(st.b, st.ht, st.L), cam = camOf();
+        if (!vol) {
+          const p = ease(clamp(t / 0.8, 0, 1)), rr = prRot(p);
+          draw(prShrink(Object.assign({}, cam, rr), prPts(g)), 0, false, true);
+          okT.textContent = `${nV} 6 − ${nE} 9 + ${nF} 5 = 2`;
+          info[0].textContent = `${nF} = 5`; info[1].textContent = `${nE} = 9`; info[2].textContent = `${nV} = 6`;
+        } else {
+          const zc = g.L * ease(clamp((t - 0.05) / 0.7, 0, 1));
+          draw(cam, zc, true, true);
+          info[0].textContent = `S_${nb} = ${f(round2(g.Sb))}`; info[1].textContent = `L = ${f(round2(zc))}`; info[2].textContent = `V = ${f(round2(g.Sb))} × ${f(round2(zc))} = ${f(round2(g.Sb * zc))}`;
+          okT.textContent = `V = ${f(round2(g.Sb))} × ${f(g.L)} = ${f(round2(g.V))}`;
+        }
+        info.forEach((n, i) => { place(n, W / 2, 14 + i * 17); vis(n, true); });
+        const p4 = clamp((t - 0.88) / 0.12, 0, 1);
+        place(okT, W / 2, HT - 12); okT.style.opacity = String(p4); vis(okT, p4 > 0);
+      }
+      function update() {
+        prFix(tab, st); vis(okT, false);
+        const { g } = draw(camOf(), st.L, false, false), raw = { b: st.b, ht: st.ht, L: st.L };
+        info.forEach((n, i) => { place(n, W / 2, 14 + i * 17); vis(n, true); });
+        sB.set(st.b, `b = ${f(st.b)}`); sT.set(st.ht, `h_t = ${f(st.ht)}`); sL.set(st.L, `L = ${f(st.L)}`);
+        if (!vol) {
+          info[0].textContent = `b = ${f(st.b)} · h_t = ${f(st.ht)} · L = ${f(st.L)}`;
+          info[1].textContent = `${nF} = 5 · ${nE} = 9 · ${nV} = 6`; info[2].textContent = `${nV} − ${nE} + ${nF} = 6 − 9 + 5 = 2`;
+          api.emit('m1_', {
+            b: `b = ${f(st.b)}`, ht: `h_t = ${f(st.ht)}`, L: `L = ${f(st.L)}`, faces: `${nF} = 5 = 2 + 3`, edges: `${nE} = 9 = 3 × 3`, verts: `${nV} = 6 = 2 × 3`,
+            euler: `${nV} − ${nE} + ${nF} = 6 − 9 + 5 = 2`, res: L.res1 || ''
+          }, Object.assign(raw, { F: 5, E: 9, V: 6 }));
+        } else {
+          const Sb = round2(g.Sb), Vv = round2(g.V);
+          info[0].textContent = `S_${nb} = ½ × b × h_t = ${f(Sb)}`; info[1].textContent = `L = ${f(st.L)}`; info[2].textContent = `V_${npr} = S_${nb} × L = ${f(Vv)}`;
+          api.emit('m3_', {
+            b: `b = ${f(st.b)}`, ht: `h_t = ${f(st.ht)}`, L: `L = ${f(st.L)}`, base: `S_${nb} = ½ × b × h_t = ½ × ${f(st.b)} × ${f(st.ht)} = ${f(Sb)}`,
+            V: `V_${npr} = S_${nb} × L = ${f(Sb)} × ${f(st.L)} = ${f(Vv)}`, res: L.res3 || ''
+          }, Object.assign(raw, { Sb, V: Vv }));
+        }
+      }
+      an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[tab] || L.animPlay }), renderAnim, () => update());
+      const sB = pySlider(stage, L.sb || 'b', 2, 6, 0.5, (v) => { an.stop(); st.b = v; update(); });
+      const sT = pySlider(stage, L.st || 'h_t', 2, 4, 0.5, (v) => { an.stop(); st.ht = v; update(); });
+      const sL = pySlider(stage, L.sl || 'L', 2, 5, 0.5, (v) => { an.stop(); st.L = v; update(); });
+      stage.appendChild(resetBar(L, () => { an.stop(); Object.assign(st, prDef(tab)); update(); }, [an.btn]));
+      update();
+      return () => an.kill();
+    };
+  }
+
+  /** Tab 2 (tab = 1): ពន្លាព្រីស 3D → 2D (ចតុកោណកែង 3 + ត្រីកោណ 2) + ក្រឡាផ្ទៃ */
+  function mountPrNet(stage, api, L) {
+    const tab = 1, st = prFix(tab, prDef(tab));
+    const f = (v) => fm2(api, v);
+    const svg = pySvg(stage, L.aria);
+    const gF = el('g', {}, svg), FILL = ['rgba(96,165,250,.45)', 'rgba(52,211,153,.45)', 'rgba(167,139,250,.45)', 'rgba(251,146,60,.5)', 'rgba(251,146,60,.5)'];
+    const fp = FILL.map((c) => poly(gF, c, '#1f2937', 2.2));
+    const fl = ['b × L', 's × L', 's × L', '½ b h_t', '½ b h_t'].map((s) => pyTx(svg, s, '#1f2937', 11));
+    const info = [BLUE, GREEN, RED].map((c) => { const t = valText(svg, c, 12); t.setAttribute('text-anchor', 'start'); return t; });
+    const okT = valText(svg, '#15803d', 12); okT.setAttribute('text-anchor', 'start');
+    const hF = makeHandle(svg, 'fold'); hF.setAttribute('fill', ORANGE);
+    const nb = L.nb || 'base', nl = L.nl || 'lat', nt = L.nt || 'tot';
+    let an = null;
+    function draw(u, anim) {
+      const g = prGeo(st.b, st.ht, st.L), fit = prNetFit(g), cam = prNetCam(u, fit), F = prFold(g, u).map((fc) => fc.map((p) => pyProj(p, cam)));
+      F.forEach((pts, i) => setPoly(fp[i], pts));
+      F.map((pts, i) => ({ i, d: pts.reduce((s, q) => s + q.d, 0) / pts.length })).sort((x, y) => x.d - y.d).forEach((o) => gF.appendChild(fp[o.i]));
+      F.forEach((pts, i) => { const c = prCen(pts); place(fl[i], c.x, c.y - 3); vis(fl[i], u >= 0.9); });
+      setPt(hF, F[1][2]); vis(hF, !anim);
+      return { g };
+    }
+    const lines = (g) => {
+      const tx = [`S_${nb} = ½ × b × h_t = ${f(round2(g.Sb))}`, `S_${nl} = P × L = ${f(round2(g.Sl))}`, `S_${nt} = 2 × S_${nb} + S_${nl} = ${f(round2(g.St))}`];
+      info.forEach((t, i) => { t.textContent = tx[i]; place(t, 14, 16 + i * 17); vis(t, true); });
+    };
+    function renderAnim(t) {
+      const { g } = draw(ease(clamp(t / 0.85, 0, 1)), true);
+      lines(g); okT.textContent = L.netDone || ''; place(okT, 14, HT - 12);
+      const p4 = clamp((t - 0.9) / 0.1, 0, 1); okT.style.opacity = String(p4); vis(okT, p4 > 0);
+    }
+    function update() {
+      prFix(tab, st); vis(okT, false);
+      const { g } = draw(st.u / 100, false), Sb = round2(g.Sb), Sl = round2(g.Sl), St = round2(g.St), S = round2(g.s), P = round2(g.P);
+      lines(g);
+      sB.set(st.b, `b = ${f(st.b)}`); sT.set(st.ht, `h_t = ${f(st.ht)}`); sL.set(st.L, `L = ${f(st.L)}`); sU.set(st.u, `${f(st.u)}%`);
+      api.emit('m2_', {
+        b: `b = ${f(st.b)}`, ht: `h_t = ${f(st.ht)}`, L: `L = ${f(st.L)}`, s: `s = √((b/2)² + h_t²) = ${f(S)}`, P: `P = b + 2s = ${f(st.b)} + 2 × ${f(S)} = ${f(P)}`,
+        base: `S_${nb} = ½ × b × h_t = ${f(Sb)}`, lat: `S_${nl} = P × L = ${f(P)} × ${f(st.L)} = ${f(Sl)}`,
+        tot: `S_${nt} = 2 × S_${nb} + S_${nl} = 2 × ${f(Sb)} + ${f(Sl)} = ${f(St)}`, fold: `${f(st.u)}%`, res: L.res2 || ''
+      }, { b: st.b, ht: st.ht, L: st.L, u: st.u, s: S, P, Sb, Sl, St });
+    }
+    an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[tab] || L.animPlay }), renderAnim, () => update());
+    const sB = pySlider(stage, L.sb || 'b', 2, 6, 0.5, (v) => { an.stop(); st.b = v; update(); });
+    const sT = pySlider(stage, L.st || 'h_t', 2, 4, 0.5, (v) => { an.stop(); st.ht = v; update(); });
+    const sL = pySlider(stage, L.sl || 'L', 2, 5, 0.5, (v) => { an.stop(); st.L = v; update(); });
+    const sU = pySlider(stage, L.sf || 'Unfold', 0, 100, 5, (v) => { an.stop(); st.u = v; update(); });
+    attachDrag(svg, hF, (p) => {
+      an.stop();
+      const g = prGeo(st.b, st.ht, st.L), fit = prNetFit(g);
+      let best = 0, bd = Infinity;
+      for (let j = 0; j <= 40; j++) { const u = j / 40, q = pyProj(prFold(g, u)[1][2], prNetCam(u, fit)), d = (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y); if (d < bd) { bd = d; best = u; } }
+      st.u = best * 100; update();
+    });
+    stage.appendChild(resetBar(L, () => { an.stop(); Object.assign(st, prDef(tab)); update(); }, [an.btn]));
+    update();
+    return () => an.kill();
+  }
+
+  /** Tab 4 (tab = 3): ប្រលេឡេពីប៉ែតកែង → ព្រីសត្រីកោណកែង 2 ប៉ុនគ្នា */
+  function mountPrCuboid(stage, api, L) {
+    const tab = 3, st = prFix(tab, prDef(tab));
+    const f = (v) => fm2(api, v);
+    const svg = pySvg(stage, L.aria);
+    const SA = prSolid(svg, ['rgba(251,146,60,.42)', 'rgba(251,146,60,.42)', 'rgba(251,146,60,.42)', 'rgba(251,146,60,.42)', 'rgba(251,146,60,.42)'], 2.6);
+    const SB = prSolid(svg, ['rgba(96,165,250,.42)', 'rgba(96,165,250,.42)', 'rgba(96,165,250,.42)', 'rgba(96,165,250,.42)', 'rgba(96,165,250,.42)'], 2.6);
+    const cut = poly(svg, 'rgba(239,68,68,.30)', RED, 2); cut.setAttribute('stroke-dasharray', '7 4');
+    const la = pyTx(svg, 'a', BLUE), lb = pyTx(svg, 'b', GREEN), lL = pyTx(svg, 'L', RED);
+    const info = [BLUE, RED].map((c) => valText(svg, c, 13)), okT = valText(svg, '#15803d', 14);
+    const hs = prHandles(svg, tab, st, { stop: () => an.stop() }, () => update(), [{ key: 'a', col: BLUE }, { key: 'b', col: GREEN }, { key: 'L', col: RED }]);
+    const npr = L.npr || 'prism', ncu = L.ncu || 'cuboid';
+    let an = null;
+    function draw(sep, cutOp, anim) {
+      const c = prCub(st.a, st.b, st.L), cam = prCamFor(tab, st), P = (p) => pyProj(p, cam), hv = prHalves(c, sep);
+      const rA = SA.set(hv[0], cam), rB = SB.set(hv[1], cam);
+      (rA.d <= rB.d ? [SA, SB] : [SB, SA]).forEach((s) => svg.insertBefore(s.g, cut));
+      setPoly(cut, [{ x: -c.a / 2, y: -c.b / 2, z: 0 }, { x: c.a / 2, y: c.b / 2, z: 0 }, { x: c.a / 2, y: c.b / 2, z: c.L }, { x: -c.a / 2, y: -c.b / 2, z: c.L }].map(P));
+      cut.style.opacity = String(cutOp); vis(cut, cutOp > 0.01);
+      const cor = (x, y, z) => P({ x, y, z });
+      setPt(hs[0], cor(c.a / 2, -c.b / 2, 0)); setPt(hs[1], cor(c.a / 2, c.b / 2, 0)); setPt(hs[2], cor(-c.a / 2, -c.b / 2, c.L));
+      hs.forEach((h) => vis(h, !anim));
+      const m1 = pyMid(cor(-c.a / 2, -c.b / 2, 0), cor(c.a / 2, -c.b / 2, 0)), m2 = pyMid(cor(c.a / 2, -c.b / 2, 0), cor(c.a / 2, c.b / 2, 0)), m3 = pyMid(cor(-c.a / 2, -c.b / 2, 0), cor(-c.a / 2, -c.b / 2, c.L));
+      place(la, m1.x, m1.y + 15); place(lb, m2.x + 14, m2.y + 10); place(lL, m3.x - 12, m3.y);
+      return c;
+    }
+    function texts(c) {
+      info[0].textContent = `V_${ncu} = a × b × L = ${f(round2(c.Vc))}`; info[1].textContent = `V_${npr} = ½ × a × b × L = ${f(round2(c.Vp))}`;
+      info.forEach((n, i) => { place(n, W / 2, 14 + i * 17); vis(n, true); });
+    }
+    function renderAnim(t) {
+      const sep = ease(clamp((t - 0.35) / 0.5, 0, 1)), cutOp = clamp(t / 0.12, 0, 1) * (1 - clamp((t - 0.3) / 0.1, 0, 1));
+      const c = draw(sep, cutOp, true); texts(c);
+      okT.textContent = `V_${npr} = ½ × V_${ncu}`; place(okT, W / 2, HT - 12);
+      const p4 = clamp((t - 0.88) / 0.12, 0, 1); okT.style.opacity = String(p4); vis(okT, p4 > 0);
+    }
+    function update() {
+      prFix(tab, st); vis(okT, false);
+      const c = draw(0, 0, false); texts(c);
+      sA.set(st.a, `a = ${f(st.a)}`); sB.set(st.b, `b = ${f(st.b)}`); sL.set(st.L, `L = ${f(st.L)}`);
+      const Vc = round2(c.Vc), Vp = round2(c.Vp), Sb = round2(c.Sb);
+      api.emit('m4_', {
+        a: `a = ${f(st.a)}`, b: `b = ${f(st.b)}`, L: `L = ${f(st.L)}`, Vc: `V_${ncu} = a × b × L = ${f(st.a)} × ${f(st.b)} × ${f(st.L)} = ${f(Vc)}`,
+        base: `S_${L.nb || 'base'} = ½ × a × b = ${f(Sb)}`, Vp: `V_${npr} = S_${L.nb || 'base'} × L = ${f(Sb)} × ${f(st.L)} = ${f(Vp)}`,
+        ratio: `V_${npr} : V_${ncu} = 1 : 2`, res: L.res4 || ''
+      }, { a: st.a, b: st.b, L: st.L, Vc, Vp, Sb });
+    }
+    an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[tab] || L.animPlay }), renderAnim, () => update());
+    const sA = pySlider(stage, L.sa || 'a', 2, 5, 0.5, (v) => { an.stop(); st.a = v; update(); });
+    const sB = pySlider(stage, L.sb || 'b', 2, 5, 0.5, (v) => { an.stop(); st.b = v; update(); });
+    const sL = pySlider(stage, L.sl || 'L', 2, 5, 0.5, (v) => { an.stop(); st.L = v; update(); });
+    stage.appendChild(resetBar(L, () => { an.stop(); Object.assign(st, prDef(tab)); update(); }, [an.btn]));
+    update();
+    return () => an.kill();
+  }
+
+  Construct2D.register(ID7, withModes([mountPrSolid(0), mountPrNet, mountPrSolid(2), mountPrCuboid]));
+  Object.assign(window.Grade8B1, { prGeo, prFold, prFix, prBad, prFit, prShrink, prCamFor, prHandlePos, prSearch, prNetFit, prNetCam, prCub, prHalves, prRot });
+
+  /* ---------- ភាសាខ្មែរ (មេរៀនទី 18) ---------- */
+  GeoLab.extendI18n('km', {
+    figAria: { [ID7]: 'ព្រីសត្រង់បាតត្រីកោណ៖ ធាតុ រូបពន្លា ផ្ទៃក្រឡា មាឌ និងប្រលេឡេពីប៉ែតកែងកាត់ជាព្រីស 2' },
+    figToggle: {
+      [ID7]: {
+        modes: ['1. ធាតុព្រីស', '2. រូបពន្លា', '3. មាឌព្រីស', '4. ព្រីស និងប្រលេឡេពីប៉ែតកែង'],
+        animPlay: '▶ មើលចលនា', animPlays: ['▶ មើលចលនា', '▶ ពន្លាជារូប 2D', '▶ មើលចលនា', '▶ មើលចលនា'],
+        animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
+        sa: 'ជ្រុង a', sb: 'ជ្រុងបាត b', st: 'កម្ពស់ត្រីកោណ h_t', sl: 'កម្ពស់ព្រីស L', sf: 'ពន្លា / បត់',
+        nb: 'បាត', nl: 'ចំហៀង', nt: 'សរុប', npr: 'ព្រីស', ncu: 'ប្រលេឡេពីប៉ែតកែង', nF: 'មុខ', nE: 'ទ្រនុង', nV: 'កំពូល',
+        netDone: 'រូបពន្លា = ចតុកោណកែង 3 + ត្រីកោណ 2',
+        res1: 'ព្រីសត្រង់បាតត្រីកោណមានមុខ 5 (បាត 2 + ចំហៀង 3) ទ្រនុង 9 និងកំពូល 6 ដូច្នេះ 6 − 9 + 5 = 2',
+        res2: 'រូបពន្លាមានចតុកោណកែង 3 តគ្នា និងត្រីកោណ 2 ដូច្នេះ S_សរុប = 2 × S_បាត + P × L',
+        res3: 'រុញបាតត្រីកោណតាមបណ្តោយ L ដូច្នេះ V = S_បាត × L = (½ × b × h_t) × L',
+        res4: 'កាត់ប្រលេឡេពីប៉ែតកែងតាមអង្កត់ទ្រូងបាត បានព្រីស 2 ប៉ុនគ្នា ដូច្នេះ V_ព្រីស = ½ × V_ប្រលេឡេពីប៉ែតកែង'
+      }
+    },
+    quiz: {
+      [ID7]: { q: 'ព្រីសត្រង់បាតត្រីកោណមានបាតត្រីកោណ $b = 6$, $h_t = 4$ និងកម្ពស់ព្រីស $L = 10$។ តើមាឌ $V$ ស្មើប៉ុន្មាន?', options: ['$120$', '$240$', '$60$'], answer: 0, explain: '$S_{បាត} = \\frac{1}{2} \\times 6 \\times 4 = 12$ ដូច្នេះ $V = 12 \\times 10 = 120$។' }
+    }
+  });
+  GeoLab.registerLesson({
+    id: ID7, section: '3d', category: 'prism', grade: { from: 8, to: 8 },
+    track: 'core', revealTheory: true,
+    challenges: [
+      { text: { km: 'ក្នុង Tab 1 កែឱ្យ $b = 6$, $h_t = 4$ និង $L = 5$ ហើយអានជ្រុងទ្រេតនៃបាតត្រីកោណ $s = 5$' }, test: (r) => r.mode === 1 && r.b === 6 && r.ht === 4 && r.L === 5 && r.F === 5 },
+      { text: { km: 'ក្នុង Tab 2 កែឱ្យ $b = 6$, $h_t = 4$, $L = 5$ ហើយទាញ slider ពន្លាដល់ $100\\%$ ដើម្បីឱ្យ $S_{សរុប} = 104$' }, test: (r) => r.mode === 2 && r.b === 6 && r.ht === 4 && r.L === 5 && r.u === 100 && Math.abs(r.St - 104) < 1e-9 },
+      { text: { km: 'ក្នុង Tab 3 កែឱ្យ $b = 4$, $h_t = 3$ និង $L = 5$ ដើម្បីឱ្យមាឌ $V = 30$' }, test: (r) => r.mode === 3 && r.b === 4 && r.ht === 3 && r.L === 5 && r.V === 30 },
+      { text: { km: 'ក្នុង Tab 4 កែឱ្យ $a = 4$, $b = 5$ និង $L = 3$ ដើម្បីឱ្យ $V_{ប្រលេឡេពីប៉ែតកែង} = 60$ និង $V_{ព្រីស} = 30$' }, test: (r) => r.mode === 4 && r.a === 4 && r.b === 5 && r.L === 3 && r.Vc === 60 && r.Vp === 30 }
+    ],
+    live: {
+      km: {
+        heading: 'តម្លៃប្រែប្រួលតាមការកែ', hint: 'ទាញចំណុចពណ៌លើរូប ឬ slider ហើយមើលតម្លៃខាងក្រោមប្រែប្រួលភ្លាមៗ ចុចប៊ូតុងចលនាដើម្បីមើលព្រីសបង្វិល ពន្លា រុញបាត ឬកាត់ (ជួរតម្លៃប្តូរតាម Tab)',
+        rows: [
+          { key: 'm1_b', label: 'បាតត្រីកោណ' }, { key: 'm1_ht', label: 'កម្ពស់ត្រីកោណ' }, { key: 'm1_L', label: 'កម្ពស់ព្រីស' }, { key: 'm1_faces', label: 'ចំនួនមុខ' }, { key: 'm1_edges', label: 'ចំនួនទ្រនុង' }, { key: 'm1_verts', label: 'ចំនួនកំពូល' }, { key: 'm1_euler', label: 'កំពូល − ទ្រនុង + មុខ' }, { key: 'm1_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm2_b', label: 'បាតត្រីកោណ' }, { key: 'm2_ht', label: 'កម្ពស់ត្រីកោណ' }, { key: 'm2_L', label: 'កម្ពស់ព្រីស' }, { key: 'm2_s', label: 'ជ្រុងទ្រេតបាត' }, { key: 'm2_P', label: 'បរិមាត្របាត' }, { key: 'm2_base', label: 'ក្រឡាផ្ទៃបាត' }, { key: 'm2_lat', label: 'ក្រឡាផ្ទៃចំហៀង' }, { key: 'm2_tot', label: 'ក្រឡាផ្ទៃសរុប' }, { key: 'm2_fold', label: 'ពន្លា' }, { key: 'm2_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm3_b', label: 'បាតត្រីកោណ' }, { key: 'm3_ht', label: 'កម្ពស់ត្រីកោណ' }, { key: 'm3_L', label: 'កម្ពស់ព្រីស' }, { key: 'm3_base', label: 'ក្រឡាផ្ទៃបាត' }, { key: 'm3_V', label: 'មាឌព្រីស' }, { key: 'm3_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm4_a', label: 'ជ្រុង a' }, { key: 'm4_b', label: 'ជ្រុង b' }, { key: 'm4_L', label: 'កម្ពស់ L' }, { key: 'm4_Vc', label: 'មាឌប្រលេឡេពីប៉ែតកែង' }, { key: 'm4_base', label: 'ក្រឡាផ្ទៃបាតព្រីស' }, { key: 'm4_Vp', label: 'មាឌព្រីស' }, { key: 'm4_ratio', label: 'ផលធៀប' }, { key: 'm4_res', label: 'សេចក្តីសន្និដ្ឋាន' }
+        ]
+      }
+    },
+    text: {
+      km: {
+        title: 'ព្រីសត្រង់បាតត្រីកោណ (មេរៀនទី 18)',
+        intro: 'មេរៀននេះសិក្សាព្រីសត្រង់បាតត្រីកោណ៖ ធាតុ (មុខ 5, ទ្រនុង 9, កំពូល 6) រូបពន្លា ក្រឡាផ្ទៃ មាឌ $V = S_{បាត} \\times L$ និងទំនាក់ទំនងជាមួយប្រលេឡេពីប៉ែតកែង។ កែ $b$, $h_t$, $L$ ដោយទាញចំណុច ឬ slider រួចចុចប៊ូតុងចលនាក្នុងគ្រប់ Tab។',
+        stepsTitle: 'របៀបសង្កេត',
+        steps: [
+          'Tab 1៖ កែ $b$, $h_t$, $L$ ហើយចុចចលនាដើម្បីបង្វិលមើលមុខទាំង 5 (បាតត្រីកោណ 2 និងចតុកោណកែងចំហៀង 3)។',
+          'Tab 2៖ ទាញ slider «ពន្លា / បត់» ឬចុចប៊ូតុងចលនាដើម្បីពន្លាព្រីសជារូប 2D ហើយអាន $S_{សរុប} = 2 \\times S_{បាត} + P \\times L$។',
+          'Tab 3៖ ចុចចលនាដើម្បីមើលបាតត្រីកោណរុញតាមបណ្តោយ $L$ ជាបន្ទះៗ ហើយអាន $V = (\\frac{1}{2} \\times b \\times h_t) \\times L$។',
+          'Tab 4៖ ចុចចលនាដើម្បីមើលប្រលេឡេពីប៉ែតកែងត្រូវកាត់តាមអង្កត់ទ្រូងបាតជាព្រីស 2 ប៉ុនគ្នា រួចញែកចេញ។'
+        ],
+        property: 'ព្រីសត្រង់បាតត្រីកោណសមបាត្រ៖ $S_{បាត} = \\frac{1}{2} b h_t$, $s = \\sqrt{(b/2)^2 + h_t^2}$, $P = b + 2s$, $S_{ចំហៀង} = P \\times L$, $S_{សរុប} = 2 S_{បាត} + S_{ចំហៀង}$, $V = S_{បាត} \\times L$។ កាត់ប្រលេឡេពីប៉ែតកែងតាមអង្កត់ទ្រូងបាត៖ $V_{ព្រីស} = \\frac{1}{2} V_{ប្រលេឡេពីប៉ែតកែង}$។',
+        facts: [
+          ['ក្រឡាផ្ទៃបាតត្រីកោណ', '$S_{បាត} = \\frac{1}{2} \\times b \\times h_t$'],
+          ['ក្រឡាផ្ទៃចំហៀង', '$S_{ចំហៀង} = P_{បាត} \\times L$'],
+          ['ក្រឡាផ្ទៃសរុប', '$S_{សរុប} = 2 \\times S_{បាត} + S_{ចំហៀង}$'],
+          ['មាឌព្រីស', '$V = S_{បាត} \\times L$']
+        ],
+        summary: [
+          'ព្រីសត្រង់បាតត្រីកោណមានមុខ 5 ទ្រនុង 9 កំពូល 6 ហើយ $6 - 9 + 5 = 2$។',
+          'រូបពន្លាមានចតុកោណកែង 3 និងត្រីកោណ 2 ដូច្នេះ $S_{សរុប} = 2 \\times S_{បាត} + P \\times L$។',
+          'មាឌព្រីសស្មើក្រឡាផ្ទៃបាតគុណកម្ពស់ ដូច្នេះ $V = (\\frac{1}{2} \\times b \\times h_t) \\times L$។',
+          'ប្រលេឡេពីប៉ែតកែងកាត់តាមអង្កត់ទ្រូងបាតបានព្រីស 2 ប៉ុនគ្នា ដូច្នេះ $V_{ព្រីស} = \\frac{1}{2} V_{ប្រលេឡេពីប៉ែតកែង}$។'
+        ],
+        realLife: 'ដំបូលផ្ទះរាងត្រីកោណ ប្រអប់ការ៉ុងសូកូឡាបែបត្រីកោណ និងតង់បោះជំរំ សុទ្ធតែជាព្រីសត្រង់បាតត្រីកោណ ដែលប្រើក្រឡាផ្ទៃ និងមាឌដើម្បីគណនាសម្ភារៈ និងចំណុះ។'
+      }
+    }
+  });
+  /* ---------- English (Lesson 18) ---------- */
+  GeoLab.extendI18n('en', {
+    figAria: { [ID7]: 'Triangular prism: elements, net, surface area, volume and a cuboid cut into 2 prisms' },
+    figToggle: {
+      [ID7]: {
+        modes: ['1. Prism elements', '2. Net & area', '3. Volume', '4. Prism vs cuboid'],
+        animPlay: '▶ Animate', animPlays: ['▶ Animate', '▶ Unfold Net', '▶ Animate', '▶ Animate'],
+        animStop: '⏹ Stop animation', animReplay: '↺ Replay',
+        sa: 'Side a', sb: 'Base side b', st: 'Triangle height h_t', sl: 'Prism height L', sf: 'Unfold / Fold',
+        nb: 'base', nl: 'lateral', nt: 'total', npr: 'prism', ncu: 'cuboid', nF: 'faces', nE: 'edges', nV: 'vertices',
+        netDone: 'Net = 3 rectangles + 2 triangles',
+        res1: 'A triangular prism has 5 faces (2 bases + 3 lateral), 9 edges and 6 vertices, so 6 − 9 + 5 = 2',
+        res2: 'The net has 3 rectangles in a row and 2 triangles, so S_total = 2 × S_base + P × L',
+        res3: 'Sliding the triangular base along L gives V = S_base × L = (½ × b × h_t) × L',
+        res4: 'Cutting a cuboid along the base diagonal gives 2 equal prisms, so V_prism = ½ × V_cuboid'
+      }
+    },
+    quiz: {
+      [ID7]: { q: 'A triangular prism has base triangle $b = 6$, $h_t = 4$ and prism height $L = 10$. What is its volume $V$?', options: ['$120$', '$240$', '$60$'], answer: 0, explain: '$S_{base} = \\frac{1}{2} \\times 6 \\times 4 = 12$, so $V = 12 \\times 10 = 120$.' }
+    }
+  });
+  GeoLab.extendLesson('en', ID7, {
+    challenges: [
+      'In Tab 1 set $b = 6$, $h_t = 4$ and $L = 5$ and read the slant side of the base triangle $s = 5$',
+      'In Tab 2 set $b = 6$, $h_t = 4$, $L = 5$ and drag the unfold slider to $100\\%$ so that $S_{total} = 104$',
+      'In Tab 3 set $b = 4$, $h_t = 3$ and $L = 5$ so that the volume is $V = 30$',
+      'In Tab 4 set $a = 4$, $b = 5$ and $L = 3$ so that $V_{cuboid} = 60$ and $V_{prism} = 30$'
+    ],
+    live: {
+      heading: 'Values change as you adjust', hint: 'Drag the coloured points on the figure or the sliders and watch the values below update instantly. Press the animation button to see the prism rotate, unfold, extrude or be cut (rows change with the tab)',
+      rows: [
+        { key: 'm1_b', label: 'Triangle base' }, { key: 'm1_ht', label: 'Triangle height' }, { key: 'm1_L', label: 'Prism height' }, { key: 'm1_faces', label: 'Faces' }, { key: 'm1_edges', label: 'Edges' }, { key: 'm1_verts', label: 'Vertices' }, { key: 'm1_euler', label: 'Vertices − edges + faces' }, { key: 'm1_res', label: 'Conclusion' },
+        { key: 'm2_b', label: 'Triangle base' }, { key: 'm2_ht', label: 'Triangle height' }, { key: 'm2_L', label: 'Prism height' }, { key: 'm2_s', label: 'Slant side of the base' }, { key: 'm2_P', label: 'Base perimeter' }, { key: 'm2_base', label: 'Base area' }, { key: 'm2_lat', label: 'Lateral area' }, { key: 'm2_tot', label: 'Total surface area' }, { key: 'm2_fold', label: 'Unfolded' }, { key: 'm2_res', label: 'Conclusion' },
+        { key: 'm3_b', label: 'Triangle base' }, { key: 'm3_ht', label: 'Triangle height' }, { key: 'm3_L', label: 'Prism height' }, { key: 'm3_base', label: 'Base area' }, { key: 'm3_V', label: 'Prism volume' }, { key: 'm3_res', label: 'Conclusion' },
+        { key: 'm4_a', label: 'Side a' }, { key: 'm4_b', label: 'Side b' }, { key: 'm4_L', label: 'Height L' }, { key: 'm4_Vc', label: 'Cuboid volume' }, { key: 'm4_base', label: 'Prism base area' }, { key: 'm4_Vp', label: 'Prism volume' }, { key: 'm4_ratio', label: 'Ratio' }, { key: 'm4_res', label: 'Conclusion' }
+      ]
+    },
+    text: {
+      title: 'Triangular Prism (Lesson 18)',
+      intro: 'This lesson studies the right triangular prism: its elements (5 faces, 9 edges, 6 vertices), net, surface area, volume $V = S_{base} \\times L$ and its link with the cuboid. Change $b$, $h_t$, $L$ by dragging a point or a slider, then press the animation button in every tab.',
+      stepsTitle: 'How to observe',
+      steps: [
+        'Tab 1: change $b$, $h_t$, $L$ and press the animation to rotate and see all 5 faces (2 triangular bases and 3 rectangular lateral faces).',
+        'Tab 2: drag the "Unfold / Fold" slider or press the animation button to unfold the prism into a 2D net, and read $S_{total} = 2 \\times S_{base} + P \\times L$.',
+        'Tab 3: press the animation to watch the triangular base slide along $L$ in slices, and read $V = (\\frac{1}{2} \\times b \\times h_t) \\times L$.',
+        'Tab 4: press the animation to see a cuboid cut along the base diagonal into 2 equal prisms, then pulled apart.'
+      ],
+      property: 'Isosceles triangular prism: $S_{base} = \\frac{1}{2} b h_t$, $s = \\sqrt{(b/2)^2 + h_t^2}$, $P = b + 2s$, $S_{lateral} = P \\times L$, $S_{total} = 2 S_{base} + S_{lateral}$, $V = S_{base} \\times L$. Cutting a cuboid along its base diagonal: $V_{prism} = \\frac{1}{2} V_{cuboid}$.',
+      facts: [
+        ['Area of the triangular base', '$S_{base} = \\frac{1}{2} \\times b \\times h_t$'],
+        ['Lateral area', '$S_{lateral} = P_{base} \\times L$'],
+        ['Total surface area', '$S_{total} = 2 \\times S_{base} + S_{lateral}$'],
+        ['Prism volume', '$V = S_{base} \\times L$']
+      ],
+      summary: [
+        'A triangular prism has 5 faces, 9 edges and 6 vertices, and $6 - 9 + 5 = 2$.',
+        'The net has 3 rectangles and 2 triangles, so $S_{total} = 2 \\times S_{base} + P \\times L$.',
+        'The volume of a prism is the base area times the height, so $V = (\\frac{1}{2} \\times b \\times h_t) \\times L$.',
+        'A cuboid cut along its base diagonal gives 2 equal prisms, so $V_{prism} = \\frac{1}{2} V_{cuboid}$.'
+      ],
+      realLife: 'Triangular roofs, triangular chocolate boxes and camping tents are all triangular prisms, and their surface area and volume formulas give the material and capacity needed.'
     }
   });
 })();
