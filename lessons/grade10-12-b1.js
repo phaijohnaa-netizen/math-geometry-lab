@@ -512,49 +512,68 @@
     return () => an.kill();
   }
 
-  /* ---------- ឧបករណ៍បន្ទាត់ប៉ារ៉ាបូលថ្លា + ខ្មៅដៃ + បន្ទាត់គូសអេលីប (សម្រាប់សង់លើក្រដាសសៀវភៅ) ---------- */
-  function makeParaRuler(svg) {
+  /* ---------- បន្ទាត់ប៉ារ៉ាបូលពណ៌ទឹកក្រូចពិត (32 cm Orange French Curve) + ខ្មៅដៃ ---------- */
+  function makeFrenchCurve(svg) {
     const g = el('g', { 'pointer-events': 'none' }, svg);
-    const body = el('path', { fill: 'rgba(14,165,233,0.16)', stroke: '#0284c7', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, g);
-    const axis = el('line', { stroke: '#0369a1', 'stroke-width': 1.1, 'stroke-dasharray': '4 3', opacity: 0.75 }, g);
-    const ticks = el('path', { fill: 'none', stroke: '#0369a1', 'stroke-width': 1, opacity: 0.7 }, g);
-    const crossH = el('line', { stroke: '#0369a1', 'stroke-width': 1.3 }, g);
-    const crossV = el('line', { stroke: '#0369a1', 'stroke-width': 1.3 }, g);
-    const tag = text('', { 'font-size': 9.5, 'font-style': 'normal', fill: '#0369a1', 'font-weight': 700, 'text-anchor': 'middle', opacity: 0.85 }, g);
+    const body = el('path', { fill: 'rgba(249,115,22,0.48)', 'fill-rule': 'evenodd', stroke: '#c2410c', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, g);
+    const edgeHi = el('path', { fill: 'none', stroke: 'rgba(255,237,213,0.85)', 'stroke-width': 1.5, 'stroke-linecap': 'round' }, g);
+    const pin = el('circle', { r: 2.5, fill: 'rgba(255,237,213,0.9)', stroke: '#c2410c', 'stroke-width': 0.9 }, g);
     return {
       g,
-      set(h, k, p, horiz, span, tx, ty, rot, label) {
-        const ap = Math.max(0.35, Math.abs(p)), sgn = p >= 0 ? 1 : -1;
-        const depth = span || 3.4;
-        const uMax = Math.min(4.2, Math.sqrt(4 * ap * depth));
-        const pts = [], N = 48;
-        for (let i = 0; i <= N; i++) {
-          const u = -uMax + (2 * uMax * i) / N, v = (u * u) / (4 * ap) * sgn;
-          pts.push(toPx(horiz ? { x: h + v, y: k + u } : { x: h + u, y: k + v }));
-        }
-        body.setAttribute('d', pts.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' ') + ' Z');
-        const V = toPx({ x: h, y: k });
-        const endDepth = (uMax * uMax) / (4 * ap) * sgn;
-        const E = toPx(horiz ? { x: h + endDepth, y: k } : { x: h, y: k + endDepth });
-        setLine(axis, V, E);
-        const tk = [];
-        for (let d = 0.5; d < Math.abs(endDepth) - 0.15; d += 0.5) {
-          const q = toPx(horiz ? { x: h + sgn * d, y: k } : { x: h, y: k + sgn * d });
-          if (horiz) tk.push(`M${q.x.toFixed(1)} ${(q.y - 3.5).toFixed(1)} L${q.x.toFixed(1)} ${(q.y + 3.5).toFixed(1)}`);
-          else tk.push(`M${(q.x - 3.5).toFixed(1)} ${q.y.toFixed(1)} L${(q.x + 3.5).toFixed(1)} ${q.y.toFixed(1)}`);
-        }
-        ticks.setAttribute('d', tk.join(' '));
-        setLine(crossH, { x: V.x - 5, y: V.y }, { x: V.x + 5, y: V.y });
-        setLine(crossV, { x: V.x, y: V.y - 5 }, { x: V.x, y: V.y + 5 });
-        const M = toPx(horiz ? { x: h + endDepth * 0.65, y: k } : { x: h, y: k + endDepth * 0.65 });
-        tag.textContent = label || '';
-        tag.setAttribute('x', M.x); tag.setAttribute('y', M.y + 3.5);
-        const dx = tx || 0, dy = ty || 0, r = rot || 0;
-        g.setAttribute('transform', dx || dy || r ? `translate(${dx.toFixed(1)},${dy.toFixed(1)}) rotate(${r.toFixed(1)},${V.x.toFixed(1)},${V.y.toFixed(1)})` : '');
-        return uMax;
+      /** pts: ខ្សែកោង ១ ចំហៀង (pts[0] ជាកំពូល → pts[N] ជាចុង), insidePt: ចំណុចខាងក្នុងកោង (ឧ. កំណុំ F ឬផ្ចិត O) */
+      set(pts, insidePt, transformStr) {
+        if (!pts || pts.length < 3) { vis(g, false); return; }
+        const n = pts.length - 1, cum = [0];
+        for (let i = 1; i <= n; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+        const L = Math.max(24, cum[n]), sc = clamp(L / 108, 0.52, 1.15);
+        // កំណត់ទិសខាងក្នុង (inSign) ឱ្យតួបន្ទាត់ស្ថិតនៅផ្នែកខាងក្នុងកោងជានិច្ច
+        const mid = pts[Math.floor(n / 2)], pA = pts[Math.max(0, Math.floor(n / 2) - 1)], pB = pts[Math.min(n, Math.floor(n / 2) + 1)];
+        const mdx = pB.x - pA.x, mdy = pB.y - pA.y;
+        const inSign = (-mdy * (insidePt.x - mid.x) + mdx * (insidePt.y - mid.y)) >= 0 ? 1 : -1;
+        const sample = (s) => {
+          const cs = clamp(s, 0, 1), d = cs * L;
+          let i = 1;
+          while (i < n && cum[i] < d) i++;
+          const seg = Math.max(1e-6, cum[i] - cum[i - 1]), u = (d - cum[i - 1]) / seg;
+          const x = pts[i - 1].x + (pts[i].x - pts[i - 1].x) * u;
+          const y = pts[i - 1].y + (pts[i].y - pts[i - 1].y) * u;
+          const tx = (pts[i].x - pts[i - 1].x) / seg, ty = (pts[i].y - pts[i - 1].y) / seg;
+          const nx = -ty * inSign, ny = tx * inSign, ext = (s - cs) * L;
+          return { x: x + tx * ext, y: y + ty * ext, nx, ny };
+        };
+        const map = (s, w) => { const p = sample(s); return { x: p.x + p.nx * (w * sc), y: p.y + p.ny * (w * sc) }; };
+        // ១) គែមក្រៅរលោងដែលសិស្សដាក់ផ្ទឹមគូស (s: 0 → 1, w = 0)
+        const outer = [];
+        for (let i = 0; i <= 24; i++) outer.push(sample(i / 24));
+        // ២) រាងបន្ទាត់ប៉ារ៉ាបូល 32 cm ពណ៌ទឹកក្រូច (កន្ទុយកោង + រលក S ខាងក្នុង + ក្បាលមូលធំ)
+        const innerSpec = [
+          [1.03, 5], [1.02, 13], [0.95, 17], [0.89, 13], [0.91, 8],
+          [0.83, 11], [0.72, 13], [0.62, 18], [0.55, 29], [0.46, 28],
+          [0.39, 17], [0.33, 15], [0.28, 25], [0.22, 37], [0.13, 39],
+          [0.05, 34], [-0.02, 22], [-0.03, 9], [0.0, 0]
+        ];
+        const allOut = outer.concat(innerSpec.map(([s, w]) => map(s, w)));
+        const dOut = allOut.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' ') + ' Z';
+        // ៣) រន្ធដំណក់ទឹកខាងក្នុង (Teardrop cutout ដូចបន្ទាត់ប៉ារ៉ាបូលពិត)
+        const holeSpec = [[0.08, 12], [0.13, 25], [0.20, 26], [0.26, 20], [0.31, 12], [0.24, 9], [0.15, 8], [0.08, 12]];
+        const dHole = holeSpec.map(([s, w], i) => { const q = map(s, w); return (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); }).join(' ') + ' Z';
+        body.setAttribute('d', dOut + ' ' + dHole);
+        edgeHi.setAttribute('d', outer.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' '));
+        const pDot = map(0.51, 15);
+        pin.setAttribute('cx', pDot.x.toFixed(1)); pin.setAttribute('cy', pDot.y.toFixed(1));
+        g.setAttribute('transform', transformStr || '');
       }
     };
   }
+  function paraHalfPts(h, k, p, horiz, side, uMax, prog) {
+    const pts = [], N = 28, end = uMax * (prog == null ? 1 : prog);
+    for (let i = 0; i <= N; i++) {
+      const u = (end * i) / N * side;
+      pts.push(toPx(horiz ? { x: paraX(k + u, h, k, p), y: k + u } : { x: h + u, y: paraY(h + u, h, k, p) }));
+    }
+    return pts;
+  }
+  const ptsToD = (pts) => (pts.length > 1 ? pts.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' ') : '');
   function makePencil(svg) {
     const g = el('g', { 'pointer-events': 'none' }, svg);
     // ចុងខ្មៅដៃស្ថិតត្រង់ (0, 0) ដើម្បីឱ្យ translate(x, y) ចំចំណុចគូស
@@ -565,51 +584,26 @@
     vis(g, false);
     return { g, at(p) { g.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`); } };
   }
-  function makeEllStencil(svg) {
-    const g = el('g', { 'pointer-events': 'none' }, svg);
-    const plate = el('path', { fill: 'rgba(14,165,233,0.15)', 'fill-rule': 'evenodd', stroke: '#0284c7', 'stroke-width': 1.6 }, g);
-    const ticks = el('path', { fill: 'none', stroke: '#0369a1', 'stroke-width': 1.2, opacity: 0.75 }, g);
-    vis(g, false);
-    return {
-      g,
-      set(h, k, a, b, horiz) {
-        const rx = (horiz ? a : b) * SC, ry = (horiz ? b : a) * SC;
-        const O = toPx({ x: h, y: k }), pad = 16;
-        const x0 = clamp(O.x - rx - pad, 4, W - 4), x1 = clamp(O.x + rx + pad, 4, W - 4);
-        const y0 = clamp(O.y - ry - pad, 4, HT - 4), y1 = clamp(O.y + ry + pad, 4, HT - 4);
-        const outer = `M${x0.toFixed(1)} ${y0.toFixed(1)} H${x1.toFixed(1)} V${y1.toFixed(1)} H${x0.toFixed(1)} Z`;
-        const inner = `M${(O.x + rx).toFixed(1)} ${O.y.toFixed(1)} A${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(O.x - rx).toFixed(1)} ${O.y.toFixed(1)} A${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(O.x + rx).toFixed(1)} ${O.y.toFixed(1)} Z`;
-        plate.setAttribute('d', outer + ' ' + inner);
-        const tk = [
-          `M${(O.x - rx - 7).toFixed(1)} ${O.y.toFixed(1)} H${(O.x - rx + 4).toFixed(1)}`,
-          `M${(O.x + rx - 4).toFixed(1)} ${O.y.toFixed(1)} H${(O.x + rx + 7).toFixed(1)}`,
-          `M${O.x.toFixed(1)} ${(O.y - ry - 7).toFixed(1)} V${(O.y - ry + 4).toFixed(1)}`,
-          `M${O.x.toFixed(1)} ${(O.y + ry - 4).toFixed(1)} V${(O.y + ry + 7).toFixed(1)}`
-        ];
-        ticks.setAttribute('d', tk.join(' '));
-      }
-    };
-  }
 
   /* =====================================================================
-     Tab 5 — សង់ប៉ារ៉ាបូលលើក្រដាសដោយប្រើ «បន្ទាត់ប៉ារ៉ាបូលថ្លា» (Parabolic Ruler)
+     Tab 5 — សង់ប៉ារ៉ាបូលលើក្រដាសដោយ «បន្ទាត់ប៉ារ៉ាបូលពណ៌ទឹកក្រូច» (គូសម្ខាងហើយត្រឡប់មកម្ខាងទៀត)
      ===================================================================== */
   function mountPara5(stage, api, L) {
-    let st = PARA[4].init(), showRuler = true;
+    let st = PARA[4].init(), showRuler = true, rulerSide = -1;
     const svg = coordSvg(stage, L.aria);
     const axisL = line(svg, TEAL, 1.7, { 'stroke-dasharray': '5 4' });
     const dirL = line(svg, RED, 2, { 'stroke-dasharray': '7 4' });
     const lrL = line(svg, PURP, 1.8, { 'stroke-dasharray': '4 3' });
-    const ruler = makeParaRuler(svg);
     const curve = pathEl(svg, BLUE, 2.8);
-    const traceCurve = pathEl(svg, BLUE, 3);
-    vis(traceCurve, false);
+    const trace1 = pathEl(svg, BLUE, 3), trace2 = pathEl(svg, BLUE, 3);
+    vis(trace1, false); vis(trace2, false);
+    const fc = makeFrenchCurve(svg);
     const l1Dot = el('circle', { r: 3.6, fill: PURP }, svg), l2Dot = el('circle', { r: 3.6, fill: PURP }, svg);
     const lV = lbl(svg, 'V', { fill: GREEN, 'font-weight': 700 });
     const lF = lbl(svg, 'F', { fill: RED, 'font-weight': 700 });
     const lL1 = lbl(svg, 'L₁', { 'font-size': 11, fill: PURP, 'font-weight': 700 });
     const lL2 = lbl(svg, 'L₂', { 'font-size': 11, fill: PURP, 'font-weight': 700 });
-    const banner = valText(svg, '#0369a1', 12.5);
+    const banner = valText(svg, '#c2410c', 12.2);
     const hV = makeHandle(svg, 'V'), hF = makeHandle(svg, 'F');
     hV.setAttribute('fill', GREEN); hF.setAttribute('fill', RED);
     const pencil = makePencil(svg);
@@ -636,47 +630,82 @@
     }
 
     function renderAnim(t) {
-      // ៥ ជំហានសង់លើក្រដាស៖ ១) V,F -> ២) អ័ក្ស+Δ -> ៣) L1,L2 -> ៤) រំកិលបន្ទាត់ប៉ារ៉ាបូល -> ៥) ខ្មៅដៃគូសតាមគែមបន្ទាត់
+      // ៦ ជំហានសង់ពិតៗលើសៀវភៅ៖ ១) V,F → ២) អ័ក្ស,Δ,L1,L2 → ៣) ដាក់បន្ទាត់ប៉ារ៉ាបូលម្ខាងទី ១ → ៤) គូសម្ខាងទី ១ → ៥) ត្រឡប់បន្ទាត់មកម្ខាងទី ២ → ៦) គូសម្ខាងទី ២
       const { h, k, p, horiz } = st;
-      setGuides(true);
+      const { V, F } = setGuides(true);
+      const uMax = Math.min(4.2, Math.sqrt(4 * Math.abs(p) * 3.6));
       vis(curve, false);
-      const s2 = clamp((t - 0.16) / 0.12, 0, 1);
-      [axisL, dirL].forEach((n) => { vis(n, t >= 0.16); n.style.opacity = String(s2); });
-      const s3 = clamp((t - 0.30) / 0.12, 0, 1);
-      [lrL, l1Dot, l2Dot, lL1, lL2].forEach((n) => { vis(n, t >= 0.30); n.style.opacity = String(s3); });
-      const uMax = ruler.set(h, k, p, horiz, 3.6, 0, 0, 0, L.rulerTag || 'RULER');
-      if (t >= 0.44) {
-        const slide = ease(clamp((t - 0.44) / 0.18, 0, 1));
-        const lift = clamp((t - 0.92) / 0.08, 0, 1);
-        const dx = (1 - slide) * 72 + lift * 55, dy = (1 - slide) * -42 - lift * 35;
-        const rot = (1 - slide) * 26 - lift * 15;
-        ruler.set(h, k, p, horiz, 3.6, dx, dy, rot, L.rulerTag || 'RULER');
-        vis(ruler.g, lift < 0.99); ruler.g.style.opacity = String(1 - lift);
-      } else vis(ruler.g, false);
-      if (t >= 0.64) {
-        const drawP = ease(clamp((t - 0.64) / 0.28, 0, 1));
-        const uCur = -uMax + 2 * uMax * drawP;
-        const d = horiz
-          ? horizCurveD(h, k, p, k - uMax, k + uCur)
-          : vertCurveD(h, k, p, h - uMax, h + uCur);
-        traceCurve.setAttribute('d', d); vis(traceCurve, true);
-        const pm = horiz ? { x: paraX(k + uCur, h, k, p), y: k + uCur } : { x: h + uCur, y: paraY(h + uCur, h, k, p) };
-        pencil.at(toPx(pm)); vis(pencil.g, t < 0.93);
-      } else { vis(traceCurve, false); vis(pencil.g, false); }
-      const steps = L.paperSteps || ['1. Plot V & F', '2. Axis & Directrix', '3. Mark L₁, L₂', '4. Align Parabola Ruler', '5. Trace with Pencil ✓'];
-      banner.textContent = steps[t < 0.16 ? 0 : t < 0.30 ? 1 : t < 0.44 ? 2 : t < 0.64 ? 3 : 4];
+      const s2 = clamp((t - 0.12) / 0.10, 0, 1);
+      [axisL, dirL, lrL, l1Dot, l2Dot, lL1, lL2].forEach((n) => { vis(n, t >= 0.12); n.style.opacity = String(s2); });
+
+      const side1Pts = paraHalfPts(h, k, p, horiz, -1, uMax, 1);
+      const side2Pts = paraHalfPts(h, k, p, horiz, 1, uMax, 1);
+
+      if (t < 0.24) {
+        vis(fc.g, false); vis(trace1, false); vis(trace2, false); vis(pencil.g, false);
+      } else if (t < 0.36) {
+        // រំកិលបន្ទាត់ប៉ារ៉ាបូលមកផ្ទឹមចំហៀងទី ១ (V → L1)
+        const sl = ease(clamp((t - 0.24) / 0.12, 0, 1));
+        const dx = (1 - sl) * -56, dy = (1 - sl) * -36, rot = (1 - sl) * -22;
+        fc.set(side1Pts, F, `translate(${dx.toFixed(1)},${dy.toFixed(1)}) rotate(${rot.toFixed(1)},${V.x.toFixed(1)},${V.y.toFixed(1)})`);
+        vis(fc.g, true); fc.g.style.opacity = String(sl);
+        vis(trace1, false); vis(trace2, false); vis(pencil.g, false);
+      } else if (t < 0.54) {
+        // គូសខ្មៅដៃតាមគែមបន្ទាត់ប៉ារ៉ាបូលចំហៀងទី ១ (V → L1)
+        const dr1 = ease(clamp((t - 0.36) / 0.18, 0, 1));
+        fc.set(side1Pts, F, ''); vis(fc.g, true); fc.g.style.opacity = '1';
+        const p1 = paraHalfPts(h, k, p, horiz, -1, uMax, dr1);
+        trace1.setAttribute('d', ptsToD(p1)); vis(trace1, true); vis(trace2, false);
+        pencil.at(p1[p1.length - 1]); vis(pencil.g, true);
+      } else if (t < 0.68) {
+        // ត្រឡប់ (បង្វិល) បន្ទាត់ប៉ារ៉ាបូលឆ្លងអ័ក្សឆ្លុះមកម្ខាងទី ២!
+        const fp = ease(clamp((t - 0.54) / 0.14, 0, 1));
+        trace1.setAttribute('d', ptsToD(side1Pts)); vis(trace1, true); vis(trace2, false); vis(pencil.g, false);
+        const useSide2 = fp >= 0.5;
+        const scAxis = Math.max(0.05, Math.abs(1 - 2 * fp));
+        const flipTr = horiz
+          ? `translate(${V.x.toFixed(1)},${V.y.toFixed(1)}) scale(1,${scAxis.toFixed(3)}) translate(${(-V.x).toFixed(1)},${(-V.y).toFixed(1)})`
+          : `translate(${V.x.toFixed(1)},${V.y.toFixed(1)}) scale(${scAxis.toFixed(3)},1) translate(${(-V.x).toFixed(1)},${(-V.y).toFixed(1)})`;
+        fc.set(useSide2 ? side2Pts : side1Pts, F, flipTr);
+        vis(fc.g, true); fc.g.style.opacity = '1';
+      } else if (t < 0.88) {
+        // គូសខ្មៅដៃតាមគែមបន្ទាត់ប៉ារ៉ាបូលចំហៀងទី ២ (V → L2)
+        const dr2 = ease(clamp((t - 0.68) / 0.20, 0, 1));
+        fc.set(side2Pts, F, ''); vis(fc.g, true); fc.g.style.opacity = '1';
+        trace1.setAttribute('d', ptsToD(side1Pts)); vis(trace1, true);
+        const p2 = paraHalfPts(h, k, p, horiz, 1, uMax, dr2);
+        trace2.setAttribute('d', ptsToD(p2)); vis(trace2, true);
+        pencil.at(p2[p2.length - 1]); vis(pencil.g, true);
+      } else {
+        // ដកបន្ទាត់ប៉ារ៉ាបូលចេញ ទុកតែក្រាបប៉ារ៉ាបូលស្អាតលើក្រដាស
+        const lift = clamp((t - 0.88) / 0.12, 0, 1);
+        trace1.setAttribute('d', ptsToD(side1Pts)); trace2.setAttribute('d', ptsToD(side2Pts));
+        vis(trace1, true); vis(trace2, true); vis(pencil.g, false);
+        fc.set(side2Pts, F, `translate(${(lift * 55).toFixed(1)},${(-lift * 35).toFixed(1)})`);
+        vis(fc.g, lift < 0.99); fc.g.style.opacity = String(1 - lift);
+      }
+      const steps = L.paperSteps || [
+        '1. Plot vertex V & focus F',
+        '2. Draw axis, directrix Δ & L₁, L₂',
+        '3. Place orange French curve on Side 1',
+        '4. Trace Side 1 (V → L₁) with pencil',
+        '5. Flip French curve over to Side 2',
+        '6. Trace Side 2 (V → L₂) to finish ✓'
+      ];
+      banner.textContent = steps[t < 0.12 ? 0 : t < 0.24 ? 1 : t < 0.36 ? 2 : t < 0.54 ? 3 : t < 0.68 ? 4 : 5];
       place(banner, W / 2, 16);
     }
 
     function update() {
       paraFix(4, st);
       [axisL, dirL, lrL, l1Dot, l2Dot, lL1, lL2, curve].forEach((n) => { vis(n, true); n.style.opacity = '1'; });
-      vis(traceCurve, false); vis(pencil.g, false);
-      setGuides(false);
+      vis(trace1, false); vis(trace2, false); vis(pencil.g, false);
+      const { F } = setGuides(false);
       const { h, k, p, horiz } = st;
+      const uMax = Math.min(4.2, Math.sqrt(4 * Math.abs(p) * 3.6));
       curve.setAttribute('d', horiz ? horizCurveD(h, k, p, -6.2, 6.2) : vertCurveD(h, k, p, -8.3, 8.3));
-      ruler.set(h, k, p, horiz, 3.6, 0, 0, 0, L.rulerTag || 'RULER');
-      vis(ruler.g, showRuler); ruler.g.style.opacity = '1';
+      fc.set(paraHalfPts(h, k, p, horiz, rulerSide, uMax, 1), F, '');
+      vis(fc.g, showRuler); fc.g.style.opacity = '1';
       rBtn.setAttribute('aria-pressed', String(showRuler));
       const oriIdx = !horiz ? (p > 0 ? 0 : 1) : (p > 0 ? 2 : 3);
       oBtns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === oriIdx)));
@@ -695,8 +724,9 @@
       }, { h, k, p, horiz });
     }
 
-    an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[4] || L.animPlay }), renderAnim, () => update(), 5600);
-    const rBtn = mkBtn(L.rulerBtn || '📏 Parabola Ruler', () => { an.stop(); showRuler = !showRuler; update(); });
+    an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[4] || L.animPlay }), renderAnim, () => update(), 6800);
+    const rBtn = mkBtn(L.rulerBtn || '🟠 Parabola Ruler', () => { an.stop(); showRuler = !showRuler; update(); });
+    const fBtn = mkBtn(L.flipBtn || '⇄ Flip Side', () => { an.stop(); showRuler = true; rulerSide = -rulerSide; update(); });
     const oriBar = document.createElement('div'); oriBar.className = 'fig-controls';
     const oriSpec = [[false, 1], [false, -1], [true, 1], [true, -1]];
     const oLabels = L.oriLabels || ['↑ Up', '↓ Down', '→ Right', '← Left'];
@@ -708,7 +738,7 @@
     attachDrag(svg, hV, (pt) => { an.stop(); const m = toMath(pt); st.h = m.x; st.k = m.y; paraFix(4, st); update(); });
     attachDrag(svg, hF, (pt) => { an.stop(); const m = toMath(pt); st.p = st.horiz ? (m.x - st.h) : (m.y - st.k); paraFix(4, st); update(); });
     const sP = makeSlider(stage, L.sp || '|p|', 0.5, 2, 0.5, (v) => { an.stop(); st.p = (st.p < 0 ? -1 : 1) * v; update(); });
-    stage.appendChild(resetBar(L, () => { an.stop(); showRuler = true; st = PARA[4].init(); update(); }, [an.btn, rBtn]));
+    stage.appendChild(resetBar(L, () => { an.stop(); showRuler = true; rulerSide = -1; st = PARA[4].init(); update(); }, [an.btn, rBtn, fBtn]));
     update();
     return () => an.kill();
   }
@@ -727,9 +757,9 @@
         animPlays: ['▶ សង់តាមនិយមន័យ', '▶ ប្តូរសញ្ញា p', '▶ ប្តូរសញ្ញា p', '▶ បាញ់កាំពន្លឺ', '▶ សង់លើក្រដាសតាមជំហាន'],
         animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
         sp: 'ប៉ារ៉ាម៉ែត្រ p',
-        rulerBtn: '📏 បន្ទាត់ប៉ារ៉ាបូល', rulerTag: 'បន្ទាត់ប៉ារ៉ាបូល',
+        rulerBtn: '🟠 បន្ទាត់ប៉ារ៉ាបូល', flipBtn: '⇄ ត្រឡប់ម្ខាងទៀត',
         oriLabels: ['↑ បើកលើ', '↓ បើកក្រោម', '→ បើកស្តាំ', '← បើកឆ្វេង'],
-        paperSteps: ['១. ដៅកំពូល V និងកំណុំ F', '២. គូសអ័ក្សឆ្លុះ និងបន្ទាត់ប្រាប់ទិស Δ', '៣. ដៅចំណុចជំនួយ L₁, L₂ (4|p|)', '៤. ដាក់បន្ទាត់ប៉ារ៉ាបូលផ្ទឹមចំ V និងអ័ក្សឆ្លុះ', '៥. គូសខ្មៅដៃតាមគែមបន្ទាត់ប៉ារ៉ាបូល ✓'],
+        paperSteps: ['១. ដៅកំពូល V និងកំណុំ F', '២. គូសអ័ក្សឆ្លុះ Δ និងចំណុច L₁, L₂', '៣. ដាក់បន្ទាត់ប៉ារ៉ាបូលផ្ទឹមចំហៀងទី ១ (V → L₁)', '៤. គូសខ្មៅដៃចំហៀងទី ១ តាមគែមបន្ទាត់', '៥. ត្រឡប់បន្ទាត់ប៉ារ៉ាបូលមកម្ខាងទី ២', '៦. គូសខ្មៅដៃចំហៀងទី ២ បញ្ចប់ប៉ារ៉ាបូល ✓'],
         openUp: 'បើកឡើងលើ (p > 0)', openDown: 'បើកចុះក្រោម (p < 0)',
         openRight: 'បើកទៅស្តាំ (p > 0)', openLeft: 'បើកទៅឆ្វេង (p < 0)',
         reflectDone: 'កាំពន្លឺស្របអ័ក្សឆ្លុះទាំងអស់ ចាំងចូលកំណុំ F ✓',
@@ -737,7 +767,7 @@
         res2: 'តួ x លើកជាការ៉េ ⇒ អ័ក្សឆ្លុះឈរ x = h; p > 0 បើកឡើងលើ, p < 0 បើកចុះក្រោម',
         res3: 'តួ y លើកជាការ៉េ ⇒ អ័ក្សឆ្លុះដេក y = k; p > 0 បើកទៅស្តាំ, p < 0 បើកទៅឆ្វេង',
         res4: 'មេគុណប្រាប់ទិសបន្ទាត់ប៉ះ m = x₀ / (2p) ហើយកាំពន្លឺស្របអ័ក្សឆ្លុះចាំងចូលកំណុំ F ជានិច្ច',
-        res5: 'វិធីគូសលើសៀវភៅ៖ ដៅ V, F និង L₁, L₂ → ផ្ទឹមបន្ទាត់ប៉ារ៉ាបូលឱ្យចំកំពូល V និងអ័ក្សឆ្លុះ → គូសខ្មៅដៃតាមគែមបន្ទាត់'
+        res5: 'វិធីគូសលើសៀវភៅ៖ ដៅ V, F, L₁, L₂ → ផ្ទឹមបន្ទាត់ប៉ារ៉ាបូលពណ៌ទឹកក្រូចគូសចំហៀងទី ១ → ត្រឡប់បន្ទាត់មកម្ខាងទៀតគូសចំហៀងទី ២'
       }
     },
     quiz: {
@@ -816,9 +846,9 @@
         animPlays: ['▶ Animate Construction', '▶ Sweep p', '▶ Sweep p', '▶ Shine Light Rays', '▶ Draw on Paper'],
         animStop: '⏹ Stop animation', animReplay: '↺ Replay',
         sp: 'Parameter p',
-        rulerBtn: '📏 Parabola Ruler', rulerTag: 'PARABOLA',
+        rulerBtn: '🟠 French Curve', flipBtn: '⇄ Flip Side',
         oriLabels: ['↑ Up', '↓ Down', '→ Right', '← Left'],
-        paperSteps: ['1. Plot vertex V & focus F', '2. Draw axis & directrix Δ', '3. Mark L₁, L₂ (width 4|p|)', '4. Align transparent parabola ruler on V', '5. Trace with pencil along ruler edge ✓'],
+        paperSteps: ['1. Plot vertex V & focus F', '2. Draw axis, directrix Δ & L₁, L₂', '3. Place orange French curve on Side 1', '4. Trace Side 1 (V → L₁) with pencil', '5. Flip French curve over to Side 2', '6. Trace Side 2 (V → L₂) to finish ✓'],
         openUp: 'Opens upwards (p > 0)', openDown: 'Opens downwards (p < 0)',
         openRight: 'Opens right (p > 0)', openLeft: 'Opens left (p < 0)',
         reflectDone: 'All parallel rays reflect to the focus F ✓',
@@ -826,7 +856,7 @@
         res2: 'The x term is squared ⇒ vertical axis x = h; p > 0 opens upwards, p < 0 opens downwards',
         res3: 'The y term is squared ⇒ horizontal axis y = k; p > 0 opens right, p < 0 opens left',
         res4: 'Tangent gradient m = x₀ / (2p), and every ray parallel to the axis reflects through the focus F',
-        res5: 'Notebook method: plot V, F and L₁, L₂ → align the transparent parabola ruler with V and the axis → trace smoothly with a pencil'
+        res5: 'Notebook method: plot V, F, L₁, L₂ → trace Side 1 with the orange French curve → flip it across the axis and trace Side 2'
       }
     },
     quiz: {
@@ -1054,12 +1084,13 @@
   function mountEllAxis(horiz) {
     const tab = horiz ? 1 : 2, pref = horiz ? 'm2_' : 'm3_';
     return function (stage, api, L) {
-      let st = ELL[tab].init(), showStencil = false;
+      let st = ELL[tab].init(), showRuler = false, quad = 0;
       const svg = coordSvg(stage, L.aria);
-      const stencil = makeEllStencil(svg);
       const majL = line(svg, GREEN, 1.8, { 'stroke-dasharray': '5 4' });
       const minL = line(svg, TEAL, 1.8, { 'stroke-dasharray': '5 4' });
       const curve = pathEl(svg, BLUE, 2.8);
+      const fc = makeFrenchCurve(svg);
+      vis(fc.g, false);
       const f1Dot = el('circle', { r: 4, fill: RED }, svg), f2Dot = el('circle', { r: 4, fill: RED }, svg);
       const lO = lbl(svg, 'O', { fill: PURP, 'font-weight': 700 });
       const lF1 = lbl(svg, 'F₁', { fill: RED, 'font-weight': 700 }), lF2 = lbl(svg, 'F₂', { fill: RED, 'font-weight': 700 });
@@ -1069,12 +1100,19 @@
       hO.setAttribute('fill', PURP); hV.setAttribute('fill', GREEN); hB.setAttribute('fill', TEAL);
       let an = null;
 
+      function ellQuadPts(h, k, a, b, qIdx) {
+        // ១ កាដ្រង់នៃអេលីប (90°) ដើម្បីផ្ទឹមបន្ទាត់ប៉ារ៉ាបូលពណ៌ទឹកក្រូចម្តងមួយចំហៀង
+        const d0 = qIdx * 90, pts = [], N = 24;
+        for (let i = 0; i <= N; i++) pts.push(toPx(ellPt(h, k, a, b, d0 + (90 * i) / N, horiz)));
+        return pts;
+      }
+
       function draw(h, k, a, b, anim) {
         const c = ellC(a, b);
         curve.setAttribute('d', ellCurveD(h, k, a, b, horiz));
-        stencil.set(h, k, a, b, horiz);
-        vis(stencil.g, showStencil && !anim);
         const O = toPx({ x: h, y: k });
+        fc.set(ellQuadPts(h, k, a, b, quad), O, '');
+        vis(fc.g, showRuler && !anim);
         const V1 = toPx(horiz ? { x: h + a, y: k } : { x: h, y: k + a });
         const V2 = toPx(horiz ? { x: h - a, y: k } : { x: h, y: k - a });
         const B1 = toPx(horiz ? { x: h, y: k + b } : { x: h + b, y: k });
@@ -1103,7 +1141,7 @@
       function update() {
         ellFix(tab, st);
         const c = draw(st.h, st.k, st.a, st.b, false);
-        stBtn.setAttribute('aria-pressed', String(showStencil));
+        stBtn.setAttribute('aria-pressed', String(showRuler));
         sA.set(st.a, `a = ${fm2(st.a)}`); sB.set(st.b, `b = ${fm2(st.b)}`);
         const verts = horiz
           ? `${ptStr(st.h - st.a, st.k)}, ${ptStr(st.h + st.a, st.k)}`
@@ -1125,13 +1163,14 @@
       }
 
       an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[tab] || L.animPlay }), renderAnim, () => update(), 4200);
-      const stBtn = mkBtn(L.stencilBtn || '📏 Ellipse Stencil', () => { an.stop(); showStencil = !showStencil; update(); });
+      const stBtn = mkBtn(L.stencilBtn || '🟠 French Curve', () => { an.stop(); showRuler = !showRuler; update(); });
+      const qBtn = mkBtn(L.flipBtn || '⇄ Next Side', () => { an.stop(); showRuler = true; quad = (quad + 1) % 4; update(); });
       attachDrag(svg, hO, (pt) => { an.stop(); const m = toMath(pt); st.h = m.x; st.k = m.y; ellFix(tab, st); update(); });
       attachDrag(svg, hV, (pt) => { an.stop(); const m = toMath(pt); st.a = Math.abs(horiz ? m.x - st.h : m.y - st.k); ellFix(tab, st); update(); });
       attachDrag(svg, hB, (pt) => { an.stop(); const m = toMath(pt); st.b = Math.abs(horiz ? m.y - st.k : m.x - st.h); ellFix(tab, st); update(); });
       const sA = makeSlider(stage, L.sa || 'a', 2, horiz ? 5.5 : 4.5, 0.5, (v) => { an.stop(); st.a = v; if (st.b >= st.a) st.b = st.a - 0.5; update(); });
       const sB = makeSlider(stage, L.sb || 'b', 1, 4, 0.5, (v) => { an.stop(); st.b = Math.min(v, st.a - 0.5); update(); });
-      stage.appendChild(resetBar(L, () => { an.stop(); showStencil = false; st = ELL[tab].init(); update(); }, [an.btn, stBtn]));
+      stage.appendChild(resetBar(L, () => { an.stop(); showRuler = false; quad = 0; st = ELL[tab].init(); update(); }, [an.btn, stBtn, qBtn]));
       update();
       return () => an.kill();
     };
@@ -1249,7 +1288,7 @@
         animPlays: ['▶ សង់ដោយខ្សែចងកំណុំ', '▶ ប្តូរភាពសំប៉ែត e', '▶ ប្តូរភាពសំប៉ែត e', '▶ បាញ់រលកពី F₁ ទៅ F₂'],
         animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
         sa: 'កន្លះអ័ក្សធំ a', sb: 'កន្លះអ័ក្សតូច b',
-        stencilBtn: '📏 បន្ទាត់គូសអេលីប',
+        stencilBtn: '🟠 បន្ទាត់ប៉ារ៉ាបូល', flipBtn: '⇄ បង្វិលចំហៀង',
         reflectDone: 'រលកគ្រប់ទិសពី F₁ មកដល់ F₂ ព្រមគ្នា ✓',
         res1: 'ផលបូកចម្ងាយពីគ្រប់ចំណុច P លើអេលីបទៅកំណុំទាំងពីរថេរជានិច្ច៖ PF₁ + PF₂ = 2a (ដោយ c² = a² − b²)',
         res2: 'ភាគបែងធំ a² នៅក្រោម (x − h)² ⇒ អ័ក្សធំដេក (ស្របអ័ក្ស Ox) ហើយកំណុំស្ថិតលើបន្ទាត់ y = k',
@@ -1331,7 +1370,7 @@
         animPlays: ['▶ Animate String Construction', '▶ Sweep Eccentricity e', '▶ Sweep Eccentricity e', '▶ Emit Waves F₁ → F₂'],
         animStop: '⏹ Stop animation', animReplay: '↺ Replay',
         sa: 'Semi-major a', sb: 'Semi-minor b',
-        stencilBtn: '📏 Ellipse Stencil',
+        stencilBtn: '🟠 French Curve', flipBtn: '⇄ Next Side',
         reflectDone: 'All waves from F₁ arrive at F₂ simultaneously ✓',
         res1: 'For every point P on the ellipse, the sum of distances to the two foci is constant: PF₁ + PF₂ = 2a (with c² = a² − b²)',
         res2: 'The larger denominator a² is under (x − h)² ⇒ horizontal major axis and foci along y = k',
@@ -1574,14 +1613,16 @@
   function mountHypAxis(horiz) {
     const tab = horiz ? 1 : 2, pref = horiz ? 'm2_' : 'm3_';
     return function (stage, api, L) {
-      let st = HYP[tab].init(), showRuler = false;
+      let st = HYP[tab].init(), showRuler = false, armIdx = 0;
       const svg = coordSvg(stage, L.aria);
       const box = el('rect', { fill: 'rgba(20,184,166,0.06)', stroke: TEAL, 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }, svg);
       const asy1 = line(svg, RED, 1.7, { 'stroke-dasharray': '6 4' });
       const asy2 = line(svg, RED, 1.7, { 'stroke-dasharray': '6 4' });
-      const r1 = makeParaRuler(svg), r2 = makeParaRuler(svg);
-      vis(r1.g, false); vis(r2.g, false);
       const br1 = pathEl(svg, BLUE, 2.8), br2 = pathEl(svg, BLUE, 2.8);
+      const arms = [0, 1, 2, 3].map(() => pathEl(svg, BLUE, 3));
+      arms.forEach((n) => vis(n, false));
+      const fc = makeFrenchCurve(svg); vis(fc.g, false);
+      const pencil = makePencil(svg);
       const f1Dot = el('circle', { r: 4, fill: RED }, svg), f2Dot = el('circle', { r: 4, fill: RED }, svg);
       const v2Dot = el('circle', { r: 3.5, fill: GREEN }, svg);
       const lO = lbl(svg, 'I', { fill: PURP, 'font-weight': 700 });
@@ -1592,17 +1633,17 @@
       hO.setAttribute('fill', PURP); hV.setAttribute('fill', GREEN); hB.setAttribute('fill', TEAL);
       let an = null;
 
-      function setRulers(h, k, a, b, off, op) {
-        const pEq = (b * b) / (2 * a);
-        const d = off || 0;
-        if (horiz) {
-          r1.set(h + a, k, pEq, true, 2.2, d, 0, 0, '');
-          r2.set(h - a, k, -pEq, true, 2.2, -d, 0, 0, '');
-        } else {
-          r1.set(h, k + a, pEq, false, 2.2, 0, -d, 0, '');
-          r2.set(h, k - a, -pEq, false, 2.2, 0, d, 0, '');
+      const armSpec = [[1, 1], [1, -1], [-1, 1], [-1, -1]]; // [branch, uSign]
+      function hypArmPts(h, k, a, b, br, uSign, prog) {
+        const pts = [], N = 24, uEnd = 1.65 * (prog == null ? 1 : prog);
+        for (let i = 0; i <= N; i++) {
+          const p = hypPt(h, k, a, b, (uEnd * i) / N * uSign, br, horiz);
+          if (p.x >= -8.8 && p.x <= 8.8 && p.y >= -6.8 && p.y <= 6.8) pts.push(toPx(p));
         }
-        [r1.g, r2.g].forEach((g) => { g.style.opacity = String(op == null ? 1 : op); });
+        return pts;
+      }
+      function focusForBranch(h, k, c, br) {
+        return toPx(horiz ? { x: h + br * c, y: k } : { x: h, y: k + br * c });
       }
 
       function setGeometry(h, k, a, b, anim) {
@@ -1631,35 +1672,49 @@
       }
 
       function renderAnim(t) {
-        // វិធីសង់ ៤ ជំហានតាមសៀវភៅ NGS + រំកិលបន្ទាត់ប៉ារ៉ាបូលមកផ្ទឹមត្រង់ V₁, V₂
-        setGeometry(st.h, st.k, st.a, st.b, true);
-        vis(box, t >= 0.20); box.style.opacity = String(clamp((t - 0.20) / 0.14, 0, 1));
-        const aOp = clamp((t - 0.40) / 0.14, 0, 1);
-        [asy1, asy2].forEach((n) => { vis(n, t >= 0.40); n.style.opacity = String(aOp); });
-        if (t >= 0.56) {
-          const slide = ease(clamp((t - 0.56) / 0.14, 0, 1));
-          const fade = 1 - clamp((t - 0.90) / 0.10, 0, 1);
-          setRulers(st.h, st.k, st.a, st.b, (1 - slide) * 44, fade);
-          vis(r1.g, fade > 0.01); vis(r2.g, fade > 0.01);
-        } else { vis(r1.g, false); vis(r2.g, false); }
-        const cProg = clamp((t - 0.68) / 0.24, 0, 1);
-        if (cProg > 0.01) {
-          const uSpan = 2.6 * ease(cProg);
-          br1.setAttribute('d', hypBranchD(st.h, st.k, st.a, st.b, 1, horiz, -uSpan, uSpan));
-          br2.setAttribute('d', hypBranchD(st.h, st.k, st.a, st.b, -1, horiz, -uSpan, uSpan));
-          vis(br1, true); vis(br2, true);
-        } else { vis(br1, false); vis(br2, false); }
-        const steps = L.buildSteps || ['1. Centre & Vertices', '2. Auxiliary Rectangle', '3. Asymptotes', '4. Align Parabola Ruler & Trace ✓'];
-        banner.textContent = steps[t < 0.20 ? 0 : t < 0.40 ? 1 : t < 0.56 ? 2 : 3];
+        // វិធីសង់ ៤ ជំហានតាមសៀវភៅ NGS + គូសម្តងមួយចំហៀងដោយបន្ទាត់ប៉ារ៉ាបូលពណ៌ទឹកក្រូច
+        const c = setGeometry(st.h, st.k, st.a, st.b, true);
+        vis(br1, false); vis(br2, false);
+        vis(box, t >= 0.14); box.style.opacity = String(clamp((t - 0.14) / 0.10, 0, 1));
+        const aOp = clamp((t - 0.26) / 0.10, 0, 1);
+        [asy1, asy2].forEach((n) => { vis(n, t >= 0.26); n.style.opacity = String(aOp); });
+        if (t < 0.38) {
+          arms.forEach((n) => vis(n, false)); vis(fc.g, false); vis(pencil.g, false);
+        } else if (t < 0.94) {
+          // គូស ៤ ចំហៀងជាបន្តបន្ទាប់ (V₁ លើ → ត្រឡប់ក្រោម → V₂ លើ → ត្រឡប់ក្រោម)
+          const segT = (t - 0.38) / 0.56, idx = Math.min(3, Math.floor(segT * 4)), loc = segT * 4 - idx;
+          for (let j = 0; j < 4; j++) {
+            const [br, us] = armSpec[j];
+            if (j < idx) { arms[j].setAttribute('d', ptsToD(hypArmPts(st.h, st.k, st.a, st.b, br, us, 1))); vis(arms[j], true); }
+            else if (j === idx) {
+              const fullPts = hypArmPts(st.h, st.k, st.a, st.b, br, us, 1);
+              const Fbr = focusForBranch(st.h, st.k, c, br);
+              fc.set(fullPts, Fbr, ''); vis(fc.g, true); fc.g.style.opacity = '1';
+              const curPts = hypArmPts(st.h, st.k, st.a, st.b, br, us, ease(loc));
+              arms[j].setAttribute('d', ptsToD(curPts)); vis(arms[j], true);
+              if (curPts.length) { pencil.at(curPts[curPts.length - 1]); vis(pencil.g, true); }
+            } else vis(arms[j], false);
+          }
+        } else {
+          for (let j = 0; j < 4; j++) {
+            const [br, us] = armSpec[j];
+            arms[j].setAttribute('d', ptsToD(hypArmPts(st.h, st.k, st.a, st.b, br, us, 1))); vis(arms[j], true);
+          }
+          vis(fc.g, false); vis(pencil.g, false);
+        }
+        const steps = L.buildSteps || ['1. Centre & Vertices', '2. Auxiliary Rectangle', '3. Asymptotes', '4. Trace Each Arm with Orange French Curve ✓'];
+        banner.textContent = steps[t < 0.14 ? 0 : t < 0.26 ? 1 : t < 0.38 ? 2 : 3];
         place(banner, W / 2, 16);
       }
 
       function update() {
         hypFix(tab, st);
         [box, asy1, asy2, br1, br2].forEach((n) => { vis(n, true); n.style.opacity = '1'; });
+        arms.forEach((n) => vis(n, false)); vis(pencil.g, false);
         const c = setGeometry(st.h, st.k, st.a, st.b, false);
-        setRulers(st.h, st.k, st.a, st.b, 0, 1);
-        vis(r1.g, showRuler); vis(r2.g, showRuler);
+        const [br, us] = armSpec[armIdx];
+        fc.set(hypArmPts(st.h, st.k, st.a, st.b, br, us, 1), focusForBranch(st.h, st.k, c, br), '');
+        vis(fc.g, showRuler); fc.g.style.opacity = '1';
         rBtn.setAttribute('aria-pressed', String(showRuler));
         br1.setAttribute('d', hypBranchD(st.h, st.k, st.a, st.b, 1, horiz, -2.6, 2.6));
         br2.setAttribute('d', hypBranchD(st.h, st.k, st.a, st.b, -1, horiz, -2.6, 2.6));
@@ -1684,14 +1739,15 @@
         }, { h: st.h, k: st.k, a: st.a, b: st.b, c: round2(c) });
       }
 
-      an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[tab] || L.animPlay }), renderAnim, () => update(), 5200);
-      const rBtn = mkBtn(L.rulerBtn || '📏 Parabola Stencil', () => { an.stop(); showRuler = !showRuler; update(); });
+      an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[tab] || L.animPlay }), renderAnim, () => update(), 6200);
+      const rBtn = mkBtn(L.rulerBtn || '🟠 French Curve', () => { an.stop(); showRuler = !showRuler; update(); });
+      const fBtn = mkBtn(L.flipBtn || '⇄ Next Side', () => { an.stop(); showRuler = true; armIdx = (armIdx + 1) % 4; update(); });
       attachDrag(svg, hO, (pt) => { an.stop(); const m = toMath(pt); st.h = m.x; st.k = m.y; hypFix(tab, st); update(); });
       attachDrag(svg, hV, (pt) => { an.stop(); const m = toMath(pt); st.a = Math.abs(horiz ? m.x - st.h : m.y - st.k); hypFix(tab, st); update(); });
       attachDrag(svg, hB, (pt) => { an.stop(); const m = toMath(pt); st.b = Math.abs(horiz ? m.y - st.k : m.x - st.h); hypFix(tab, st); update(); });
       const sA = makeSlider(stage, L.sa || 'a', 1, horiz ? 4 : 3.5, 0.5, (v) => { an.stop(); st.a = v; update(); });
       const sB = makeSlider(stage, L.sb || 'b', 1, horiz ? 3.5 : 4, 0.5, (v) => { an.stop(); st.b = v; update(); });
-      stage.appendChild(resetBar(L, () => { an.stop(); showRuler = false; st = HYP[tab].init(); update(); }, [an.btn, rBtn]));
+      stage.appendChild(resetBar(L, () => { an.stop(); showRuler = false; armIdx = 0; st = HYP[tab].init(); update(); }, [an.btn, rBtn, fBtn]));
       update();
       return () => an.kill();
     };
@@ -1809,7 +1865,7 @@
         animPlays: ['▶ សង់តាមនិយមន័យ', '▶ សង់ ៤ ជំហាន (អាស៊ីមតូត)', '▶ សង់ ៤ ជំហាន (អាស៊ីមតូត)', '▶ បាញ់កាំពន្លឺកែវយឺត'],
         animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
         sa: 'កន្លះអ័ក្សទទឹង a', sb: 'កន្លះអ័ក្សឆ្លាស់ b',
-        rulerBtn: '📏 បន្ទាត់ប៉ារ៉ាបូល',
+        rulerBtn: '🟠 បន្ទាត់ប៉ារ៉ាបូល', flipBtn: '⇄ ត្រឡប់ចំហៀង',
         buildSteps: ['១. ដៅផ្ចិត I និងកំពូល V₁, V₂', '២. គូសចតុកោណកែងព្រាង 2a × 2b', '៣. គូសបន្ទាត់ខ្វែង (អាស៊ីមតូត)', '៤. ដាក់បន្ទាត់ប៉ារ៉ាបូលផ្ទឹម V₁, V₂ រួចគូសមែកអ៊ីពែបូល ✓'],
         reflectDone: 'កាំពន្លឺតម្រង់ទៅ F₂ ចាំងត្រង់ចូលកំណុំ F₁ ✓',
         res1: 'ផលដកដាច់ខាតនៃចម្ងាយពីគ្រប់ចំណុច P លើអ៊ីពែបូលទៅកំណុំទាំងពីរថេរជានិច្ច៖ |PF₁ − PF₂| = 2a (ដោយ c² = a² + b²)',
@@ -1892,7 +1948,7 @@
         animPlays: ['▶ Animate Construction', '▶ 4-Step Asymptote Build', '▶ 4-Step Asymptote Build', '▶ Shine Telescope Rays'],
         animStop: '⏹ Stop animation', animReplay: '↺ Replay',
         sa: 'Semi-transverse a', sb: 'Semi-conjugate b',
-        rulerBtn: '📏 Parabola Stencil',
+        rulerBtn: '🟠 French Curve', flipBtn: '⇄ Next Side',
         buildSteps: ['1. Plot centre I & vertices V₁, V₂', '2. Draw auxiliary rectangle 2a × 2b', '3. Draw diagonal asymptotes', '4. Align parabola ruler on V₁, V₂ & trace ✓'],
         reflectDone: 'Rays aimed at F₂ reflect directly into F₁ ✓',
         res1: 'For every point P on the hyperbola, the absolute difference of distances to the two foci is constant: |PF₁ − PF₂| = 2a (with c² = a² + b²)',
