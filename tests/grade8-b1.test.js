@@ -1,4 +1,4 @@
-/* តេស្តក្នុង browser សម្រាប់មេរៀនថ្នាក់ទី ៨ (pythagoras-g8) — ដំណើរការដោយ tests/run-grade8-b1.sh */
+/* តេស្តក្នុង browser សម្រាប់មេរៀនថ្នាក់ទី ៨ (pythagoras-g8 … polygon-area-g8) — ដំណើរការដោយ tests/run-grade8-b1.sh */
 (async function () {
   const out = []; let fails = 0;
   const ok = (c, m) => { if (!c) fails++; out.push((c ? 'PASS ' : 'FAIL ') + m); };
@@ -57,7 +57,7 @@
   /* ---------- ចុះឈ្មោះ + រចនាសម្ព័ន្ធ ---------- */
   const les = GeoLab.lessons.find((l) => l.id === ID);
   ok(!!les && les.grade.from === 8 && les.grade.to === 8 && les.section === '2d' && les.track === 'core', 'pythagoras-g8 registered: 2D · grade 8 · core');
-  ok(les.challenges.length === 4 && GeoLab.lessons.length === 35, '4 challenges, 35 lessons in total');
+  ok(les.challenges.length === 4 && GeoLab.lessons.length === 36, '4 challenges, 36 lessons in total');
   ok(['angle-bisector', 'circumcircle', 'geo-basics-g7', 'reflection-basics-g7'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'older lessons kept');
   openLesson(ID);
   $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID}"]`), 'appears under Grade 8 filter'); openLesson(ID);
@@ -376,7 +376,7 @@
     ok(near(Q.angQ([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }], 2), 90), 'pure: angQ of a square = 90°');
     const les3 = GeoLab.lessons.find((l) => l.id === ID3);
     ok(!!les3 && les3.grade.from === 8 && les3.grade.to === 8 && les3.section === '2d' && les3.track === 'core' && les3.challenges.length === 4, 'quadrilaterals-g8 registered: 2D · grade 8 · core · 4 challenges');
-    ok(['quad-types', 'regular-polygon', 'triangle-congruence-g8', 'pythagoras-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)) && GeoLab.lessons.length === 35, 'existing quadrilateral lesson kept, 35 lessons');
+    ok(['quad-types', 'regular-polygon', 'triangle-congruence-g8', 'pythagoras-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)) && GeoLab.lessons.length === 36, 'existing quadrilateral lesson kept, 36 lessons');
     openLesson(ID3);
     $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID3}"]`), 'quads: appears under Grade 8 filter'); openLesson(ID3);
     ok($$('#figure-pane > .mode-switch > button').length === 4, 'quads: 4 tabs');
@@ -523,6 +523,202 @@
       $('.lang-switch button[data-lang="km"]').click(); openLesson(ID3);
       ok(opts().length === 3, 'q-quiz KM: 3 options'); opts()[2].click(); opts()[0].click();
       ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane').textContent), 'q-quiz KM: correct answer ✓'); }
+  }
+
+  /* =====================================================================
+     មេរៀនទី 15 — polygon-area-g8 (ផ្ទៃក្រឡាពហុកោណ): ៤ Tab × ចលនាកាត់ផ្គុំ seek(t) × អូសចៃដន្យ
+     ===================================================================== */
+  { const ID4 = 'polygon-area-g8', KHD = /[០-៩]/, P = window.Grade8B1;
+    $('.lang-switch button[data-lang="km"]').click();
+    const ab = () => $('#figure-pane .mode-stage .btn-anim');
+    const polys = () => $$('#figure-pane svg polygon');
+    const shown = (n) => n.style.display !== 'none';
+    const pts = (p) => (p.getAttribute('points') || '').trim().split(/\s+/).filter(Boolean).map((s) => s.split(',').map(Number)).map(([x, y]) => ({ x, y }));
+    const areaOf = (p) => P.shoelace(pts(p));
+    const bbox = () => { const a = polys().filter((p) => shown(p) && p.getAttribute('fill') !== 'none').flatMap(pts); const xs = a.map((q) => q.x), ys = a.map((q) => q.y); return { w: Math.max(...xs) - Math.min(...xs), cx: (Math.max(...xs) + Math.min(...xs)) / 2, h: Math.max(...ys) - Math.min(...ys), x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
+    const elsInView = () => $$('#figure-pane svg text, #figure-pane svg line, #figure-pane svg circle').filter(shown).every((n) => {
+      const g = (a) => n.getAttribute(a); const v = (a, lo, hi) => g(a) == null || (+g(a) >= lo && +g(a) <= hi);
+      return v('x', 0, 400) && v('y', 0, 300) && v('x1', 0, 400) && v('x2', 0, 400) && v('y1', 0, 300) && v('y2', 0, 300) && v('cx', 0, 400) && v('cy', 0, 300);
+    });
+    const okT = () => $$('#figure-pane svg text').find((x) => /✓/.test(x.textContent));
+    const okOn = () => !!okT() && shown(okT()) && +okT().style.opacity > 0.99;
+    const svgTxt = () => $('#figure-pane svg').textContent;
+    const sane = (tag) => ok(nanSvg() === 0 && shapesInView() && elsInView(), tag);
+    const KT = ['1. ប្រលេឡូក្រាម', '2. ត្រីកោណ', '3. ចតុកោណព្នាយ', '4. ចតុកោណស្មើ'];
+
+    /* មុខងារសុទ្ធ */
+    ok(near(P.shoelace([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]), 1) && near(P.shoelace([{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 3 }]), 6), 'pa pure: shoelace (square 1, right triangle 6)');
+    ok(P.areaPara(6, 4) === 24 && P.areaTri(6, 4) === 12 && P.areaTrap(4, 10, 5) === 35 && P.areaRhomb(10, 7) === 35 && P.areaRhomb(0, 5) === 0, 'pa pure: parallelogram 24, triangle 12, trapezoid 35, rhombus 35');
+    { const q = P.rotP({ x: 3, y: 0 }, { x: 1, y: 0 }, Math.PI); ok(near(q.x, -1) && near(q.y, 0), 'pa pure: rotP 180° about M'); }
+    { let bad = 0, n = 0; const R = (lo, hi) => { const a = []; for (let v = lo; v <= hi; v++) a.push(v); return a; };
+      R(3, 8).forEach((b) => R(2, 6).forEach((h) => R(0, 8).forEach((s) => { n++; if (P.paBad(0, { b, h, s })) bad++; })));
+      R(3, 8).forEach((b) => R(-2, 10).forEach((p) => R(2, 5).forEach((h) => { n++; if (P.paBad(1, { b, p, h })) bad++; })));
+      R(1, 8).forEach((a) => R(3, 9).forEach((b) => R(0, 8).forEach((s) => R(2, 6).forEach((h) => { n++; if (P.paBad(2, { a, b, s, h })) bad++; }))));
+      R(3, 10).forEach((d1) => R(2, 8).forEach((d2) => { n++; if (P.paBad(3, { d1, d2 })) bad++; }));
+      ok(bad === 0 && n > 3000, `pa pure: ${n} parameter states × 4 tabs — animation never leaves the viewBox (bad ${bad})`); }
+
+    /* ចុះឈ្មោះ */
+    const les4 = GeoLab.lessons.find((l) => l.id === ID4);
+    ok(!!les4 && les4.grade.from === 8 && les4.grade.to === 8 && les4.section === '2d' && les4.track === 'core' && les4.category === 'polygons' && les4.challenges.length === 4, 'polygon-area-g8 registered: 2D · grade 8 · core · polygons · 4 challenges');
+    ok(GeoLab.lessons.length === 36 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'pa: 36 lessons in total, lessons 12–14 kept');
+    ok(les4.challenges[0].test({ mode: 1, b: 6, h: 4 }) && !les4.challenges[0].test({ mode: 1, b: 6, h: 5 }) && les4.challenges[1].test({ mode: 2, kind: 1, area: 12 }) && !les4.challenges[1].test({ mode: 2, kind: 0, area: 12 })
+      && les4.challenges[2].test({ mode: 3, a: 3, b: 5, h: 4 }) && les4.challenges[3].test({ mode: 4, d1: 8, d2: 5 }) && !les4.challenges[3].test({ mode: 3, d1: 8, d2: 5 }), 'pa: 4 challenge predicates');
+    openLesson(ID4);
+    $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID4}"]`), 'pa: appears under Grade 8'); openLesson(ID4);
+    ok($$('#figure-pane > .mode-switch > button').map((b) => b.textContent).join('|') === KT.join('|'), 'pa KM: 4 tab names');
+
+    /* រចនាសម្ព័ន្ធគ្រប់ Tab: ប៊ូតុងចលនា, ចំណុចអូស, touch-action, ទំហំ/ចំកណ្តាល */
+    const NH = [2, 2, 3, 2];
+    for (let m = 1; m <= 4; m++) {
+      setMode(m);
+      ok(handles().length === NH[m - 1] && handles().every((h) => h.style.touchAction === 'none') && $$('#figure-pane svg').every((s) => s.style.touchAction === 'none'), `pa tab${m}: ${NH[m - 1]} handles built with makeHandle + touch-action none`);
+      ok(!!ab() && ab().textContent === '▶ មើលចលនាកាត់ផ្គុំ' && ab().nextElementSibling.classList.contains('btn-reset'), `pa tab${m}: KM button "▶ មើលចលនាកាត់ផ្គុំ" beside reset`);
+      ok(!KHD.test(svgTxt()) && visibleRows().every((r) => !KHD.test(r.textContent)), `pa tab${m} KM: SVG + readouts use Arabic numerals 0–9 only`);
+      sane(`pa tab${m}: default figure inside viewBox, no NaN`); noBad(`pa tab${m}`);
+    }
+    setMode(1); { const b = bbox(); ok(b.w >= 276 && b.w <= 320 && Math.abs(b.cx - 200) <= 6, `pa tab1: figure ${Math.round(b.w / 4)}% of canvas width, centred (cx ${b.cx})`); }
+    setMode(4); { const b = bbox(); ok(b.w >= 276 && b.w <= 320 && Math.abs(b.cx - 200) <= 6, `pa tab4: figure ${Math.round(b.w / 4)}% of canvas width, centred (cx ${b.cx})`); }
+
+    /* ---------- Tab 1: ប្រលេឡូក្រាម ---------- */
+    setMode(1);
+    ok(/S = b × h = 7 × 5 = 35/.test(val('m1_area')) && /b = 7 · h = 5/.test(val('m1_dims')) && /7 × 5 = 35/.test(val('m1_rect')) && !/\$/.test(val('m1_area') + val('m1_res')), `pa tab1: default S = 7 × 5 = 35 (${val('m1_area')})`);
+    { const hs = handles(); dragTo(hs[1], { x: 60 + 6 * 28, y: 240 }); dragTo(hs[0], { x: 60 + 2 * 28, y: 240 - 4 * 28 });
+      ok(/b = 6 · h = 4/.test(val('m1_dims')) && /= 24$/.test(val('m1_area')) && num('m1_area') !== 0, 'pa tab1: drag → b = 6, h = 4, S = 24 (' + val('m1_area') + ')');
+      dragTo(hs[1], { x: 395, y: 395 }); ok(/b = 8 /.test(val('m1_dims')), 'pa tab1: C clamped to b = 8 (' + val('m1_dims') + ')'); dragTo(hs[0], { x: 5, y: 5 }); sane('pa tab1: A clamped, still inside'); noBad('pa tab1 clamp'); }
+    $('#figure-pane .btn-reset').click();
+    { const para = () => polys()[0], rect = () => polys()[1], tri = () => polys()[2];
+      ab().click(); ok(ab().dataset.state === 'run' && ab().textContent === '⏹ បិទចលនា', 'pa anim1: running → "⏹ បិទចលនា"');
+      for (const k of [0, 0.05, 0.1, 0.19, 0.2, 0.25, 0.3, 0.4, 0.55, 0.7, 0.79, 0.8, 0.85, 0.89, 0.9, 0.95, 1]) { ab().seek(k); sane(`pa anim1: t=${k} no NaN, in view`); }
+      ab().seek(0); ok(!shown(tri()) && !shown(rect()) && !okOn() && pts(para()).length === 4 && near(areaOf(para()), 35 * 784, 1), 'pa anim1: t=0 whole parallelogram (area 35)');
+      ab().seek(0.25); ok(shown(tri()) && near(areaOf(tri()), 0.5 * 3 * 5 * 784, 1) && near(areaOf(para()), (35 - 7.5) * 784, 1), 'pa anim1: t=0.25 right triangle cut off (area ½·3·5), remainder shown');
+      ab().seek(0.55); { const t0 = pts(tri()); ok(t0[0].x > 60 + 5 && t0[0].x < 60 + 7 * 28 - 5, 'pa anim1: t=0.55 triangle sliding sideways (D.x = ' + t0[0].x + ')'); }
+      ab().seek(0.85); ok(shown(rect()) && +rect().style.opacity > 0.3 && !okOn(), 'pa anim1: t=0.85 rectangle outline appears, no ✓ yet');
+      ab().seek(0.89); ok(!okOn(), 'pa anim1: t=0.89 no check mark yet');
+      ab().seek(1); { const r = pts(rect()), tt = pts(tri());
+        ok(okOn() && /S = b × h = 7 × 5 = 35 ✓/.test(okT().textContent) && !KHD.test(svgTxt()), 'pa anim1: t=1 "S = b × h = 7 × 5 = 35 ✓"');
+        ok(near(areaOf(rect()), 7 * 5 * 784, 1) && near(areaOf(tri()) + areaOf(para()), areaOf(rect()), 1) && tt.some((q) => near(q.x, 60 + 7 * 28) && near(q.y, 240)), 'pa anim1: t=1 rectangle b × h = triangle + remainder, triangle landed on the right');
+        ok(r.every((q) => q.x >= 0 && q.x <= 400 && q.y >= 0 && q.y <= 300), 'pa anim1: t=1 rectangle inside viewBox'); }
+      ok(ab().dataset.state === 'done' && ab().textContent === '↺ មើលម្តងទៀត', 'pa anim1: finished → "↺ មើលម្តងទៀត"');
+      ab().click(); ok(ab().dataset.state === 'run', 'pa anim1: replay restarts');
+      dragTo(handles()[0], { x: 60 + 3 * 28, y: 240 - 3 * 28 }); ok(ab().dataset.state === 'idle' && !shown(tri()) && !shown(rect()) && shown(para()) && ab().textContent === '▶ មើលចលនាកាត់ផ្គុំ', 'pa anim1: dragging a handle stops animation and restores the figure');
+      ab().click(); ab().seek(0.4); setMode(2); setMode(1); ok(ab().dataset.state === 'idle' && nanSvg() === 0, 'pa anim1: switching tab mid-animation cleans up');
+      ab().click(); ab().click(); ok(ab().dataset.state === 'idle', 'pa anim1: "⏹" stops'); ab().click(); ab().seek(0.5); $('#figure-pane .btn-reset').click(); ok(ab().dataset.state === 'idle' && /S = b × h = 7 × 5 = 35/.test(val('m1_area')), 'pa anim1: reset stops animation and restores defaults'); }
+    fuzz('pa tab1', 250, true);
+
+    /* ---------- Tab 2: ត្រីកោណ ---------- */
+    setMode(2);
+    ok(/S = ½ × b × h = ½ × 7 × 4 = 14/.test(val('m2_area')) && /2S = b × h = 28/.test(val('m2_dbl')) && val('m2_type') === 'ត្រីកោណស្រួច', `pa tab2: default S = 14, 2S = 28, acute (${val('m2_area')} | ${val('m2_type')})`);
+    { const hs = handles();
+      dragTo(hs[1], { x: 80 + 6 * 30, y: 250 }); dragTo(hs[0], { x: 80, y: 250 - 4 * 30 });
+      ok(/b = 6 · h = 4/.test(val('m2_dims')) && /= 12$/.test(val('m2_area')) && val('m2_type') === 'ត្រីកោណកែង', 'pa tab2: A above B → right triangle, S = 12 (' + val('m2_type') + ' | ' + val('m2_area') + ')');
+      dragTo(hs[0], { x: 80 - 30, y: 250 - 3 * 30 }); ok(val('m2_type') === 'ត្រីកោណទាល', 'pa tab2: A left of B → obtuse (' + val('m2_type') + ')');
+      dragTo(hs[0], { x: 80 + 2 * 30, y: 250 - 3 * 30 }); ok(val('m2_type') === 'ត្រីកោណស្រួច', 'pa tab2: A above the base → acute'); noBad('pa tab2'); sane('pa tab2 drags'); $('#figure-pane .btn-reset').click(); }
+    { const tri = () => polys()[1], cp = () => polys()[2], pg = () => polys()[0];
+      for (const [bb, pp, hh, tag] of [[7, 3, 4, 'acute'], [6, 0, 4, 'right'], [5, -1, 3, 'obtuse-B'], [3, 5, 3, 'obtuse-C']]) {
+        const hs = handles(); dragTo(hs[1], { x: 80 + bb * 30, y: 250 }); dragTo(hs[0], { x: 80 + pp * 30, y: 250 - hh * 30 });
+        ab().click();
+        for (const k of [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1]) { ab().seek(k); sane(`pa anim2 ${tag}: t=${k} no NaN, in view`); }
+        ab().seek(0); ok(!shown(cp()) && !shown(pg()) && !okOn() && shown(tri()), `pa anim2 ${tag}: t=0 only the triangle`);
+        ab().seek(0.2); ok(shown(cp()) && near(areaOf(cp()), areaOf(tri()), 1), `pa anim2 ${tag}: t=0.2 copy appears on top of the original`);
+        ab().seek(0.55); ok(shown(cp()) && !pts(cp()).every((q, i) => near(q.x, pts(tri())[i].x, 0.5) && near(q.y, pts(tri())[i].y, 0.5)) && near(areaOf(cp()), areaOf(tri()), 1), `pa anim2 ${tag}: t=0.55 copy rotating (same area)`);
+        ab().seek(0.89); ok(!okOn(), `pa anim2 ${tag}: t=0.89 no ✓`);
+        ab().seek(1); ok(okOn() && /S = ½ × b × h = /.test(okT().textContent) && near(areaOf(pg()), 2 * areaOf(tri()), 1) && near(areaOf(cp()), areaOf(tri()), 1), `pa anim2 ${tag}: t=1 parallelogram area = 2 × triangle, ✓ (${okT() && okT().textContent})`);
+        { const b2 = bbox(); ok(b2.w >= 150 && Math.abs(b2.cx - 200) <= 8 && b2.x0 >= 0 && b2.x1 <= 400 && b2.y0 >= 0 && b2.y1 <= 300, `pa anim2 ${tag}: t=1 union centred and inside (w ${Math.round(b2.w)}, cx ${Math.round(b2.cx)})`); }
+        ab().click(); $('#figure-pane .btn-reset').click(); }
+      setMode(2); { ab().click(); ab().seek(1); { const bb = bbox(); ok(bb.w >= 276 && bb.w <= 320, `pa anim2 default: union ${Math.round(bb.w / 4)}% of canvas width`); } $('#figure-pane .btn-reset').click(); } }
+    ab().click(); ab().seek(0.4); setMode(3); setMode(2); ok(ab().dataset.state === 'idle' && nanSvg() === 0, 'pa anim2: switching tab mid-animation cleans up');
+    fuzz('pa tab2', 250, true);
+
+    /* ---------- Tab 3: ចតុកោណព្នាយ ---------- */
+    setMode(3);
+    ok(/a = 3 · b = 7 · h = 5/.test(val('m3_dims')) && /S = ½ × \(a \+ b\) × h = ½ × 10 × 5 = 25/.test(val('m3_area')) && /\(a \+ b\) × h = 50 = 2S/.test(val('m3_para')), `pa tab3: default S = ½·(3 + 7)·5 = 25 (${val('m3_area')})`);
+    { const hs = handles(), at = (a, b, s, h) => [{ x: 102 + s * 28, y: 250 - h * 28 }, { x: 102 + (s + a) * 28, y: 250 - h * 28 }, { x: 102 + b * 28, y: 250 }];
+      dragTo(hs[2], at(3, 5, 0, 4)[2]); dragTo(hs[0], at(3, 5, 0, 4)[0]); dragTo(hs[1], at(3, 5, 0, 4)[1]);
+      ok(/a = 3 · b = 5 · h = 4/.test(val('m3_dims')) && /= 16$/.test(val('m3_area')), 'pa tab3: drag → a = 3, b = 5, h = 4, S = 16 (' + val('m3_area') + ')');
+      dragTo(hs[1], { x: 395, y: 5 }); sane('pa tab3: B clamped'); dragTo(hs[2], { x: 395, y: 250 }); sane('pa tab3: C clamped'); noBad('pa tab3'); $('#figure-pane .btn-reset').click(); }
+    { const tr = () => polys()[1], cp = () => polys()[2], pg = () => polys()[0];
+      for (const [aa, bb, ss, hh, tag] of [[3, 7, 1, 5, 'default'], [2, 6, 0, 4, 'right-trapezoid'], [4, 8, 2, 3, 'wide'], [1, 4, 3, 6, 'tall'], [3, 9, 0, 4, 'max b']]) {
+        const hs = handles(); dragTo(hs[2], { x: 102 + bb * 28, y: 250 }); dragTo(hs[0], { x: 102 + ss * 28, y: 250 - hh * 28 }); dragTo(hs[1], { x: 102 + (ss + aa) * 28, y: 250 - hh * 28 });
+        ab().click();
+        for (const k of [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1]) { ab().seek(k); sane(`pa anim3 ${tag}: t=${k} no NaN, in view`); }
+        ab().seek(0); ok(!shown(cp()) && !shown(pg()) && !okOn() && shown(tr()), `pa anim3 ${tag}: t=0 only the trapezoid`);
+        ab().seek(0.2); ok(shown(cp()) && near(areaOf(cp()), areaOf(tr()), 1), `pa anim3 ${tag}: t=0.2 copy appears`);
+        ab().seek(0.55); ok(shown(cp()) && near(areaOf(cp()), areaOf(tr()), 1) && !pts(cp()).every((q, i) => near(q.x, pts(tr())[i].x, 0.5) && near(q.y, pts(tr())[i].y, 0.5)), `pa anim3 ${tag}: t=0.55 copy rotating 180° (same area)`);
+        ab().seek(0.89); ok(!okOn(), `pa anim3 ${tag}: t=0.89 no ✓`);
+        ab().seek(1); { const bx = bbox(); ok(okOn() && /S = ½ × \(a \+ b\) × h = /.test(okT().textContent) && near(areaOf(pg()), 2 * areaOf(tr()), 1) && near(areaOf(pg()), (+/a = (\d+)/.exec(val('m3_dims'))[1] + +/b = (\d+)/.exec(val('m3_dims'))[1]) * +/h = (\d+)/.exec(val('m3_dims'))[1] * 784, 1) && bx.x0 >= 0 && bx.x1 <= 400 && bx.y0 >= 0 && bx.y1 <= 300, `pa anim3 ${tag}: t=1 parallelogram (a + b) × h = 2S, ✓, inside (${okT() && okT().textContent})`); }
+        $('#figure-pane .btn-reset').click(); }
+      ab().click(); ab().seek(1); { const bb = bbox(); ok(bb.w >= 276 && bb.w <= 320 && Math.abs(bb.cx - 200) <= 8, `pa anim3 default: union ${Math.round(bb.w / 4)}% of canvas width, centred (cx ${Math.round(bb.cx)})`); } $('#figure-pane .btn-reset').click(); }
+    ab().click(); ab().seek(0.4); setMode(4); setMode(3); ok(ab().dataset.state === 'idle' && nanSvg() === 0, 'pa anim3: switching tab mid-animation cleans up');
+    fuzz('pa tab3', 250, true);
+
+    /* ---------- Tab 4: ចតុកោណស្មើ ---------- */
+    setMode(4);
+    ok(/d₁ = 10 · d₂ = 7/.test(val('m4_dims')) && /d₁ × d₂ = 10 × 7 = 70/.test(val('m4_rect')) && /S = ½ × d₁ × d₂ = ½ × 10 × 7 = 35/.test(val('m4_area')) && /AB = 6\.1/.test(val('m4_side')), `pa tab4: default S = ½·10·7 = 35, AB = √(25 + 12.25) (${val('m4_area')} | ${val('m4_side')})`);
+    { const hs = handles(); dragTo(hs[0], { x: 200 + 4 * 28, y: 150 }); dragTo(hs[1], { x: 200, y: 150 - 2.5 * 28 });
+      ok(/d₁ = 8 · d₂ = 5/.test(val('m4_dims')) && /= 20$/.test(val('m4_area')), 'pa tab4: drag → d₁ = 8, d₂ = 5, S = 20 (' + val('m4_area') + ')');
+      dragTo(hs[0], { x: 395, y: 150 }); dragTo(hs[1], { x: 200, y: 5 }); ok(/d₁ = 10 · d₂ = 8/.test(val('m4_dims')), 'pa tab4: clamped to d₁ ≤ 10, d₂ ≤ 8'); dragTo(hs[0], { x: 200, y: 150 }); dragTo(hs[1], { x: 200, y: 150 }); ok(/d₁ = 3 · d₂ = 2/.test(val('m4_dims')), 'pa tab4: clamped to d₁ ≥ 3, d₂ ≥ 2'); sane('pa tab4: clamps'); noBad('pa tab4'); $('#figure-pane .btn-reset').click(); }
+    { const rect = () => polys()[0], rh = () => polys()[1], trs = () => polys().slice(2, 6);
+      for (const [d1, d2, tag] of [[10, 7, 'default'], [8, 5, '8×5'], [3, 2, 'min'], [10, 8, 'max'], [6, 6, 'square']]) {
+        const hs = handles(); dragTo(hs[0], { x: 200 + (d1 * 28) / 2, y: 150 }); dragTo(hs[1], { x: 200, y: 150 - (d2 * 28) / 2 });
+        ab().click();
+        for (const k of [0, 0.05, 0.1, 0.19, 0.2, 0.25, 0.3, 0.4, 0.55, 0.7, 0.85, 0.89, 0.9, 0.95, 1]) { ab().seek(k); sane(`pa anim4 ${tag}: t=${k} no NaN, in view`); }
+        ab().seek(0); ok(!shown(rect()) && trs().every((p) => !shown(p)) && !okOn(), `pa anim4 ${tag}: t=0 only the rhombus`);
+        ab().seek(0.1); ok(shown(rect()) && areaOf(rect()) < d1 * d2 * 784 && areaOf(rect()) > 0, `pa anim4 ${tag}: t=0.1 bounding rectangle growing`);
+        ab().seek(0.25); ok(near(areaOf(rect()), d1 * d2 * 784, 1) && trs().every(shown), `pa anim4 ${tag}: t=0.25 rectangle d₁ × d₂ complete, 4 corner triangles shown`);
+        ab().seek(0.89); ok(!okOn(), `pa anim4 ${tag}: t=0.89 no ✓`);
+        ab().seek(1); { const tot = trs().reduce((s, p) => s + areaOf(p), 0);
+          ok(okOn() && /S = ½ × d₁ × d₂ = ½ × /.test(okT().textContent) && near(tot, areaOf(rh()), 1) && near(areaOf(rh()) * 2, areaOf(rect()), 1), `pa anim4 ${tag}: t=1 4 triangles = rhombus = ½ rectangle, ✓ (${okT() && okT().textContent})`);
+          const inside = trs().every((p) => { const c = pts(p).reduce((a, q) => ({ x: a.x + q.x / 3, y: a.y + q.y / 3 }), { x: 0, y: 0 }); return Math.abs(c.x - 200) / ((d1 * 28) / 2) + Math.abs(c.y - 150) / ((d2 * 28) / 2) < 1; });
+          ok(inside, `pa anim4 ${tag}: t=1 the 4 rotated triangles lie inside the rhombus`); }
+        $('#figure-pane .btn-reset').click(); }
+      ab().click(); ab().seek(1); { const bb = bbox(); ok(bb.w >= 276 && bb.w <= 320 && Math.abs(bb.cx - 200) <= 6, `pa anim4 default: figure ${Math.round(bb.w / 4)}% of canvas width, centred`); } $('#figure-pane .btn-reset').click(); }
+    ab().click(); ab().seek(0.5); setMode(1); setMode(4); ok(ab().dataset.state === 'idle' && nanSvg() === 0, 'pa anim4: switching tab mid-animation cleans up');
+    fuzz('pa tab4', 250, true);
+
+    /* ---------- អូសចៃដន្យ + ចលនា seek ចៃដន្យ គ្រប់ Tab ---------- */
+    for (let m = 1; m <= 4; m++) {
+      setMode(m); let badN = 0, badAnim = 0, badRow = 0, runs = 0;
+      for (let k = 0; k < 120; k++) {
+        const hs = handles(); dragTo(hs[Math.floor(rnd() * hs.length)], { x: -20 + rnd() * 440, y: -20 + rnd() * 340 });
+        if (!(nanSvg() === 0 && shapesInView() && elsInView())) badN++;
+        if (visibleRows().some((s) => /NaN|undefined|Infinity/.test(s.textContent) || s.textContent === '')) badRow++;
+        if (k % 3 === 0) { ab().click(); runs++; const t = rnd(); ab().seek(t); if (!(nanSvg() === 0 && shapesInView() && elsInView() && ab().dataset.state === (t >= 1 ? 'done' : 'run'))) badAnim++; ab().seek(1); if (!(okOn() && nanSvg() === 0 && shapesInView() && elsInView())) badAnim++; }
+      }
+      ok(badN === 0 && badRow === 0, `pa tab${m}: 120 random drags → no NaN, handles/shapes/labels inside viewBox (bad ${badN}/${badRow})`);
+      ok(badAnim === 0 && runs > 30, `pa tab${m}: ${runs} random drags + random seek(t) + seek(1) → ✓ shown, nothing outside viewBox (bad ${badAnim})`);
+      $('#figure-pane .btn-reset').click();
+    }
+
+    /* ---------- KM / EN + KaTeX + Quiz ---------- */
+    const chk = (lang) => {
+      const pane = $('#text-pane'), fig = $('#figure-pane');
+      ok($$('#text-pane .katex').length >= 10 && $$('#text-pane .katex-error, #figure-pane .katex-error').length === 0, `pa ${lang}: KaTeX rendered (${$$('#text-pane .katex').length} formulas), 0 .katex-error`);
+      ok(!/\$/.test(pane.textContent) && !/\$/.test(fig.textContent), `pa ${lang}: no raw $`);
+      ok(!/NaN|undefined|Infinity/.test(pane.textContent + fig.textContent), `pa ${lang}: no NaN/undefined/Infinity`);
+    };
+    { openLesson(ID4); chk('KM'); ok(KH.test($('#text-pane').textContent) && /15/.test($('#text-pane h2').textContent), 'pa KM: Khmer title with lesson 15');
+      for (let m = 1; m <= 4; m++) { setMode(m); chk('KM tab ' + m); noBad('pa KM tab ' + m); }
+      const kmTitle = $('#text-pane h2').textContent;
+      $('.lang-switch button[data-lang="en"]').click(); openLesson(ID4);
+      for (let m = 1; m <= 4; m++) {
+        setMode(m); chk('EN tab ' + m); noBad('pa EN tab ' + m);
+        ok(!KH.test($('#text-pane').textContent) && !KH.test($('#figure-pane').textContent) && !KHD.test(svgTxt()), `pa EN tab ${m}: no Khmer characters, Arabic numerals only`);
+        ok(ab().textContent === '▶ Animate Proof', `pa EN tab ${m}: "▶ Animate Proof"`);
+        ab().click(); ok(ab().textContent === '⏹ Stop animation', `pa EN tab ${m}: "⏹ Stop animation"`); ab().seek(1);
+        ok(ab().textContent === '↺ Replay' && okOn() && !KH.test($('#figure-pane').textContent), `pa EN tab ${m}: "↺ Replay" after the proof, ✓ shown, no Khmer`); $('#figure-pane .btn-reset').click();
+      }
+      ok($('#text-pane h2').textContent !== kmTitle && /area of polygons/i.test($('#text-pane h2').textContent), 'pa EN: title: ' + $('#text-pane h2').textContent);
+      ok($$('#figure-pane > .mode-switch > button').map((b) => b.textContent).join('|') === '1. Parallelogram|2. Triangle|3. Trapezoid|4. Rhombus', 'pa EN: tab names');
+      ok(!KH.test($(`#lesson-list button[data-lesson="${ID4}"]`).textContent), 'pa EN: lesson list entry has no Khmer');
+      setMode(2); ok(val('m2_type') === 'Acute triangle', 'pa EN: triangle type readout (' + val('m2_type') + ')');
+      const opts = () => $$('#quiz-box .quiz-opt, #text-pane .quiz-opt');
+      ok(opts().length === 3, 'pa quiz: 1 question, 3 options'); opts()[1].click();
+      ok(!!$('#text-pane .quiz-bad'), 'pa quiz: wrong answer shows hint'); opts()[0].click();
+      ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane .quiz-ok').textContent), 'pa quiz EN: correct answer shows explanation');
+      $('.lang-switch button[data-lang="km"]').click(); openLesson(ID4);
+      ok(opts().length === 3, 'pa quiz KM: 3 options'); opts()[2].click(); opts()[0].click();
+      ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane').textContent), 'pa quiz KM: correct answer ✓');
+      ok(les4.challenges.length === 4 && $$('#text-pane .challenge, #text-pane [class*="challenge"]').length > 0, 'pa KM: challenges panel present'); }
   }
 
   ok(window.__errors.length === 0, 'no uncaught JS errors: ' + window.__errors.join(' | '));

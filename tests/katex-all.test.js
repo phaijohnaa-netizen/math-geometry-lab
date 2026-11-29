@@ -11,7 +11,7 @@
   const rawDollar = (el) => /\$/.test(el.textContent);
   const errs = (el) => el.querySelectorAll('.katex-error').length;
 
-  ok(lessons.length === 35, 'the app has 35 lessons (' + lessons.length + ')');
+  ok(lessons.length === 36, 'the app has 36 lessons (' + lessons.length + ')');
   ok(typeof window.renderMathInContainer === 'function' && typeof window.renderMathTex === 'function' && typeof window.MathTexify === 'object', 'renderMathInContainer / renderMathTex / MathTexify are available');
   ok(!!window.katex && /vendor\/katex/.test(Array.from(document.scripts).map((s) => s.src).join(' ')), 'KaTeX is loaded from the local vendor/katex/ folder (offline-ready)');
   ok($$('link[href="vendor/katex/katex.min.css"]').length === 1, 'local katex.min.css is linked');
@@ -82,9 +82,9 @@
         if (KH.test(txt)) khLeak.push(`${l.id}: ${(txt.match(/.{0,20}[ក-៿]+.{0,20}/) || [''])[0]}`);
       }
     });
-    ok(bad.length === 0, `${lang.toUpperCase()}: all 35 lessons × all modes — no raw $, no .katex-error, no NaN` + (bad.length ? ' → ' + bad.slice(0, 5).join(' | ') : ''));
-    ok(withMath >= 20, `${lang.toUpperCase()}: ${withMath}/35 lessons show rendered KaTeX in the text pane (${katexCount} formulas)`);
-    if (lang === 'en') ok(khLeak.length === 0, 'EN: no Khmer characters left on any of the 35 lessons' + (khLeak.length ? ' → ' + khLeak.slice(0, 3).join(' | ') : ''));
+    ok(bad.length === 0, `${lang.toUpperCase()}: all 36 lessons × all modes — no raw $, no .katex-error, no NaN` + (bad.length ? ' → ' + bad.slice(0, 5).join(' | ') : ''));
+    ok(withMath >= 20, `${lang.toUpperCase()}: ${withMath}/36 lessons show rendered KaTeX in the text pane (${katexCount} formulas)`);
+    if (lang === 'en') ok(khLeak.length === 0, 'EN: no Khmer characters left on any of the 36 lessons' + (khLeak.length ? ' → ' + khLeak.slice(0, 3).join(' | ') : ''));
   });
 
   /* ---------- C. ប្តូរភាសាកំពុងបើកមេរៀន: render ឡើងវិញ ---------- */

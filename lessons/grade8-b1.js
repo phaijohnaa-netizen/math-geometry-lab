@@ -1,4 +1,4 @@
-/* មេរៀនថ្នាក់ទី ៨ — Batch 1  (មេរៀនទី ១២–១៤៖ pythagoras-g8, triangle-congruence-g8, quadrilaterals-g8)
+/* មេរៀនថ្នាក់ទី ៨ — Batch 1  (មេរៀនទី ១២–១៥៖ pythagoras-g8, triangle-congruence-g8, quadrilaterals-g8, polygon-area-g8)
    មេរៀនទី ១២៖ ទ្រឹស្តីបទពីតាគ័រ (pythagoras-g8) — ៤ របៀប:
      ១) ទ្រឹស្តីបទពីតាគ័រ  a² = b² + c²  (ការ៉េលើជ្រុងទាំង ៣)
      ២) គណនាជ្រុងដែលបាត់ (អ៊ីប៉ូតេនុស ឬ ជ្រុងមុំកែង)
@@ -1335,6 +1335,489 @@
         'An isosceles trapezoid has equal base angles and $AC = BD$.'
       ],
       realLife: 'Doors, windows and screens are rectangles, floor tiles are squares, and a folding gate is a parallelogram whose shape can change.'
+    }
+  });
+
+  /* =====================================================================
+     មេរៀនទី ១៥៖ ផ្ទៃក្រឡាពហុកោណ (polygon-area-g8) — ៤ របៀប (មានចលនាកាត់ផ្គុំគ្រប់ Tab):
+       ១) ប្រលេឡូក្រាម S = b × h   ២) ត្រីកោណ S = ½ × b × h
+       ៣) ចតុកោណព្នាយ S = ½ × (a + b) × h   ៤) ចតុកោណស្មើ S = ½ × d₁ × d₂
+     ប្រវែង/ផ្ទៃក្រឡាទាំងអស់គណនាពីកូអរដោនេពិត (shoelace) · លេខ 0–9 ជានិច្ច · រូបនៅក្នុង viewBox ជានិច្ច
+     ===================================================================== */
+  const ID4 = 'polygon-area-g8';
+  const SA = 28;                                                    // 1 ឯកតា = 28px
+  const shoelace = (P) => Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + (p.x * q.y - q.x * p.y); }, 0)) / 2;
+  const areaPara = (b, h) => b * h;
+  const areaTri = (b, h) => (b * h) / 2;
+  const areaTrap = (a, b, h) => ((a + b) * h) / 2;
+  const areaRhomb = (d1, d2) => (d1 * d2) / 2;
+  const rotP = (P, M, th) => { const c = Math.cos(th), s = Math.sin(th), dx = P.x - M.x, dy = P.y - M.y; return { x: M.x + dx * c - dy * s, y: M.y + dx * s + dy * c }; };
+  const inBox = (p, m) => p.x >= m && p.x <= W - m && p.y >= m && p.y <= HT - m;
+  /** ទិសបង្វិល ±1 ដែលផ្លូវធ្នូ (បង្វិល 180° ជុំវិញ M) នៅក្នុង viewBox ច្រើនជាង (dx = ការរំកិលដេក) */
+  function pickSign(pts, M, dx) {
+    const bad = (sg) => { let n = 0; for (let k = 0; k <= 24; k++) pts.forEach((p) => { const q = rotP(p, M, (sg * Math.PI * k) / 24); if (!inBox({ x: q.x + dx, y: q.y }, 4)) n++; }); return n; };
+    const a = bad(1), b = bad(-1);
+    return { sg: a <= b ? 1 : -1, bad: Math.min(a, b) };
+  }
+  /** ទិសបង្វិល ±1 និងការរំកិល (dx, dy) ដែលដាក់រូបទាំងមូល (រូបឋិត + រូបបង្រួម + ផ្លូវបង្វិល) ចំកណ្តាលប្រអប់ [4, W−4] × [38, H−4]
+      (ទី 38 ខាងលើទុកសម្រាប់អត្ថបទសន្និដ្ឋាន) — over > 0 ប្រសិនបើរូបធំជាងប្រអប់ */
+  function swept(S, U, groups) {
+    let best = null;
+    [1, -1].forEach((sg) => {
+      const all = S.concat(U);
+      groups.forEach((r) => { for (let k = 0; k <= 24; k++) r.pts.forEach((p) => all.push(rotP(p, r.M, (sg * Math.PI * k) / 24))); });
+      const xs = all.map((p) => p.x), ys = all.map((p) => p.y);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const c = { sg, over: Math.max(0, x1 - x0 - (W - 8), y1 - y0 - (HT - 42)), dx: W / 2 - (x0 + x1) / 2, dy: (38 + HT - 4) / 2 - (y0 + y1) / 2, h: y1 - y0 };
+      if (!best || c.over < best.over || (c.over === best.over && c.h < best.h)) best = c;
+    });
+    return best;
+  }
+
+  /* ---------- Tab 1: ប្រលេឡូក្រាម D(60,240) — b = DC, s = ទំនោរ, h ---------- */
+  const P1Y = 240;
+  const fixPa1 = (st) => { st.b = clamp(st.b, 3, 8); st.s = clamp(st.s, 0, Math.min(st.b, 11 - st.b)); st.h = clamp(st.h, 2, 6); };
+  function layPa1(st) {
+    const Dp = { x: 60, y: P1Y }, C = { x: 60 + st.b * SA, y: P1Y }, A = { x: 60 + st.s * SA, y: P1Y - st.h * SA };
+    const B = { x: A.x + st.b * SA, y: A.y }, F = { x: A.x, y: P1Y }, Fb = { x: B.x, y: P1Y };
+    return { D: Dp, C, B, A, F, Fb, S: [Dp, C, B, A], dx: 0, dy: 0 };
+  }
+  /* ---------- Tab 2: ត្រីកោណ B(80,250) C = B + b, A = (p, h) ---------- */
+  const S2 = 30, P2Y = 250;
+  const fixPa2 = (st) => {
+    st.b = clamp(st.b, 3, 8); st.p = clamp(st.p, -2, Math.min(10, 11 - st.b)); st.h = clamp(st.h, 2, 5);
+    while (layPa2(st).rotBad && st.h > 2) st.h--;                  // ធានាថាចលនាបង្វិលនៅក្នុង viewBox ជានិច្ច
+    while (layPa2(st).rotBad && (st.p < 0 || st.p > st.b)) st.p += st.p < 0 ? 1 : -1;
+    while (layPa2(st).rotBad && st.b > 3) st.b--;
+  };
+  function layPa2(st) {
+    const B = { x: 80, y: P2Y }, C = { x: 80 + st.b * S2, y: P2Y }, A = { x: 80 + st.p * S2, y: P2Y - st.h * S2 };
+    const B2 = { x: A.x + C.x - B.x, y: A.y + C.y - B.y }, F = { x: A.x, y: P2Y }, M = mid(A, C);
+    const U = [B, C, B2, A], sw = swept([B, C, A, F], U, [{ pts: [A, B, C], M }]);
+    return { B, C, A, B2, F, M, S: [B, C, A, F], U, dx: sw.dx, dy: sw.dy, sg: sw.sg, rotBad: sw.over > 0 ? 1 : 0 };
+  }
+  /* ---------- Tab 3: ចតុកោណព្នាយ D(102,250) — a = AB (លើ), b = DC (ក្រោម), s = ទំនោរ ---------- */
+  const P3Y = 250, P3X = 102;
+  const fixPa3 = (st) => {
+    st.b = clamp(st.b, 3, 9); st.a = clamp(st.a, 1, Math.min(st.b - 1, 12 - st.b));
+    st.s = clamp(st.s, 0, Math.min(st.b - st.a, 12 - st.a - st.b)); st.h = clamp(st.h, 2, 6);
+    while (layPa3(st).rotBad && st.h > 2) st.h--;                  // ធានាថាចលនាបង្វិលនៅក្នុង viewBox ជានិច្ច
+    while (layPa3(st).rotBad && st.s > 0) st.s--;
+    while (layPa3(st).rotBad && st.a > 1) st.a--;
+  };
+  function layPa3(st) {
+    const Dp = { x: P3X, y: P3Y }, C = { x: P3X + st.b * SA, y: P3Y }, A = { x: P3X + st.s * SA, y: P3Y - st.h * SA };
+    const B = { x: A.x + st.a * SA, y: A.y }, F = { x: A.x, y: P3Y }, M = mid(B, C);
+    const A2 = { x: B.x + C.x - A.x, y: B.y + C.y - A.y }, D2 = { x: B.x + C.x - Dp.x, y: B.y + C.y - Dp.y };
+    const U = [Dp, A2, D2, A], sw = swept([Dp, C, B, A], U, [{ pts: [A, B, C, Dp], M }]);
+    return { D: Dp, C, B, A, F, A2, D2, M, S: [Dp, C, B, A], U, dx: sw.dx, dy: sw.dy, sg: sw.sg, rotBad: sw.over > 0 ? 1 : 0 };
+  }
+  /* ---------- Tab 4: ចតុកោណស្មើ O(200,150) — d₁ = AC (ដេក), d₂ = BD (បញ្ឈរ) ---------- */
+  const O4 = { x: 200, y: 150 };
+  const fixPa4 = (st) => { st.d1 = clamp(st.d1, 3, 10); st.d2 = clamp(st.d2, 2, 8); };
+  function layPa4(st) {
+    const hx = (st.d1 * SA) / 2, hy = (st.d2 * SA) / 2;
+    const A = { x: O4.x - hx, y: O4.y }, B = { x: O4.x, y: O4.y - hy }, C = { x: O4.x + hx, y: O4.y }, Dp = { x: O4.x, y: O4.y + hy };
+    const T = [{ x: A.x, y: B.y }, { x: C.x, y: B.y }, { x: C.x, y: Dp.y }, { x: A.x, y: Dp.y }];
+    const sides = [[A, B], [B, C], [C, Dp], [Dp, A]];
+    const rots = sides.map((sd, i) => { const M = mid(sd[0], sd[1]), pts = [sd[0], sd[1], T[i]]; const ps = pickSign(pts, M, 0); return { pts, M, sg: ps.sg, bad: ps.bad }; });
+    return { A, B, C, D: Dp, O: O4, T, S: [A, B, C, Dp].concat(T), rots, dx: 0, dy: 0, rotBad: rots.reduce((s, r) => s + r.bad, 0) };
+  }
+  const PA = [
+    { fix: fixPa1, lay: layPa1, init: { b: 7, h: 5, s: 3 } }, { fix: fixPa2, lay: layPa2, init: { b: 7, p: 3, h: 4 } },
+    { fix: fixPa3, lay: layPa3, init: { a: 3, b: 7, h: 5, s: 1 } }, { fix: fixPa4, lay: layPa4, init: { d1: 10, d2: 7 } }
+  ];
+  /** ចំនួនចំណុចក្រៅ viewBox (រូបឋិត + រូបបង្រួម + ផ្លូវបង្វិល) — សម្រាប់តេស្ត */
+  function paBad(tab, st0) {
+    const st = { ...st0 }; PA[tab].fix(st);
+    const Ly = PA[tab].lay(st);
+    return Ly.S.filter((p) => !inBox(p, 2)).length + (Ly.rotBad || 0);
+  }
+
+  /** ប៊ូតុងចលនា + ម៉ាស៊ីន rAF (seek សម្រាប់តេស្ត) */
+  function makeAnimator(L, render, restore) {
+    let state = 'idle', raf = 0, t0 = 0;
+    const DUR = 6000;
+    const btn = mkBtn('', () => (state === 'run' ? stop() : start()));
+    btn.className = 'btn-anim';
+    const sync = () => {
+      btn.textContent = state === 'run' ? (L.animStop || '⏹ Stop animation') : state === 'done' ? (L.animReplay || '↺ Replay') : (L.animPlay || '▶ Animate Proof');
+      btn.setAttribute('aria-pressed', String(state === 'run'));
+      btn.dataset.state = state;
+    };
+    function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; state = 'idle'; restore(); sync(); }
+    function start() {
+      if (raf) cancelAnimationFrame(raf);
+      state = 'run'; t0 = 0; sync(); render(0);
+      const step = (now) => {
+        if (state !== 'run') return;
+        if (!t0) t0 = now;
+        const t = clamp((now - t0) / DUR, 0, 1);
+        render(t);
+        if (t >= 1) { state = 'done'; raf = 0; sync(); } else raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+    btn.seek = (t) => {
+      if (state !== 'run' && state !== 'done') return;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0; render(clamp(t, 0, 1));
+      state = t >= 1 ? 'done' : 'run'; sync();
+    };
+    sync();
+    return { btn, stop, kill() { if (raf) cancelAnimationFrame(raf); raf = 0; state = 'idle'; } };
+  }
+  const dashed = (n) => { n.setAttribute('stroke-dasharray', '7 4'); return n; };
+  const dotAt = (svg, col) => el('circle', { r: 4.5, fill: col, stroke: '#fff', 'stroke-width': 1.5 }, svg);
+  const rightAt = (F, dir) => `${F.x},${F.y - 9} ${F.x + 9 * dir},${F.y - 9} ${F.x + 9 * dir},${F.y}`;
+
+  /* ---------- របៀប ១ — ប្រលេឡូក្រាម ---------- */
+  function mountPa1(stage, api, L) {
+    let st = { ...PA[0].init };
+    const f = (v) => fm2(api, v);
+    const svg = newSvg(stage, L.aria);
+    const para = poly(svg, 'rgba(250,204,21,.40)', '#1f2937', 3);
+    const rect = dashed(poly(svg, 'rgba(22,163,74,.14)', GREEN, 2.5));
+    const tri = poly(svg, 'rgba(234,88,12,.42)', ORANGE, 3);
+    const hl = line(svg, GREEN, 2.2, { 'stroke-dasharray': '6 4' });
+    const rm = poly(svg, 'none', '#1f2937', 1.6);
+    const tB = valText(svg, BLUE, 14), tH = valText(svg, GREEN, 14), info = valText(svg, RED, 14), ok = valText(svg, '#15803d', 15);
+    const vl = ['A', 'B', 'C', 'D'].map((k) => lbl(svg, k));
+    const hA = makeHandle(svg, 'A'), hC = makeHandle(svg, 'C');
+    hA.setAttribute('fill', GREEN); hC.setAttribute('fill', BLUE);
+    const statics = [tB, tH, info, rm].concat(vl), animEls = [rect, tri, ok];
+    attachDrag(svg, hA, (p) => { an.stop(); st.s = Math.round((p.x - 60) / SA); st.h = Math.round((P1Y - p.y) / SA); fixPa1(st); update(); });
+    attachDrag(svg, hC, (p) => { an.stop(); st.b = Math.round((p.x - 60) / SA); fixPa1(st); update(); });
+
+    function renderAnim(t) {
+      const P = layPa1(st), pc = ease(clamp(t / 0.2, 0, 1)), cut = t >= 0.2, mv = ease(clamp((t - 0.3) / 0.5, 0, 1)), ro = clamp((t - 0.8) / 0.1, 0, 1), p4 = clamp((t - 0.9) / 0.1, 0, 1);
+      statics.forEach((n) => vis(n, false)); [hA, hC].forEach((n) => vis(n, false));
+      setLine(hl, P.A, { x: P.A.x, y: P.A.y + (P.F.y - P.A.y) * pc }); vis(hl, true);
+      setPoly(para, cut ? [P.A, P.F, P.C, P.B] : [P.D, P.C, P.B, P.A]); vis(para, true);
+      const dx = st.b * SA * mv;
+      setPoly(tri, [P.D, P.A, P.F].map((q) => ({ x: q.x + dx, y: q.y }))); vis(tri, cut && st.s > 0);
+      setPoly(rect, [P.F, P.Fb, P.B, P.A]); rect.style.opacity = String(ro); vis(rect, ro > 0);
+      ok.textContent = `S = b × h = ${f(st.b)} × ${f(st.h)} = ${f(shoelace(P.S) / (SA * SA))} ✓`;
+      place(ok, W / 2, 28); ok.style.opacity = String(p4); vis(ok, p4 > 0);
+    }
+    function update() {
+      fixPa1(st);
+      const P = layPa1(st);
+      animEls.forEach((n) => vis(n, false)); statics.forEach((n) => vis(n, true)); [hA, hC, para, hl].forEach((n) => vis(n, true));
+      setPoly(para, [P.D, P.C, P.B, P.A]); setLine(hl, P.A, P.F);
+      const dir = P.F.x + 9 <= P.C.x ? 1 : -1; rm.setAttribute('points', rightAt(P.F, dir));
+      const b = dist(P.D, P.C) / SA, h = (P.F.y - P.A.y) / SA, area = shoelace(P.S) / (SA * SA);
+      tB.textContent = `b = ${f(b)}`; place(tB, (P.D.x + P.C.x) / 2, P1Y + 20);
+      tH.textContent = `h = ${f(h)}`; place(tH, P.F.x + 28, (P.A.y + P.F.y) / 2);
+      info.textContent = `S = b × h = ${f(b)} × ${f(h)} = ${f(area)}`; place(info, W / 2, 26);
+      place(vl[0], P.A.x - 14, P.A.y - 8); place(vl[1], P.B.x + 14, P.B.y - 8); place(vl[2], P.C.x + 14, P.C.y + 14); place(vl[3], P.D.x - 14, P.D.y + 14);
+      setPt(hA, P.A); setPt(hC, P.C);
+      api.emit('m1_', {
+        dims: `b = ${f(b)} · h = ${f(h)}`, area: `S = b × h = ${f(b)} × ${f(h)} = ${f(area)}`,
+        rect: `${f(b)} × ${f(h)} = ${f(areaPara(b, h))}`, res: L.res1 || ''
+      }, { b: round2(b), h: round2(h), s: st.s, area: round2(area) });
+    }
+    const an = makeAnimator(L, renderAnim, () => update());
+    stage.appendChild(resetBar(L, () => { an.stop(); st = { ...PA[0].init }; update(); }, [an.btn]));
+    update();
+    return () => an.kill();
+  }
+
+  /* ---------- របៀប ២ — ត្រីកោណ ---------- */
+  function mountPa2(stage, api, L) {
+    let st = { ...PA[1].init };
+    const f = (v) => fm2(api, v);
+    const svg = newSvg(stage, L.aria);
+    const pg = dashed(poly(svg, 'rgba(22,163,74,.12)', GREEN, 2.5));
+    const tri = poly(svg, 'rgba(250,204,21,.42)', '#1f2937', 3);
+    const cp = poly(svg, 'rgba(234,88,12,.42)', ORANGE, 3);
+    const ext = line(svg, '#64748b', 1.6, { 'stroke-dasharray': '4 4' });
+    const hl = line(svg, GREEN, 2.2, { 'stroke-dasharray': '6 4' });
+    const rm = poly(svg, 'none', '#1f2937', 1.6), md = dotAt(svg, RED);
+    const tB = valText(svg, BLUE, 14), tH = valText(svg, GREEN, 14), info = valText(svg, RED, 14), ok = valText(svg, '#15803d', 15);
+    const vl = ['A', 'B', 'C'].map((k) => lbl(svg, k));
+    const hA = makeHandle(svg, 'A'), hC = makeHandle(svg, 'C');
+    hA.setAttribute('fill', GREEN); hC.setAttribute('fill', BLUE);
+    const statics = [tB, tH, info, rm, ext].concat(vl), animEls = [pg, cp, md, ok];
+    attachDrag(svg, hA, (p) => { an.stop(); st.p = Math.round((p.x - 80) / S2); st.h = Math.round((P2Y - p.y) / S2); fixPa2(st); update(); });
+    attachDrag(svg, hC, (p) => { an.stop(); st.b = Math.round((p.x - 80) / S2); fixPa2(st); update(); });
+
+    function renderAnim(t) {
+      const P = layPa2(st), e0 = ease(clamp(t / 0.15, 0, 1)), dx = P.dx * e0, dy = P.dy * e0, pa = clamp((t - 0.15) / 0.15, 0, 1);
+      const th = P.sg * Math.PI * ease(clamp((t - 0.3) / 0.5, 0, 1)), po = clamp((t - 0.8) / 0.1, 0, 1), p4 = clamp((t - 0.9) / 0.1, 0, 1);
+      const sx = (q) => ({ x: q.x + dx, y: q.y + dy });
+      statics.forEach((n) => vis(n, false)); [hA, hC].forEach((n) => vis(n, false));
+      setPoly(tri, [P.A, P.B, P.C].map(sx)); vis(tri, true);
+      setLine(hl, sx(P.A), sx(P.F)); vis(hl, true);
+      setPoly(cp, [P.A, P.B, P.C].map((q) => sx(rotP(q, P.M, th)))); cp.style.opacity = String(pa); vis(cp, pa > 0);
+      setPt(md, sx(P.M)); vis(md, pa > 0);
+      setPoly(pg, po > 0 ? [P.B, P.C, P.B2, P.A].map(sx) : [P.B, P.C, P.A]); pg.style.opacity = String(po); vis(pg, po > 0);
+      const area = shoelace([P.A, P.B, P.C]) / (S2 * S2);
+      ok.textContent = `2S = b × h → S = ½ × b × h = ${f(area)} ✓`; place(ok, W / 2, 28); ok.style.opacity = String(p4); vis(ok, p4 > 0);
+    }
+    function update() {
+      fixPa2(st);
+      const P = layPa2(st);
+      animEls.forEach((n) => vis(n, false)); statics.forEach((n) => vis(n, true)); [hA, hC, tri, hl].forEach((n) => vis(n, true));
+      tri.style.opacity = ''; setPoly(tri, [P.A, P.B, P.C]); setLine(hl, P.A, P.F);
+      const outside = P.F.x < P.B.x || P.F.x > P.C.x;
+      if (outside) setLine(ext, P.F.x < P.B.x ? P.B : P.C, P.F); vis(ext, outside);
+      rm.setAttribute('points', rightAt(P.F, P.F.x + 9 <= P.C.x || P.F.x < P.B.x ? 1 : -1));
+      const b = dist(P.B, P.C) / S2, h = (P.F.y - P.A.y) / S2, area = shoelace([P.A, P.B, P.C]) / (S2 * S2);
+      const mx = Math.max(ang3(P.A, P.B, P.C), ang3(P.B, P.A, P.C), ang3(P.C, P.A, P.B));
+      const kind = Math.abs(mx - 90) < 0.05 ? 1 : mx > 90 ? 2 : 0;
+      tB.textContent = `b = ${f(b)}`; place(tB, (P.B.x + P.C.x) / 2, P2Y + 20);
+      tH.textContent = `h = ${f(h)}`; place(tH, P.F.x + (P.F.x > P.C.x ? -28 : 28), (P.A.y + P.F.y) / 2);
+      info.textContent = `S = ½ × b × h = ½ × ${f(b)} × ${f(h)} = ${f(area)}`; place(info, W / 2, 26);
+      place(vl[0], P.A.x, P.A.y - 14); place(vl[1], P.B.x - 14, P.B.y + 14); place(vl[2], P.C.x + 14, P.C.y + 14);
+      setPt(hA, P.A); setPt(hC, P.C);
+      api.emit('m2_', {
+        dims: `b = ${f(b)} · h = ${f(h)}`, type: (L.types || [])[kind] || '',
+        area: `S = ½ × b × h = ½ × ${f(b)} × ${f(h)} = ${f(area)}`, dbl: `2S = b × h = ${f(areaPara(b, h))}`, res: L.res2 || ''
+      }, { b: round2(b), h: round2(h), p: st.p, area: round2(area), kind });
+    }
+    const an = makeAnimator(L, renderAnim, () => update());
+    stage.appendChild(resetBar(L, () => { an.stop(); st = { ...PA[1].init }; update(); }, [an.btn]));
+    update();
+    return () => an.kill();
+  }
+
+  /* ---------- របៀប ៣ — ចតុកោណព្នាយ ---------- */
+  function mountPa3(stage, api, L) {
+    let st = { ...PA[2].init };
+    const f = (v) => fm2(api, v);
+    const svg = newSvg(stage, L.aria);
+    const pg = dashed(poly(svg, 'rgba(22,163,74,.12)', GREEN, 2.5));
+    const tr = poly(svg, 'rgba(250,204,21,.42)', '#1f2937', 3);
+    const cp = poly(svg, 'rgba(234,88,12,.42)', ORANGE, 3);
+    const hl = line(svg, GREEN, 2.2, { 'stroke-dasharray': '6 4' });
+    const rm = poly(svg, 'none', '#1f2937', 1.6), md = dotAt(svg, RED);
+    const tA = valText(svg, RED, 14), tB = valText(svg, BLUE, 14), tH = valText(svg, GREEN, 14), info = valText(svg, RED, 14), ok = valText(svg, '#15803d', 15);
+    const vl = ['A', 'B', 'C', 'D'].map((k) => lbl(svg, k));
+    const hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B'), hC = makeHandle(svg, 'C');
+    hA.setAttribute('fill', GREEN); hB.setAttribute('fill', RED); hC.setAttribute('fill', BLUE);
+    const statics = [tA, tB, tH, info, rm].concat(vl), animEls = [pg, cp, md, ok];
+    attachDrag(svg, hA, (p) => { an.stop(); st.s = Math.round((p.x - P3X) / SA); st.h = Math.round((P3Y - p.y) / SA); fixPa3(st); update(); });
+    attachDrag(svg, hB, (p) => { an.stop(); st.a = Math.round((p.x - P3X) / SA) - st.s; st.h = Math.round((P3Y - p.y) / SA); fixPa3(st); update(); });
+    attachDrag(svg, hC, (p) => { an.stop(); st.b = Math.round((p.x - P3X) / SA); fixPa3(st); update(); });
+
+    function renderAnim(t) {
+      const P = layPa3(st), e0 = ease(clamp(t / 0.15, 0, 1)), dx = P.dx * e0, dy = P.dy * e0, pa = clamp((t - 0.15) / 0.15, 0, 1);
+      const th = P.sg * Math.PI * ease(clamp((t - 0.3) / 0.5, 0, 1)), po = clamp((t - 0.8) / 0.1, 0, 1), p4 = clamp((t - 0.9) / 0.1, 0, 1);
+      const sx = (q) => ({ x: q.x + dx, y: q.y + dy });
+      statics.forEach((n) => vis(n, false)); [hA, hB, hC].forEach((n) => vis(n, false));
+      setPoly(tr, [P.D, P.C, P.B, P.A].map(sx)); vis(tr, true);
+      setLine(hl, sx(P.A), sx(P.F)); vis(hl, true);
+      setPoly(cp, [P.D, P.C, P.B, P.A].map((q) => sx(rotP(q, P.M, th)))); cp.style.opacity = String(pa); vis(cp, pa > 0);
+      setPt(md, sx(P.M)); vis(md, pa > 0);
+      setPoly(pg, po > 0 ? [P.D, P.A2, P.D2, P.A].map(sx) : [P.D, P.C, P.B, P.A]); pg.style.opacity = String(po); vis(pg, po > 0);
+      const area = shoelace(P.S) / (SA * SA);
+      ok.textContent = `2S = (a + b) × h → S = ½ × (a + b) × h = ${f(area)} ✓`; place(ok, W / 2, 28); ok.style.opacity = String(p4); vis(ok, p4 > 0);
+    }
+    function update() {
+      fixPa3(st);
+      const P = layPa3(st);
+      animEls.forEach((n) => vis(n, false)); statics.forEach((n) => vis(n, true)); [hA, hB, hC, tr, hl].forEach((n) => vis(n, true));
+      setPoly(tr, [P.D, P.C, P.B, P.A]); setLine(hl, P.A, P.F);
+      rm.setAttribute('points', rightAt(P.F, P.F.x + 9 <= P.C.x ? 1 : -1));
+      const a = dist(P.A, P.B) / SA, b = dist(P.D, P.C) / SA, h = (P.F.y - P.A.y) / SA, area = shoelace(P.S) / (SA * SA);
+      tA.textContent = `a = ${f(a)}`; place(tA, (P.A.x + P.B.x) / 2, P.A.y - 20);
+      tB.textContent = `b = ${f(b)}`; place(tB, (P.D.x + P.C.x) / 2, P3Y + 20);
+      tH.textContent = `h = ${f(h)}`; place(tH, P.F.x + 28, (P.A.y + P.F.y) / 2);
+      info.textContent = `S = ½ × (a + b) × h = ½ × (${f(a)} + ${f(b)}) × ${f(h)} = ${f(area)}`; place(info, W / 2, 26);
+      place(vl[0], P.A.x - 14, P.A.y - 8); place(vl[1], P.B.x + 14, P.B.y - 8); place(vl[2], P.C.x + 14, P.C.y + 14); place(vl[3], P.D.x - 14, P.D.y + 14);
+      setPt(hA, P.A); setPt(hB, P.B); setPt(hC, P.C);
+      api.emit('m3_', {
+        dims: `a = ${f(a)} · b = ${f(b)} · h = ${f(h)}`, sum: `a + b = ${f(a)} + ${f(b)} = ${f(a + b)}`,
+        area: `S = ½ × (a + b) × h = ½ × ${f(a + b)} × ${f(h)} = ${f(area)}`, para: `(a + b) × h = ${f(areaPara(a + b, h))} = 2S`, res: L.res3 || ''
+      }, { a: round2(a), b: round2(b), h: round2(h), s: st.s, area: round2(area) });
+    }
+    const an = makeAnimator(L, renderAnim, () => update());
+    stage.appendChild(resetBar(L, () => { an.stop(); st = { ...PA[2].init }; update(); }, [an.btn]));
+    update();
+    return () => an.kill();
+  }
+
+  /* ---------- របៀប ៤ — ចតុកោណស្មើ ---------- */
+  function mountPa4(stage, api, L) {
+    let st = { ...PA[3].init };
+    const f = (v) => fm2(api, v);
+    const svg = newSvg(stage, L.aria);
+    const rect = dashed(poly(svg, 'rgba(22,163,74,.12)', GREEN, 2.5));
+    const rh = poly(svg, 'rgba(250,204,21,.42)', '#1f2937', 3);
+    const trs = [0, 1, 2, 3].map(() => poly(svg, 'rgba(234,88,12,.42)', ORANGE, 2.5));
+    const g1 = dashed(line(svg, RED, 2, {})), g2 = dashed(line(svg, BLUE, 2, {}));
+    const rm = poly(svg, 'none', '#1f2937', 1.6);
+    const t1 = valText(svg, RED, 14), t2l = valText(svg, BLUE, 14), info = valText(svg, RED, 14), ok = valText(svg, '#15803d', 15);
+    const vl = ['A', 'B', 'C', 'D', 'O'].map((k) => lbl(svg, k));
+    const hC = makeHandle(svg, 'C'), hB = makeHandle(svg, 'B');
+    hC.setAttribute('fill', RED); hB.setAttribute('fill', BLUE);
+    const statics = [t1, t2l, info, rm].concat(vl), animEls = [rect, ok].concat(trs);
+    attachDrag(svg, hC, (p) => { an.stop(); st.d1 = Math.round((2 * (p.x - O4.x)) / SA); fixPa4(st); update(); });
+    attachDrag(svg, hB, (p) => { an.stop(); st.d2 = Math.round((2 * (O4.y - p.y)) / SA); fixPa4(st); update(); });
+
+    function renderAnim(t) {
+      const P = layPa4(st), g = ease(clamp(t / 0.2, 0, 1)), ta = clamp((t - 0.2) / 0.1, 0, 1), th = Math.PI * ease(clamp((t - 0.3) / 0.55, 0, 1)), p4 = clamp((t - 0.9) / 0.1, 0, 1);
+      statics.forEach((n) => vis(n, false)); [hC, hB].forEach((n) => vis(n, false));
+      setPoly(rect, P.T.map((q) => ({ x: O4.x + (q.x - O4.x) * g, y: O4.y + (q.y - O4.y) * g }))); vis(rect, g > 0);
+      setPoly(rh, [P.A, P.B, P.C, P.D]); vis(rh, true); setLine(g1, P.A, P.C); setLine(g2, P.B, P.D); vis(g1, true); vis(g2, true);
+      trs.forEach((n, i) => {
+        const r = P.rots[i];
+        setPoly(n, r.pts.map((q) => rotP(q, r.M, r.sg * th))); n.style.opacity = String(ta); vis(n, ta > 0);
+      });
+      ok.textContent = `S = ½ × d₁ × d₂ = ½ × ${f(st.d1 * st.d2)} = ${f(shoelace([P.A, P.B, P.C, P.D]) / (SA * SA))} ✓`;
+      place(ok, W / 2, 28); ok.style.opacity = String(p4); vis(ok, p4 > 0);
+    }
+    function update() {
+      fixPa4(st);
+      const P = layPa4(st);
+      animEls.forEach((n) => vis(n, false)); statics.forEach((n) => vis(n, true)); [hC, hB, rh, g1, g2].forEach((n) => vis(n, true));
+      setPoly(rh, [P.A, P.B, P.C, P.D]); setLine(g1, P.A, P.C); setLine(g2, P.B, P.D);
+      rm.setAttribute('points', `${O4.x + 9},${O4.y} ${O4.x + 9},${O4.y - 9} ${O4.x},${O4.y - 9}`);
+      const d1 = dist(P.A, P.C) / SA, d2 = dist(P.B, P.D) / SA, area = shoelace([P.A, P.B, P.C, P.D]) / (SA * SA), side = dist(P.A, P.B) / SA;
+      t1.textContent = `d₁ = ${f(d1)}`; place(t1, (O4.x + P.C.x) / 2, O4.y + 20);
+      t2l.textContent = `d₂ = ${f(d2)}`; place(t2l, O4.x + 30, (O4.y + P.B.y) / 2);
+      info.textContent = `S = ½ × d₁ × d₂ = ½ × ${f(d1)} × ${f(d2)} = ${f(area)}`; place(info, W / 2, 26);
+      place(vl[0], P.A.x - 14, P.A.y); place(vl[1], P.B.x, P.B.y - 14); place(vl[2], P.C.x + 14, P.C.y); place(vl[3], P.D.x, P.D.y + 18); place(vl[4], O4.x - 12, O4.y + 16);
+      setPt(hC, P.C); setPt(hB, P.B);
+      api.emit('m4_', {
+        dims: `d₁ = ${f(d1)} · d₂ = ${f(d2)}`, rect: `d₁ × d₂ = ${f(d1)} × ${f(d2)} = ${f(areaPara(d1, d2))}`,
+        area: `S = ½ × d₁ × d₂ = ½ × ${f(d1)} × ${f(d2)} = ${f(area)}`, side: `AB = ${f(side)}`, res: L.res4 || ''
+      }, { d1: round2(d1), d2: round2(d2), area: round2(area), side: round2(side) });
+    }
+    const an = makeAnimator(L, renderAnim, () => update());
+    stage.appendChild(resetBar(L, () => { an.stop(); st = { ...PA[3].init }; update(); }, [an.btn]));
+    update();
+    return () => an.kill();
+  }
+
+  Construct2D.register(ID4, withModes([mountPa1, mountPa2, mountPa3, mountPa4]));
+  Object.assign(window.Grade8B1, { shoelace, areaPara, areaTri, areaTrap, areaRhomb, rotP, paBad, PA });
+
+  /* ---------- ភាសាខ្មែរ (មេរៀនទី 15) ---------- */
+  GeoLab.extendI18n('km', {
+    figAria: { [ID4]: 'ផ្ទៃក្រឡាពហុកោណ៖ ប្រលេឡូក្រាម ត្រីកោណ ចតុកោណព្នាយ និងចតុកោណស្មើ' },
+    figToggle: {
+      [ID4]: {
+        modes: ['1. ប្រលេឡូក្រាម', '2. ត្រីកោណ', '3. ចតុកោណព្នាយ', '4. ចតុកោណស្មើ'],
+        animPlay: '▶ មើលចលនាកាត់ផ្គុំ', animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
+        types: ['ត្រីកោណស្រួច', 'ត្រីកោណកែង', 'ត្រីកោណទាល'],
+        res1: 'កាត់ត្រីកោណកែងនៅម្ខាង រំកិលទៅផ្គុំម្ខាងទៀត ក្លាយជាចតុកោណកែង b × h ដូច្នេះ S = b × h',
+        res2: 'ចម្លងត្រីកោណ បង្វិល 180° ផ្គុំជាប្រលេឡូក្រាមបាត b កម្ពស់ h ដូច្នេះត្រីកោណជាពាក់កណ្តាល៖ S = ½ × b × h',
+        res3: 'ចម្លងចតុកោណព្នាយ បង្វិល 180° ផ្គុំជាប្រលេឡូក្រាមបាត (a + b) កម្ពស់ h ដូច្នេះ S = ½ × (a + b) × h',
+        res4: 'ចតុកោណកែងព័ទ្ធជុំវិញ d₁ × d₂ មានត្រីកោណកែងទាំង 4 ស្មើត្រីកោណក្នុងចតុកោណស្មើ ដូច្នេះ S = ½ × d₁ × d₂'
+      }
+    },
+    quiz: {
+      [ID4]: { q: 'ចតុកោណព្នាយមួយមានបាត $a = 4$, $b = 10$ និងកម្ពស់ $h = 5$។ តើផ្ទៃក្រឡាស្មើប៉ុន្មាន?', options: ['$35$', '$70$', '$50$'], answer: 0, explain: '$S = \\frac{1}{2}(a + b)h = \\frac{1}{2}(4 + 10) \\cdot 5 = 35$។' }
+    }
+  });
+  GeoLab.registerLesson({
+    id: ID4, section: '2d', category: 'polygons', grade: { from: 8, to: 8 },
+    track: 'core', revealTheory: true,
+    challenges: [
+      { text: { km: 'ក្នុង Tab 1 ទាញកំពូលឱ្យ $b = 6$ និង $h = 4$ ហើយអានផ្ទៃក្រឡា $S = 24$' }, test: (r) => r.mode === 1 && r.b === 6 && r.h === 4 },
+      { text: { km: 'ក្នុង Tab 2 ទាញកំពូល $A$ ឱ្យក្លាយជាត្រីកោណកែង ហើយ $S = 12$' }, test: (r) => r.mode === 2 && r.kind === 1 && r.area === 12 },
+      { text: { km: 'ក្នុង Tab 3 ទាញឱ្យ $a = 3$, $b = 5$ និង $h = 4$ ហើយអានផ្ទៃក្រឡា $S = 16$' }, test: (r) => r.mode === 3 && r.a === 3 && r.b === 5 && r.h === 4 },
+      { text: { km: 'ក្នុង Tab 4 ទាញឱ្យ $d_1 = 8$ និង $d_2 = 5$ ហើយអានផ្ទៃក្រឡា $S = 20$' }, test: (r) => r.mode === 4 && r.d1 === 8 && r.d2 === 5 }
+    ],
+    live: {
+      km: {
+        heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: 'ចាប់ទាញចំណុចពណ៌លើរូប ហើយមើលតម្លៃខាងក្រោមប្រែប្រួលភ្លាមៗ ចុចប៊ូតុងចលនាដើម្បីមើលការកាត់ផ្គុំ (ជួរតម្លៃប្តូរតាម Tab)',
+        rows: [
+          { key: 'm1_dims', label: 'បាត និងកម្ពស់' }, { key: 'm1_area', label: 'ផ្ទៃក្រឡា' }, { key: 'm1_rect', label: 'ចតុកោណកែងក្រោយកាត់ផ្គុំ' }, { key: 'm1_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm2_dims', label: 'បាត និងកម្ពស់' }, { key: 'm2_type', label: 'ប្រភេទត្រីកោណ' }, { key: 'm2_area', label: 'ផ្ទៃក្រឡា' }, { key: 'm2_dbl', label: 'ប្រលេឡូក្រាមពីត្រីកោណ 2 ចម្លង' }, { key: 'm2_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm3_dims', label: 'បាត និងកម្ពស់' }, { key: 'm3_sum', label: 'បាតប្រលេឡូក្រាម' }, { key: 'm3_area', label: 'ផ្ទៃក្រឡា' }, { key: 'm3_para', label: 'ប្រលេឡូក្រាមពីចតុកោណព្នាយ 2 ចម្លង' }, { key: 'm3_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm4_dims', label: 'អង្កត់ទ្រូង' }, { key: 'm4_rect', label: 'ចតុកោណកែងព័ទ្ធជុំវិញ' }, { key: 'm4_area', label: 'ផ្ទៃក្រឡា' }, { key: 'm4_side', label: 'ជ្រុង' }, { key: 'm4_res', label: 'សេចក្តីសន្និដ្ឋាន' }
+        ]
+      }
+    },
+    text: {
+      km: {
+        title: 'ផ្ទៃក្រឡាពហុកោណ (មេរៀនទី 15)',
+        intro: 'មេរៀននេះស្រាយបញ្ជាក់រូបមន្តផ្ទៃក្រឡានៃប្រលេឡូក្រាម ត្រីកោណ ចតុកោណព្នាយ និងចតុកោណស្មើ ដោយការកាត់ផ្គុំ។ ទាញកំពូលរួចចុច «មើលចលនាកាត់ផ្គុំ» ក្នុងគ្រប់ Tab។',
+        stepsTitle: 'របៀបសង្កេត',
+        steps: [
+          'Tab 1៖ ទាញ $A$ និង $C$ ដើម្បីប្តូរ $b$ និង $h$ រួចមើលត្រីកោណកែងមួយត្រូវកាត់ រំកិលទៅផ្គុំម្ខាងទៀតជាចតុកោណកែង $b \\times h$។',
+          'Tab 2៖ ទាញ $A$ ឱ្យត្រីកោណជាស្រួច កែង ឬទាល រួចមើលត្រីកោណចម្លងបង្វិល $180^\\circ$ ផ្គុំជាប្រលេឡូក្រាម។',
+          'Tab 3៖ ទាញ $A, B, C$ ដើម្បីប្តូរ $a$, $b$, $h$ រួចមើលចតុកោណព្នាយចម្លងបង្វិល $180^\\circ$ ផ្គុំជាប្រលេឡូក្រាមបាត $a + b$។',
+          'Tab 4៖ ទាញ $C$ និង $B$ ដើម្បីប្តូរ $d_1$ និង $d_2$ រួចមើលត្រីកោណកែងទាំង 4 ពេញចតុកោណស្មើ ស្មើពាក់កណ្តាលចតុកោណកែង $d_1 \\times d_2$។'
+        ],
+        property: 'ប្រលេឡូក្រាម $S = b \\times h$។ ត្រីកោណ $S = \\frac{1}{2} \\times b \\times h$។ ចតុកោណព្នាយ $S = \\frac{1}{2} \\times (a + b) \\times h$។ ចតុកោណស្មើ $S = \\frac{1}{2} \\times d_1 \\times d_2$។ កម្ពស់ត្រូវតែកែងនឹងបាត។',
+        facts: [
+          ['ប្រលេឡូក្រាម', '$S = b \\times h$'],
+          ['ត្រីកោណ', '$S = \\frac{1}{2} \\times b \\times h$'],
+          ['ចតុកោណព្នាយ', '$S = \\frac{1}{2} \\times (a + b) \\times h$'],
+          ['ចតុកោណស្មើ', '$S = \\frac{1}{2} \\times d_1 \\times d_2$']
+        ],
+        summary: [
+          'ប្រលេឡូក្រាមកាត់ផ្គុំជាចតុកោណកែង $b \\times h$ ដូច្នេះ $S = b \\times h$។',
+          'ត្រីកោណជាពាក់កណ្តាលប្រលេឡូក្រាម ដូច្នេះ $S = \\frac{1}{2} b h$។',
+          'ចតុកោណព្នាយ 2 ចម្លងផ្គុំជាប្រលេឡូក្រាមបាត $a + b$ ដូច្នេះ $S = \\frac{1}{2}(a + b)h$។',
+          'ចតុកោណស្មើជាពាក់កណ្តាលចតុកោណកែងព័ទ្ធជុំវិញ ដូច្នេះ $S = \\frac{1}{2} d_1 d_2$។'
+        ],
+        realLife: 'ជាងសំណង់ ជាងប្រក់ដំបូល និងអ្នកវាស់ដីប្រើរូបមន្តទាំងនេះ ដើម្បីគណនាផ្ទៃនៃដីរាងប្រលេឡូក្រាម ត្រីកោណ និងចតុកោណព្នាយ ហើយក្រដាសសន្ទះរាងចតុកោណស្មើក៏ប្រើរូបមន្តដូចគ្នា។'
+      }
+    }
+  });
+  /* ---------- English (Lesson 15) ---------- */
+  GeoLab.extendI18n('en', {
+    figAria: { [ID4]: 'Area of polygons: parallelogram, triangle, trapezoid and rhombus' },
+    figToggle: {
+      [ID4]: {
+        modes: ['1. Parallelogram', '2. Triangle', '3. Trapezoid', '4. Rhombus'],
+        animPlay: '▶ Animate Proof', animStop: '⏹ Stop animation', animReplay: '↺ Replay',
+        types: ['Acute triangle', 'Right triangle', 'Obtuse triangle'],
+        res1: 'Cut a right triangle off one side and slide it to the other side: it becomes a rectangle b × h, so S = b × h',
+        res2: 'Copy the triangle and rotate it 180° to form a parallelogram with base b and height h, so the triangle is half: S = ½ × b × h',
+        res3: 'Copy the trapezoid and rotate it 180° to form a parallelogram with base (a + b) and height h, so S = ½ × (a + b) × h',
+        res4: 'The bounding rectangle d₁ × d₂ holds 4 right triangles that match the 4 inside the rhombus, so S = ½ × d₁ × d₂'
+      }
+    },
+    quiz: {
+      [ID4]: { q: 'A trapezoid has bases $a = 4$, $b = 10$ and height $h = 5$. What is its area?', options: ['$35$', '$70$', '$50$'], answer: 0, explain: '$S = \\frac{1}{2}(a + b)h = \\frac{1}{2}(4 + 10) \\cdot 5 = 35$.' }
+    }
+  });
+  GeoLab.extendLesson('en', ID4, {
+    challenges: [
+      'In Tab 1 drag the vertices so that $b = 6$ and $h = 4$, then read the area $S = 24$',
+      'In Tab 2 drag vertex $A$ to make a right triangle with $S = 12$',
+      'In Tab 3 drag so that $a = 3$, $b = 5$ and $h = 4$, then read the area $S = 16$',
+      'In Tab 4 drag so that $d_1 = 8$ and $d_2 = 5$, then read the area $S = 20$'
+    ],
+    live: {
+      heading: 'Values change as you drag', hint: 'Drag the coloured points on the figure and watch the values below update instantly. Press the animation button to see the cut-and-fit proof (rows change with the tab)',
+      rows: [
+        { key: 'm1_dims', label: 'Base and height' }, { key: 'm1_area', label: 'Area' }, { key: 'm1_rect', label: 'Rectangle after cutting' }, { key: 'm1_res', label: 'Conclusion' },
+        { key: 'm2_dims', label: 'Base and height' }, { key: 'm2_type', label: 'Triangle type' }, { key: 'm2_area', label: 'Area' }, { key: 'm2_dbl', label: 'Parallelogram from 2 copies' }, { key: 'm2_res', label: 'Conclusion' },
+        { key: 'm3_dims', label: 'Bases and height' }, { key: 'm3_sum', label: 'Parallelogram base' }, { key: 'm3_area', label: 'Area' }, { key: 'm3_para', label: 'Parallelogram from 2 copies' }, { key: 'm3_res', label: 'Conclusion' },
+        { key: 'm4_dims', label: 'Diagonals' }, { key: 'm4_rect', label: 'Bounding rectangle' }, { key: 'm4_area', label: 'Area' }, { key: 'm4_side', label: 'Side' }, { key: 'm4_res', label: 'Conclusion' }
+      ]
+    },
+    text: {
+      title: 'Area of Polygons (Lesson 15)',
+      intro: 'This lesson proves the area formulas of the parallelogram, triangle, trapezoid and rhombus by cutting and fitting pieces. Drag the vertices, then press "Animate Proof" in every tab.',
+      stepsTitle: 'How to observe',
+      steps: [
+        'Tab 1: drag $A$ and $C$ to change $b$ and $h$, then watch one right triangle being cut and slid to the other side to form the rectangle $b \\times h$.',
+        'Tab 2: drag $A$ to make the triangle acute, right or obtuse, then watch the copy rotate $180^\\circ$ to form a parallelogram.',
+        'Tab 3: drag $A, B, C$ to change $a$, $b$, $h$, then watch the copied trapezoid rotate $180^\\circ$ to form a parallelogram with base $a + b$.',
+        'Tab 4: drag $C$ and $B$ to change $d_1$ and $d_2$, then watch the 4 right triangles fill the rhombus: half of the rectangle $d_1 \\times d_2$.'
+      ],
+      property: 'Parallelogram $S = b \\times h$. Triangle $S = \\frac{1}{2} \\times b \\times h$. Trapezoid $S = \\frac{1}{2} \\times (a + b) \\times h$. Rhombus $S = \\frac{1}{2} \\times d_1 \\times d_2$. The height must be perpendicular to the base.',
+      facts: [
+        ['Parallelogram', '$S = b \\times h$'],
+        ['Triangle', '$S = \\frac{1}{2} \\times b \\times h$'],
+        ['Trapezoid', '$S = \\frac{1}{2} \\times (a + b) \\times h$'],
+        ['Rhombus', '$S = \\frac{1}{2} \\times d_1 \\times d_2$']
+      ],
+      summary: [
+        'A parallelogram can be cut and refitted into a rectangle $b \\times h$, so $S = b \\times h$.',
+        'A triangle is half of a parallelogram, so $S = \\frac{1}{2} b h$.',
+        'Two copies of a trapezoid form a parallelogram with base $a + b$, so $S = \\frac{1}{2}(a + b)h$.',
+        'A rhombus is half of its bounding rectangle, so $S = \\frac{1}{2} d_1 d_2$.'
+      ],
+      realLife: 'Builders, roofers and land surveyors use these formulas to find the area of parallelogram, triangle and trapezoid plots, and rhombus-shaped panels such as kite paper.'
     }
   });
 })();
