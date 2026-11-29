@@ -530,15 +530,16 @@
     el('path', { d: FC_OUTER_D + ' ' + FC_HOLE_D, fill: `url(#${gid})`, 'fill-rule': 'evenodd', stroke: '#c2410c', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, rig);
     el('path', { d: FC_EDGE_D, fill: 'none', stroke: 'rgba(255,237,213,0.88)', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, rig);
     el('circle', { cx: 26, cy: 98, r: 2.3, fill: 'rgba(255,237,213,0.9)', stroke: '#c2410c', 'stroke-width': 0.9 }, rig);
-    // ចំណុចភ្ជាប់ ២ លើគែមក្រៅរលោងនៃបន្ទាត់ប៉ារ៉ាបូល (A ជិតកំពូល និង B ខាងចុង) — លម្អៀង < 1.3px ធៀបនឹងប៉ារ៉ាបូលពិត
-    const AX = 32.64, AY = 1.75, BX = 3.34, BY = 136.83;
-    const dfx = BX - AX, dfy = BY - AY, lfc = Math.hypot(dfx, dfy);
-    const ufx = dfx / lfc, ufy = dfy / lfc, nfx = ufy, nfy = -ufx;
+    // ចំណុចភ្ជាប់ ២ លើគែមក្រៅរលោង៖ ប៉ារ៉ាបូល (<1.3px) និងអ៊ីពែបូល (<1.86px ផ្នែករាបជាង)
+    const ANCHORS = { para: [32.64, 1.75, 3.34, 136.83], hyp: [20.98, 10.58, 1.22, 105.23] };
     return {
       g,
       /** ដាក់បន្ទាត់ប៉ារ៉ាបូលរឹងរលោង 1:1 ឱ្យគែមក្រៅ A→B ផ្ទឹមចំខ្សែកោង pts[0]→pts[end] តែម្តង */
-      set(pts, insidePt, transformStr) {
+      set(pts, insidePt, transformStr, mode) {
         if (!pts || pts.length < 4) { vis(g, false); return; }
+        const [AX, AY, BX, BY] = ANCHORS[mode === 'hyp' ? 'hyp' : 'para'];
+        const dfx = BX - AX, dfy = BY - AY, lfc = Math.hypot(dfx, dfy);
+        const ufx = dfx / lfc, ufy = dfy / lfc, nfx = ufy, nfy = -ufx;
         const p0 = pts[0], p1 = pts[pts.length - 1];
         const dtx = p1.x - p0.x, dty = p1.y - p0.y, lt = Math.hypot(dtx, dty) || 1;
         const utx = dtx / lt, uty = dty / lt;
@@ -565,13 +566,19 @@
   const ptsToD = (pts) => (pts.length > 1 ? pts.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' ') : '');
   function makePencil(svg) {
     const g = el('g', { 'pointer-events': 'none' }, svg);
-    // ចុងខ្មៅដៃស្ថិតត្រង់ (0, 0) ដើម្បីឱ្យ translate(x, y) ចំចំណុចគូស
-    el('polygon', { points: '0,0 7,-12 13,-7', fill: '#fde68a', stroke: '#92400e', 'stroke-width': 0.9 }, g);
-    el('polygon', { points: '0,0 2.6,-4.4 4.8,-2.6', fill: '#1e293b' }, g);
-    el('polygon', { points: '7,-12 24,-34 30,-29 13,-7', fill: '#f59e0b', stroke: '#b45309', 'stroke-width': 0.9 }, g);
-    el('polygon', { points: '24,-34 27,-38 33,-33 30,-29', fill: '#f472b6', stroke: '#be185d', 'stroke-width': 0.9 }, g);
+    // ចុងខ្មៅដៃត្រង់ (0, 0) តួខ្មៅដៃលាតតាមអ័ក្ស +x ដើម្បីងាយបង្វិលចេញក្រៅគែមបន្ទាត់
+    el('polygon', { points: '0,0 11,-3.8 11,3.8', fill: '#fde68a', stroke: '#92400e', 'stroke-width': 0.9 }, g);
+    el('polygon', { points: '0,0 4.2,-1.5 4.2,1.5', fill: '#1e293b' }, g);
+    el('rect', { x: 11, y: -3.8, width: 24, height: 7.6, fill: '#f59e0b', stroke: '#b45309', 'stroke-width': 0.9 }, g);
+    el('rect', { x: 35, y: -3.8, width: 6, height: 7.6, rx: 1.5, fill: '#f472b6', stroke: '#be185d', 'stroke-width': 0.9 }, g);
     vis(g, false);
-    return { g, at(p) { g.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`); } };
+    return {
+      g,
+      at(p, insidePt) {
+        const ang = insidePt ? (Math.atan2(p.y - insidePt.y, p.x - insidePt.x) * 180) / Math.PI - 18 : -48;
+        g.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+      }
+    };
   }
 
   /* =====================================================================
@@ -645,7 +652,7 @@
         fc.set(side1Pts, F, ''); vis(fc.g, true); fc.g.style.opacity = '1';
         const p1 = paraHalfPts(h, k, p, horiz, -1, uMax, dr1);
         trace1.setAttribute('d', ptsToD(p1)); vis(trace1, true); vis(trace2, false);
-        pencil.at(p1[p1.length - 1]); vis(pencil.g, true);
+        pencil.at(p1[p1.length - 1], F); vis(pencil.g, true);
       } else if (t < 0.68) {
         // ត្រឡប់ (បង្វិល) បន្ទាត់ប៉ារ៉ាបូលឆ្លងអ័ក្សឆ្លុះមកម្ខាងទី ២!
         const fp = ease(clamp((t - 0.54) / 0.14, 0, 1));
@@ -664,7 +671,7 @@
         trace1.setAttribute('d', ptsToD(side1Pts)); vis(trace1, true);
         const p2 = paraHalfPts(h, k, p, horiz, 1, uMax, dr2);
         trace2.setAttribute('d', ptsToD(p2)); vis(trace2, true);
-        pencil.at(p2[p2.length - 1]); vis(pencil.g, true);
+        pencil.at(p2[p2.length - 1], F); vis(pencil.g, true);
       } else {
         // ដកបន្ទាត់ប៉ារ៉ាបូលចេញ ទុកតែក្រាបប៉ារ៉ាបូលស្អាតលើក្រដាស
         const lift = clamp((t - 0.88) / 0.12, 0, 1);
@@ -1395,7 +1402,7 @@
           efc.setQuad(cur.O, cur.Vq, cur.Bq, ''); vis(efc.g, true); efc.g.style.opacity = '1';
           const pts = quadArcPts(h, k, a, b, horiz, idx, dr);
           qPaths[idx].setAttribute('d', ptsToD(pts)); vis(qPaths[idx], true);
-          if (pts.length) { pencil.at(pts[pts.length - 1]); vis(pencil.g, true); }
+          if (pts.length) { pencil.at(pts[pts.length - 1], O); vis(pencil.g, true); }
         }
       } else {
         const lift = clamp((t - 0.94) / 0.06, 0, 1);
@@ -1896,10 +1903,10 @@
             else if (j === idx) {
               const fullPts = hypArmPts(st.h, st.k, st.a, st.b, br, us, 1);
               const Fbr = focusForBranch(st.h, st.k, c, br);
-              fc.set(fullPts, Fbr, ''); vis(fc.g, true); fc.g.style.opacity = '1';
+              fc.set(fullPts, Fbr, '', 'hyp'); vis(fc.g, true); fc.g.style.opacity = '1';
               const curPts = hypArmPts(st.h, st.k, st.a, st.b, br, us, ease(loc));
               arms[j].setAttribute('d', ptsToD(curPts)); vis(arms[j], true);
-              if (curPts.length) { pencil.at(curPts[curPts.length - 1]); vis(pencil.g, true); }
+              if (curPts.length) { pencil.at(curPts[curPts.length - 1], Fbr); vis(pencil.g, true); }
             } else vis(arms[j], false);
           }
         } else {
@@ -1920,7 +1927,7 @@
         arms.forEach((n) => vis(n, false)); vis(pencil.g, false);
         const c = setGeometry(st.h, st.k, st.a, st.b, false);
         const [br, us] = armSpec[armIdx];
-        fc.set(hypArmPts(st.h, st.k, st.a, st.b, br, us, 1), focusForBranch(st.h, st.k, c, br), '');
+        fc.set(hypArmPts(st.h, st.k, st.a, st.b, br, us, 1), focusForBranch(st.h, st.k, c, br), '', 'hyp');
         vis(fc.g, showRuler); fc.g.style.opacity = '1';
         rBtn.setAttribute('aria-pressed', String(showRuler));
         br1.setAttribute('d', hypBranchD(st.h, st.k, st.a, st.b, 1, horiz, -2.6, 2.6));
@@ -2144,7 +2151,7 @@
           if (idx === 0 || idx === 2) {
             // រំកិលបន្ទាត់ប៉ារ៉ាបូលមកផ្ទឹមកំពូល V₁ ឬ V₂
             const dx = (1 - fp) * (br * 44), dy = (1 - fp) * -32;
-            fc.set(fullCur, fCur, `translate(${dx.toFixed(1)},${dy.toFixed(1)})`);
+            fc.set(fullCur, fCur, `translate(${dx.toFixed(1)},${dy.toFixed(1)})`, 'hyp');
             vis(fc.g, true); fc.g.style.opacity = String(fp);
           } else {
             // ត្រឡប់បន្ទាត់ប៉ារ៉ាបូលឆ្លងអ័ក្សទទឹងមកម្ខាងទៀតនៃកំពូលដដែល
@@ -2155,15 +2162,15 @@
             const tr = horiz
               ? `translate(${Vc.x.toFixed(1)},${Vc.y.toFixed(1)}) scale(1,${sc.toFixed(3)}) translate(${(-Vc.x).toFixed(1)},${(-Vc.y).toFixed(1)})`
               : `translate(${Vc.x.toFixed(1)},${Vc.y.toFixed(1)}) scale(${sc.toFixed(3)},1) translate(${(-Vc.x).toFixed(1)},${(-Vc.y).toFixed(1)})`;
-            fc.set(fp >= 0.5 ? fullCur : fullPrev, fCur, tr); vis(fc.g, true); fc.g.style.opacity = '1';
+            fc.set(fp >= 0.5 ? fullCur : fullPrev, fCur, tr, 'hyp'); vis(fc.g, true); fc.g.style.opacity = '1';
           }
           vis(arms[idx], false); vis(pencil.g, false);
         } else {
           const dr = ease((loc - 0.30) / 0.70);
-          fc.set(fullCur, fCur, ''); vis(fc.g, true); fc.g.style.opacity = '1';
+          fc.set(fullCur, fCur, '', 'hyp'); vis(fc.g, true); fc.g.style.opacity = '1';
           const curPts = armPts(h, k, a, b, horiz, br, us, dr);
           arms[idx].setAttribute('d', ptsToD(curPts)); vis(arms[idx], true);
-          if (curPts.length) { pencil.at(curPts[curPts.length - 1]); vis(pencil.g, true); }
+          if (curPts.length) { pencil.at(curPts[curPts.length - 1], fCur); vis(pencil.g, true); }
         }
       } else {
         const lift = clamp((t - 0.94) / 0.06, 0, 1);
@@ -2172,7 +2179,7 @@
           arms[j].setAttribute('d', ptsToD(armPts(h, k, a, b, horiz, brJ, usJ, 1))); vis(arms[j], true);
         }
         const [brL, usL] = armSpec[3];
-        fc.set(armPts(h, k, a, b, horiz, brL, usL, 1), fBranch(h, k, c, horiz, brL), `translate(${(-lift * 46).toFixed(1)},${(lift * 30).toFixed(1)})`);
+        fc.set(armPts(h, k, a, b, horiz, brL, usL, 1), fBranch(h, k, c, horiz, brL), `translate(${(-lift * 46).toFixed(1)},${(lift * 30).toFixed(1)})`, 'hyp');
         vis(fc.g, lift < 0.99); fc.g.style.opacity = String(1 - lift); vis(pencil.g, false);
       }
       const steps = L.paperSteps || [
@@ -2197,7 +2204,7 @@
       br1.setAttribute('d', hypBranchD(h, k, a, b, 1, horiz, -2.6, 2.6));
       br2.setAttribute('d', hypBranchD(h, k, a, b, -1, horiz, -2.6, 2.6));
       const [br, us] = armSpec[armIdx];
-      fc.set(armPts(h, k, a, b, horiz, br, us, 1), fBranch(h, k, c, horiz, br), '');
+      fc.set(armPts(h, k, a, b, horiz, br, us, 1), fBranch(h, k, c, horiz, br), '', 'hyp');
       vis(fc.g, showRuler); fc.g.style.opacity = '1';
       rBtn.setAttribute('aria-pressed', String(showRuler));
       oBtns.forEach((btn, j) => btn.setAttribute('aria-pressed', String((j === 0) === horiz)));
