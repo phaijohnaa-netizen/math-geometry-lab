@@ -77,6 +77,54 @@
   fuzz('tab1', 200, true);
   $('#figure-pane .btn-reset').click(); ok(num('m1_b') === 3 && num('m1_c') === 4, 'tab1: reset');
 
+  /* ---------- Perigal's Dissection (Tab 1) ---------- */
+  { const area = (pts) => Math.abs(pts.reduce((s, q, i) => { const r = pts[(i + 1) % pts.length]; return s + q.x * r.y - r.x * q.y; }, 0)) / 2;
+    const inPoly = (pt, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b2 = pts[j]; if ((a.y > pt.y) !== (b2.y > pt.y) && pt.x < (b2.x - a.x) * (pt.y - a.y) / (b2.y - a.y) + a.x) c = !c; } return c; };
+    const Bp = { x: 120, y: 195 }, S = 15;
+    for (const [b, c] of [[4, 3], [2, 5], [4, 4], [6, 1], [1, 6], [1, 1], [6, 6], [3, 4]]) {
+      const M = G.perigal(b, c, S, Bp), tag = `perigal(b=${b}, c=${c})`;
+      const all = M.pieces.concat([M.small]), nums = JSON.stringify(M);
+      ok(!/NaN|null|Infinity/.test(nums) && M.pieces.length === 4, tag + ': 4 pieces, no NaN');
+      const tot = M.pieces.reduce((s, p) => s + area(p.pts), 0);
+      ok(near(tot, Math.max(b, c) ** 2 * S * S, 1e-6) && near(area(M.small.pts), Math.min(b, c) ** 2 * S * S, 1e-6), tag + ': 4 pieces = big square area, small = small square');
+      ok(M.big === (b >= c ? 'b' : 'c'), tag + ': cut square is max(b, c)');
+      const A = { x: Bp.x, y: Bp.y - c * S }, a = Math.hypot(b, c), u = { x: b / a, y: c / a }, nn = { x: c / a, y: -b / a }, aS = a * S;
+      const moved = all.map((p) => p.pts.map((q) => ({ x: q.x + p.dx, y: q.y + p.dy })));
+      let miss = 0, dup = 0;
+      for (let i = 0; i < 400; i++) {
+        const s0 = (0.003 + 0.994 * rnd()) * aS, t0 = (0.003 + 0.994 * rnd()) * aS, pt = { x: A.x + u.x * s0 + nn.x * t0, y: A.y + u.y * s0 + nn.y * t0 };
+        const hit = moved.filter((m) => inPoly(pt, m)).length; if (hit === 0) miss++; if (hit > 1) dup++;
+      }
+      ok(miss === 0 && dup === 0, `${tag}: translated pieces tile a² exactly (miss ${miss}, overlap ${dup})`);
+    }
+  }
+  { openLesson(ID); setMode(1);
+    const ab = () => $('#figure-pane .mode-stage .btn-anim');
+    const pieces = () => $$('#figure-pane svg polygon').filter((p) => p.style.display !== 'none');
+    ok(!!ab() && /ស្រាយបញ្ជាក់ដោយចលនា/.test(ab().textContent) && ab().nextElementSibling.classList.contains('btn-reset'), 'anim: KM button "▶ ស្រាយបញ្ជាក់ដោយចលនា" beside reset');
+    for (const [bx, cy, tag] of [[3, 4, 'c > b'], [4, 3, 'b > c'], [4, 4, 'b = c']]) {
+      const hs = handles(); dragTo(hs[1], { x: 120 + 15 * bx, y: 195 }); dragTo(hs[0], { x: 120, y: 195 - 15 * cy });
+      const before = pieces().length;
+      ab().click(); ok(/បិទចលនា/.test(ab().textContent) && ab().dataset.state === 'run', `anim ${tag}: running → "⏹ បិទចលនា"`);
+      for (const k of [0, 0.1, 0.3, 0.5, 0.7, 0.85, 0.95]) { ab().seek(k); ok(nanSvg() === 0 && shapesInView() && ab().dataset.state === 'run', `anim ${tag}: t=${k} no NaN, in view`); }
+      ab().seek(1);
+      ok(ab().dataset.state === 'done' && /មើលម្តងទៀត/.test(ab().textContent), `anim ${tag}: finished → "↺ មើលម្តងទៀត"`);
+      ok(/c² \+ b² = a² ✓/.test($('#figure-pane svg').textContent) && nanSvg() === 0 && shapesInView(), `anim ${tag}: final "c² + b² = a² ✓", no NaN`);
+      ab().click(); ok(ab().dataset.state === 'run', `anim ${tag}: replay restarts`);
+      dragTo(handles()[0], { x: 120, y: 195 - 15 * 2 });
+      ok(ab().dataset.state === 'idle' && /▶/.test(ab().textContent) && pieces().length === before && nanSvg() === 0, `anim ${tag}: dragging a handle resets animation`);
+      noBad('anim ' + tag);
+    }
+    ab().click(); ab().seek(0.4); setMode(2); setMode(1);
+    ok(ab().dataset.state === 'idle' && nanSvg() === 0, 'anim: switching tab mid-animation cleans up');
+    ab().click(); ab().click(); ok(ab().dataset.state === 'idle', 'anim: "⏹ បិទចលនា" stops and restores squares');
+    $('.lang-switch button[data-lang="en"]').click(); openLesson(ID); setMode(1);
+    ok(ab().textContent === '▶ Animate Proof' && !KH.test($('#figure-pane').textContent), 'anim EN: "▶ Animate Proof", no Khmer');
+    ab().click(); ok(ab().textContent === '⏹ Stop animation', 'anim EN: "⏹ Stop animation"');
+    ab().seek(1); ok(ab().textContent === '↺ Replay', 'anim EN: "↺ Replay"');
+    $('#figure-pane .btn-reset').click(); ok(ab().dataset.state === 'idle' && num('m1_b') === 3, 'anim EN: reset button stops animation');
+    $('.lang-switch button[data-lang="km"]').click(); openLesson(ID); }
+
   /* ---------- Tab 2 ---------- */
   setMode(2);
   ok(handles().length === 2 && btns().length === 2 && /5/.test(val('m2_s3')), 'tab2: 2 handles, 2 kind buttons, default a = 5 (' + val('m2_s3') + ')');

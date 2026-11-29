@@ -128,6 +128,42 @@
     };
   }
 
+  /* ---------- Perigal's Dissection (មុខងារសុទ្ធ — គណនាពីកូអរដោនេពិត) ----------
+     ការ៉េជ្រុងកែងធំជាង (p = max(b, c)) ត្រូវកាត់ដោយបន្ទាត់ ២ កែងគ្នាកាត់ផ្ចិត (មួយស្របអ៊ីប៉ូតេនុស AC, មួយកែងនឹង AC)
+     ជា ៤ បំណែក។ បំណែកនីមួយៗ រំកិលត្រង់ៗ (គ្មានបង្វិល) ទៅជ្រុងមួយនៃការ៉េអ៊ីប៉ូតេនុស; ការ៉េតូចជាង រំកិលទៅកណ្តាល។ */
+  const cleanPoly = (pts) => pts.filter((q, i) => { const r = pts[(i + 1) % pts.length]; return Math.hypot(q.x - r.x, q.y - r.y) > 1e-9; });
+  function clipHalf(pts, O, nx, ny) {             // រក្សាផ្នែក (P − O)·(nx, ny) ≥ 0  (Sutherland–Hodgman)
+    const f = (q) => (q.x - O.x) * nx + (q.y - O.y) * ny, out = [];
+    pts.forEach((q, i) => {
+      const r = pts[(i + 1) % pts.length], fq = f(q), fr = f(r);
+      if (fq >= 0) out.push(q);
+      if ((fq > 0 && fr < 0) || (fq < 0 && fr > 0)) { const k = fq / (fq - fr); out.push({ x: q.x + (r.x - q.x) * k, y: q.y + (r.y - q.y) * k }); }
+    });
+    return cleanPoly(out);
+  }
+  /** @returns {{big:string, O:Object, pieces:Array, small:Object, cuts:Array, center:Object, aS:number}} */
+  function perigal(b, c, S, B) {
+    const A = { x: B.x, y: B.y - c * S }, C = { x: B.x + b * S, y: B.y };
+    const aS = hyp(b, c) * S, u = { x: (C.x - A.x) / aS, y: (C.y - A.y) / aS }, n = { x: c / hyp(b, c), y: -b / hyp(b, c) };
+    const sqBp = [B, C, { x: C.x, y: C.y + b * S }, { x: B.x, y: B.y + b * S }];
+    const sqCp = [A, B, { x: B.x - c * S, y: B.y }, { x: B.x - c * S, y: A.y }];
+    const bigIsB = b >= c;
+    const bigPts = bigIsB ? sqBp : sqCp, smallPts = bigIsB ? sqCp : sqBp, p = Math.max(b, c), q = Math.min(b, c);
+    const mid = (pts) => ({ x: (pts[0].x + pts[2].x) / 2, y: (pts[0].y + pts[2].y) / 2 });
+    const O = mid(bigPts), Os = mid(smallPts), h = (p * S) / 2;
+    const at = (s, t) => ({ x: A.x + u.x * s + n.x * t, y: A.y + u.y * s + n.y * t });
+    const pieces = [];
+    [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([sx, sy]) => {
+      const pts = clipHalf(clipHalf(bigPts, O, u.x * sx, u.y * sx), O, n.x * sy, n.y * sy);
+      const T = at(sx > 0 ? 0 : aS, sy > 0 ? 0 : aS);             // ជ្រុងនៃការ៉េ a² ដែលបំណែកនេះត្រូវទៅ
+      pieces.push({ pts, dx: T.x - O.x, dy: T.y - O.y });
+    });
+    const Tc = at(aS / 2, aS / 2);
+    const cut = (d) => { const r = h / Math.max(Math.abs(d.x), Math.abs(d.y)); return [{ x: O.x - d.x * r, y: O.y - d.y * r }, { x: O.x + d.x * r, y: O.y + d.y * r }]; };
+    return { big: bigIsB ? 'b' : 'c', p, q, O, pieces, small: { pts: smallPts, dx: Tc.x - Os.x, dy: Tc.y - Os.y }, cuts: [cut(u), cut(n)], center: Tc, aS };
+  }
+  const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+
   /* =====================================================================
      របៀប ១ — ទ្រឹស្តីបទពីតាគ័រ  a² = b² + c²  (កែងត្រង់ B; a = AC អ៊ីប៉ូតេនុស, b = BC, c = AB)
      ===================================================================== */
@@ -141,8 +177,71 @@
     const tB = valText(svg, BLUE), tC = valText(svg, GREEN), tA = valText(svg, RED);
     const lA = lbl(svg, 'A'), lB = lbl(svg, 'B'), lC = lbl(svg, 'C');
     const sa = lbl(svg, 'a', { fill: RED, 'font-weight': 700 }), sb = lbl(svg, 'b', { fill: BLUE, 'font-weight': 700 }), sc = lbl(svg, 'c', { fill: GREEN, 'font-weight': 700 });
+    /* ធាតុចលនា Perigal (លាក់ពេលមិនលេង) */
+    const anim = { pieces: [0, 1, 2, 3].map(() => poly(svg, 'none', BLUE, 1.8)), small: poly(svg, 'none', GREEN, 1.8), cuts: [0, 1].map(() => line(svg, '#111827', 2, { 'stroke-dasharray': '6 4' })), ok: valText(svg, '#15803d', 14) };
+    const animEls = anim.pieces.concat([anim.small], anim.cuts, [anim.ok]);
+    animEls.forEach((n) => vis(n, false));
     const hA = makeHandle(svg, 'A'), hC = makeHandle(svg, 'C');
     hA.setAttribute('fill', GREEN); hC.setAttribute('fill', BLUE);
+    let state = 'idle', raf = 0, t0 = 0;                               // idle | run | done
+    const DUR = 2800;
+
+    function syncBtn() {
+      animBtn.textContent = state === 'run' ? (L.animStop || '⏹ Stop animation') : state === 'done' ? (L.animReplay || '↺ Replay') : (L.animPlay || '▶ Animate Proof');
+      animBtn.setAttribute('aria-pressed', String(state === 'run'));
+      animBtn.dataset.state = state;
+    }
+    /** គូរបណ្តោះអាសន្ន ត្រង់ progress t ∈ [0,1] */
+    function renderAnim(t) {
+      const M = perigal(b, c, S, B), bigCol = M.big === 'b' ? BLUE : GREEN, smallCol = M.big === 'b' ? GREEN : BLUE;
+      const p1 = clamp(t / 0.3, 0, 1), e = ease(clamp((t - 0.3) / 0.55, 0, 1)), p3 = clamp((t - 0.85) / 0.15, 0, 1);
+      [sqB, sqC, tB, tC, tA].forEach((n) => vis(n, false));
+      animEls.forEach((n) => vis(n, true));
+      const mv = (n, pc, col, fill) => {
+        setPoly(n, pc.pts.map((q) => ({ x: q.x + pc.dx * e, y: q.y + pc.dy * e })));
+        n.setAttribute('stroke', col); n.setAttribute('fill', fill);
+      };
+      const fills = ['rgba(37,99,235,.22)', 'rgba(37,99,235,.36)', 'rgba(37,99,235,.28)', 'rgba(37,99,235,.42)'];
+      const gfills = ['rgba(22,163,74,.22)', 'rgba(22,163,74,.36)', 'rgba(22,163,74,.28)', 'rgba(22,163,74,.42)'];
+      M.pieces.forEach((pc, i) => mv(anim.pieces[i], pc, bigCol, (M.big === 'b' ? fills : gfills)[i]));
+      mv(anim.small, M.small, smallCol, M.big === 'b' ? 'rgba(22,163,74,.30)' : 'rgba(37,99,235,.30)');
+      M.cuts.forEach((cu, i) => {                                       // បន្ទាត់កាត់លូតពីផ្ចិតចេញ
+        const O = M.O;
+        setLine(anim.cuts[i], { x: O.x + (cu[0].x - O.x) * p1, y: O.y + (cu[0].y - O.y) * p1 }, { x: O.x + (cu[1].x - O.x) * p1, y: O.y + (cu[1].y - O.y) * p1 });
+        anim.cuts[i].style.opacity = String(1 - e);
+      });
+      anim.ok.textContent = 'c² + b² = a² ✓';
+      place(anim.ok, M.center.x, M.center.y);
+      anim.ok.style.opacity = String(p3); vis(anim.ok, p3 > 0);
+    }
+    function stopAnim() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0; state = 'idle';
+      animEls.forEach((n) => vis(n, false));
+      [sqB, sqC, tB, tC, tA].forEach((n) => vis(n, true));
+      syncBtn();
+    }
+    function startAnim() {
+      if (raf) cancelAnimationFrame(raf);
+      state = 'run'; t0 = 0; syncBtn(); renderAnim(0);
+      const step = (now) => {
+        if (state !== 'run') return;
+        if (!t0) t0 = now;
+        const t = clamp((now - t0) / DUR, 0, 1);
+        renderAnim(t);
+        if (t >= 1) { state = 'done'; raf = 0; syncBtn(); } else raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+    const animBtn = mkBtn('', () => { if (state === 'run') stopAnim(); else startAnim(); });
+    animBtn.className = 'btn-anim';
+    /** hook សម្រាប់តេស្ត (headless Chrome មិនរត់ rAF ជាប់ៗ): លោតទៅ progress t ដោយផ្ទាល់ */
+    animBtn.seek = (t) => {
+      if (state !== 'run' && state !== 'done') return;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0; renderAnim(clamp(t, 0, 1));
+      state = t >= 1 ? 'done' : 'run'; syncBtn();
+    };
 
     function update() {
       const A = { x: B.x, y: B.y - c * S }, C = { x: B.x + b * S, y: B.y };
@@ -158,7 +257,7 @@
       tA.textContent = `a² = ${fm2(api, a2)}`; place(tA, (A.x + C.x) / 2 + n.x * aS / 2, (A.y + C.y) / 2 + n.y * aS / 2);
       place(lA, A.x - 14, A.y - 6); place(lB, B.x - 14, B.y + 12); place(lC, C.x + 14, C.y + 12);
       place(sb, B.x + (b * S) / 2, B.y - 10); place(sc, B.x + 10, B.y - (c * S) / 2);
-      place(sa, (A.x + C.x) / 2 - 14, (A.y + C.y) / 2 - 10);
+      place(sa, (A.x + C.x) / 2 + n.x * 16, (A.y + C.y) / 2 + n.y * 16);       // កណ្តាល AC ចេញក្រៅតាមកែង — ឆ្ងាយពី c
       setPt(hA, A); setPt(hC, C);
       const s1 = fm2(api, b * b), s2 = fm2(api, c * c), s3 = fm2(api, a2);
       api.emit('m1_', {
@@ -167,10 +266,12 @@
         eq: `b² + c² = ${s1} + ${s2} = ${s3} = a²`
       }, { b, c, a2, sum: b * b + c * c });
     }
-    attachDrag(svg, hA, (p) => { c = clamp(Math.round((B.y - p.y) / S), 1, MAXL); update(); });
-    attachDrag(svg, hC, (p) => { b = clamp(Math.round((p.x - B.x) / S), 1, MAXL); update(); });
-    stage.appendChild(resetBar(L, () => { b = 3; c = 4; update(); }));
+    attachDrag(svg, hA, (p) => { stopAnim(); c = clamp(Math.round((B.y - p.y) / S), 1, MAXL); update(); });
+    attachDrag(svg, hC, (p) => { stopAnim(); b = clamp(Math.round((p.x - B.x) / S), 1, MAXL); update(); });
+    stage.appendChild(resetBar(L, () => { stopAnim(); b = 3; c = 4; update(); }, [animBtn]));
+    syncBtn();
     update();
+    return () => { if (raf) cancelAnimationFrame(raf); raf = 0; state = 'idle'; };
   }
 
   /* =====================================================================
@@ -331,7 +432,7 @@
   }
 
   Construct2D.register('pythagoras-g8', withModes([mountPy1, mountPy2, mountPy3, mountPy4]));
-  window.Grade8B1 = { hyp, leg, classifyTri, isTriple, sqrtStr, TRIPLES };
+  window.Grade8B1 = { perigal, hyp, leg, classifyTri, isTriple, sqrtStr, TRIPLES };
 
   /* =====================================================================
      ភាសាខ្មែរ
@@ -345,6 +446,7 @@
         modes: ['១. ទ្រឹស្តីបទពីតាគ័រ', '២. គណនាជ្រុងដែលបាត់', '៣. ច្រាសទ្រឹស្តីបទ', '៤. ចំនួនពីតាគ័រ'],
         kinds: ['រកអ៊ីប៉ូតេនុស a', 'រកជ្រុងមុំកែង b'],
         unknown: '?',
+        animPlay: '▶ ស្រាយបញ្ជាក់ដោយចលនា', animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
         notes: ['ចំនួនពីតាគ័របឋម', 'ចំនួនពីតាគ័របឋម', 'ពហុគុណ ២ × (3, 4, 5)', 'ចំនួនពីតាគ័របឋម']
       }
     },
@@ -412,6 +514,7 @@
         modes: ['1. Pythagorean theorem', '2. Find the missing side', '3. The converse', '4. Pythagorean triples'],
         kinds: ['Find hypotenuse a', 'Find leg b'],
         unknown: '?',
+        animPlay: '▶ Animate Proof', animStop: '⏹ Stop animation', animReplay: '↺ Replay',
         notes: ['Primitive triple', 'Primitive triple', 'Multiple 2 × (3, 4, 5)', 'Primitive triple']
       }
     },
