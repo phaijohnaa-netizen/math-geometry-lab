@@ -894,7 +894,7 @@
 
     // ផ្នែករូប
     const fig = $('figure-pane');
-    if (lesson.section === '2d') {
+    if (lesson.section === '2d' || Construct2D.has(lesson.id)) {   // មេរៀន 3D ដែលចុះឈ្មោះក្នុង Construct2D (ឧ. pyramid-g8) ប្រើ SVG projection
       View3D.unmount();
       Construct2D.mount(fig, lesson, { onUpdate: updateLive, fmtNum: kh, onStep: highlightStep, onMode: (m) => $('text-pane').classList.toggle('mode-construct', m === 'construct'), labels: Object.assign({}, t().fig, (t().figToggle || {})[lesson.id] || {}, { aria: (t().figAria || {})[lesson.id] || t().fig.aria }) });
     } else {

@@ -1,4 +1,4 @@
-/* តេស្តក្នុង browser សម្រាប់មេរៀនថ្នាក់ទី ៨ (pythagoras-g8 … transformations-g8) — ដំណើរការដោយ tests/run-grade8-b1.sh */
+/* តេស្តក្នុង browser សម្រាប់មេរៀនថ្នាក់ទី ៨ (pythagoras-g8 … pyramid-g8) — ដំណើរការដោយ tests/run-grade8-b1.sh */
 (async function () {
   const out = []; let fails = 0;
   const ok = (c, m) => { if (!c) fails++; out.push((c ? 'PASS ' : 'FAIL ') + m); };
@@ -57,7 +57,7 @@
   /* ---------- ចុះឈ្មោះ + រចនាសម្ព័ន្ធ ---------- */
   const les = GeoLab.lessons.find((l) => l.id === ID);
   ok(!!les && les.grade.from === 8 && les.grade.to === 8 && les.section === '2d' && les.track === 'core', 'pythagoras-g8 registered: 2D · grade 8 · core');
-  ok(les.challenges.length === 4 && GeoLab.lessons.length === 37, '4 challenges, 37 lessons in total');
+  ok(les.challenges.length === 4 && GeoLab.lessons.length === 38, '4 challenges, 38 lessons in total');
   ok(['angle-bisector', 'circumcircle', 'geo-basics-g7', 'reflection-basics-g7'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'older lessons kept');
   openLesson(ID);
   $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID}"]`), 'appears under Grade 8 filter'); openLesson(ID);
@@ -376,7 +376,7 @@
     ok(near(Q.angQ([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }], 2), 90), 'pure: angQ of a square = 90°');
     const les3 = GeoLab.lessons.find((l) => l.id === ID3);
     ok(!!les3 && les3.grade.from === 8 && les3.grade.to === 8 && les3.section === '2d' && les3.track === 'core' && les3.challenges.length === 4, 'quadrilaterals-g8 registered: 2D · grade 8 · core · 4 challenges');
-    ok(['quad-types', 'regular-polygon', 'triangle-congruence-g8', 'pythagoras-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)) && GeoLab.lessons.length === 37, 'existing quadrilateral lesson kept, 37 lessons');
+    ok(['quad-types', 'regular-polygon', 'triangle-congruence-g8', 'pythagoras-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)) && GeoLab.lessons.length === 38, 'existing quadrilateral lesson kept, 38 lessons');
     openLesson(ID3);
     $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID3}"]`), 'quads: appears under Grade 8 filter'); openLesson(ID3);
     ok($$('#figure-pane > .mode-switch > button').length === 4, 'quads: 4 tabs');
@@ -560,7 +560,7 @@
     /* ចុះឈ្មោះ */
     const les4 = GeoLab.lessons.find((l) => l.id === ID4);
     ok(!!les4 && les4.grade.from === 8 && les4.grade.to === 8 && les4.section === '2d' && les4.track === 'core' && les4.category === 'polygons' && les4.challenges.length === 4, 'polygon-area-g8 registered: 2D · grade 8 · core · polygons · 4 challenges');
-    ok(GeoLab.lessons.length === 37 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'pa: 37 lessons in total, lessons 12–14 kept');
+    ok(GeoLab.lessons.length === 38 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'pa: 38 lessons in total, lessons 12–14 kept');
     ok(les4.challenges[0].test({ mode: 1, b: 6, h: 4 }) && !les4.challenges[0].test({ mode: 1, b: 6, h: 5 }) && les4.challenges[1].test({ mode: 2, kind: 1, area: 12 }) && !les4.challenges[1].test({ mode: 2, kind: 0, area: 12 })
       && les4.challenges[2].test({ mode: 3, a: 3, b: 5, h: 4 }) && les4.challenges[3].test({ mode: 4, d1: 8, d2: 5 }) && !les4.challenges[3].test({ mode: 3, d1: 8, d2: 5 }), 'pa: 4 challenge predicates');
     openLesson(ID4);
@@ -772,7 +772,7 @@
     /* ចុះឈ្មោះ */
     const les5 = GeoLab.lessons.find((l) => l.id === ID5);
     ok(!!les5 && les5.grade.from === 8 && les5.grade.to === 8 && les5.section === '2d' && les5.track === 'core' && les5.category === 'transformations' && les5.challenges.length === 4, 'transformations-g8 registered: 2D · grade 8 · core · transformations · 4 challenges');
-    ok(GeoLab.lessons.length === 37 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8', 'polygon-area-g8', 'geo-transforms'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'tf: 37 lessons in total, lessons 12–15 and geo-transforms kept');
+    ok(GeoLab.lessons.length === 38 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8', 'polygon-area-g8', 'geo-transforms'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'tf: 38 lessons in total, lessons 12–15 and geo-transforms kept');
     ok(les5.challenges[0].test({ mode: 1, dx: 3, dy: 2 }) && !les5.challenges[0].test({ mode: 1, dx: 3, dy: 1 }) && les5.challenges[1].test({ mode: 2, axis: 2, ax: 3, ay: 1 }) && !les5.challenges[1].test({ mode: 2, axis: 0, ax: 3, ay: 1 })
       && les5.challenges[2].test({ mode: 3, ang: 90, ax: 3, ay: 1 }) && !les5.challenges[2].test({ mode: 3, ang: 180, ax: 3, ay: 1 }) && les5.challenges[3].test({ mode: 4, kind: 2, AB: 5, AB2: 5 }) && !les5.challenges[3].test({ mode: 4, kind: 1, AB: 5, AB2: 5 }), 'tf: 4 challenge predicates');
     openLesson(ID5);
@@ -928,6 +928,210 @@
       ok(opts().length === 3, 'tf quiz KM: 3 options'); opts()[2].click(); opts()[0].click();
       ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane').textContent), 'tf quiz KM: correct answer ✓');
       ok(les5.challenges.length === 4 && $$('#text-pane .challenge, #text-pane [class*="challenge"]').length > 0, 'tf KM: challenges panel present'); }
+  }
+
+  /* =====================================================================
+     មេរៀនទី 17 — pyramid-g8 (ពីរ៉ាមីត និងរូបពន្លា): ៤ Tab × ចលនា seek(t) × handle/slider × KM/EN
+     ===================================================================== */
+  { const ID6 = 'pyramid-g8', KHD = /[០-៩]/, P = window.Grade8B1;
+    $('.lang-switch button[data-lang="km"]').click();
+    const ab = () => $('#figure-pane .mode-stage .btn-anim');
+    const shown = (n) => n.style.display !== 'none';
+    const pts = (p) => (p.getAttribute('points') || '').trim().split(/\s+/).filter(Boolean).map((s) => s.split(',').map(Number)).map(([x, y]) => ({ x, y }));
+    const polys = () => $$('#figure-pane svg polygon').filter(shown);
+    const bbox = (ps) => { const a = ps.flatMap(pts), xs = a.map((q) => q.x), ys = a.map((q) => q.y); return { w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys), cx: (Math.max(...xs) + Math.min(...xs)) / 2, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
+    const area = (p) => { const a = pts(p); let s = 0; a.forEach((q, i) => { const r = a[(i + 1) % a.length]; s += q.x * r.y - r.x * q.y; }); return Math.abs(s) / 2; };
+    const inV = () => $$('#figure-pane svg text, #figure-pane svg line, #figure-pane svg circle').filter(shown).every((n) => {
+      const g = (a) => n.getAttribute(a); const v = (a, lo, hi) => g(a) == null || (+g(a) >= lo && +g(a) <= hi);
+      return v('x', 0, 400) && v('y', 0, 300) && v('x1', 0, 400) && v('x2', 0, 400) && v('y1', 0, 300) && v('y2', 0, 300) && v('cx', 0, 400) && v('cy', 0, 300);
+    });
+    const polyView = () => $$('#figure-pane svg polygon, #figure-pane svg polyline').filter(shown).every((p) => pts(p).every((q) => q.x >= 0 && q.x <= 400 && q.y >= 0 && q.y <= 300));
+    const sane = (tag) => ok(nanSvg() === 0 && shapesInView() && inV() && polyView(), tag);
+    const okT = () => $$('#figure-pane svg text').find((x) => x.style.opacity !== '' || /✓|=/.test(x.textContent) && x.getAttribute('fill') === '#15803d');
+    const okOn = () => { const t = $$('#figure-pane svg text').find((x) => x.getAttribute('fill') === '#15803d'); return !!t && shown(t) && +t.style.opacity > 0.99; };
+    const okTxt = () => ($$('#figure-pane svg text').find((x) => x.getAttribute('fill') === '#15803d') || {}).textContent || '';
+    const svgTxt = () => $('#figure-pane svg').textContent;
+    const sliders = () => $$('#figure-pane .mode-stage input[type="range"]');
+    const setSl = (i, v) => { const s = sliders()[i]; s.value = String(v); s.dispatchEvent(new Event('input', { bubbles: true })); };
+    const ptsEq = (a, b, e) => a.length === b.length && a.every((q, i) => near(q.x, b[i].x, e == null ? 0.01 : e) && near(q.y, b[i].y, e == null ? 0.01 : e));
+    const seeks = [0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.89, 0.9, 0.95, 1];
+    const KT = ['1. ពីរ៉ាមីតបាតការ៉េ', '2. រូបពន្លា', '3. មាឌពីរ៉ាមីត', '4. បាតត្រីកោណ'];
+    const BTN = ['▶ មើលចលនា', '▶ ពន្លាជារូប 2D', '▶ មើលចលនា', '▶ ពន្លាជារូប 2D'];
+
+    /* មុខងារសុទ្ធ */
+    { const g = P.pyGeo(4, 3, 2), g3 = P.pyGeo(3, 2, 3), r3 = Math.sqrt(3);
+      ok(near(g.s, 2.5) && near(g.area, 9) && near(g.lat, 15) && near(g.total, 24) && near(g.vol, 6) && near(g.inr, 1.5), 'py pure: square a=3, h=2 → s = 2.5, S_base 9, S_lat 15, S_total 24, V 6');
+      ok(near(g3.area, r3) && near(g3.vol, r3) && near(g3.inr, 1 / r3) && near(g3.R, 2 / r3) && near(g3.s, Math.hypot(3, 1 / r3)) && near(g3.lat, 1.5 * 2 * g3.s), 'py pure: triangle a=2, h=3 → B = √3, V = √3, r = 1/√3, lateral = 3 × ½as');
+      let rigid = true, tip = true, flat = true;
+      [4, 3].forEach((n) => { const gg = P.pyGeo(n, 4, 3);
+        for (let i = 0; i < n; i++) {
+          const a0 = P.pyApex(gg, i, 0), a1 = P.pyApex(gg, i, 1), B = gg.B[i], j = (i + 1) % n, M = { x: (B.x + gg.B[j].x) / 2, y: (B.y + gg.B[j].y) / 2 };
+          tip = tip && near(a0.x, 0) && near(a0.y, 0) && near(a0.z, 3);
+          flat = flat && near(a1.z, 0) && near(Math.hypot(a1.x - M.x, a1.y - M.y), gg.s) && near(a1.x - M.x, gg.s * gg.o[i].x) && near(a1.y - M.y, gg.s * gg.o[i].y);
+          for (const u of [0, 0.25, 0.5, 0.75, 1]) { const q = P.pyApex(gg, i, u), c = gg.B[j]; rigid = rigid && near(Math.hypot(q.x - B.x, q.y - B.y, q.z), Math.hypot(a0.x - B.x, a0.y - B.y, a0.z)) && near(Math.hypot(q.x - c.x, q.y - c.y, q.z), Math.hypot(a0.x - c.x, a0.y - c.y, a0.z)) && near(Math.hypot(q.x - M.x, q.y - M.y, q.z), gg.s); }
+        } });
+      ok(tip, 'py pure: u = 0 → all lateral apexes meet at S = (0, 0, h) (square + triangle)');
+      ok(flat, 'py pure: u = 1 → net flat (z = 0), apex at distance s from the edge midpoint, pointing outward');
+      ok(rigid, 'py pure: folding is rigid — edge lengths of every lateral face are constant for u ∈ {0, ¼, ½, ¾, 1}'); }
+    { let bad = 0, n = 0, sd = 11; const r2 = () => (sd = (sd * 1664525 + 1013904223) % 4294967296) / 4294967296;
+      for (let tab = 0; tab < 4; tab++) for (let k = 0; k < 1000; k++) { n++; if (P.pyBad(tab, { a: -3 + r2() * 12, h: -3 + r2() * 12, u: -30 + r2() * 160 })) bad++; }
+      ok(bad === 0 && n === 4000, `py pure: ${n} random (a, h, u) × 4 tabs — figure, rotation and unfold path never leave the viewBox (bad ${bad})`);
+      ok(P.pyBad(0, { a: NaN, h: Infinity, u: undefined }) === 0 && P.pyBad(3, { a: 'x', h: null }) === 0, 'py pure: NaN / Infinity / undefined inputs are repaired'); }
+
+    /* ចុះឈ្មោះ */
+    const les6 = GeoLab.lessons.find((l) => l.id === ID6);
+    ok(!!les6 && les6.grade.from === 8 && les6.grade.to === 8 && les6.section === '3d' && les6.track === 'core' && les6.category === 'pyramid' && les6.challenges.length === 4, 'pyramid-g8 registered: grade 8 · core · category pyramid · 4 challenges');
+    ok(GeoLab.lessons.length === 38 && GeoLab.lessons.filter((l) => l.category === 'pyramid').length >= 2 && ['pythagoras-g8', 'transformations-g8', 'pyramid-view', 'solids-g9'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'py: 38 lessons in total, pyramid category holds pyramid-g8 + the older pyramid lessons');
+    ok(les6.challenges[0].test({ mode: 1, a: 3, h: 2, s: 2.5 }) && !les6.challenges[0].test({ mode: 1, a: 3, h: 3, s: 2.5 }) && les6.challenges[1].test({ mode: 2, a: 3, h: 2, u: 100, St: 24 }) && !les6.challenges[1].test({ mode: 2, a: 3, h: 2, u: 95, St: 24 })
+      && les6.challenges[2].test({ mode: 3, a: 3, h: 4, Vb: 36, Vp: 12 }) && !les6.challenges[2].test({ mode: 3, a: 3, h: 3, Vb: 27, Vp: 9 }) && les6.challenges[3].test({ mode: 4, a: 2, h: 3, V: 1.73 }) && !les6.challenges[3].test({ mode: 4, a: 2, h: 3, V: 2 }), 'py: 4 challenge predicates');
+    openLesson(ID6);
+    $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID6}"]`), 'py: appears under Grade 8');
+    const chipN = () => parseInt($('#category-pills button[data-category="pyramid"] .count').textContent.replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d)).replace(/[^0-9]/g, ''), 10);
+    ok(chipN() === 1, 'py: pyramid chip counts 1 lesson under Grade 8 (' + chipN() + ')');
+    $('#grade-tabs button[data-grade="all"]').click();
+    ok(chipN() === GeoLab.lessons.filter((l) => l.category === 'pyramid').length && chipN() >= 2, 'py: pyramid chip counts all pyramid lessons overall (' + chipN() + ')');
+    openLesson(ID6);
+    ok($$('#figure-pane > .mode-switch > button').map((b) => b.textContent).join('|') === KT.join('|'), 'py KM: 4 tab names');
+
+    /* រចនាសម្ព័ន្ធគ្រប់ Tab */
+    const NH = [2, 1, 2, 1], NS = [2, 3, 2, 3];
+    for (let m = 1; m <= 4; m++) {
+      setMode(m);
+      ok(handles().length === NH[m - 1] && handles().every((h) => h.style.touchAction === 'none') && $$('#figure-pane svg').every((s) => s.style.touchAction === 'none'), `py tab${m}: ${NH[m - 1]} handle(s) built with makeHandle + touch-action none`);
+      ok(sliders().length === NS[m - 1], `py tab${m}: ${NS[m - 1]} sliders`);
+      ok(!!ab() && ab().textContent === BTN[m - 1] && ab().nextElementSibling.classList.contains('btn-reset'), `py tab${m}: KM button "${BTN[m - 1]}" beside reset`);
+      ok(!KHD.test(svgTxt()) && visibleRows().every((r) => !KHD.test(r.textContent)) && !KHD.test($('#figure-pane .mode-stage').textContent), `py tab${m} KM: SVG, sliders and readouts use Arabic numerals 0–9 only`);
+      sane(`py tab${m}: default figure inside viewBox, no NaN`); noBad(`py tab${m}`);
+      if (m === 1 || m === 3) { const b = bbox(polys().filter((p) => p.getAttribute('fill') !== 'none')); ok(b.w >= 280 && b.w <= 320 && Math.abs(b.cx - 200) <= 14, `py tab${m}: figure ${Math.round(b.w / 4)}% of canvas width, centred (cx ${Math.round(b.cx)})`); }
+    }
+
+    /* ---------- Tab 1: ពីរ៉ាមីតបាតការ៉េ ---------- */
+    setMode(1);
+    ok(val('m1_a') === 'a = 4.5' && val('m1_h') === 'h = 3.5' && val('m1_half') === 'a/2 = 2.25' && val('m1_s') === 's = √(3.5² + 2.25²) = 4.16' && val('m1_tri') === 's² = h² + (a/2)² = 12.25 + 5.06 = 17.31', `py tab1: default a = 4.5, h = 3.5, s = 4.16 (${val('m1_s')})`);
+    ok(polys().filter((p) => p.getAttribute('stroke') === '#ea580c').length === 1 && $$('#figure-pane svg polyline').filter((p) => shown(p) && p.getAttribute('stroke') === '#1f2937').length === 1, 'py tab1: inner right triangle S-H-M + right-angle mark drawn');
+    ok($$('#figure-pane svg line[stroke-dasharray="6 5"]').filter(shown).length >= 2, 'py tab1: hidden edges dashed');
+    setSl(0, 3); setSl(1, 2);
+    ok(val('m1_a') === 'a = 3' && val('m1_h') === 'h = 2' && val('m1_half') === 'a/2 = 1.5' && val('m1_s') === 's = √(2² + 1.5²) = 2.5', 'py tab1: sliders a = 3, h = 2 → s = 2.5 (3-4-5 triangle halved) (' + val('m1_s') + ')');
+    $('#figure-pane .btn-reset').click(); ok(val('m1_a') === 'a = 4.5' && val('m1_h') === 'h = 3.5', 'py tab1: reset restores a = 4.5, h = 3.5');
+    { const cam = (a, h) => P.pyCam(0, P.pyGeo(4, a, h), 30), at = (a, h) => P.pyProj({ x: 0, y: 0, z: h }, cam(a, h)), hs = handles();
+      dragTo(hs[1], at(4.5, 3)); ok(val('m1_h') === 'h = 3' && near(cxy(handles()[1]).x, at(4.5, 3).x, 0.5) && near(cxy(handles()[1]).y, at(4.5, 3).y, 0.5), `py tab1: drag apex handle → h = 3 and handle sits on the apex (${val('m1_h')})`);
+      const cr = (a, h) => { const g = P.pyGeo(4, a, h); return P.pyProj({ x: g.B[1].x, y: g.B[1].y, z: 0 }, cam(a, h)); };
+      dragTo(hs[0], cr(3.5, 3)); ok(val('m1_a') === 'a = 3.5' && near(cxy(handles()[0]).x, cr(3.5, 3).x, 0.5), `py tab1: drag base-corner handle → a = 3.5 (${val('m1_a')})`);
+      dragTo(hs[1], { x: 395, y: 5 }); dragTo(hs[0], { x: 5, y: 395 }); sane('py tab1: handles dragged to the corners stay clamped inside'); noBad('py tab1 clamp'); }
+    $('#figure-pane .btn-reset').click();
+    { const idle = pts(polys()[0]); ab().click(); ab().seek(0);
+      ok(ptsEq(pts(polys()[0]), idle) && !okOn() && handles().every((h) => !shown(h)), 'py anim1: t=0 same as the static pyramid, drag handles hidden');
+      for (const k of seeks) { ab().seek(k); sane(`py anim1: t=${k} no NaN, in view (rotating)`); }
+      ab().seek(0.4); ok(!ptsEq(pts(polys()[0]), idle, 3), 'py anim1: t=0.4 the view has rotated (faces moved)');
+      ab().seek(0.8); ok(ptsEq(pts(polys()[0]), idle, 0.5), 'py anim1: t=0.8 a full turn → back to the start view');
+      ab().seek(1); ok(okOn() && /^s² = h² \+ \(a\/2\)² → s = 4\.16$/.test(okTxt()) && polys().some((p) => p.getAttribute('stroke') === '#ea580c'), 'py anim1: t=1 right triangle shown + "' + okTxt() + '"');
+      ab().seek(0.5); ab().click(); ok(handles().every(shown) && !okOn(), 'py anim1: stop → handles back'); }
+    fuzz('py tab1', 200, true);
+
+    /* ---------- Tab 2: រូបពន្លា (បាតការ៉េ) ---------- */
+    const netChecks = (tab, n, pre) => {
+      const fa = () => $$('#figure-pane svg g polygon');
+      ok(fa().length === n + 1, `${pre}: ${n + 1} faces (1 base + ${n} triangles)`);
+      sliders()[2].value = '100'; setSl(2, 100);
+      const b = bbox(fa()), A0 = area(fa()[0]), g = P.pyGeo(n, 4.5, 3.5), kk = Math.sqrt(A0 / g.area);
+      ok(fa().slice(1).every((p) => near(area(p) / A0, (g.a * g.s / 2) / g.area, 0.003)) && near(A0, g.area * kk * kk, 0.01), `${pre}: unfold 100% → base 1 + ${n} triangles flat, areas ½as : B = ${round3((g.a * g.s / 2) / g.area)} (true scale)`);
+      ok(b.x0 >= 0 && b.x1 <= 400 && b.y0 >= 0 && b.y1 <= 300 && (b.w >= 0.6 * 400 || b.h >= 0.85 * 300), `${pre}: net ${Math.round(b.w)}×${Math.round(b.h)} px fills the canvas, inside viewBox`);
+      ok(val(`m${tab}_fold`) === '100%' || tab === 4, `${pre}: fold readout 100%`);
+      setSl(2, 0);
+    };
+    const round3 = (x) => Math.round(x * 1000) / 1000;
+    setMode(2);
+    ok(val('m2_a') === 'a = 4.5' && val('m2_s') === 's = √(h² + (a/2)²) = 4.16' && val('m2_base') === 'S_បាត = a² = 20.25' && /^S_ចំហៀង = 4 × ½as = 2as = 2 × 4\.5 × 4\.16 = 37\.45$/.test(val('m2_lat')) && val('m2_tot') === 'S_សរុប = a² + 2as = 20.25 + 37.45 = 57.7' && val('m2_fold') === '0%', `py tab2: default S_base = 20.25, S_lat = 37.45, S_total = 57.7 (${val('m2_tot')})`);
+    netChecks(2, 4, 'py tab2');
+    setSl(0, 3); setSl(1, 2); setSl(2, 100);
+    ok(val('m2_base') === 'S_បាត = a² = 9' && /= 15$/.test(val('m2_lat')) && val('m2_tot') === 'S_សរុប = a² + 2as = 9 + 15 = 24' && val('m2_fold') === '100%', 'py tab2: a = 3, h = 2, unfold 100% → S_total = 24 (' + val('m2_tot') + ')');
+    $('#figure-pane .btn-reset').click(); ok(val('m2_fold') === '0%' && sliders()[2].value === '0', 'py tab2: reset → folded pyramid 0%');
+    { const g = P.pyGeo(4, 4.5, 3.5), fit = P.pyNetFit(g), q = P.pyProj(P.pyApex(g, 0, 0.5), P.pyNetCam(0.5, fit));
+      dragTo(handles()[0], q); ok(val('m2_fold') === '50%' && sliders()[2].value === '50', `py tab2: drag fold handle along its path → 50% (${val('m2_fold')})`);
+      dragTo(handles()[0], { x: 395, y: 395 }); sane('py tab2: fold handle dragged to a corner'); noBad('py tab2 clamp'); }
+    $('#figure-pane .btn-reset').click();
+    { ab().click(); ab().seek(0);
+      ok(ab().textContent === '⏹ បិទចលនា' && !okOn() && handles().every((h) => !shown(h)), 'py anim2: running → "⏹ បិទចលនា", handle hidden');
+      const base = () => $$('#figure-pane svg g polygon')[0];
+      for (const k of seeks) { ab().seek(k); sane(`py anim2: t=${k} no NaN, in view (unfolding)`); }
+      ab().seek(0); { const z = $$('#figure-pane svg g polygon').slice(1).map((p) => pts(p)); ok(z.every((f) => near(f[2].x, z[0][2].x, 0.05) && near(f[2].y, z[0][2].y, 0.05)), 'py anim2: t=0 all 4 triangle apexes meet at S (a closed pyramid)'); }
+      ab().seek(0.5); { const z = $$('#figure-pane svg g polygon').slice(1).map((p) => pts(p)); ok(!z.every((f) => near(f[2].x, z[0][2].x, 3) && near(f[2].y, z[0][2].y, 3)), 'py anim2: t=0.5 the faces are half open'); }
+      ab().seek(1); { const fa = $$('#figure-pane svg g polygon'), A0 = area(fa[0]);
+        ok(okOn() && okTxt() === 'រូបពន្លា = បាតការ៉េ 1 + ត្រីកោណ 4' && fa.slice(1).every((p) => near(area(p) / A0, 4.5 * 4.16 / 2 / 20.25, 0.01)), 'py anim2: t=1 flat 2D net "' + okTxt() + '"'); }
+      ok(ab().textContent === '↺ មើលម្តងទៀត', 'py anim2: after the animation → "↺ មើលម្តងទៀត"');
+      ab().click(); $('#figure-pane .btn-reset').click(); }
+    fuzz('py tab2', 120, true);
+    { let bad = 0; for (let k = 0; k < 60; k++) { setSl(0, 2 + Math.floor(rnd() * 7) * 0.5); setSl(1, 2 + Math.floor(rnd() * 6) * 0.5); setSl(2, Math.floor(rnd() * 21) * 5); if (nanSvg() || !shapesInView() || !inV() || visibleRows().some((s) => /NaN|undefined|Infinity/.test(s.textContent))) bad++; }
+      ok(bad === 0, 'py tab2: 60 random slider states (a, h, unfold) → no NaN, all inside viewBox'); $('#figure-pane .btn-reset').click(); }
+
+    /* ---------- Tab 3: មាឌ V = ⅓ B h ---------- */
+    setMode(3);
+    ok(val('m3_B') === 'S_បាត'.replace('S_បាត', 'បាត') + ' = a² = 20.25' && val('m3_Vb') === 'V_ព្រីស = បាត × h = 70.88' && val('m3_Vp') === 'V_ពីរ៉ាមីត = ⅓ × បាត × h = 23.63' && val('m3_ratio') === 'V_ព្រីស : V_ពីរ៉ាមីត = 3 : 1', `py tab3: default V_prism = 70.88, V_pyramid = 23.63 = ⅓ (${val('m3_Vp')})`);
+    ok($$('#figure-pane svg line').filter((l) => shown(l) && l.getAttribute('stroke') === '#64748b').length === 12, 'py tab3: prism drawn with 12 edges around the pyramid');
+    ok(polys().filter((p) => p.getAttribute('fill') === 'rgba(14,165,233,.5)').length >= 2, 'py tab3: pyramid starts full of liquid');
+    setSl(0, 3); setSl(1, 4);
+    ok(val('m3_Vb') === 'V_ព្រីស = បាត × h = 36' && val('m3_Vp') === 'V_ពីរ៉ាមីត = ⅓ × បាត × h = 12', 'py tab3: a = 3, h = 4 → V_prism = 36, V_pyramid = 12 (' + val('m3_Vp') + ')');
+    $('#figure-pane .btn-reset').click();
+    { const lq = () => polys().filter((p) => p.getAttribute('fill') === 'rgba(14,165,233,.5)'), pq = () => polys().filter((p) => p.getAttribute('fill') === 'rgba(14,165,233,.42)');
+      ab().click(); ab().seek(0);
+      ok(lq().length >= 2 && pq().length === 0 && !okOn(), 'py anim3: t=0 pyramid full, prism empty');
+      for (const k of seeks) { ab().seek(k); sane(`py anim3: t=${k} no NaN, in view (pouring)`); }
+      ab().seek(0.4); ok(lq().length >= 2 && pq().length >= 2, 'py anim3: t=0.4 pyramid draining, prism filling');
+      ab().seek(1);
+      const lvl = polys().filter((p) => p.getAttribute('stroke') === '#ea580c' && p.getAttribute('fill') === 'none');
+      ok(lq().length === 0 && pq().length >= 3 && lvl.length === 1, 'py anim3: t=1 pyramid empty, prism filled to a level line');
+      { const top = pq().find((p) => pts(p).length === 4 && pts(p).every((q, i) => near(q.x, pts(lvl[0])[i].x, 0.01) && near(q.y, pts(lvl[0])[i].y, 0.01))); ok(!!top, 'py anim3: the liquid surface lies exactly at h/3 (one third of the prism)'); }
+      ok(okOn() && okTxt() === 'V_ព្រីស = 3 × V_ពីរ៉ាមីត', 'py anim3: t=1 "' + okTxt() + '"');
+      ab().click(); $('#figure-pane .btn-reset').click(); }
+    fuzz('py tab3', 200, true);
+
+    /* ---------- Tab 4: ពីរ៉ាមីតបាតត្រីកោណ ---------- */
+    setMode(4);
+    ok(val('m4_a') === 'a = 4.5' && val('m4_r') === 'r = a/(2√3) = 1.3' && val('m4_s') === 's = √(h² + r²) = 3.73' && val('m4_base') === 'S_បាត = (√3/4)a² = 8.77' && val('m4_lat') === 'S_ចំហៀង = 3 × ½as = 25.2' && val('m4_vol') === 'V = ⅓ × S_បាត × h = ⅓ × 8.77 × 3.5 = 10.23', `py tab4: default triangle pyramid (${val('m4_vol')})`);
+    netChecks(4, 3, 'py tab4');
+    setSl(0, 2); setSl(1, 3);
+    ok(val('m4_base') === 'S_បាត = (√3/4)a² = 1.73' && /= 1\.73$/.test(val('m4_vol')) && val('m4_vol') === 'V = ⅓ × S_បាត × h = ⅓ × 1.73 × 3 = 1.73', 'py tab4: a = 2, h = 3 → V = √3 ≈ 1.73 (' + val('m4_vol') + ')');
+    $('#figure-pane .btn-reset').click();
+    { ab().click(); ab().seek(0);
+      for (const k of seeks) { ab().seek(k); sane(`py anim4: t=${k} no NaN, in view (unfolding)`); }
+      ab().seek(0); { const z = $$('#figure-pane svg g polygon').slice(1).map((p) => pts(p)); ok(z.length === 3 && z.every((f) => near(f[2].x, z[0][2].x, 0.05) && near(f[2].y, z[0][2].y, 0.05)), 'py anim4: t=0 3 triangle apexes meet at S'); }
+      ab().seek(1); { const fa = $$('#figure-pane svg g polygon'), A0 = area(fa[0]), g = P.pyGeo(3, 4.5, 3.5);
+        ok(okOn() && okTxt() === 'រូបពន្លា = បាតត្រីកោណ 1 + ត្រីកោណ 3' && fa.slice(1).every((p) => near(area(p) / A0, (g.a * g.s / 2) / g.area, 0.01)), 'py anim4: t=1 flat 2D net "' + okTxt() + '"'); }
+      ab().click(); $('#figure-pane .btn-reset').click(); }
+    fuzz('py tab4', 120, true);
+
+    /* ---------- ចំណុចប្រកួតប្រជែង ---------- */
+    { const done = () => !!$('#challenge-box .challenge-ok'), next = () => $('#challenge-box [data-challenge-next]').click();
+      openLesson(ID6);
+      setMode(1); ok(!done(), 'py challenge 1: not done initially'); setSl(0, 3); setSl(1, 2); ok(done(), 'py challenge 1 completes (a = 3, h = 2, s = 2.5)'); next();
+      setMode(2); setSl(0, 3); setSl(1, 2); ok(!done(), 'py challenge 2: needs unfold 100%'); setSl(2, 100); ok(done(), 'py challenge 2 completes (S_total = 24)'); next();
+      setMode(3); setSl(0, 3); setSl(1, 4); ok(done(), 'py challenge 3 completes (V_prism = 36, V_pyramid = 12)'); next();
+      setMode(4); setSl(0, 2); setSl(1, 3); ok(done() && !!$('#challenge-box .challenge-all'), 'py challenge 4 completes (V ≈ 1.73) — all done'); }
+
+    /* ---------- English ---------- */
+    { const EN = $('.lang-switch button[data-lang="en"]'), kmTitle = $('#text-pane h2').textContent;
+      EN.click(); openLesson(ID6);
+      for (let m = 1; m <= 4; m++) {
+        setMode(m); sane('py EN tab ' + m); noBad('py EN tab ' + m);
+        ok(!KH.test($('#text-pane').textContent) && !KH.test($('#figure-pane').textContent) && !KHD.test(svgTxt()), `py EN tab ${m}: no Khmer characters, Arabic numerals only`);
+        const want = ['▶ Animate', '▶ Unfold Net', '▶ Animate', '▶ Unfold Net'][m - 1];
+        ok(ab().textContent === want, `py EN tab ${m}: "${want}"`);
+        ab().click(); ok(ab().textContent === '⏹ Stop animation', `py EN tab ${m}: "⏹ Stop animation"`); ab().seek(1);
+        ok(ab().textContent === '↺ Replay' && okOn() && !KH.test($('#figure-pane').textContent), `py EN tab ${m}: "↺ Replay" after the animation, ✓ shown, no Khmer`); $('#figure-pane .btn-reset').click();
+      }
+      ok($('#text-pane h2').textContent !== kmTitle && /pyramids/i.test($('#text-pane h2').textContent), 'py EN: title: ' + $('#text-pane h2').textContent);
+      ok($$('#figure-pane > .mode-switch > button').map((b) => b.textContent).join('|') === '1. Square pyramid|2. Net & area|3. Volume|4. Triangular base', 'py EN: tab names');
+      ok(!KH.test($(`#lesson-list button[data-lesson="${ID6}"]`).textContent), 'py EN: lesson list entry has no Khmer');
+      setMode(2); ok(val('m2_base') === 'S_base = a² = 20.25' && val('m2_tot') === 'S_total = a² + 2as = 20.25 + 37.45 = 57.7', 'py EN tab2: readouts (' + val('m2_tot') + ')');
+      setMode(3); ok(val('m3_Vp') === 'V_pyramid = ⅓ × base × h = 23.63', 'py EN tab3: ' + val('m3_Vp'));
+      const opts = () => $$('#quiz-box .quiz-opt, #text-pane .quiz-opt');
+      ok(opts().length === 3, 'py quiz: 1 question, 3 options'); opts()[1].click();
+      ok(!!$('#text-pane .quiz-bad'), 'py quiz: wrong answer shows hint'); opts()[0].click();
+      ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane .quiz-ok').textContent), 'py quiz EN: correct answer shows explanation');
+      $('.lang-switch button[data-lang="km"]').click(); openLesson(ID6);
+      ok(opts().length === 3, 'py quiz KM: 3 options'); opts()[2].click(); opts()[0].click();
+      ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane').textContent), 'py quiz KM: correct answer ✓');
+      ok(les6.challenges.length === 4 && $$('#text-pane .challenge, #text-pane [class*="challenge"]').length > 0, 'py KM: challenges panel present'); }
   }
 
   ok(window.__errors.length === 0, 'no uncaught JS errors: ' + window.__errors.join(' | '));

@@ -1,4 +1,4 @@
-/* មេរៀនថ្នាក់ទី ៨ — Batch 1  (មេរៀនទី ១២–១៦៖ pythagoras-g8, triangle-congruence-g8, quadrilaterals-g8, polygon-area-g8, transformations-g8)
+/* មេរៀនថ្នាក់ទី ៨ — Batch 1  (មេរៀនទី ១២–១៧៖ pythagoras-g8, triangle-congruence-g8, quadrilaterals-g8, polygon-area-g8, transformations-g8, pyramid-g8)
    មេរៀនទី ១២៖ ទ្រឹស្តីបទពីតាគ័រ (pythagoras-g8) — ៤ របៀប:
      ១) ទ្រឹស្តីបទពីតាគ័រ  a² = b² + c²  (ការ៉េលើជ្រុងទាំង ៣)
      ២) គណនាជ្រុងដែលបាត់ (អ៊ីប៉ូតេនុស ឬ ជ្រុងមុំកែង)
@@ -2210,6 +2210,454 @@
         'Translation, reflection and rotation keep side lengths and angles, so $\\triangle ABC \\cong \\triangle A\'B\'C\'$.'
       ],
       realLife: 'A spinning fan blade (rotation), your image in a mirror (reflection) and a cabinet pushed along a straight path (translation) are all geometric transformations that keep shape and size.'
+    }
+  });
+  /* =====================================================================
+     មេរៀនទី ១៧៖ ពីរ៉ាមីត និងរូបពន្លា (pyramid-g8) — ៤ របៀប (មានចលនា + slider/handle គ្រប់ Tab):
+       ១) ពីរ៉ាមីតបាតការ៉េ + ត្រីកោណកែង (h, a/2, s)   ២) រូបពន្លា + ផ្ទៃក្រឡា
+       ៣) មាឌ V = ⅓ B h (ចាក់ពីរ៉ាមីត → ព្រីស)         ៤) ពីរ៉ាមីតបាតត្រីកោណសម័ង្ស (ពន្លា + ផ្ទៃក្រឡា + មាឌ)
+     3D projection ដោយ SVG: yaw/pitch + orthographic · ពន្លា = បត់មុខចំហៀងជុំវិញគែមបាត (កូអរដោនេ 3D ពិត)
+     Tab 1, 3: k = 48 ថេរ (ត្រឡប់ handle ដោយ affine) · Tab 2, 4: fit ទៅ viewBox ដោយរួមគ្រប់ដំណាក់កាលពន្លា · លេខ 0–9 ជានិច្ច
+     ===================================================================== */
+  const ID6 = 'pyramid-g8';
+  const PK = 48, PYAW = 30, PPITCH = 18;
+  const PFILL = ['rgba(251,146,60,.38)', 'rgba(96,165,250,.38)', 'rgba(52,211,153,.38)', 'rgba(244,114,182,.38)'];
+  const half = (v) => Math.round(v * 2) / 2;
+  const pyRange = (tab) => ({ a: [2, 5], h: [2, tab === 2 ? 4 : 4.5] });
+  /** ពីរ៉ាមីតធម្មតា n ជ្រុងបាត (n = 4 ការ៉េ, 3 ត្រីកោណសម័ង្ស): កំពូលបាត B, ទិសចេញ o, កាំចារឹក inr, កម្ពស់មុខចំហៀង s, ផ្ទៃក្រឡា, មាឌ, មុំបត់ th */
+  function pyGeo(n, a, h) {
+    const R = a / (2 * Math.sin(Math.PI / n)), inr = a / (2 * Math.tan(Math.PI / n)), s = Math.hypot(h, inr), B = [], o = [];
+    for (let i = 0; i < n; i++) {
+      const f = (-90 - 180 / n + (i * 360) / n) * D, m = (-90 + (i * 360) / n) * D;
+      B.push({ x: R * Math.cos(f), y: R * Math.sin(f) }); o.push({ x: Math.cos(m), y: Math.sin(m) });
+    }
+    const area = (n * a * a) / (4 * Math.tan(Math.PI / n)), lat = (n * a * s) / 2;
+    return { n, a, h, R, inr, s, B, o, area, lat, total: area + lat, vol: (area * h) / 3, th: Math.PI - Math.acos(clamp(inr / s, -1, 1)) };
+  }
+  function pyFix(tab, st) {
+    const r = pyRange(tab);
+    st.a = clamp(half(+st.a || r.a[0]), r.a[0], r.a[1]);
+    st.h = clamp(half(+st.h || r.h[0]), r.h[0], r.h[1]);
+    st.u = clamp(Math.round((+st.u || 0) / 5) * 5, 0, 100);
+    return st;
+  }
+  /** ចំណាត់ orthographic: បង្វិល yaw ជុំវិញអ័ក្ស Z រួចមើលពីមុំ pitch; d = ជម្រៅ (ធំ = ជិតភ្នែក) */
+  function pyProj(P, cam) {
+    const cy = Math.cos(cam.yaw * D), sy = Math.sin(cam.yaw * D), cp = Math.cos(cam.pitch * D), sp = Math.sin(cam.pitch * D);
+    const x1 = P.x * cy - P.y * sy, y1 = P.x * sy + P.y * cy, z = P.z - cam.oz;
+    return { x: cam.cx + cam.k * x1, y: cam.cy - cam.k * (z * cp + y1 * sp), d: z * sp - y1 * cp };
+  }
+  /** មុខដែលមាន normal (nx, ny, nz) បែរមករកអ្នកមើលឬទេ */
+  function pyFront(cam, nx, ny, nz) {
+    const cy = Math.cos(cam.yaw * D), sy = Math.sin(cam.yaw * D), cp = Math.cos(cam.pitch * D), sp = Math.sin(cam.pitch * D);
+    return -(nx * sy + ny * cy) * cp + nz * sp > 1e-9;
+  }
+  /** កំពូលមុខចំហៀង i នៅដំណាក់កាលពន្លា u ∈ [0, 1] (u = 0 ពីរ៉ាមីត, u = 1 រាបស្មើ) — បត់ជុំវិញគែមបាត */
+  function pyApex(g, i, u) {
+    const th = g.th * (1 - u), j = (i + 1) % g.n, mx = (g.B[i].x + g.B[j].x) / 2, my = (g.B[i].y + g.B[j].y) / 2, c = g.s * Math.cos(th);
+    return { x: mx + c * g.o[i].x, y: my + c * g.o[i].y, z: g.s * Math.sin(th) };
+  }
+  const pyCam = (tab, g, yaw) => ({ yaw, pitch: PPITCH, k: PK, cx: W / 2, cy: tab === 0 ? HT / 2 - (PK * g.R * Math.sin(PPITCH * D)) / 2 : HT / 2, oz: g.h / 2 });
+  const pyNetCam = (u, fit) => ({ yaw: PYAW * (1 - u), pitch: PPITCH + (90 - PPITCH) * u, k: fit.k, cx: fit.cx, cy: fit.cy, oz: 0 });
+  /** k, cx, cy ដែលធានាថារូបពន្លា (គ្រប់ u) នៅក្នុង viewBox ជានិច្ច */
+  function pyNetFit(g) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let j = 0; j <= 20; j++) {
+      const u = j / 20, cam = pyNetCam(u, { k: 1, cx: 0, cy: 0 });
+      const pts = g.B.map((v) => ({ x: v.x, y: v.y, z: 0 })).concat(g.B.map((_, i) => pyApex(g, i, u)));
+      pts.forEach((p) => { const q = pyProj(p, cam); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
+    }
+    const k = Math.min((0.8 * W) / (x1 - x0), (0.93 * HT) / (y1 - y0));
+    return { k, cx: W / 2 - (k * (x0 + x1)) / 2, cy: HT / 2 - (k * (y0 + y1)) / 2 };
+  }
+  /** ចំនួនចំណុចក្រៅ viewBox (រូប + ផ្លូវបង្វិល/ពន្លា) — សម្រាប់តេស្ត */
+  function pyBad(tab, st0) {
+    const st = pyFix(tab, Object.assign({}, st0)), g = pyGeo(tab === 3 ? 3 : 4, st.a, st.h);
+    let bad = 0;
+    const chk = (q) => { if (!(q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= HT)) bad++; };
+    if (tab === 0 || tab === 2) {
+      const yaws = tab === 0 ? Array.from({ length: 37 }, (_, i) => PYAW + i * 10) : [PYAW];
+      yaws.forEach((yw) => {
+        const cam = pyCam(tab, g, yw);
+        g.B.forEach((v) => { chk(pyProj({ x: v.x, y: v.y, z: 0 }, cam)); if (tab === 2) chk(pyProj({ x: v.x, y: v.y, z: g.h }, cam)); });
+        chk(pyProj({ x: 0, y: 0, z: g.h }, cam));
+      });
+    } else {
+      const fit = pyNetFit(g);
+      for (let j = 0; j <= 20; j++) {
+        const u = j / 20, cam = pyNetCam(u, fit);
+        g.B.forEach((v, i) => { chk(pyProj({ x: v.x, y: v.y, z: 0 }, cam)); chk(pyProj(pyApex(g, i, u), cam)); });
+      }
+    }
+    return bad;
+  }
+  function pySlider(stage, label, min, max, step, onInput) {
+    const wrap = document.createElement('div');
+    wrap.className = 'fig-controls'; wrap.dataset.role = 'slider';
+    const lab = document.createElement('span'); lab.style.cssText = 'min-width:6.5em;font-weight:700'; lab.textContent = label;
+    const inp = document.createElement('input');
+    inp.type = 'range'; inp.min = String(min); inp.max = String(max); inp.step = String(step); inp.setAttribute('aria-label', label); inp.style.cssText = 'flex:1;min-width:120px';
+    const out = document.createElement('span'); out.style.cssText = 'min-width:5em;font-weight:700';
+    inp.addEventListener('input', () => onInput(+inp.value));
+    wrap.append(lab, inp, out); stage.appendChild(wrap);
+    return { inp, set(v, txt) { inp.value = String(v); out.textContent = txt; } };
+  }
+  const pyInvert = (fn, p) => {
+    const q2 = fn(2), q3 = fn(3), dx = q3.x - q2.x, dy = q3.y - q2.y, dd = dx * dx + dy * dy || 1;
+    return 2 + ((p.x - q2.x) * dx + (p.y - q2.y) * dy) / dd;
+  };
+  const pySvg = (stage, aria) => {
+    const svg = el('svg', { viewBox: `0 0 ${W} ${HT}`, role: 'img', 'aria-label': aria || 'figure' });
+    svg.style.touchAction = 'none'; stage.appendChild(svg);
+    return svg;
+  };
+  const pyDash = (n, hid) => { n.setAttribute('stroke-dasharray', hid ? '6 5' : 'none'); n.setAttribute('stroke-opacity', hid ? 0.5 : 1); };
+  const pyTx = (svg, str, col, size) => lbl(svg, str, { fill: col, 'font-size': size || 15, 'font-weight': 700, 'font-style': 'normal', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' });
+  const pyMid = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+
+  /** Tab 1 (tab = 0): ពីរ៉ាមីតបាតការ៉េ + ត្រីកោណកែង S-H-M · Tab 3 (tab = 2): មាឌ ប្រៀបធៀបនឹងព្រីស */
+  function mountPySolid(tab) {
+    return function (stage, api, L) {
+      const vol = tab === 2, st = pyFix(tab, { a: 4.5, h: 3.5 });
+      const f = (v) => fm2(api, v);
+      const svg = pySvg(stage, L.aria);
+      const fp = [0, 1, 2, 3].map((i) => poly(svg, PFILL[i], 'none', 0));
+      const lq = vol ? [0, 1, 2, 3, 4].map(() => poly(svg, 'rgba(14,165,233,.5)', 'none', 0)) : [];
+      const pq = vol ? [0, 1, 2, 3, 4].map(() => poly(svg, 'rgba(14,165,233,.42)', 'none', 0)) : [];
+      const pr = vol ? Array.from({ length: 12 }, () => line(svg, '#64748b', 2)) : [];
+      const pe = Array.from({ length: 8 }, () => line(svg, '#1f2937', 2.6));
+      const lvl = vol ? poly(svg, 'none', ORANGE, 2.4) : null;
+      if (lvl) lvl.setAttribute('stroke-dasharray', '7 4');
+      const tri = vol ? null : poly(svg, 'rgba(234,88,12,.4)', ORANGE, 3);
+      const rmk = vol ? null : el('polyline', { fill: 'none', stroke: '#1f2937', 'stroke-width': 1.6 }, svg);
+      const lh = vol ? null : pyTx(svg, 'h', RED), lhalf = vol ? null : pyTx(svg, 'a/2', BLUE), ls = vol ? null : pyTx(svg, 's', ORANGE), la = pyTx(svg, 'a', GREEN);
+      const lv = vol ? pyTx(svg, 'h/3', ORANGE, 13) : null;
+      const info = valText(svg, RED, 13), info2 = valText(svg, BLUE, 13), okT = valText(svg, '#15803d', 14);
+      const hA = makeHandle(svg, 'a'), hH = makeHandle(svg, 'h');
+      hA.setAttribute('fill', GREEN); hH.setAttribute('fill', RED);
+      const statics = [info, info2, hA, hH];
+      const nb = L.nb || 'B', npr = L.npr || 'prism', npy = L.npy || 'pyramid';
+      let an = null;
+
+      function draw(yaw, p, anim) {
+        const g = pyGeo(4, st.a, st.h), cam = pyCam(tab, g, yaw), P = (x, y, z) => pyProj({ x, y, z }, cam);
+        const Bp = g.B.map((v) => P(v.x, v.y, 0)), Sp = P(0, 0, g.h);
+        const fr = [pyFront(cam, 0, 0, -1)].concat(g.o.map((o) => pyFront(cam, o.x * g.h, o.y * g.h, g.inr)));
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4;
+          setPoly(fp[i], [Bp[i], Bp[j], Sp]); vis(fp[i], fr[i + 1]);
+          setLine(pe[i], Bp[i], Bp[j]); pyDash(pe[i], !fr[0] && !fr[i + 1]);
+          setLine(pe[4 + i], Sp, Bp[i]); pyDash(pe[4 + i], !fr[((i + 3) % 4) + 1] && !fr[i + 1]);
+        }
+        setPt(hA, Bp[1]); setPt(hH, Sp);
+        statics.forEach((n) => vis(n, !anim));
+        const m0 = pyMid(Bp[0], Bp[1]); place(la, m0.x, m0.y + 14);
+        if (!vol) {
+          const H = P(0, 0, 0), M = P(0, -g.inr, 0), m = 0.4;
+          setPoly(tri, [Sp, H, M]);
+          const q = [P(0, -m, 0), P(0, -m, m), P(0, 0, m)];
+          rmk.setAttribute('points', q.map((v) => `${v.x},${v.y}`).join(' '));
+          const a1 = pyMid(Sp, H), a2 = pyMid(H, M), a3 = pyMid(Sp, M);
+          place(lh, a1.x - 15, a1.y); place(lhalf, a2.x, a2.y + 16); place(ls, a3.x + 17, a3.y - 2);
+          return { g, p };
+        }
+        const side = g.o.map((o) => pyFront(cam, o.x, o.y, 0)), Kt = g.B.map((v) => P(v.x, v.y, g.h));
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4;
+          setLine(pr[i], Bp[i], Bp[j]); pyDash(pr[i], !side[i]);
+          setLine(pr[4 + i], Kt[i], Kt[j]); pyDash(pr[4 + i], false);
+          setLine(pr[8 + i], Bp[i], Kt[i]); pyDash(pr[8 + i], !side[(i + 3) % 4] && !side[i]);
+        }
+        const zf = g.h * (1 - Math.cbrt(p)), zp = (g.h * p) / 3, q = 1 - zf / g.h;
+        const C = g.B.map((v) => P(v.x * q, v.y * q, zf)), Z = g.B.map((v) => P(v.x, v.y, zp)), Lv = g.B.map((v) => P(v.x, v.y, g.h / 3));
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4;
+          setPoly(lq[i], [Bp[i], Bp[j], C[j], C[i]]); vis(lq[i], fr[i + 1] && zf > 1e-4);
+          setPoly(pq[i], [Bp[i], Bp[j], Z[j], Z[i]]); vis(pq[i], side[i] && zp > 1e-4);
+        }
+        setPoly(lq[4], C); vis(lq[4], zf > 1e-4 && q > 0.01);
+        setPoly(pq[4], Z); vis(pq[4], zp > 1e-4);
+        setPoly(lvl, Lv); vis(lvl, p > 0.02); vis(lv, p > 0.02); place(lv, Lv[1].x + 20, Lv[1].y);
+        return { g, p };
+      }
+
+      function renderAnim(t) {
+        const g = pyGeo(4, st.a, st.h);
+        if (!vol) {
+          draw(PYAW + 360 * ease(clamp(t / 0.8, 0, 1)), 0, true);
+          okT.textContent = `s² = h² + (a/2)² → s = ${f(round2(g.s))}`;
+        } else {
+          draw(PYAW, ease(clamp((t - 0.1) / 0.6, 0, 1)), true);
+          okT.textContent = `V_${npr} = 3 × V_${npy}`;
+        }
+        const p4 = clamp((t - 0.8) / 0.2, 0, 1);
+        place(okT, W / 2, 14); okT.style.opacity = String(p4); vis(okT, p4 > 0);
+      }
+      function update() {
+        pyFix(tab, st); vis(okT, false);
+        const { g } = draw(PYAW, 0, false), S = round2(g.s);
+        place(info, W / 2, 14); place(info2, W / 2, 32);
+        sA.set(st.a, `a = ${f(st.a)}`); sH.set(st.h, `h = ${f(st.h)}`);
+        const raw = { a: st.a, h: st.h };
+        if (!vol) {
+          info.textContent = `s = √(h² + (a/2)²) = ${f(S)}`;
+          info2.textContent = `h = ${f(st.h)} · a/2 = ${f(g.inr)}`;
+          api.emit('m1_', {
+            a: `a = ${f(st.a)}`, h: `h = ${f(st.h)}`, half: `a/2 = ${f(g.inr)}`,
+            s: `s = √(${f(st.h)}² + ${f(g.inr)}²) = ${f(S)}`, tri: `s² = h² + (a/2)² = ${f(round2(st.h * st.h))} + ${f(round2(g.inr * g.inr))} = ${f(round2(g.s * g.s))}`, res: L.res1 || ''
+          }, Object.assign(raw, { s: S, half: g.inr }));
+        } else {
+          const B = st.a * st.a, Vb = B * st.h, Vp = g.vol;
+          info.textContent = `V_${npr} = a²h = ${f(round2(Vb))}`;
+          info2.textContent = `V_${npy} = ⅓ a²h = ${f(round2(Vp))}`;
+          api.emit('m3_', {
+            a: `a = ${f(st.a)}`, h: `h = ${f(st.h)}`, B: `${nb} = a² = ${f(round2(B))}`, Vb: `V_${npr} = ${nb} × h = ${f(round2(Vb))}`,
+            Vp: `V_${npy} = ⅓ × ${nb} × h = ${f(round2(Vp))}`, ratio: `V_${npr} : V_${npy} = 3 : 1`, res: L.res3 || ''
+          }, Object.assign(raw, { B, Vb: round2(Vb), Vp: round2(Vp) }));
+        }
+      }
+      an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[tab] || L.animPlay }), renderAnim, () => update());
+      const sA = pySlider(stage, L.sa || 'a', 2, 5, 0.5, (v) => { an.stop(); st.a = v; update(); });
+      const sH = pySlider(stage, L.sh || 'h', 2, pyRange(tab).h[1], 0.5, (v) => { an.stop(); st.h = v; update(); });
+      attachDrag(svg, hA, (p) => {
+        an.stop();
+        st.a = pyInvert((v) => { const g = pyGeo(4, v, st.h); return pyProj({ x: g.B[1].x, y: g.B[1].y, z: 0 }, pyCam(tab, g, PYAW)); }, p); update();
+      });
+      attachDrag(svg, hH, (p) => {
+        an.stop();
+        st.h = pyInvert((v) => { const g = pyGeo(4, st.a, v); return pyProj({ x: 0, y: 0, z: v }, pyCam(tab, g, PYAW)); }, p); update();
+      });
+      const reset = () => { an.stop(); st.a = 4.5; st.h = 3.5; update(); };
+      stage.appendChild(resetBar(L, reset, [an.btn]));
+      update();
+      return () => an.kill();
+    };
+  }
+
+  /** Tab 2 (tab = 1): ពន្លាពីរ៉ាមីតបាតការ៉េ · Tab 4 (tab = 3): ពន្លាពីរ៉ាមីតបាតត្រីកោណ + មាឌ */
+  function mountPyNet(tab) {
+    const n = tab === 1 ? 4 : 3;
+    return function (stage, api, L) {
+      const st = pyFix(tab, { a: 4.5, h: 3.5, u: 0 });
+      const f = (v) => fm2(api, v);
+      const svg = pySvg(stage, L.aria);
+      const gF = el('g', {}, svg);
+      const fp = Array.from({ length: n + 1 }, (_, i) => poly(gF, i === 0 ? 'rgba(148,163,184,.55)' : PFILL[(i - 1) % 4], '#1f2937', 2.2));
+      const la = pyTx(svg, 'a', GREEN), ls = pyTx(svg, 's', ORANGE);
+      const fl = Array.from({ length: n + 1 }, () => pyTx(svg, '', '#1f2937', 11));
+      const info = Array.from({ length: tab === 3 ? 4 : 3 }, (_, i) => { const t = valText(svg, [BLUE, GREEN, RED, PURP][i], 12); t.setAttribute('text-anchor', 'start'); return t; });
+      const okT = valText(svg, '#15803d', 12); okT.setAttribute('text-anchor', 'start');
+      const hF = makeHandle(svg, 'fold'); hF.setAttribute('fill', ORANGE);
+      const nb = L.nb || 'B', nl = L.nl || 'lat', nt = L.nt || 'tot';
+      let an = null;
+
+      function draw(u, anim) {
+        const g = pyGeo(n, st.a, st.h), fit = pyNetFit(g), cam = pyNetCam(u, fit), P = (p) => pyProj(p, cam);
+        const Bp = g.B.map((v) => P({ x: v.x, y: v.y, z: 0 })), Ap = g.B.map((_, i) => P(pyApex(g, i, u)));
+        const faces = [Bp].concat(Bp.map((b, i) => [b, Bp[(i + 1) % n], Ap[i]]));
+        faces.forEach((pts, i) => setPoly(fp[i], pts));
+        gF.appendChild(fp[0]);
+        faces.map((pts, i) => ({ i, d: pts.reduce((s, q) => s + q.d, 0) / pts.length })).slice(1).sort((x, y) => x.d - y.d).forEach((o) => gF.appendChild(fp[o.i]));
+        const m0 = pyMid(Bp[0], Bp[1]), m1 = pyMid(Bp[1], Ap[0]);
+        place(la, m0.x, m0.y + 15); place(ls, m1.x + 13, m1.y);
+        const cen = (pts) => ({ x: pts.reduce((s, q) => s + q.x, 0) / pts.length, y: pts.reduce((s, q) => s + q.y, 0) / pts.length });
+        faces.forEach((pts, i) => {
+          const c = cen(pts); fl[i].textContent = i === 0 ? (n === 4 ? 'a²' : '√3a²/4') : '½as';
+          place(fl[i], c.x, c.y - 3); vis(fl[i], u >= 0.9);
+        });
+        setPt(hF, Ap[0]); vis(hF, !anim);
+        return { g, Bp, Ap };
+      }
+      const val = (g) => {
+        const Sb = round2(g.area), Sl = round2(g.lat), St = round2(Sb + Sl);
+        return { Sb, Sl, St, V: round2(g.vol) };
+      };
+      function lines(g, anim) {
+        const v = val(g), tx = [`S_${nb} = ${f(v.Sb)}`, `S_${nl} = ${f(v.Sl)}`, `S_${nt} = ${f(v.St)}`];
+        if (tab === 3) tx.push(`V = ${f(v.V)}`);
+        info.forEach((t, i) => { t.textContent = tx[i]; place(t, 14, 16 + i * 17); vis(t, true); });
+      }
+      function renderAnim(t) {
+        const u = ease(clamp(t / 0.85, 0, 1)), { g } = draw(u, true);
+        lines(g, true);
+        okT.textContent = tab === 1 ? L.netDone2 || '' : L.netDone4 || '';
+        place(okT, 14, HT - 12);
+        const p4 = clamp((t - 0.9) / 0.1, 0, 1); okT.style.opacity = String(p4); vis(okT, p4 > 0);
+      }
+      function update() {
+        pyFix(tab, st); vis(okT, false);
+        const { g } = draw(st.u / 100, false), v = val(g), S = round2(g.s);
+        lines(g, false);
+        sA.set(st.a, `a = ${f(st.a)}`); sH.set(st.h, `h = ${f(st.h)}`); sU.set(st.u, `${f(st.u)}%`);
+        const raw = { a: st.a, h: st.h, u: st.u, St: v.St };
+        if (tab === 1) {
+          api.emit('m2_', {
+            a: `a = ${f(st.a)}`, h: `h = ${f(st.h)}`, s: `s = √(h² + (a/2)²) = ${f(S)}`,
+            base: `S_${nb} = a² = ${f(v.Sb)}`, lat: `S_${nl} = 4 × ½as = 2as = 2 × ${f(st.a)} × ${f(S)} = ${f(v.Sl)}`,
+            tot: `S_${nt} = a² + 2as = ${f(v.Sb)} + ${f(v.Sl)} = ${f(v.St)}`, fold: `${f(st.u)}%`, res: L.res2 || ''
+          }, raw);
+        } else {
+          api.emit('m4_', {
+            a: `a = ${f(st.a)}`, h: `h = ${f(st.h)}`, r: `r = a/(2√3) = ${f(round2(g.inr))}`, s: `s = √(h² + r²) = ${f(S)}`,
+            base: `S_${nb} = (√3/4)a² = ${f(v.Sb)}`, lat: `S_${nl} = 3 × ½as = ${f(v.Sl)}`,
+            tot: `S_${nt} = S_${nb} + S_${nl} = ${f(v.Sb)} + ${f(v.Sl)} = ${f(v.St)}`, vol: `V = ⅓ × S_${nb} × h = ⅓ × ${f(v.Sb)} × ${f(st.h)} = ${f(v.V)}`, res: L.res4 || ''
+          }, Object.assign(raw, { V: v.V }));
+        }
+      }
+      an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[tab] || L.animPlay }), renderAnim, () => update());
+      const sA = pySlider(stage, L.sa || 'a', 2, 5, 0.5, (v) => { an.stop(); st.a = v; update(); });
+      const sH = pySlider(stage, L.sh || 'h', 2, pyRange(tab).h[1], 0.5, (v) => { an.stop(); st.h = v; update(); });
+      const sU = pySlider(stage, L.sf || 'Unfold', 0, 100, 5, (v) => { an.stop(); st.u = v; update(); });
+      attachDrag(svg, hF, (p) => {
+        an.stop();
+        const g = pyGeo(n, st.a, st.h), fit = pyNetFit(g);
+        let best = 0, bd = Infinity;
+        for (let j = 0; j <= 40; j++) {
+          const u = j / 40, q = pyProj(pyApex(g, 0, u), pyNetCam(u, fit)), d = (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y);
+          if (d < bd) { bd = d; best = u; }
+        }
+        st.u = best * 100; update();
+      });
+      const reset = () => { an.stop(); st.a = 4.5; st.h = 3.5; st.u = 0; update(); };
+      stage.appendChild(resetBar(L, reset, [an.btn]));
+      update();
+      return () => an.kill();
+    };
+  }
+
+  Construct2D.register(ID6, withModes([mountPySolid(0), mountPyNet(1), mountPySolid(2), mountPyNet(3)]));
+  Object.assign(window.Grade8B1, { pyGeo, pyProj, pyApex, pyFix, pyBad, pyNetFit, pyNetCam, pyCam, pyFront });
+
+  /* ---------- ភាសាខ្មែរ (មេរៀនទី 17) ---------- */
+  GeoLab.extendI18n('km', {
+    figAria: { [ID6]: 'ពីរ៉ាមីត៖ ធាតុនៃពីរ៉ាមីតបាតការ៉េ រូបពន្លា ផ្ទៃក្រឡា មាឌ និងពីរ៉ាមីតបាតត្រីកោណ' },
+    figToggle: {
+      [ID6]: {
+        modes: ['1. ពីរ៉ាមីតបាតការ៉េ', '2. រូបពន្លា', '3. មាឌពីរ៉ាមីត', '4. បាតត្រីកោណ'],
+        animPlay: '▶ មើលចលនា', animPlays: ['▶ មើលចលនា', '▶ ពន្លាជារូប 2D', '▶ មើលចលនា', '▶ ពន្លាជារូប 2D'],
+        animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
+        sa: 'ជ្រុងបាត a', sh: 'កម្ពស់ h', sf: 'ពន្លា / បត់',
+        nb: 'បាត', nl: 'ចំហៀង', nt: 'សរុប', npr: 'ព្រីស', npy: 'ពីរ៉ាមីត',
+        netDone2: 'រូបពន្លា = បាតការ៉េ 1 + ត្រីកោណ 4', netDone4: 'រូបពន្លា = បាតត្រីកោណ 1 + ត្រីកោណ 3',
+        res1: 'ត្រីកោណកែង S-H-M មានជ្រុងកែង h និង a/2 ហើយអ៊ីប៉ូតេនុស s ដូច្នេះ s² = h² + (a/2)²',
+        res2: 'រូបពន្លាមានបាតការ៉េ 1 និងត្រីកោណសមបាត្រ 4 ដូច្នេះ S = a² + 4 × ½as = a² + 2as',
+        res3: 'ចាក់ពីរ៉ាមីតពេញ 3 ដងទើបពេញព្រីស ដូច្នេះ V_ពីរ៉ាមីត = ⅓ × V_ព្រីស',
+        res4: 'ពីរ៉ាមីតបាតត្រីកោណមានមុខចំហៀង 3 និងបាត 1 ហើយមាឌ V = ⅓ × S_បាត × h'
+      }
+    },
+    quiz: {
+      [ID6]: { q: 'ពីរ៉ាមីតបាតការ៉េមានជ្រុងបាត $a = 6$ និងកម្ពស់ $h = 4$។ តើមាឌ $V$ ស្មើប៉ុន្មាន?', options: ['$48$', '$144$', '$24$'], answer: 0, explain: '$V = \\frac{1}{3} \\times a^2 \\times h = \\frac{1}{3} \\times 36 \\times 4 = 48$។' }
+    }
+  });
+  GeoLab.registerLesson({
+    id: ID6, section: '3d', category: 'pyramid', grade: { from: 8, to: 8 },
+    track: 'core', revealTheory: true,
+    challenges: [
+      { text: { km: 'ក្នុង Tab 1 កែឱ្យ $a = 3$ និង $h = 2$ ហើយអានកម្ពស់មុខចំហៀង $s = 2.5$' }, test: (r) => r.mode === 1 && r.a === 3 && r.h === 2 && Math.abs(r.s - 2.5) < 1e-9 },
+      { text: { km: 'ក្នុង Tab 2 កែឱ្យ $a = 3$, $h = 2$ ហើយទាញ slider ពន្លាដល់ $100\\%$ ដើម្បីឱ្យ $S_{សរុប} = 24$' }, test: (r) => r.mode === 2 && r.a === 3 && r.h === 2 && r.u === 100 && Math.abs(r.St - 24) < 1e-9 },
+      { text: { km: 'ក្នុង Tab 3 កែឱ្យ $a = 3$ និង $h = 4$ ដើម្បីឱ្យ $V_{ព្រីស} = 36$ និង $V_{ពីរ៉ាមីត} = 12$' }, test: (r) => r.mode === 3 && r.a === 3 && r.h === 4 && r.Vb === 36 && r.Vp === 12 },
+      { text: { km: 'ក្នុង Tab 4 កែឱ្យ $a = 2$ និង $h = 3$ ហើយអានមាឌ $V \\approx 1.73$' }, test: (r) => r.mode === 4 && r.a === 2 && r.h === 3 && Math.abs(r.V - 1.73) < 1e-9 }
+    ],
+    live: {
+      km: {
+        heading: 'តម្លៃប្រែប្រួលតាមការកែ', hint: 'ទាញចំណុចពណ៌លើរូប ឬ slider ហើយមើលតម្លៃខាងក្រោមប្រែប្រួលភ្លាមៗ ចុចប៊ូតុងចលនាដើម្បីមើលពីរ៉ាមីតបង្វិល ពន្លា ឬបំពេញ (ជួរតម្លៃប្តូរតាម Tab)',
+        rows: [
+          { key: 'm1_a', label: 'ជ្រុងបាត' }, { key: 'm1_h', label: 'កម្ពស់ពីរ៉ាមីត' }, { key: 'm1_half', label: 'ពាក់កណ្តាលជ្រុងបាត' }, { key: 'm1_s', label: 'កម្ពស់មុខចំហៀង' }, { key: 'm1_tri', label: 'ត្រីកោណកែង' }, { key: 'm1_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm2_a', label: 'ជ្រុងបាត' }, { key: 'm2_h', label: 'កម្ពស់ពីរ៉ាមីត' }, { key: 'm2_s', label: 'កម្ពស់មុខចំហៀង' }, { key: 'm2_base', label: 'ក្រឡាផ្ទៃបាត' }, { key: 'm2_lat', label: 'ក្រឡាផ្ទៃចំហៀង' }, { key: 'm2_tot', label: 'ក្រឡាផ្ទៃសរុប' }, { key: 'm2_fold', label: 'ពន្លា' }, { key: 'm2_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm3_a', label: 'ជ្រុងបាត' }, { key: 'm3_h', label: 'កម្ពស់' }, { key: 'm3_B', label: 'ក្រឡាផ្ទៃបាត' }, { key: 'm3_Vb', label: 'មាឌព្រីស' }, { key: 'm3_Vp', label: 'មាឌពីរ៉ាមីត' }, { key: 'm3_ratio', label: 'ផលធៀប' }, { key: 'm3_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm4_a', label: 'ជ្រុងបាត' }, { key: 'm4_h', label: 'កម្ពស់ពីរ៉ាមីត' }, { key: 'm4_r', label: 'កាំរង្វង់ចារឹកបាត' }, { key: 'm4_s', label: 'កម្ពស់មុខចំហៀង' }, { key: 'm4_base', label: 'ក្រឡាផ្ទៃបាត' }, { key: 'm4_lat', label: 'ក្រឡាផ្ទៃចំហៀង' }, { key: 'm4_tot', label: 'ក្រឡាផ្ទៃសរុប' }, { key: 'm4_vol', label: 'មាឌ' }, { key: 'm4_res', label: 'សេចក្តីសន្និដ្ឋាន' }
+        ]
+      }
+    },
+    text: {
+      km: {
+        title: 'ពីរ៉ាមីត និងរូបពន្លា (មេរៀនទី 17)',
+        intro: 'មេរៀននេះសិក្សាពីរ៉ាមីតបាតការ៉េ និងបាតត្រីកោណសម័ង្ស៖ ធាតុ ($h$, $a/2$, $s$) រូបពន្លា ក្រឡាផ្ទៃ និងមាឌ $V = \\frac{1}{3} \\times B \\times h$។ កែ $a$ និង $h$ ដោយទាញចំណុច ឬ slider រួចចុចប៊ូតុងចលនាក្នុងគ្រប់ Tab។',
+        stepsTitle: 'របៀបសង្កេត',
+        steps: [
+          'Tab 1៖ កែ $a$ និង $h$ ហើយមើលត្រីកោណកែងខាងក្នុងដែលមានជ្រុង $h$, $a/2$ និងអ៊ីប៉ូតេនុស $s = \\sqrt{h^2 + (a/2)^2}$។',
+          'Tab 2៖ ទាញ slider «ពន្លា / បត់» ឬចុចប៊ូតុងចលនា ដើម្បីលាមុខត្រីកោណ 4 ចេញជារូប 2D ហើយអាន $S = a^2 + 2as$។',
+          'Tab 3៖ មើលពីរ៉ាមីតក្នុងព្រីសដែលមានបាត និងកម្ពស់ដូចគ្នា ហើយចុចចលនាដើម្បីចាក់ពីរ៉ាមីតចូលព្រីស (បានតែ $\\frac{1}{3}$)។',
+          'Tab 4៖ កែពីរ៉ាមីតបាតត្រីកោណសម័ង្ស ហើយពន្លាជារូប 2D (បាត 1 + មុខចំហៀង 3) រួចអានក្រឡាផ្ទៃ និងមាឌ។'
+        ],
+        property: 'ពីរ៉ាមីតបាតការ៉េ៖ $s = \\sqrt{h^2 + (a/2)^2}$, $S_{បាត} = a^2$, $S_{ចំហៀង} = 2as$, $S_{សរុប} = a^2 + 2as$។ មាឌពីរ៉ាមីត $V = \\frac{1}{3} \\times B \\times h$ (ស្មើ $\\frac{1}{3}$ នៃព្រីសដែលមានបាត និងកម្ពស់ដូចគ្នា)។ បាតត្រីកោណសម័ង្ស៖ $B = \\frac{\\sqrt{3}}{4}a^2$។',
+        facts: [
+          ['កម្ពស់មុខចំហៀង (បាតការ៉េ)', '$s = \\sqrt{h^2 + (a/2)^2}$'],
+          ['ក្រឡាផ្ទៃសរុប (បាតការ៉េ)', '$S = a^2 + 2as$'],
+          ['មាឌពីរ៉ាមីត', '$V = \\frac{1}{3} \\times B \\times h$'],
+          ['ក្រឡាបាតត្រីកោណសម័ង្ស', '$B = \\frac{\\sqrt{3}}{4}a^2$']
+        ],
+        summary: [
+          'ក្នុងពីរ៉ាមីតបាតការ៉េ ត្រីកោណកែងដែលមានជ្រុង $h$, $a/2$ និងអ៊ីប៉ូតេនុស $s$ ផ្តល់ $s = \\sqrt{h^2 + (a/2)^2}$។',
+          'រូបពន្លាមានបាត 1 និងមុខត្រីកោណសមបាត្រ ដូច្នេះ $S = a^2 + 2as$ (បាតការ៉េ)។',
+          'មាឌពីរ៉ាមីតស្មើ $\\frac{1}{3}$ នៃមាឌព្រីសដែលមានបាត $B$ និងកម្ពស់ $h$ ដូចគ្នា ដូច្នេះ $V = \\frac{1}{3}Bh$។',
+          'ពីរ៉ាមីតបាតត្រីកោណសម័ង្សមានមុខចំហៀង 3 ហើយ $V = \\frac{1}{3} \\times S_{បាត} \\times h$។'
+        ],
+        realLife: 'ពីរ៉ាមីតអេស៊ីប ដំបូលរាងពីរ៉ាមីត និងប្រអប់កាដូរាងពីរ៉ាមីត សុទ្ធតែប្រើរូបមន្តក្រឡាផ្ទៃ និងមាឌពីរ៉ាមីត ដើម្បីគណនាសម្ភារៈ និងចំណុះ។'
+      }
+    }
+  });
+  /* ---------- English (Lesson 17) ---------- */
+  GeoLab.extendI18n('en', {
+    figAria: { [ID6]: 'Pyramids: elements of a square pyramid, net, surface area, volume and the triangular pyramid' },
+    figToggle: {
+      [ID6]: {
+        modes: ['1. Square pyramid', '2. Net & area', '3. Volume', '4. Triangular base'],
+        animPlay: '▶ Animate', animPlays: ['▶ Animate', '▶ Unfold Net', '▶ Animate', '▶ Unfold Net'],
+        animStop: '⏹ Stop animation', animReplay: '↺ Replay',
+        sa: 'Base side a', sh: 'Height h', sf: 'Unfold / Fold',
+        nb: 'base', nl: 'lateral', nt: 'total', npr: 'prism', npy: 'pyramid',
+        netDone2: 'Net = 1 square base + 4 triangles', netDone4: 'Net = 1 triangular base + 3 triangles',
+        res1: 'The right triangle S-H-M has legs h and a/2 and hypotenuse s, so s² = h² + (a/2)²',
+        res2: 'The net has 1 square base and 4 congruent isosceles triangles, so S = a² + 4 × ½as = a² + 2as',
+        res3: 'Pouring the full pyramid 3 times fills the prism, so V_pyramid = ⅓ × V_prism',
+        res4: 'The triangular pyramid has 3 lateral faces and 1 base, and its volume is V = ⅓ × S_base × h'
+      }
+    },
+    quiz: {
+      [ID6]: { q: 'A square pyramid has base side $a = 6$ and height $h = 4$. What is its volume $V$?', options: ['$48$', '$144$', '$24$'], answer: 0, explain: '$V = \\frac{1}{3} \\times a^2 \\times h = \\frac{1}{3} \\times 36 \\times 4 = 48$.' }
+    }
+  });
+  GeoLab.extendLesson('en', ID6, {
+    challenges: [
+      'In Tab 1 set $a = 3$ and $h = 2$ and read the slant height $s = 2.5$',
+      'In Tab 2 set $a = 3$, $h = 2$ and drag the unfold slider to $100\\%$ so that $S_{total} = 24$',
+      'In Tab 3 set $a = 3$ and $h = 4$ so that $V_{prism} = 36$ and $V_{pyramid} = 12$',
+      'In Tab 4 set $a = 2$ and $h = 3$ and read the volume $V \\approx 1.73$'
+    ],
+    live: {
+      heading: 'Values change as you adjust', hint: 'Drag the coloured points on the figure or the sliders and watch the values below update instantly. Press the animation button to see the pyramid rotate, unfold or fill (rows change with the tab)',
+      rows: [
+        { key: 'm1_a', label: 'Base side' }, { key: 'm1_h', label: 'Pyramid height' }, { key: 'm1_half', label: 'Half of the base side' }, { key: 'm1_s', label: 'Slant height' }, { key: 'm1_tri', label: 'Right triangle' }, { key: 'm1_res', label: 'Conclusion' },
+        { key: 'm2_a', label: 'Base side' }, { key: 'm2_h', label: 'Pyramid height' }, { key: 'm2_s', label: 'Slant height' }, { key: 'm2_base', label: 'Base area' }, { key: 'm2_lat', label: 'Lateral area' }, { key: 'm2_tot', label: 'Total surface area' }, { key: 'm2_fold', label: 'Unfolded' }, { key: 'm2_res', label: 'Conclusion' },
+        { key: 'm3_a', label: 'Base side' }, { key: 'm3_h', label: 'Height' }, { key: 'm3_B', label: 'Base area' }, { key: 'm3_Vb', label: 'Prism volume' }, { key: 'm3_Vp', label: 'Pyramid volume' }, { key: 'm3_ratio', label: 'Ratio' }, { key: 'm3_res', label: 'Conclusion' },
+        { key: 'm4_a', label: 'Base side' }, { key: 'm4_h', label: 'Pyramid height' }, { key: 'm4_r', label: 'Inradius of the base' }, { key: 'm4_s', label: 'Slant height' }, { key: 'm4_base', label: 'Base area' }, { key: 'm4_lat', label: 'Lateral area' }, { key: 'm4_tot', label: 'Total surface area' }, { key: 'm4_vol', label: 'Volume' }, { key: 'm4_res', label: 'Conclusion' }
+      ]
+    },
+    text: {
+      title: 'Pyramids and Nets (Lesson 17)',
+      intro: 'This lesson studies the square pyramid and the equilateral-triangle pyramid: its elements ($h$, $a/2$, $s$), net, surface area and volume $V = \\frac{1}{3} \\times B \\times h$. Change $a$ and $h$ by dragging a point or a slider, then press the animation button in every tab.',
+      stepsTitle: 'How to observe',
+      steps: [
+        'Tab 1: change $a$ and $h$ and watch the inner right triangle with legs $h$, $a/2$ and hypotenuse $s = \\sqrt{h^2 + (a/2)^2}$.',
+        'Tab 2: drag the "Unfold / Fold" slider or press the animation button to unfold the 4 triangles into a 2D net, and read $S = a^2 + 2as$.',
+        'Tab 3: see the pyramid inside the prism with the same base and height, and press the animation to pour the pyramid into the prism (it fills only $\\frac{1}{3}$).',
+        'Tab 4: change the equilateral-triangle pyramid, unfold it into a 2D net (1 base + 3 lateral faces), then read the area and the volume.'
+      ],
+      property: 'Square pyramid: $s = \\sqrt{h^2 + (a/2)^2}$, $S_{base} = a^2$, $S_{lateral} = 2as$, $S_{total} = a^2 + 2as$. Pyramid volume $V = \\frac{1}{3} \\times B \\times h$ (one third of the prism with the same base and height). Equilateral-triangle base: $B = \\frac{\\sqrt{3}}{4}a^2$.',
+      facts: [
+        ['Slant height (square base)', '$s = \\sqrt{h^2 + (a/2)^2}$'],
+        ['Total surface area (square base)', '$S = a^2 + 2as$'],
+        ['Pyramid volume', '$V = \\frac{1}{3} \\times B \\times h$'],
+        ['Area of an equilateral-triangle base', '$B = \\frac{\\sqrt{3}}{4}a^2$']
+      ],
+      summary: [
+        'In a square pyramid the right triangle with legs $h$, $a/2$ and hypotenuse $s$ gives $s = \\sqrt{h^2 + (a/2)^2}$.',
+        'The net has one base and congruent isosceles triangles, so $S = a^2 + 2as$ (square base).',
+        'The volume of a pyramid is $\\frac{1}{3}$ of the prism with the same base $B$ and height $h$, so $V = \\frac{1}{3}Bh$.',
+        'An equilateral-triangle pyramid has 3 lateral faces, and $V = \\frac{1}{3} \\times S_{base} \\times h$.'
+      ],
+      realLife: 'The Egyptian pyramids, pyramid-shaped roofs and pyramid gift boxes all use the surface-area and volume formulas of a pyramid to work out materials and capacity.'
     }
   });
 })();
