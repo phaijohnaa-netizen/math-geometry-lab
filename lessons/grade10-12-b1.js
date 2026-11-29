@@ -512,55 +512,39 @@
     return () => an.kill();
   }
 
-  /* ---------- បន្ទាត់ប៉ារ៉ាបូលពណ៌ទឹកក្រូចពិត (32 cm Orange French Curve) + ខ្មៅដៃ ---------- */
+  /* ---------- បន្ទាត់ប៉ារ៉ាបូលពណ៌ទឹកក្រូចស្តង់ដារ (Smooth Cubic-Bézier 32 cm Orange French Curve) + ខ្មៅដៃ ---------- */
+  const FC_OUTER_D = 'M 42,0 C 56,0 64,14 64,34 C 64,55 54,73 44,73 C 37,73 34,66 36,59 C 38,52 34,47 29,51 C 22,57 20,73 24,84 C 28,93 36,92 41,87 C 47,81 51,89 50,101 C 49,113 43,120 37,114 C 31,108 28,125 29,149 C 30,170 36,184 41,180 C 44,177 45,170 48,173 C 52,178 48,199 36,200 C 23,200 12,182 6,154 C -1,118 -1,66 10,31 C 18,9 29,0 42,0 Z';
+  const FC_HOLE_D = 'M 40,20 C 50,20 53,33 49,44 C 45,42 35,41 26,49 C 20,55 17,63 15,61 C 13,59 16,42 23,31 C 29,22 34,20 40,20 Z';
+  const FC_EDGE_D = 'M 42,1.4 C 29.5,1.4 19,10 11.4,31.4 C 0.5,66 0.5,118 7.4,153.5';
+  let fcGradSeq = 0;
+
   function makeFrenchCurve(svg) {
+    const gid = 'fc-grad-' + (++fcGradSeq);
+    const defs = el('defs', {}, svg);
+    const lg = el('linearGradient', { id: gid, x1: '0', y1: '0', x2: '1', y2: '1' }, defs);
+    el('stop', { offset: '0%', 'stop-color': '#fb923c', 'stop-opacity': '0.72' }, lg);
+    el('stop', { offset: '55%', 'stop-color': '#f97316', 'stop-opacity': '0.58' }, lg);
+    el('stop', { offset: '100%', 'stop-color': '#ea580c', 'stop-opacity': '0.72' }, lg);
     const g = el('g', { 'pointer-events': 'none' }, svg);
-    const body = el('path', { fill: 'rgba(249,115,22,0.48)', 'fill-rule': 'evenodd', stroke: '#c2410c', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, g);
-    const edgeHi = el('path', { fill: 'none', stroke: 'rgba(255,237,213,0.85)', 'stroke-width': 1.5, 'stroke-linecap': 'round' }, g);
-    const pin = el('circle', { r: 2.5, fill: 'rgba(255,237,213,0.9)', stroke: '#c2410c', 'stroke-width': 0.9 }, g);
+    const rig = el('g', {}, g);
+    const shape = el('g', { transform: 'translate(-42,0)' }, rig);
+    el('path', { d: FC_OUTER_D + ' ' + FC_HOLE_D, fill: `url(#${gid})`, 'fill-rule': 'evenodd', stroke: '#c2410c', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, shape);
+    el('path', { d: FC_EDGE_D, fill: 'none', stroke: 'rgba(255,237,213,0.85)', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, shape);
+    el('circle', { cx: 26, cy: 98, r: 2.3, fill: 'rgba(255,237,213,0.9)', stroke: '#c2410c', 'stroke-width': 0.9 }, shape);
     return {
       g,
-      /** pts: ខ្សែកោង ១ ចំហៀង (pts[0] ជាកំពូល → pts[N] ជាចុង), insidePt: ចំណុចខាងក្នុងកោង (ឧ. កំណុំ F ឬផ្ចិត O) */
+      /** ដាក់បន្ទាត់ប៉ារ៉ាបូលរឹងរលោង 1:1 ឱ្យចំកំពូល pts[0] និងគែមកោងផ្ទឹមចំហៀង pts (គ្មានខូចរាង) */
       set(pts, insidePt, transformStr) {
-        if (!pts || pts.length < 3) { vis(g, false); return; }
-        const n = pts.length - 1, cum = [0];
-        for (let i = 1; i <= n; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
-        const L = Math.max(24, cum[n]), sc = clamp(L / 108, 0.52, 1.15);
-        // កំណត់ទិសខាងក្នុង (inSign) ឱ្យតួបន្ទាត់ស្ថិតនៅផ្នែកខាងក្នុងកោងជានិច្ច
-        const mid = pts[Math.floor(n / 2)], pA = pts[Math.max(0, Math.floor(n / 2) - 1)], pB = pts[Math.min(n, Math.floor(n / 2) + 1)];
-        const mdx = pB.x - pA.x, mdy = pB.y - pA.y;
-        const inSign = (-mdy * (insidePt.x - mid.x) + mdx * (insidePt.y - mid.y)) >= 0 ? 1 : -1;
-        const sample = (s) => {
-          const cs = clamp(s, 0, 1), d = cs * L;
-          let i = 1;
-          while (i < n && cum[i] < d) i++;
-          const seg = Math.max(1e-6, cum[i] - cum[i - 1]), u = (d - cum[i - 1]) / seg;
-          const x = pts[i - 1].x + (pts[i].x - pts[i - 1].x) * u;
-          const y = pts[i - 1].y + (pts[i].y - pts[i - 1].y) * u;
-          const tx = (pts[i].x - pts[i - 1].x) / seg, ty = (pts[i].y - pts[i - 1].y) / seg;
-          const nx = -ty * inSign, ny = tx * inSign, ext = (s - cs) * L;
-          return { x: x + tx * ext, y: y + ty * ext, nx, ny };
-        };
-        const map = (s, w) => { const p = sample(s); return { x: p.x + p.nx * (w * sc), y: p.y + p.ny * (w * sc) }; };
-        // ១) គែមក្រៅរលោងដែលសិស្សដាក់ផ្ទឹមគូស (s: 0 → 1, w = 0)
-        const outer = [];
-        for (let i = 0; i <= 24; i++) outer.push(sample(i / 24));
-        // ២) រាងបន្ទាត់ប៉ារ៉ាបូល 32 cm ពណ៌ទឹកក្រូច (កន្ទុយកោង + រលក S ខាងក្នុង + ក្បាលមូលធំ)
-        const innerSpec = [
-          [1.03, 5], [1.02, 13], [0.95, 17], [0.89, 13], [0.91, 8],
-          [0.83, 11], [0.72, 13], [0.62, 18], [0.55, 29], [0.46, 28],
-          [0.39, 17], [0.33, 15], [0.28, 25], [0.22, 37], [0.13, 39],
-          [0.05, 34], [-0.02, 22], [-0.03, 9], [0.0, 0]
-        ];
-        const allOut = outer.concat(innerSpec.map(([s, w]) => map(s, w)));
-        const dOut = allOut.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' ') + ' Z';
-        // ៣) រន្ធដំណក់ទឹកខាងក្នុង (Teardrop cutout ដូចបន្ទាត់ប៉ារ៉ាបូលពិត)
-        const holeSpec = [[0.08, 12], [0.13, 25], [0.20, 26], [0.26, 20], [0.31, 12], [0.24, 9], [0.15, 8], [0.08, 12]];
-        const dHole = holeSpec.map(([s, w], i) => { const q = map(s, w); return (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); }).join(' ') + ' Z';
-        body.setAttribute('d', dOut + ' ' + dHole);
-        edgeHi.setAttribute('d', outer.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' '));
-        const pDot = map(0.51, 15);
-        pin.setAttribute('cx', pDot.x.toFixed(1)); pin.setAttribute('cy', pDot.y.toFixed(1));
+        if (!pts || pts.length < 4) { vis(g, false); return; }
+        const p0 = pts[0], pT = pts[Math.min(3, pts.length - 1)], pEnd = pts[pts.length - 1];
+        const tLen = Math.hypot(pT.x - p0.x, pT.y - p0.y) || 1;
+        const tx = (pT.x - p0.x) / tLen, ty = (pT.y - p0.y) / tLen;
+        let nx = -ty, ny = tx;
+        if (nx * (insidePt.x - p0.x) + ny * (insidePt.y - p0.y) < 0) { nx = -nx; ny = -ny; }
+        const chord = Math.hypot(pEnd.x - p0.x, pEnd.y - p0.y);
+        const s = clamp(chord / 138, 0.48, 0.88);
+        const a = -s * tx, b = -s * ty, c = s * nx, d = s * ny;
+        rig.setAttribute('transform', `matrix(${a.toFixed(4)},${b.toFixed(4)},${c.toFixed(4)},${d.toFixed(4)},${p0.x.toFixed(1)},${p0.y.toFixed(1)})`);
         g.setAttribute('transform', transformStr || '');
       }
     };
