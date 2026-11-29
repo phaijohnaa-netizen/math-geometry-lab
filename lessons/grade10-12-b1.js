@@ -50,7 +50,8 @@
     { init: () => ({ p: 1.5, x: 3 }) },
     { init: () => ({ h: 1, k: -1, p: 1 }) },
     { init: () => ({ h: -1, k: 0.5, p: 1 }) },
-    { init: () => ({ p: 1.5, x0: 3 }) }
+    { init: () => ({ p: 1.5, x0: 3 }) },
+    { init: () => ({ h: 0, k: -1.5, p: 1, horiz: false }) }
   ];
   /** ធានាថាគ្រប់ប៉ារ៉ាម៉ែត្រ និងចំណុច Handle នៅក្នុង viewBox ជានិច្ច */
   function paraFix(tab, st) {
@@ -58,14 +59,11 @@
       st.p = clamp(half(+st.p || 1.5), 0.5, 2.5);
       const xm = Math.min(6, Math.floor(Math.sqrt(4 * st.p * 5.2) * 2) / 2);
       st.x = clamp(half(+st.x || 0), -xm, xm);
-    } else if (tab === 1) {
+    } else if (tab === 1 || tab === 2 || tab === 4) {
       st.h = clamp(half(+st.h || 0), -3, 3);
       st.k = clamp(half(+st.k || 0), -2, 2);
       st.p = nonZeroP(+st.p || 1, -2, 2, st.p || 1);
-    } else if (tab === 2) {
-      st.h = clamp(half(+st.h || 0), -3, 3);
-      st.k = clamp(half(+st.k || 0), -2, 2);
-      st.p = nonZeroP(+st.p || 1, -2, 2, st.p || 1);
+      if (tab === 4) st.horiz = !!st.horiz;
     } else {
       st.p = clamp(half(+st.p || 1.5), 0.5, 2.5);
       const xm = Math.min(5.5, Math.floor(Math.sqrt(4 * st.p * 5.0) * 2) / 2);
@@ -80,6 +78,7 @@
     if (tab === 0) pts.push({ x: 0, y: st.p }, { x: st.x, y: paraY(st.x, 0, 0, st.p) }, { x: st.x, y: -st.p });
     else if (tab === 1) pts.push({ x: st.h, y: st.k }, { x: st.h, y: st.k + st.p });
     else if (tab === 2) pts.push({ x: st.h, y: st.k }, { x: st.h + st.p, y: st.k });
+    else if (tab === 4) pts.push({ x: st.h, y: st.k }, st.horiz ? { x: st.h + st.p, y: st.k } : { x: st.h, y: st.k + st.p });
     else pts.push({ x: 0, y: st.p }, { x: st.x0, y: paraY(st.x0, 0, 0, st.p) });
     return pts.filter((p) => { const q = toPx(p); return !(q.x >= 4 && q.x <= W - 4 && q.y >= 4 && q.y <= HT - 4); }).length;
   }
@@ -513,27 +512,232 @@
     return () => an.kill();
   }
 
+  /* ---------- ឧបករណ៍បន្ទាត់ប៉ារ៉ាបូលថ្លា + ខ្មៅដៃ + បន្ទាត់គូសអេលីប (សម្រាប់សង់លើក្រដាសសៀវភៅ) ---------- */
+  function makeParaRuler(svg) {
+    const g = el('g', { 'pointer-events': 'none' }, svg);
+    const body = el('path', { fill: 'rgba(14,165,233,0.16)', stroke: '#0284c7', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, g);
+    const axis = el('line', { stroke: '#0369a1', 'stroke-width': 1.1, 'stroke-dasharray': '4 3', opacity: 0.75 }, g);
+    const ticks = el('path', { fill: 'none', stroke: '#0369a1', 'stroke-width': 1, opacity: 0.7 }, g);
+    const crossH = el('line', { stroke: '#0369a1', 'stroke-width': 1.3 }, g);
+    const crossV = el('line', { stroke: '#0369a1', 'stroke-width': 1.3 }, g);
+    const tag = text('', { 'font-size': 9.5, 'font-style': 'normal', fill: '#0369a1', 'font-weight': 700, 'text-anchor': 'middle', opacity: 0.85 }, g);
+    return {
+      g,
+      set(h, k, p, horiz, span, tx, ty, rot, label) {
+        const ap = Math.max(0.35, Math.abs(p)), sgn = p >= 0 ? 1 : -1;
+        const depth = span || 3.4;
+        const uMax = Math.min(4.2, Math.sqrt(4 * ap * depth));
+        const pts = [], N = 48;
+        for (let i = 0; i <= N; i++) {
+          const u = -uMax + (2 * uMax * i) / N, v = (u * u) / (4 * ap) * sgn;
+          pts.push(toPx(horiz ? { x: h + v, y: k + u } : { x: h + u, y: k + v }));
+        }
+        body.setAttribute('d', pts.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' ') + ' Z');
+        const V = toPx({ x: h, y: k });
+        const endDepth = (uMax * uMax) / (4 * ap) * sgn;
+        const E = toPx(horiz ? { x: h + endDepth, y: k } : { x: h, y: k + endDepth });
+        setLine(axis, V, E);
+        const tk = [];
+        for (let d = 0.5; d < Math.abs(endDepth) - 0.15; d += 0.5) {
+          const q = toPx(horiz ? { x: h + sgn * d, y: k } : { x: h, y: k + sgn * d });
+          if (horiz) tk.push(`M${q.x.toFixed(1)} ${(q.y - 3.5).toFixed(1)} L${q.x.toFixed(1)} ${(q.y + 3.5).toFixed(1)}`);
+          else tk.push(`M${(q.x - 3.5).toFixed(1)} ${q.y.toFixed(1)} L${(q.x + 3.5).toFixed(1)} ${q.y.toFixed(1)}`);
+        }
+        ticks.setAttribute('d', tk.join(' '));
+        setLine(crossH, { x: V.x - 5, y: V.y }, { x: V.x + 5, y: V.y });
+        setLine(crossV, { x: V.x, y: V.y - 5 }, { x: V.x, y: V.y + 5 });
+        const M = toPx(horiz ? { x: h + endDepth * 0.65, y: k } : { x: h, y: k + endDepth * 0.65 });
+        tag.textContent = label || '';
+        tag.setAttribute('x', M.x); tag.setAttribute('y', M.y + 3.5);
+        const dx = tx || 0, dy = ty || 0, r = rot || 0;
+        g.setAttribute('transform', dx || dy || r ? `translate(${dx.toFixed(1)},${dy.toFixed(1)}) rotate(${r.toFixed(1)},${V.x.toFixed(1)},${V.y.toFixed(1)})` : '');
+        return uMax;
+      }
+    };
+  }
+  function makePencil(svg) {
+    const g = el('g', { 'pointer-events': 'none' }, svg);
+    // ចុងខ្មៅដៃស្ថិតត្រង់ (0, 0) ដើម្បីឱ្យ translate(x, y) ចំចំណុចគូស
+    el('polygon', { points: '0,0 7,-12 13,-7', fill: '#fde68a', stroke: '#92400e', 'stroke-width': 0.9 }, g);
+    el('polygon', { points: '0,0 2.6,-4.4 4.8,-2.6', fill: '#1e293b' }, g);
+    el('polygon', { points: '7,-12 24,-34 30,-29 13,-7', fill: '#f59e0b', stroke: '#b45309', 'stroke-width': 0.9 }, g);
+    el('polygon', { points: '24,-34 27,-38 33,-33 30,-29', fill: '#f472b6', stroke: '#be185d', 'stroke-width': 0.9 }, g);
+    vis(g, false);
+    return { g, at(p) { g.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`); } };
+  }
+  function makeEllStencil(svg) {
+    const g = el('g', { 'pointer-events': 'none' }, svg);
+    const plate = el('path', { fill: 'rgba(14,165,233,0.15)', 'fill-rule': 'evenodd', stroke: '#0284c7', 'stroke-width': 1.6 }, g);
+    const ticks = el('path', { fill: 'none', stroke: '#0369a1', 'stroke-width': 1.2, opacity: 0.75 }, g);
+    vis(g, false);
+    return {
+      g,
+      set(h, k, a, b, horiz) {
+        const rx = (horiz ? a : b) * SC, ry = (horiz ? b : a) * SC;
+        const O = toPx({ x: h, y: k }), pad = 16;
+        const x0 = clamp(O.x - rx - pad, 4, W - 4), x1 = clamp(O.x + rx + pad, 4, W - 4);
+        const y0 = clamp(O.y - ry - pad, 4, HT - 4), y1 = clamp(O.y + ry + pad, 4, HT - 4);
+        const outer = `M${x0.toFixed(1)} ${y0.toFixed(1)} H${x1.toFixed(1)} V${y1.toFixed(1)} H${x0.toFixed(1)} Z`;
+        const inner = `M${(O.x + rx).toFixed(1)} ${O.y.toFixed(1)} A${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(O.x - rx).toFixed(1)} ${O.y.toFixed(1)} A${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(O.x + rx).toFixed(1)} ${O.y.toFixed(1)} Z`;
+        plate.setAttribute('d', outer + ' ' + inner);
+        const tk = [
+          `M${(O.x - rx - 7).toFixed(1)} ${O.y.toFixed(1)} H${(O.x - rx + 4).toFixed(1)}`,
+          `M${(O.x + rx - 4).toFixed(1)} ${O.y.toFixed(1)} H${(O.x + rx + 7).toFixed(1)}`,
+          `M${O.x.toFixed(1)} ${(O.y - ry - 7).toFixed(1)} V${(O.y - ry + 4).toFixed(1)}`,
+          `M${O.x.toFixed(1)} ${(O.y + ry - 4).toFixed(1)} V${(O.y + ry + 7).toFixed(1)}`
+        ];
+        ticks.setAttribute('d', tk.join(' '));
+      }
+    };
+  }
+
+  /* =====================================================================
+     Tab 5 — សង់ប៉ារ៉ាបូលលើក្រដាសដោយប្រើ «បន្ទាត់ប៉ារ៉ាបូលថ្លា» (Parabolic Ruler)
+     ===================================================================== */
+  function mountPara5(stage, api, L) {
+    let st = PARA[4].init(), showRuler = true;
+    const svg = coordSvg(stage, L.aria);
+    const axisL = line(svg, TEAL, 1.7, { 'stroke-dasharray': '5 4' });
+    const dirL = line(svg, RED, 2, { 'stroke-dasharray': '7 4' });
+    const lrL = line(svg, PURP, 1.8, { 'stroke-dasharray': '4 3' });
+    const ruler = makeParaRuler(svg);
+    const curve = pathEl(svg, BLUE, 2.8);
+    const traceCurve = pathEl(svg, BLUE, 3);
+    vis(traceCurve, false);
+    const l1Dot = el('circle', { r: 3.6, fill: PURP }, svg), l2Dot = el('circle', { r: 3.6, fill: PURP }, svg);
+    const lV = lbl(svg, 'V', { fill: GREEN, 'font-weight': 700 });
+    const lF = lbl(svg, 'F', { fill: RED, 'font-weight': 700 });
+    const lL1 = lbl(svg, 'L₁', { 'font-size': 11, fill: PURP, 'font-weight': 700 });
+    const lL2 = lbl(svg, 'L₂', { 'font-size': 11, fill: PURP, 'font-weight': 700 });
+    const banner = valText(svg, '#0369a1', 12.5);
+    const hV = makeHandle(svg, 'V'), hF = makeHandle(svg, 'F');
+    hV.setAttribute('fill', GREEN); hF.setAttribute('fill', RED);
+    const pencil = makePencil(svg);
+    let an = null;
+
+    function setGuides(anim) {
+      const { h, k, p, horiz } = st;
+      const V = toPx({ x: h, y: k }), F = toPx(horiz ? { x: h + p, y: k } : { x: h, y: k + p });
+      const L1 = toPx(horiz ? { x: h + p, y: k - 2 * Math.abs(p) } : { x: h - 2 * Math.abs(p), y: k + p });
+      const L2 = toPx(horiz ? { x: h + p, y: k + 2 * Math.abs(p) } : { x: h + 2 * Math.abs(p), y: k + p });
+      if (!horiz) {
+        setLine(axisL, toPx({ x: h, y: -6.2 }), toPx({ x: h, y: 6.2 }));
+        setLine(dirL, toPx({ x: -8.3, y: k - p }), toPx({ x: 8.3, y: k - p }));
+      } else {
+        setLine(axisL, toPx({ x: -8.3, y: k }), toPx({ x: 8.3, y: k }));
+        setLine(dirL, toPx({ x: h - p, y: -6.2 }), toPx({ x: h - p, y: 6.2 }));
+      }
+      setLine(lrL, L1, L2); setPt(l1Dot, L1); setPt(l2Dot, L2);
+      setPt(hV, V); setPt(hF, F);
+      place(lV, V.x - 14, V.y + 14); place(lF, F.x + 14, F.y - 4);
+      place(lL1, L1.x - 14, L1.y - 6); place(lL2, L2.x + 14, L2.y - 6);
+      [hV, hF].forEach((n) => vis(n, !anim));
+      return { V, F, L1, L2 };
+    }
+
+    function renderAnim(t) {
+      // ៥ ជំហានសង់លើក្រដាស៖ ១) V,F -> ២) អ័ក្ស+Δ -> ៣) L1,L2 -> ៤) រំកិលបន្ទាត់ប៉ារ៉ាបូល -> ៥) ខ្មៅដៃគូសតាមគែមបន្ទាត់
+      const { h, k, p, horiz } = st;
+      setGuides(true);
+      vis(curve, false);
+      const s2 = clamp((t - 0.16) / 0.12, 0, 1);
+      [axisL, dirL].forEach((n) => { vis(n, t >= 0.16); n.style.opacity = String(s2); });
+      const s3 = clamp((t - 0.30) / 0.12, 0, 1);
+      [lrL, l1Dot, l2Dot, lL1, lL2].forEach((n) => { vis(n, t >= 0.30); n.style.opacity = String(s3); });
+      const uMax = ruler.set(h, k, p, horiz, 3.6, 0, 0, 0, L.rulerTag || 'RULER');
+      if (t >= 0.44) {
+        const slide = ease(clamp((t - 0.44) / 0.18, 0, 1));
+        const lift = clamp((t - 0.92) / 0.08, 0, 1);
+        const dx = (1 - slide) * 72 + lift * 55, dy = (1 - slide) * -42 - lift * 35;
+        const rot = (1 - slide) * 26 - lift * 15;
+        ruler.set(h, k, p, horiz, 3.6, dx, dy, rot, L.rulerTag || 'RULER');
+        vis(ruler.g, lift < 0.99); ruler.g.style.opacity = String(1 - lift);
+      } else vis(ruler.g, false);
+      if (t >= 0.64) {
+        const drawP = ease(clamp((t - 0.64) / 0.28, 0, 1));
+        const uCur = -uMax + 2 * uMax * drawP;
+        const d = horiz
+          ? horizCurveD(h, k, p, k - uMax, k + uCur)
+          : vertCurveD(h, k, p, h - uMax, h + uCur);
+        traceCurve.setAttribute('d', d); vis(traceCurve, true);
+        const pm = horiz ? { x: paraX(k + uCur, h, k, p), y: k + uCur } : { x: h + uCur, y: paraY(h + uCur, h, k, p) };
+        pencil.at(toPx(pm)); vis(pencil.g, t < 0.93);
+      } else { vis(traceCurve, false); vis(pencil.g, false); }
+      const steps = L.paperSteps || ['1. Plot V & F', '2. Axis & Directrix', '3. Mark L₁, L₂', '4. Align Parabola Ruler', '5. Trace with Pencil ✓'];
+      banner.textContent = steps[t < 0.16 ? 0 : t < 0.30 ? 1 : t < 0.44 ? 2 : t < 0.64 ? 3 : 4];
+      place(banner, W / 2, 16);
+    }
+
+    function update() {
+      paraFix(4, st);
+      [axisL, dirL, lrL, l1Dot, l2Dot, lL1, lL2, curve].forEach((n) => { vis(n, true); n.style.opacity = '1'; });
+      vis(traceCurve, false); vis(pencil.g, false);
+      setGuides(false);
+      const { h, k, p, horiz } = st;
+      curve.setAttribute('d', horiz ? horizCurveD(h, k, p, -6.2, 6.2) : vertCurveD(h, k, p, -8.3, 8.3));
+      ruler.set(h, k, p, horiz, 3.6, 0, 0, 0, L.rulerTag || 'RULER');
+      vis(ruler.g, showRuler); ruler.g.style.opacity = '1';
+      rBtn.setAttribute('aria-pressed', String(showRuler));
+      const oriIdx = !horiz ? (p > 0 ? 0 : 1) : (p > 0 ? 2 : 3);
+      oBtns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === oriIdx)));
+      banner.textContent = horiz ? eqHoriz(h, k, p) : eqVert(h, k, p);
+      place(banner, W / 2, 16);
+      sP.set(Math.abs(p), `|p| = ${fm2(Math.abs(p))}`);
+      const Fstr = horiz ? ptStr(h + p, k) : ptStr(h, k + p);
+      const Lstr = horiz
+        ? `${ptStr(h + p, k - 2 * Math.abs(p))}, ${ptStr(h + p, k + 2 * Math.abs(p))}`
+        : `${ptStr(h - 2 * Math.abs(p), k + p)}, ${ptStr(h + 2 * Math.abs(p), k + p)}`;
+      api.emit('m5_', {
+        eq: horiz ? eqHoriz(h, k, p) : eqVert(h, k, p),
+        V: `V${ptStr(h, k)}`, F: `F${Fstr}`,
+        lr: `L₁, L₂: ${Lstr} (4|p| = ${fm2(4 * Math.abs(p))})`,
+        res: L.res5 || ''
+      }, { h, k, p, horiz });
+    }
+
+    an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[4] || L.animPlay }), renderAnim, () => update(), 5600);
+    const rBtn = mkBtn(L.rulerBtn || '📏 Parabola Ruler', () => { an.stop(); showRuler = !showRuler; update(); });
+    const oriBar = document.createElement('div'); oriBar.className = 'fig-controls';
+    const oriSpec = [[false, 1], [false, -1], [true, 1], [true, -1]];
+    const oLabels = L.oriLabels || ['↑ Up', '↓ Down', '→ Right', '← Left'];
+    const oBtns = oriSpec.map(([hz, sgn], i) => {
+      const b = mkBtn(oLabels[i], () => { an.stop(); st.horiz = hz; st.p = Math.abs(st.p) * sgn; update(); });
+      oriBar.appendChild(b); return b;
+    });
+    stage.appendChild(oriBar);
+    attachDrag(svg, hV, (pt) => { an.stop(); const m = toMath(pt); st.h = m.x; st.k = m.y; paraFix(4, st); update(); });
+    attachDrag(svg, hF, (pt) => { an.stop(); const m = toMath(pt); st.p = st.horiz ? (m.x - st.h) : (m.y - st.k); paraFix(4, st); update(); });
+    const sP = makeSlider(stage, L.sp || '|p|', 0.5, 2, 0.5, (v) => { an.stop(); st.p = (st.p < 0 ? -1 : 1) * v; update(); });
+    stage.appendChild(resetBar(L, () => { an.stop(); showRuler = true; st = PARA[4].init(); update(); }, [an.btn, rBtn]));
+    update();
+    return () => an.kill();
+  }
+
   const ID = 'parabola-g12';
-  Construct2D.register(ID, withModes([mountPara1, mountParaAxis(false), mountParaAxis(true), mountPara4]));
+  Construct2D.register(ID, withModes([mountPara1, mountParaAxis(false), mountParaAxis(true), mountPara4, mountPara5]));
   window.Grade1012B1 = { paraY, paraX, paraDistF, paraDistD, paraTangent, paraFix, paraBad, eqVert, eqHoriz, PARA };
 
   /* ---------- ភាសាខ្មែរ ---------- */
   GeoLab.extendI18n('km', {
-    figAria: { [ID]: 'ប៉ារ៉ាបូល៖ និយមន័យ PF = PH សមីការស្តង់ដារអ័ក្សឆ្លុះឈរ អ័ក្សឆ្លុះដេក បន្ទាត់ប៉ះ និងលក្ខណៈចាំងពន្លឺ' },
+    figAria: { [ID]: 'ប៉ារ៉ាបូល៖ និយមន័យ PF = PH សមីការស្តង់ដារអ័ក្សឆ្លុះឈរ អ័ក្សឆ្លុះដេក បន្ទាត់ប៉ះ និងការសង់លើក្រដាសដោយបន្ទាត់ប៉ារ៉ាបូល' },
     figToggle: {
       [ID]: {
-        modes: ['1. និយមន័យ PF = PH', '2. អ័ក្សឆ្លុះឈរ', '3. អ័ក្សឆ្លុះដេក', '4. បន្ទាត់ប៉ះ និងចាំងពន្លឺ'],
+        modes: ['1. និយមន័យ PF = PH', '2. អ័ក្សឆ្លុះឈរ', '3. អ័ក្សឆ្លុះដេក', '4. បន្ទាត់ប៉ះ និងចាំងពន្លឺ', '5. បន្ទាត់ប៉ារ៉ាបូល (លើក្រដាស)'],
         animPlay: '▶ មើលចលនា',
-        animPlays: ['▶ សង់តាមនិយមន័យ', '▶ ប្តូរសញ្ញា p', '▶ ប្តូរសញ្ញា p', '▶ បាញ់កាំពន្លឺ'],
+        animPlays: ['▶ សង់តាមនិយមន័យ', '▶ ប្តូរសញ្ញា p', '▶ ប្តូរសញ្ញា p', '▶ បាញ់កាំពន្លឺ', '▶ សង់លើក្រដាសតាមជំហាន'],
         animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
         sp: 'ប៉ារ៉ាម៉ែត្រ p',
+        rulerBtn: '📏 បន្ទាត់ប៉ារ៉ាបូល', rulerTag: 'បន្ទាត់ប៉ារ៉ាបូល',
+        oriLabels: ['↑ បើកលើ', '↓ បើកក្រោម', '→ បើកស្តាំ', '← បើកឆ្វេង'],
+        paperSteps: ['១. ដៅកំពូល V និងកំណុំ F', '២. គូសអ័ក្សឆ្លុះ និងបន្ទាត់ប្រាប់ទិស Δ', '៣. ដៅចំណុចជំនួយ L₁, L₂ (4|p|)', '៤. ដាក់បន្ទាត់ប៉ារ៉ាបូលផ្ទឹមចំ V និងអ័ក្សឆ្លុះ', '៥. គូសខ្មៅដៃតាមគែមបន្ទាត់ប៉ារ៉ាបូល ✓'],
         openUp: 'បើកឡើងលើ (p > 0)', openDown: 'បើកចុះក្រោម (p < 0)',
         openRight: 'បើកទៅស្តាំ (p > 0)', openLeft: 'បើកទៅឆ្វេង (p < 0)',
         reflectDone: 'កាំពន្លឺស្របអ័ក្សឆ្លុះទាំងអស់ ចាំងចូលកំណុំ F ✓',
         res1: 'គ្រប់ចំណុច P លើប៉ារ៉ាបូលមានចម្ងាយស្មើគ្នាពីកំណុំ F និងបន្ទាត់ប្រាប់ទិស Δ (PF = PH)',
         res2: 'តួ x លើកជាការ៉េ ⇒ អ័ក្សឆ្លុះឈរ x = h; p > 0 បើកឡើងលើ, p < 0 បើកចុះក្រោម',
         res3: 'តួ y លើកជាការ៉េ ⇒ អ័ក្សឆ្លុះដេក y = k; p > 0 បើកទៅស្តាំ, p < 0 បើកទៅឆ្វេង',
-        res4: 'មេគុណប្រាប់ទិសបន្ទាត់ប៉ះ m = x₀ / (2p) ហើយកាំពន្លឺស្របអ័ក្សឆ្លុះចាំងចូលកំណុំ F ជានិច្ច'
+        res4: 'មេគុណប្រាប់ទិសបន្ទាត់ប៉ះ m = x₀ / (2p) ហើយកាំពន្លឺស្របអ័ក្សឆ្លុះចាំងចូលកំណុំ F ជានិច្ច',
+        res5: 'វិធីគូសលើសៀវភៅ៖ ដៅ V, F និង L₁, L₂ → ផ្ទឹមបន្ទាត់ប៉ារ៉ាបូលឱ្យចំកំពូល V និងអ័ក្សឆ្លុះ → គូសខ្មៅដៃតាមគែមបន្ទាត់'
       }
     },
     quiz: {
@@ -567,20 +771,22 @@
           { key: 'm3_eq', label: 'សមីការស្តង់ដារ' }, { key: 'm3_V', label: 'កំពូល $V(h, k)$' }, { key: 'm3_F', label: 'កំណុំ $F(h+p, k)$' },
           { key: 'm3_dir', label: 'បន្ទាត់ប្រាប់ទិស' }, { key: 'm3_axis', label: 'អ័ក្សឆ្លុះ' }, { key: 'm3_open', label: 'ទិសដៅបើក' }, { key: 'm3_lr', label: 'ប្រវែងអង្កត់កាត់កំណុំ' }, { key: 'm3_res', label: 'សេចក្តីសន្និដ្ឋាន' },
           { key: 'm4_eq', label: 'សមីការប៉ារ៉ាបូល' }, { key: 'm4_M', label: 'ចំណុចប៉ះ $M(x_0, y_0)$' }, { key: 'm4_slope', label: 'មេគុណប្រាប់ទិស' },
-          { key: 'm4_tan', label: 'សមីការបន្ទាត់ប៉ះ' }, { key: 'm4_F', label: 'កំណុំ' }, { key: 'm4_res', label: 'សេចក្តីសន្និដ្ឋាន' }
+          { key: 'm4_tan', label: 'សមីការបន្ទាត់ប៉ះ' }, { key: 'm4_F', label: 'កំណុំ' }, { key: 'm4_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm5_eq', label: 'សមីការប៉ារ៉ាបូល' }, { key: 'm5_V', label: 'កំពូល $V(h, k)$' }, { key: 'm5_F', label: 'កំណុំ $F$' }, { key: 'm5_lr', label: 'ចំណុចជំនួយ $L_1, L_2$' }, { key: 'm5_res', label: 'វិធីគូសលើសៀវភៅ' }
         ]
       }
     },
     text: {
       km: {
         title: 'កោនិក៖ ប៉ារ៉ាបូល',
-        intro: 'ប៉ារ៉ាបូលគឺជាសំណុំចំណុច $P(x, y)$ ក្នុងប្លង់ដែលមានចម្ងាយស្មើគ្នាពីចំណុចនឹង $F$ (កំណុំ) និងបន្ទាត់នឹង $\\Delta$ (បន្ទាត់ប្រាប់ទិស)៖ $PF = PH$។ មេរៀននេះសិក្សានិយមន័យធរណីមាត្រ សមីការស្តង់ដារអ័ក្សឆ្លុះឈរ អ័ក្សឆ្លុះដេក បន្ទាត់ប៉ះ និងលក្ខណៈចាំងពន្លឺ។',
+        intro: 'ប៉ារ៉ាបូលគឺជាសំណុំចំណុច $P(x, y)$ ក្នុងប្លង់ដែលមានចម្ងាយស្មើគ្នាពីចំណុចនឹង $F$ (កំណុំ) និងបន្ទាត់នឹង $\\Delta$ (បន្ទាត់ប្រាប់ទិស)៖ $PF = PH$។ មេរៀននេះសិក្សានិយមន័យធរណីមាត្រ សមីការស្តង់ដារអ័ក្សឆ្លុះឈរ អ័ក្សឆ្លុះដេក បន្ទាត់ប៉ះ លក្ខណៈចាំងពន្លឺ និងវិធីសង់លើសៀវភៅដោយបន្ទាត់ប៉ារ៉ាបូល។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'Tab 1៖ ទាញចំណុច $P$ តាមបណ្តោយប៉ារ៉ាបូល ឬកែ $p$ រួចចុច «សង់តាមនិយមន័យ» ដើម្បីមើលបន្ទាត់កែងពី $H$ និងធ្នូដែកឈានបង្ហាញថា $PF = PH$ ជានិច្ច។',
           'Tab 2៖ ទាញកំពូល $V(h, k)$ និងកំណុំ $F$ នៃប៉ារ៉ាបូលអ័ក្សឆ្លុះឈរ $(x - h)^2 = 4p(y - k)$ ហើយសង្កេតទិសបើកឡើងលើ ($p > 0$) ឬចុះក្រោម ($p < 0$)។',
           'Tab 3៖ ទាញកំពូល $V(h, k)$ និងកំណុំ $F$ នៃប៉ារ៉ាបូលអ័ក្សឆ្លុះដេក $(y - k)^2 = 4p(x - h)$ ហើយសង្កេតទិសបើកទៅស្តាំ ($p > 0$) ឬឆ្វេង ($p < 0$)។',
-          'Tab 4៖ ទាញចំណុចប៉ះ $M(x_0, y_0)$ ដើម្បីអានសមីការបន្ទាត់ប៉ះ រួចចុច «បាញ់កាំពន្លឺ» មើលកាំពន្លឺស្របអ័ក្សឆ្លុះចាំងចូលកំណុំ $F$។'
+          'Tab 4៖ ទាញចំណុចប៉ះ $M(x_0, y_0)$ ដើម្បីអានសមីការបន្ទាត់ប៉ះ រួចចុច «បាញ់កាំពន្លឺ» មើលកាំពន្លឺស្របអ័ក្សឆ្លុះចាំងចូលកំណុំ $F$។',
+          'Tab 5៖ ជ្រើសទិសបើក (លើ/ក្រោម/ស្តាំ/ឆ្វេង) រួចចុច «សង់លើក្រដាសតាមជំហាន» ដើម្បីមើលការផ្ទឹមបន្ទាត់ប៉ារ៉ាបូលថ្លាលើ $V$ និងអ័ក្សឆ្លុះ រួចគូសខ្មៅដៃតាមគែមដូចលើសៀវភៅពិតៗ។'
         ],
         property: 'និយមន័យ៖ $PF = d(P, \\Delta)$។ អ័ក្សឆ្លុះឈរ៖ $(x - h)^2 = 4p(y - k)$ មានកំពូល $V(h, k)$, កំណុំ $F(h, k + p)$, បន្ទាត់ប្រាប់ទិស $y = k - p$។ អ័ក្សឆ្លុះដេក៖ $(y - k)^2 = 4p(x - h)$ មានកំណុំ $F(h + p, k)$, បន្ទាត់ប្រាប់ទិស $x = h - p$។',
         facts: [
@@ -602,21 +808,25 @@
 
   /* ---------- English ---------- */
   GeoLab.extendI18n('en', {
-    figAria: { [ID]: 'Parabola: geometric definition PF = PH, vertical and horizontal standard equations, tangent line and reflection property' },
+    figAria: { [ID]: 'Parabola: geometric definition PF = PH, vertical and horizontal standard equations, tangent line, reflection property and paper drawing with a parabolic ruler' },
     figToggle: {
       [ID]: {
-        modes: ['1. Definition PF = PH', '2. Vertical axis', '3. Horizontal axis', '4. Tangent & reflection'],
+        modes: ['1. Definition PF = PH', '2. Vertical axis', '3. Horizontal axis', '4. Tangent & reflection', '5. Parabola Ruler (Paper)'],
         animPlay: '▶ Animate',
-        animPlays: ['▶ Animate Construction', '▶ Sweep p', '▶ Sweep p', '▶ Shine Light Rays'],
+        animPlays: ['▶ Animate Construction', '▶ Sweep p', '▶ Sweep p', '▶ Shine Light Rays', '▶ Draw on Paper'],
         animStop: '⏹ Stop animation', animReplay: '↺ Replay',
         sp: 'Parameter p',
+        rulerBtn: '📏 Parabola Ruler', rulerTag: 'PARABOLA',
+        oriLabels: ['↑ Up', '↓ Down', '→ Right', '← Left'],
+        paperSteps: ['1. Plot vertex V & focus F', '2. Draw axis & directrix Δ', '3. Mark L₁, L₂ (width 4|p|)', '4. Align transparent parabola ruler on V', '5. Trace with pencil along ruler edge ✓'],
         openUp: 'Opens upwards (p > 0)', openDown: 'Opens downwards (p < 0)',
         openRight: 'Opens right (p > 0)', openLeft: 'Opens left (p < 0)',
         reflectDone: 'All parallel rays reflect to the focus F ✓',
         res1: 'Every point P on the parabola is equidistant from the focus F and the directrix Δ (PF = PH)',
         res2: 'The x term is squared ⇒ vertical axis x = h; p > 0 opens upwards, p < 0 opens downwards',
         res3: 'The y term is squared ⇒ horizontal axis y = k; p > 0 opens right, p < 0 opens left',
-        res4: 'Tangent gradient m = x₀ / (2p), and every ray parallel to the axis reflects through the focus F'
+        res4: 'Tangent gradient m = x₀ / (2p), and every ray parallel to the axis reflects through the focus F',
+        res5: 'Notebook method: plot V, F and L₁, L₂ → align the transparent parabola ruler with V and the axis → trace smoothly with a pencil'
       }
     },
     quiz: {
@@ -647,18 +857,20 @@
         { key: 'm3_eq', label: 'Standard equation' }, { key: 'm3_V', label: 'Vertex $V(h, k)$' }, { key: 'm3_F', label: 'Focus $F(h+p, k)$' },
         { key: 'm3_dir', label: 'Directrix' }, { key: 'm3_axis', label: 'Axis of symmetry' }, { key: 'm3_open', label: 'Opening' }, { key: 'm3_lr', label: 'Latus rectum' }, { key: 'm3_res', label: 'Conclusion' },
         { key: 'm4_eq', label: 'Parabola equation' }, { key: 'm4_M', label: 'Tangent point $M(x_0, y_0)$' }, { key: 'm4_slope', label: 'Gradient' },
-        { key: 'm4_tan', label: 'Tangent equation' }, { key: 'm4_F', label: 'Focus' }, { key: 'm4_res', label: 'Conclusion' }
+        { key: 'm4_tan', label: 'Tangent equation' }, { key: 'm4_F', label: 'Focus' }, { key: 'm4_res', label: 'Conclusion' },
+        { key: 'm5_eq', label: 'Parabola equation' }, { key: 'm5_V', label: 'Vertex $V(h, k)$' }, { key: 'm5_F', label: 'Focus $F$' }, { key: 'm5_lr', label: 'Guide points $L_1, L_2$' }, { key: 'm5_res', label: 'Notebook steps' }
       ]
     },
     text: {
       title: 'Conic Sections: Parabola',
-      intro: 'A parabola is the set of all points $P(x, y)$ in a plane that are equidistant from a fixed point $F$ (the focus) and a fixed line $\\Delta$ (the directrix): $PF = PH$. This lesson explores the geometric definition, vertical and horizontal standard equations, tangents and the reflection property.',
+      intro: 'A parabola is the set of all points $P(x, y)$ in a plane that are equidistant from a fixed point $F$ (the focus) and a fixed line $\\Delta$ (the directrix): $PF = PH$. This lesson explores the geometric definition, vertical and horizontal standard equations, tangents, reflection and sketching on paper with a parabolic ruler.',
       stepsTitle: 'How to observe',
       steps: [
         'Tab 1: drag point $P$ along the parabola or adjust $p$, then press "Animate Construction" to watch the perpendicular from $H$ and compass arc prove $PF = PH$ everywhere.',
         'Tab 2: drag the vertex $V(h, k)$ and focus $F$ of the vertical parabola $(x - h)^2 = 4p(y - k)$ and see how $p > 0$ opens upwards and $p < 0$ opens downwards.',
         'Tab 3: drag the vertex $V(h, k)$ and focus $F$ of the horizontal parabola $(y - k)^2 = 4p(x - h)$ and see how $p > 0$ opens right and $p < 0$ opens left.',
-        'Tab 4: drag the point of tangency $M(x_0, y_0)$ to read the tangent equation, then press "Shine Light Rays" to see parallel rays reflect into the focus $F$.'
+        'Tab 4: drag the point of tangency $M(x_0, y_0)$ to read the tangent equation, then press "Shine Light Rays" to see parallel rays reflect into the focus $F$.',
+        'Tab 5: choose any opening direction (up/down/right/left) and press "Draw on Paper" to watch the transparent parabola ruler align on $V$ and trace the curve with a pencil.'
       ],
       property: 'Definition: $PF = d(P, \\Delta)$. Vertical axis: $(x - h)^2 = 4p(y - k)$ has vertex $V(h, k)$, focus $F(h, k + p)$ and directrix $y = k - p$. Horizontal axis: $(y - k)^2 = 4p(x - h)$ has focus $F(h + p, k)$ and directrix $x = h - p$.',
       facts: [
@@ -842,8 +1054,9 @@
   function mountEllAxis(horiz) {
     const tab = horiz ? 1 : 2, pref = horiz ? 'm2_' : 'm3_';
     return function (stage, api, L) {
-      let st = ELL[tab].init();
+      let st = ELL[tab].init(), showStencil = false;
       const svg = coordSvg(stage, L.aria);
+      const stencil = makeEllStencil(svg);
       const majL = line(svg, GREEN, 1.8, { 'stroke-dasharray': '5 4' });
       const minL = line(svg, TEAL, 1.8, { 'stroke-dasharray': '5 4' });
       const curve = pathEl(svg, BLUE, 2.8);
@@ -859,6 +1072,8 @@
       function draw(h, k, a, b, anim) {
         const c = ellC(a, b);
         curve.setAttribute('d', ellCurveD(h, k, a, b, horiz));
+        stencil.set(h, k, a, b, horiz);
+        vis(stencil.g, showStencil && !anim);
         const O = toPx({ x: h, y: k });
         const V1 = toPx(horiz ? { x: h + a, y: k } : { x: h, y: k + a });
         const V2 = toPx(horiz ? { x: h - a, y: k } : { x: h, y: k - a });
@@ -888,6 +1103,7 @@
       function update() {
         ellFix(tab, st);
         const c = draw(st.h, st.k, st.a, st.b, false);
+        stBtn.setAttribute('aria-pressed', String(showStencil));
         sA.set(st.a, `a = ${fm2(st.a)}`); sB.set(st.b, `b = ${fm2(st.b)}`);
         const verts = horiz
           ? `${ptStr(st.h - st.a, st.k)}, ${ptStr(st.h + st.a, st.k)}`
@@ -909,12 +1125,13 @@
       }
 
       an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[tab] || L.animPlay }), renderAnim, () => update(), 4200);
+      const stBtn = mkBtn(L.stencilBtn || '📏 Ellipse Stencil', () => { an.stop(); showStencil = !showStencil; update(); });
       attachDrag(svg, hO, (pt) => { an.stop(); const m = toMath(pt); st.h = m.x; st.k = m.y; ellFix(tab, st); update(); });
       attachDrag(svg, hV, (pt) => { an.stop(); const m = toMath(pt); st.a = Math.abs(horiz ? m.x - st.h : m.y - st.k); ellFix(tab, st); update(); });
       attachDrag(svg, hB, (pt) => { an.stop(); const m = toMath(pt); st.b = Math.abs(horiz ? m.y - st.k : m.x - st.h); ellFix(tab, st); update(); });
       const sA = makeSlider(stage, L.sa || 'a', 2, horiz ? 5.5 : 4.5, 0.5, (v) => { an.stop(); st.a = v; if (st.b >= st.a) st.b = st.a - 0.5; update(); });
       const sB = makeSlider(stage, L.sb || 'b', 1, 4, 0.5, (v) => { an.stop(); st.b = Math.min(v, st.a - 0.5); update(); });
-      stage.appendChild(resetBar(L, () => { an.stop(); st = ELL[tab].init(); update(); }, [an.btn]));
+      stage.appendChild(resetBar(L, () => { an.stop(); showStencil = false; st = ELL[tab].init(); update(); }, [an.btn, stBtn]));
       update();
       return () => an.kill();
     };
@@ -1032,6 +1249,7 @@
         animPlays: ['▶ សង់ដោយខ្សែចងកំណុំ', '▶ ប្តូរភាពសំប៉ែត e', '▶ ប្តូរភាពសំប៉ែត e', '▶ បាញ់រលកពី F₁ ទៅ F₂'],
         animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
         sa: 'កន្លះអ័ក្សធំ a', sb: 'កន្លះអ័ក្សតូច b',
+        stencilBtn: '📏 បន្ទាត់គូសអេលីប',
         reflectDone: 'រលកគ្រប់ទិសពី F₁ មកដល់ F₂ ព្រមគ្នា ✓',
         res1: 'ផលបូកចម្ងាយពីគ្រប់ចំណុច P លើអេលីបទៅកំណុំទាំងពីរថេរជានិច្ច៖ PF₁ + PF₂ = 2a (ដោយ c² = a² − b²)',
         res2: 'ភាគបែងធំ a² នៅក្រោម (x − h)² ⇒ អ័ក្សធំដេក (ស្របអ័ក្ស Ox) ហើយកំណុំស្ថិតលើបន្ទាត់ y = k',
@@ -1113,6 +1331,7 @@
         animPlays: ['▶ Animate String Construction', '▶ Sweep Eccentricity e', '▶ Sweep Eccentricity e', '▶ Emit Waves F₁ → F₂'],
         animStop: '⏹ Stop animation', animReplay: '↺ Replay',
         sa: 'Semi-major a', sb: 'Semi-minor b',
+        stencilBtn: '📏 Ellipse Stencil',
         reflectDone: 'All waves from F₁ arrive at F₂ simultaneously ✓',
         res1: 'For every point P on the ellipse, the sum of distances to the two foci is constant: PF₁ + PF₂ = 2a (with c² = a² − b²)',
         res2: 'The larger denominator a² is under (x − h)² ⇒ horizontal major axis and foci along y = k',
@@ -1355,11 +1574,13 @@
   function mountHypAxis(horiz) {
     const tab = horiz ? 1 : 2, pref = horiz ? 'm2_' : 'm3_';
     return function (stage, api, L) {
-      let st = HYP[tab].init();
+      let st = HYP[tab].init(), showRuler = false;
       const svg = coordSvg(stage, L.aria);
       const box = el('rect', { fill: 'rgba(20,184,166,0.06)', stroke: TEAL, 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }, svg);
       const asy1 = line(svg, RED, 1.7, { 'stroke-dasharray': '6 4' });
       const asy2 = line(svg, RED, 1.7, { 'stroke-dasharray': '6 4' });
+      const r1 = makeParaRuler(svg), r2 = makeParaRuler(svg);
+      vis(r1.g, false); vis(r2.g, false);
       const br1 = pathEl(svg, BLUE, 2.8), br2 = pathEl(svg, BLUE, 2.8);
       const f1Dot = el('circle', { r: 4, fill: RED }, svg), f2Dot = el('circle', { r: 4, fill: RED }, svg);
       const v2Dot = el('circle', { r: 3.5, fill: GREEN }, svg);
@@ -1370,6 +1591,19 @@
       const hO = makeHandle(svg, 'I'), hV = makeHandle(svg, 'V'), hB = makeHandle(svg, 'B');
       hO.setAttribute('fill', PURP); hV.setAttribute('fill', GREEN); hB.setAttribute('fill', TEAL);
       let an = null;
+
+      function setRulers(h, k, a, b, off, op) {
+        const pEq = (b * b) / (2 * a);
+        const d = off || 0;
+        if (horiz) {
+          r1.set(h + a, k, pEq, true, 2.2, d, 0, 0, '');
+          r2.set(h - a, k, -pEq, true, 2.2, -d, 0, 0, '');
+        } else {
+          r1.set(h, k + a, pEq, false, 2.2, 0, -d, 0, '');
+          r2.set(h, k - a, -pEq, false, 2.2, 0, d, 0, '');
+        }
+        [r1.g, r2.g].forEach((g) => { g.style.opacity = String(op == null ? 1 : op); });
+      }
 
       function setGeometry(h, k, a, b, anim) {
         const c = hypC(a, b);
@@ -1397,20 +1631,26 @@
       }
 
       function renderAnim(t) {
-        // វិធីសង់ ៤ ជំហានតាមសៀវភៅ NGS៖ ១) ផ្ចិត+កំពូល -> ២) ចតុកោណកែងព្រាង -> ៣) អាស៊ីមតូត -> ៤) ខ្សែកោង
+        // វិធីសង់ ៤ ជំហានតាមសៀវភៅ NGS + រំកិលបន្ទាត់ប៉ារ៉ាបូលមកផ្ទឹមត្រង់ V₁, V₂
         setGeometry(st.h, st.k, st.a, st.b, true);
-        vis(box, t >= 0.22); box.style.opacity = String(clamp((t - 0.22) / 0.16, 0, 1));
-        const aOp = clamp((t - 0.45) / 0.15, 0, 1);
-        [asy1, asy2].forEach((n) => { vis(n, t >= 0.45); n.style.opacity = String(aOp); });
-        const cProg = clamp((t - 0.65) / 0.35, 0, 1);
+        vis(box, t >= 0.20); box.style.opacity = String(clamp((t - 0.20) / 0.14, 0, 1));
+        const aOp = clamp((t - 0.40) / 0.14, 0, 1);
+        [asy1, asy2].forEach((n) => { vis(n, t >= 0.40); n.style.opacity = String(aOp); });
+        if (t >= 0.56) {
+          const slide = ease(clamp((t - 0.56) / 0.14, 0, 1));
+          const fade = 1 - clamp((t - 0.90) / 0.10, 0, 1);
+          setRulers(st.h, st.k, st.a, st.b, (1 - slide) * 44, fade);
+          vis(r1.g, fade > 0.01); vis(r2.g, fade > 0.01);
+        } else { vis(r1.g, false); vis(r2.g, false); }
+        const cProg = clamp((t - 0.68) / 0.24, 0, 1);
         if (cProg > 0.01) {
           const uSpan = 2.6 * ease(cProg);
           br1.setAttribute('d', hypBranchD(st.h, st.k, st.a, st.b, 1, horiz, -uSpan, uSpan));
           br2.setAttribute('d', hypBranchD(st.h, st.k, st.a, st.b, -1, horiz, -uSpan, uSpan));
           vis(br1, true); vis(br2, true);
         } else { vis(br1, false); vis(br2, false); }
-        const steps = L.buildSteps || ['1. Centre & Vertices', '2. Auxiliary Rectangle', '3. Asymptotes', '4. Hyperbola Branches ✓'];
-        banner.textContent = steps[t < 0.22 ? 0 : t < 0.45 ? 1 : t < 0.65 ? 2 : 3];
+        const steps = L.buildSteps || ['1. Centre & Vertices', '2. Auxiliary Rectangle', '3. Asymptotes', '4. Align Parabola Ruler & Trace ✓'];
+        banner.textContent = steps[t < 0.20 ? 0 : t < 0.40 ? 1 : t < 0.56 ? 2 : 3];
         place(banner, W / 2, 16);
       }
 
@@ -1418,6 +1658,9 @@
         hypFix(tab, st);
         [box, asy1, asy2, br1, br2].forEach((n) => { vis(n, true); n.style.opacity = '1'; });
         const c = setGeometry(st.h, st.k, st.a, st.b, false);
+        setRulers(st.h, st.k, st.a, st.b, 0, 1);
+        vis(r1.g, showRuler); vis(r2.g, showRuler);
+        rBtn.setAttribute('aria-pressed', String(showRuler));
         br1.setAttribute('d', hypBranchD(st.h, st.k, st.a, st.b, 1, horiz, -2.6, 2.6));
         br2.setAttribute('d', hypBranchD(st.h, st.k, st.a, st.b, -1, horiz, -2.6, 2.6));
         banner.textContent = `${eqHyp(st.h, st.k, st.a, st.b, horiz)}  (e = ${fm2(c / st.a)})`;
@@ -1441,13 +1684,14 @@
         }, { h: st.h, k: st.k, a: st.a, b: st.b, c: round2(c) });
       }
 
-      an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[tab] || L.animPlay }), renderAnim, () => update(), 4800);
+      an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[tab] || L.animPlay }), renderAnim, () => update(), 5200);
+      const rBtn = mkBtn(L.rulerBtn || '📏 Parabola Stencil', () => { an.stop(); showRuler = !showRuler; update(); });
       attachDrag(svg, hO, (pt) => { an.stop(); const m = toMath(pt); st.h = m.x; st.k = m.y; hypFix(tab, st); update(); });
       attachDrag(svg, hV, (pt) => { an.stop(); const m = toMath(pt); st.a = Math.abs(horiz ? m.x - st.h : m.y - st.k); hypFix(tab, st); update(); });
       attachDrag(svg, hB, (pt) => { an.stop(); const m = toMath(pt); st.b = Math.abs(horiz ? m.y - st.k : m.x - st.h); hypFix(tab, st); update(); });
       const sA = makeSlider(stage, L.sa || 'a', 1, horiz ? 4 : 3.5, 0.5, (v) => { an.stop(); st.a = v; update(); });
       const sB = makeSlider(stage, L.sb || 'b', 1, horiz ? 3.5 : 4, 0.5, (v) => { an.stop(); st.b = v; update(); });
-      stage.appendChild(resetBar(L, () => { an.stop(); st = HYP[tab].init(); update(); }, [an.btn]));
+      stage.appendChild(resetBar(L, () => { an.stop(); showRuler = false; st = HYP[tab].init(); update(); }, [an.btn, rBtn]));
       update();
       return () => an.kill();
     };
@@ -1565,7 +1809,8 @@
         animPlays: ['▶ សង់តាមនិយមន័យ', '▶ សង់ ៤ ជំហាន (អាស៊ីមតូត)', '▶ សង់ ៤ ជំហាន (អាស៊ីមតូត)', '▶ បាញ់កាំពន្លឺកែវយឺត'],
         animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
         sa: 'កន្លះអ័ក្សទទឹង a', sb: 'កន្លះអ័ក្សឆ្លាស់ b',
-        buildSteps: ['១. ដៅផ្ចិត I និងកំពូល V₁, V₂', '២. គូសចតុកោណកែងព្រាង 2a × 2b', '៣. គូសបន្ទាត់ខ្វែង (អាស៊ីមតូត)', '៤. គូសមែកអ៊ីពែបូលអោបអាស៊ីមតូត ✓'],
+        rulerBtn: '📏 បន្ទាត់ប៉ារ៉ាបូល',
+        buildSteps: ['១. ដៅផ្ចិត I និងកំពូល V₁, V₂', '២. គូសចតុកោណកែងព្រាង 2a × 2b', '៣. គូសបន្ទាត់ខ្វែង (អាស៊ីមតូត)', '៤. ដាក់បន្ទាត់ប៉ារ៉ាបូលផ្ទឹម V₁, V₂ រួចគូសមែកអ៊ីពែបូល ✓'],
         reflectDone: 'កាំពន្លឺតម្រង់ទៅ F₂ ចាំងត្រង់ចូលកំណុំ F₁ ✓',
         res1: 'ផលដកដាច់ខាតនៃចម្ងាយពីគ្រប់ចំណុច P លើអ៊ីពែបូលទៅកំណុំទាំងពីរថេរជានិច្ច៖ |PF₁ − PF₂| = 2a (ដោយ c² = a² + b²)',
         res2: 'តួ (x − h)² វិជ្ជមាន ⇒ អ័ក្សទទឹងដេក, កំពូល (h ± a, k), អាស៊ីមតូត y − k = ±(b/a)(x − h)',
@@ -1647,7 +1892,8 @@
         animPlays: ['▶ Animate Construction', '▶ 4-Step Asymptote Build', '▶ 4-Step Asymptote Build', '▶ Shine Telescope Rays'],
         animStop: '⏹ Stop animation', animReplay: '↺ Replay',
         sa: 'Semi-transverse a', sb: 'Semi-conjugate b',
-        buildSteps: ['1. Plot centre I & vertices V₁, V₂', '2. Draw auxiliary rectangle 2a × 2b', '3. Draw diagonal asymptotes', '4. Trace branches hugging asymptotes ✓'],
+        rulerBtn: '📏 Parabola Stencil',
+        buildSteps: ['1. Plot centre I & vertices V₁, V₂', '2. Draw auxiliary rectangle 2a × 2b', '3. Draw diagonal asymptotes', '4. Align parabola ruler on V₁, V₂ & trace ✓'],
         reflectDone: 'Rays aimed at F₂ reflect directly into F₁ ✓',
         res1: 'For every point P on the hyperbola, the absolute difference of distances to the two foci is constant: |PF₁ − PF₂| = 2a (with c² = a² + b²)',
         res2: 'The (x − h)² term is positive ⇒ horizontal transverse axis, vertices (h ± a, k), asymptotes y − k = ±(b/a)(x − h)',

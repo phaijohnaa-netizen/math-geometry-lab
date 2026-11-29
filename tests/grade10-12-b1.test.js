@@ -42,7 +42,7 @@
     }
     const T = G.paraTangent(2, 1);
     ok(near(T.y0, 1, 1e-9) && near(T.m, 1, 1e-9) && near(T.b, -1, 1e-9), 'tangent at (2, 1) for x²=4y: y = x - 1');
-    for (let tab = 0; tab < 4; tab++) {
+    for (let tab = 0; tab < 5; tab++) {
       ok(G.paraBad(tab, G.PARA[tab].init()) === 0, `tab ${tab + 1}: default state inside viewBox`);
     }
 
@@ -51,7 +51,7 @@
     ok(!!les && GeoLab.lessons.length === 42 && les.category === 'conics' && les.grade.from === 12, 'parabola-g12 registered (42 lessons total, category=conics)');
     window.location.hash = '#parabola-g12'; await wait(120);
     ok($('#lesson-items button.active').dataset.lesson === 'parabola-g12', 'opened parabola-g12 via hash');
-    ok(tabs().length === 4, '4 tabs rendered');
+    ok(tabs().length === 5, '5 tabs rendered (including Parabola Ruler tab)');
 
     // Tab 1: PF = PH + animation
     ok(val('m1_PF') === val('m1_PH') && parseFloat(val('m1_PF')) > 0, 'tab1: PF = PH (' + val('m1_PF') + ')');
@@ -78,6 +78,12 @@
     ok(/\(T\):/.test(val('m4_tan')), 'tab4: tangent equation shown');
     ab().click(); ab().seek(0.3); ab().seek(0.75); ab().seek(1); ok(ab().dataset.state === 'done', 'tab4: light-ray reflection animation completes');
     noBad('tab4');
+
+    // Tab 5: Paper sketch with transparent Parabola Ruler + pencil
+    tabs()[4].click(); await wait(50);
+    ok(/V\(/.test(val('m5_V')) && /L₁, L₂/.test(val('m5_lr')), 'tab5: paper sketch vertex & latus rectum shown');
+    ab().click(); ab().seek(0.2); ab().seek(0.5); ab().seek(0.8); ab().seek(1); ok(ab().dataset.state === 'done', 'tab5: 5-step parabola ruler & pencil animation completes');
+    noBad('tab5');
 
     // Quiz & Bilingual KM/EN (parabola-g12)
     $$('#text-pane .quiz-opt')[0].click();
