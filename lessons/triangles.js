@@ -359,86 +359,14 @@
     update();
   }
 
-  /* =====================================================================
-     មេរៀនទី ៣: ទ្រឹស្តីបទពីតាហ្គ័រ (pythagoras)
-     ===================================================================== */
-  const PY = { S: 20, C: { x: 140, y: 195 }, MIN: 1, MAX: 4, INIT: { a: 2, b: 3 } };
-
-  function mountPythagoras(container, hooks) {
-    const L = hooks.labels || {};
-    const { S, C } = PY;
-    let a = PY.INIT.a, b = PY.INIT.b, showSq = true;
-
-    const svg = el('svg', { viewBox: `0 0 ${W} ${HT}`, role: 'img', 'aria-label': L.aria || 'pythagorean theorem' });
-    svg.style.touchAction = 'none';
-    drawGrid(svg);
-    const gSq = el('g', { 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, svg);
-    const sqA = el('polygon', { fill: 'rgba(37,99,235,.18)', stroke: '#2563eb', 'data-kind': 'sq-a' }, gSq);
-    const sqB = el('polygon', { fill: 'rgba(5,150,105,.18)', stroke: '#059669', 'data-kind': 'sq-b' }, gSq);
-    const sqC = el('polygon', { fill: 'rgba(217,119,6,.18)', stroke: '#d97706', 'data-kind': 'sq-c' }, gSq);
-    const tA = text('', { 'font-size': 14, 'text-anchor': 'middle', fill: '#1d4ed8', 'font-weight': 700 }, gSq);
-    const tB = text('', { 'font-size': 14, 'text-anchor': 'middle', fill: '#047857', 'font-weight': 700 }, gSq);
-    const tC = text('', { 'font-size': 14, 'text-anchor': 'middle', fill: '#b45309', 'font-weight': 700 }, gSq);
-    const tri = el('polygon', { fill: 'rgba(31,41,55,.08)', stroke: '#1f2937', 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg);
-    const mark = el('polyline', { fill: 'none', stroke: '#1f2937', 'stroke-width': 1.5 }, svg);
-    const sa = text('a', { fill: '#1d4ed8' }, svg), sb = text('b', { fill: '#047857' }, svg), sc = text('c', { fill: '#b45309' }, svg);
-    const lA = text('A', {}, svg), lB = text('B', {}, svg), lC = text('C', {}, svg);
-    const hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B');
-
-    function update() {
-      const Av = { x: C.x, y: C.y - b * S }, Bv = { x: C.x + a * S, y: C.y };
-      const c2 = a * a + b * b, c = Math.sqrt(c2);
-      tri.setAttribute('points', `${C.x},${C.y} ${Bv.x},${Bv.y} ${Av.x},${Av.y}`);
-      const pts = (arr) => arr.map((p) => `${p.x},${p.y}`).join(' ');
-      sqA.setAttribute('points', pts([C, Bv, { x: Bv.x, y: C.y + a * S }, { x: C.x, y: C.y + a * S }]));            // a² ខាងក្រោម BC
-      sqB.setAttribute('points', pts([C, Av, { x: C.x - b * S, y: Av.y }, { x: C.x - b * S, y: C.y }]));            // b² ខាងឆ្វេង CA
-      const n = { x: b * S, y: -a * S };                                                                              // ទិសឆ្ងាយពី C (កែងនឹង AB)
-      sqC.setAttribute('points', pts([Av, Bv, { x: Bv.x + n.x, y: Bv.y + n.y }, { x: Av.x + n.x, y: Av.y + n.y }])); // c² លើអ៊ីប៉ូតេនុស
-      const put = (t, str, x, y) => { t.textContent = str; t.setAttribute('x', x); t.setAttribute('y', y + 5); };
-      put(tA, `a² = ${a * a}`, C.x + (a * S) / 2, C.y + (a * S) / 2);
-      put(tB, `b² = ${b * b}`, C.x - (b * S) / 2, C.y - (b * S) / 2);
-      put(tC, `c² = ${c2}`, (Av.x + Bv.x) / 2 + n.x / 2, (Av.y + Bv.y) / 2 + n.y / 2);
-      gSq.style.display = showSq ? '' : 'none';
-      const s = 12;
-      mark.setAttribute('points', `${C.x + s},${C.y} ${C.x + s},${C.y - s} ${C.x},${C.y - s}`);
-      place(sa, C.x + (a * S) / 2, C.y - 12 + 4); place(sb, C.x + 14, C.y - (b * S) / 2);
-      place(sc, (Av.x + Bv.x) / 2 + 16, (Av.y + Bv.y) / 2 - 10);
-      place(lC, C.x - 14, C.y + 22); place(lA, Av.x - 16, Av.y - 6); place(lB, Bv.x + 16, Bv.y + 18);
-      setPt(hA, Av); setPt(hB, Bv);
-      if (hooks.onUpdate) {
-        const cStr = Number.isInteger(c) ? String(c) : c.toFixed(2);
-        hooks.onUpdate({
-          a: String(a), b: String(b), c: cStr, a2: String(a * a), b2: String(b * b), sum: String(c2), c2: String(c2),
-          eq: `${a * a} + ${b * b} = ${c2}  ✓`
-        }, { a, b, c, c2 });
-      }
-    }
-
-    attachDrag(svg, hA, (p) => { b = clamp(Math.round((C.y - p.y) / S), PY.MIN, PY.MAX); update(); });
-    attachDrag(svg, hB, (p) => { a = clamp(Math.round((p.x - C.x) / S), PY.MIN, PY.MAX); update(); });
-
-    const bar = document.createElement('div');
-    bar.className = 'fig-controls';
-    const bT = document.createElement('button'); bT.type = 'button';
-    const bR = document.createElement('button'); bR.type = 'button'; bR.className = 'btn-reset'; bR.textContent = L.reset || 'Reset';
-    const lab = () => { bT.textContent = showSq ? (L.hideSquares || 'Hide squares') : (L.showSquares || 'Show squares'); };
-    bT.addEventListener('click', () => { showSq = !showSq; lab(); update(); });
-    bR.addEventListener('click', () => { a = PY.INIT.a; b = PY.INIT.b; showSq = true; lab(); update(); });
-    bar.append(bT, bR); lab();
-    container.append(svg, bar);
-    update();
-  }
-
   /* ---------- ចុះឈ្មោះ ---------- */
   Construct2D.register('triangle-types', mountTriangleTypes);
   Construct2D.register('triangle-centers', mountTriangleCenters);
-  Construct2D.register('pythagoras', mountPythagoras);
 
   GeoLab.extendI18n('km', {
     figAria: {
       'triangle-types': 'ត្រីកោណ ABC៖ អូសកំពូល A, B, C',
-      'triangle-centers': 'បន្ទាត់ពិសេសក្នុងត្រីកោណ ABC',
-      'pythagoras': 'ត្រីកោណកែង ABC កែងត្រង់ C ជាមួយការ៉េលើជ្រុងទាំងបី'
+      'triangle-centers': 'បន្ទាត់ពិសេសក្នុងត្រីកោណ ABC'
     },
     figToggle: {
       'triangle-types': {
@@ -453,8 +381,7 @@
         },
         hIn: 'H នៅក្នុងត្រីកោណ (ត្រីកោណស្រួច)', hRight: 'H ត្រូវនឹងកំពូលមុំកែង', hOut: 'H នៅក្រៅត្រីកោណ (ត្រីកោណទាល)',
         gIn: 'G នៅក្នុងត្រីកោណជានិច្ច', iIn: 'I នៅក្នុងត្រីកោណជានិច្ច'
-      },
-      'pythagoras': { hideSquares: 'លាក់ការ៉េលើជ្រុង', showSquares: 'បង្ហាញការ៉េលើជ្រុង' }
+      }
     }
   });
 
@@ -555,59 +482,11 @@
     }
   });
 
-  GeoLab.registerLesson({
-    id: 'pythagoras', section: '2d', category: 'triangles', grade: { from: 8, to: 9 },
-    track: 'core', revealTheory: true,
-    challenges: [
-      { text: { km: 'ទាញ A និង B ឱ្យបានត្រីកោណពីតាហ្គ័រ 3–4–5 $(c = 5)$' }, test: (r) => r.c2 === 25 },
-      { text: { km: 'ទាញឱ្យបានត្រីកោណកែងសមបាត $(a = b)$ ហើយសង្កេតតម្លៃ c' }, test: (r) => r.a === r.b }
-    ],
-    live: {
-      km: {
-        heading: 'តម្លៃប្រែប្រួលតាមការទាញ',
-        hint: 'ចាប់ទាញ A (ឡើង/ចុះ) ដើម្បីប្តូរ b និងទាញ B (ឆ្វេង/ស្តាំ) ដើម្បីប្តូរ a',
-        rows: [
-          { key: 'a', label: '$a = BC$' }, { key: 'b', label: '$b = CA$' }, { key: 'c', label: '$c = AB$' },
-          { key: 'a2', label: '$a^2$' }, { key: 'b2', label: '$b^2$' }, { key: 'sum', label: '$a^2 + b^2$' }, { key: 'c2', label: '$c^2$' },
-          { key: 'eq', label: 'ផ្ទៀងផ្ទាត់' }
-        ],
-        notes: ['$a^2 + b^2 = c^2$ ពិតជានិច្ច ក្នុងត្រីកោណកែងត្រង់ C']
-      }
-    },
-    text: {
-      km: {
-        title: 'ទ្រឹស្តីបទពីតាហ្គ័រ $(a^2 + b^2 = c^2)$',
-        intro: 'ក្នុងត្រីកោណកែង ABC កែងត្រង់ C ជ្រុង $c = AB$ ជាអ៊ីប៉ូតេនុស ហើយ $a = BC,\\ b = CA$ ជាជ្រុងកែង។ ចូរទាញ A និង B ដើម្បីប្តូរ b និង a ហើយប្រៀបធៀបក្រឡាផ្ទៃការ៉េលើជ្រុងទាំងបី។',
-        stepsTitle: 'របៀបសង្កេត',
-        steps: [
-          'ទាញ B ទៅឆ្វេង/ស្តាំ ដើម្បីប្តូរ a ហើយទាញ A ឡើង/ចុះ ដើម្បីប្តូរ b។',
-          'អានក្រឡាផ្ទៃ $a^2,\\ b^2$ និង $c^2$ ដែលសរសេរក្នុងការ៉េពណ៌ ហើយមើលក្នុងប្រអប់តម្លៃ។',
-          'បូក $a^2 + b^2$ រួចប្រៀបធៀបជាមួយ $c^2$។ ពួកវាតែងតែស្មើគ្នា។'
-        ],
-        property: 'លក្ខណៈ៖ ក្នុងត្រីកោណកែង ការ៉េនៃអ៊ីប៉ូតេនុសស្មើនឹងផលបូកការ៉េនៃជ្រុងកែងទាំងពីរ៖ $a^2 + b^2 = c^2$។',
-        facts: [
-          ['a, b', 'ជ្រុងកែង (កែងត្រង់ C)'],
-          ['c', 'អ៊ីប៉ូតេនុស (ជ្រុងទល់មុខមុំកែង)'],
-          ['c', '$\\sqrt{a^2 + b^2}$'],
-          ['ត្រីកោណ 3–4–5', '$3^2 + 4^2 = 9 + 16 = 25 = 5^2$'],
-          ['ត្រីកោណកែងសមបាត', '$a = b \\Rightarrow c = a\\sqrt{2}$']
-        ],
-        summary: [
-          '$a^2 + b^2 = c^2$ ហើយ $c = \\sqrt{a^2 + b^2}$។',
-          'ជ្រុង $a = \\sqrt{c^2 - b^2}$ និង $b = \\sqrt{c^2 - a^2}$។',
-          'ឧទាហរណ៍ $a = 3,\\ b = 4$៖ $c^2 = 9 + 16 = 25$ ដូច្នេះ $c = 5$។'
-        ],
-        realLife: 'ជាងសំណង់ប្រើច្បាប់ 3-4-5៖ វាស់ 3 ម និង 4 ម ពីជ្រុងមួយ បើចម្ងាយប្រសព្វ 5 ម នោះជ្រុងនោះកែងពិត។'
-      }
-    }
-  });
-
   /* ---------- English (EN) ---------- */
   GeoLab.extendI18n('en', {
     figAria: {
       'triangle-types': 'Triangle ABC: drag vertices A, B and C',
-      'triangle-centers': 'Special lines in triangle ABC',
-      'pythagoras': 'Right-angled triangle ABC with the right angle at C and squares on the three sides'
+      'triangle-centers': 'Special lines in triangle ABC'
     },
     figToggle: {
       'triangle-types': {
@@ -621,8 +500,7 @@
         from: 'from',
         hIn: 'H is inside the triangle (acute triangle)', hRight: 'H coincides with the right-angled vertex', hOut: 'H is outside the triangle (obtuse triangle)',
         gIn: 'G is always inside the triangle', iIn: 'I is always inside the triangle'
-      },
-      'pythagoras': { hideSquares: 'Hide squares on the sides', showSquares: 'Show squares on the sides' }
+      }
     }
   });
 
@@ -707,47 +585,6 @@
         'The 3 angle bisectors meet at I, which is equidistant from the 3 sides.'
       ],
       realLife: 'The balance point G: a cardboard triangle balances on the tip of a pencil placed at its centroid G.'
-    }
-  });
-
-  GeoLab.extendLesson('en', 'pythagoras', {
-    challenges: [
-      'Drag A and B to make the 3–4–5 Pythagorean triangle $(c = 5)$',
-      'Drag to make an isosceles right triangle $(a = b)$ and observe the value of c'
-    ],
-    live: {
-      heading: 'Values change as you drag',
-      hint: 'Drag A (up/down) to change b and drag B (left/right) to change a',
-      rows: [
-        { key: 'a', label: '$a = BC$' }, { key: 'b', label: '$b = CA$' }, { key: 'c', label: '$c = AB$' },
-        { key: 'a2', label: '$a^2$' }, { key: 'b2', label: '$b^2$' }, { key: 'sum', label: '$a^2 + b^2$' }, { key: 'c2', label: '$c^2$' },
-        { key: 'eq', label: 'Check' }
-      ],
-      notes: ['$a^2 + b^2 = c^2$ always holds in a triangle with a right angle at C']
-    },
-    text: {
-      title: 'Pythagoras’ theorem $(a^2 + b^2 = c^2)$',
-      intro: 'In the right-angled triangle ABC with the right angle at C, side $c = AB$ is the hypotenuse, and $a = BC$ and $b = CA$ are the legs. Drag A and B to change b and a, and compare the areas of the squares on the three sides.',
-      stepsTitle: 'How to observe',
-      steps: [
-        'Drag B left or right to change a, and drag A up or down to change b.',
-        'Read the areas $a^2,\\ b^2$ and $c^2$ written in the coloured squares and look at the values box.',
-        'Add $a^2 + b^2$ and compare it with $c^2$. They are always equal.'
-      ],
-      property: 'Property: in a right-angled triangle, the square of the hypotenuse equals the sum of the squares of the two legs: $a^2 + b^2 = c^2$.',
-      facts: [
-        ['a, b', 'the legs (perpendicular at C)'],
-        ['c', 'the hypotenuse (opposite the right angle)'],
-        ['c', '$\\sqrt{a^2 + b^2}$'],
-        ['3–4–5 triangle', '$3^2 + 4^2 = 9 + 16 = 25 = 5^2$'],
-        ['Isosceles right triangle', '$a = b \\Rightarrow c = a\\sqrt{2}$']
-      ],
-      summary: [
-        '$a^2 + b^2 = c^2$ and $c = \\sqrt{a^2 + b^2}$.',
-        '$a = \\sqrt{c^2 - b^2}$ and $b = \\sqrt{c^2 - a^2}$.',
-        'Example $a = 3,\\ b = 4$: $c^2 = 9 + 16 = 25$, so $c = 5$.'
-      ],
-      realLife: 'Builders use the 3-4-5 rule: measure 3 m and 4 m from a corner, and if the distance between the marks is 5 m the corner is exactly square.'
     }
   });
 })();

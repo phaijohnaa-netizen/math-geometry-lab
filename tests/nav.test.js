@@ -16,7 +16,7 @@
   const ids = () => $$('#lesson-items button[data-lesson]').map((b) => b.dataset.lesson);
 
   try {
-    ok(total === 36, 'registry has 36 lessons: ' + total);
+    ok(total === 35, 'registry has 35 lessons: ' + total);
     ok($$('.dash-row').length === 2 && !!$('.dash-row-1 #grade-tabs') && !!$('.dash-row-2 #category-pills'), 'dashboard has 2 rows');
     ok($$('#grade-tabs button').length === 5 && !!$('.dash-row-1 #projector-btn') && !!$('.dash-row-1 .lang-switch') && !!$('.dash-row-1 #progress-reset'), 'row 1: 5 grade buttons + projector + lang + reset');
     ok($$('#category-pills button svg.ico').length === cats().length + 1, 'every topic chip has an SVG icon');
@@ -106,6 +106,12 @@
     ok($('#lesson-items button.active').dataset.lesson === other, 'hashchange opens ' + other);
     window.location.hash = '#nope-xyz/9'; await wait(150);
     ok($('#lesson-items button.active').dataset.lesson === other && !/nope/.test(location.hash), 'invalid hash → normal dashboard, no error');
+    window.location.hash = '#pythagoras/2'; await wait(150);
+    ok($('#lesson-items button.active').dataset.lesson === 'pythagoras-g8' && location.hash === '#pythagoras-g8/2' && tabs()[2].getAttribute('aria-pressed') === 'true', 'old link #pythagoras/2 redirects to #pythagoras-g8/2 (tab 3): ' + location.hash);
+    window.location.hash = '#thales'; await wait(150);
+    window.location.hash = '#pythagoras'; await wait(150);
+    ok($('#lesson-items button.active').dataset.lesson === 'pythagoras-g8' && location.hash === '#pythagoras-g8', 'old link #pythagoras redirects to #pythagoras-g8: ' + location.hash);
+    ok(!GeoLab.lessons.find((l) => l.id === 'pythagoras') && !!GeoLab.lessons.find((l) => l.id === 'pythagoras-g8'), 'old pythagoras lesson removed, pythagoras-g8 kept');
     window.location.hash = '#thales/99'; await wait(150);
     ok($('#lesson-items button.active').dataset.lesson === 'thales' && location.hash === '#thales', 'out-of-range tab → tab 1');
     // deep link ត្រូវនៅដើរ ទោះ Sidebar បិទ និងបំបែកថ្នាក់ក៏ដោយ

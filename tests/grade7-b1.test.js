@@ -219,7 +219,7 @@
     { const m = G.triMetrics({ x: 50, y: 50 }, { x: 50, y: 50 }, { x: 80, y: 90 }); ok(isFinite(m.h) && isFinite(m.S), 'pure: degenerate base → finite'); }
     const les = GeoLab.lessons.find((l) => l.id === PID);
     ok(!!les && les.grade.from === 7 && les.grade.to === 7 && les.section === '2d' && les.track === 'core' && les.category === 'polygons', 'perimeter-area-g7 registered: 2D · grade 7 · core · polygons');
-    ok(les.challenges.length === 4 && GeoLab.lessons.length === 36, '4 challenges, 36 lessons in total');
+    ok(les.challenges.length === 4 && GeoLab.lessons.length === 35, '4 challenges, 35 lessons in total');
     openLesson(PID);
     $('#grade-tabs button[data-grade="g7"]').click(); ok(!!$(`#lesson-list button[data-lesson="${PID}"]`), 'PA: appears under Grade 7 filter'); openLesson(PID);
     ok($$('#figure-pane > .mode-switch > button').length === 4, 'PA: 4 tabs');
@@ -292,7 +292,7 @@
     ok(near(G.chordLen(3, 180), 6) && near(G.chordLen(3, 60), 3) && G.angDiff(350, 10) === 20 && G.angDiff(10, 350) === -20 && G.angDiff(0, 180) === 180, 'pure: chord length, angDiff');
     const les = GeoLab.lessons.find((l) => l.id === PID);
     ok(!!les && les.grade.from === 7 && les.grade.to === 7 && les.section === '2d' && les.track === 'core' && les.category === 'circles', 'circle-basics-g7 registered: 2D · grade 7 · core · circles');
-    ok(les.challenges.length === 4 && GeoLab.lessons.length === 36 && !!GeoLab.lessons.find((l) => l.id === 'circle-angles'), '4 challenges, existing circle lessons kept, 36 lessons');
+    ok(les.challenges.length === 4 && GeoLab.lessons.length === 35 && !!GeoLab.lessons.find((l) => l.id === 'circle-angles'), '4 challenges, existing circle lessons kept, 35 lessons');
     openLesson(PID);
     $('#grade-tabs button[data-grade="g7"]').click(); ok(!!$(`#lesson-list button[data-lesson="${PID}"]`), 'CB: appears under Grade 7 filter'); openLesson(PID);
     ok($$('#figure-pane > .mode-switch > button').length === 4, 'CB: 4 tabs');
@@ -358,7 +358,7 @@
     ok(G.cubeSL(3) === 36 && G.cubeST(3) === 54 && G.cubeV(3) === 27 && G.boxSL(4, 3, 2) === 28 && G.boxST(4, 3, 2) === 52 && G.boxV(4, 3, 2) === 24 && near(G.cylSL(3, 4), 24 * PI) && near(G.cylST(3, 4), 42 * PI) && near(G.cylV(3, 4), 36 * PI), 'pure: cube, cuboid, cylinder formulas');
     const les = GeoLab.lessons.find((l) => l.id === PID);
     ok(!!les && les.grade.from === 7 && les.grade.to === 7 && les.section === '2d' && les.track === 'core', 'solids-basics-g7 registered: grade 7 · core');
-    ok(les.challenges.length === 4 && GeoLab.lessons.length === 36 && ['cuboid', 'cylinder', 'cone'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), '4 challenges, existing solid lessons kept, 36 lessons');
+    ok(les.challenges.length === 4 && GeoLab.lessons.length === 35 && ['cuboid', 'cylinder', 'cone'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), '4 challenges, existing solid lessons kept, 35 lessons');
     openLesson(PID);
     $('#grade-tabs button[data-grade="g7"]').click(); ok(!!$(`#lesson-list button[data-lesson="${PID}"]`), 'SB: appears under Grade 7 filter'); openLesson(PID);
     ok($$('#figure-pane > .mode-switch > button').length === 4, 'SB: 4 tabs');
@@ -412,7 +412,7 @@
     ok(G.SYM.slice(0, 4).map((s) => s.axes.length).join() === '1,2,3,4' && G.SYM.slice(0, 4).every((s) => s.axes.every((a) => G.symFits(s, a))) && !G.symFits(G.SYM[3], 20) && !G.symFits(G.SYM[0], 0), 'pure: axes count 1,2,3,4 and each axis fits (a wrong line does not)');
     const les = GeoLab.lessons.find((l) => l.id === PID);
     ok(!!les && les.grade.from === 7 && les.grade.to === 7 && les.section === '2d' && les.track === 'core', 'reflection-basics-g7 registered: grade 7 · core');
-    ok(les.challenges.length === 4 && GeoLab.lessons.length === 36 && !!GeoLab.lessons.find((l) => l.id === 'geo-transforms'), '4 challenges, geo-transforms kept, 36 lessons');
+    ok(les.challenges.length === 4 && GeoLab.lessons.length === 35 && !!GeoLab.lessons.find((l) => l.id === 'geo-transforms'), '4 challenges, geo-transforms kept, 35 lessons');
     openLesson(PID);
     $('#grade-tabs button[data-grade="g7"]').click(); ok(!!$(`#lesson-list button[data-lesson="${PID}"]`), 'RF: appears under Grade 7 filter'); openLesson(PID);
     ok($$('#figure-pane > .mode-switch > button').length === 4, 'RF: 4 tabs');

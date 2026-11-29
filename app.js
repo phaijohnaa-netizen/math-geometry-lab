@@ -34,7 +34,6 @@
         'parallel-transversal': { q: 'ពេល $d_{1} \\parallel d_{2}$ មុំឆ្លាស់ក្នុងមានទំនាក់ទំនងអ្វី?', options: ['មានផលបូក $180^{\\circ}$', 'ស្មើគ្នា', 'មានផលបូក $90^{\\circ}$'], answer: 1, explain: 'មុំឆ្លាស់ក្នុងស្មើគ្នា ពេលបន្ទាត់ទាំងពីរស្រប។' },
         'triangle-types': { q: 'ក្នុងត្រីកោណ ∠A = 50° និង ∠B = 60° នោះ ∠C ស្មើប៉ុន្មាន?', options: ['$80^{\\circ}$', '70°', '90°'], answer: 1, explain: '∠C = 180° − 50° − 60° = 70°។' },
         'triangle-centers': { q: 'មេដ្យានទាំង ៣ ក្នុងត្រីកោណកាត់គ្នាត្រង់ចំណុចអ្វី?', options: ['អរតូសង់ H', 'ផ្ចិតរង្វង់ចារឹកក្នុង I', 'ទីប្រជុំទម្ងន់ G'], answer: 2, explain: 'G ចែកមេដ្យាននីមួយៗតាមសមាមាត្រ 2 : 1 ពីកំពូល។' },
-        'pythagoras': { q: 'ត្រីកោណកែងមាន $a = 6$ និង $b = 8$ នោះអ៊ីប៉ូតេនុស c ស្មើប៉ុន្មាន?', options: ['9', '10', '14'], answer: 1, explain: '$c^2 = 6^2 + 8^2 = 100$ ដូច្នេះ $c = 10$។' },
         'quad-types': { q: 'ចតុកោណមួយមានជ្រុងទាំង ៤ ស្មើគ្នា ហើយអង្កត់ទ្រូងកែងគ្នា។ វាជារូបអ្វី?', options: ['ចតុកោណកែង (មិនមែនការ៉េ)', 'ចតុកោណស្មើ', 'ចតុកោណព្នាយ'], answer: 1, explain: 'ចតុកោណស្មើមានជ្រុង ៤ ស្មើ ហើយអង្កត់ទ្រូងកែងគ្នា។' },
         'regular-polygon': { q: 'ឆកោណនិយ័តមានមុំក្នុងនីមួយៗស្មើប៉ុន្មាន?', options: ['$108^{\\circ}$', '$135^{\\circ}$', '$120^{\\circ}$'], answer: 2, explain: '$(6 - 2) \\times \\frac{180^{\\circ}}{6} = 120^{\\circ}$។' },
         'circle-angles': { q: 'មុំផ្ចិត ∠AOB = 80° នោះមុំចារឹក ∠APB (ឆ្លុះមើលធ្នូដូចគ្នា) ស្មើប៉ុន្មាន?', options: ['$160^{\\circ}$', '$80^{\\circ}$', '$40^{\\circ}$'], answer: 2, explain: '∠APB = ½ ∠AOB = 40°។' },
@@ -211,7 +210,6 @@
         'parallel-transversal': { q: 'When $d_{1} \\parallel d_{2}$, what is true of alternate interior angles?', options: ['They add up to $180^{\\circ}$', 'They are equal', 'They add up to $90^{\\circ}$'], answer: 1, explain: 'Alternate interior angles are equal when the two lines are parallel.' },
         'triangle-types': { q: 'In a triangle, ∠A = 50° and ∠B = 60°. What is ∠C?', options: ['$80^{\\circ}$', '70°', '90°'], answer: 1, explain: '∠C = 180° − 50° − 60° = 70°.' },
         'triangle-centers': { q: 'At which point do the three medians of a triangle meet?', options: ['The orthocentre H', 'The incentre I', 'The centroid G'], answer: 2, explain: 'G divides each median in the ratio 2 : 1 from the vertex.' },
-        'pythagoras': { q: 'A right-angled triangle has legs $a = 6$ and $b = 8$. What is the hypotenuse c?', options: ['9', '10', '14'], answer: 1, explain: '$c^2 = 6^2 + 8^2 = 100$, so $c = 10$.' },
         'quad-types': { q: 'A quadrilateral has four equal sides and perpendicular diagonals. What is it?', options: ['A rectangle (not a square)', 'A rhombus', 'A trapezium'], answer: 1, explain: 'A rhombus has four equal sides and its diagonals are perpendicular.' },
         'regular-polygon': { q: 'What is each interior angle of a regular hexagon?', options: ['$108^{\\circ}$', '$135^{\\circ}$', '$120^{\\circ}$'], answer: 2, explain: '$(6 - 2) \\times \\frac{180^{\\circ}}{6} = 120^{\\circ}$.' },
         'circle-angles': { q: 'The central angle ∠AOB = 80°. What is the inscribed angle ∠APB on the same arc?', options: ['$160^{\\circ}$', '$80^{\\circ}$', '$40^{\\circ}$'], answer: 2, explain: '∠APB = ½ ∠AOB = 40°.' },
@@ -908,6 +906,9 @@
   }
 
   /* ---------- Direct Link: #lessonId ឬ #lessonId/tabIndex (tabIndex ចាប់ពី 0; Tab ទី ១ = គ្មាន) ---------- */
+  /** លីងចាស់ → ID ថ្មី (មេរៀនដែលត្រូវបានជំនួស) */
+  const HASH_ALIAS = { pythagoras: 'pythagoras-g8' };
+  const hashId = (id) => (Object.prototype.hasOwnProperty.call(HASH_ALIAS, id) ? HASH_ALIAS[id] : id);
   const lessonHash = () => '#' + state.lessonId + (state.tab > 0 ? '/' + state.tab : '');
   function writeHash() {
     if (!state.lessonId || location.hash === lessonHash()) return;
@@ -927,18 +928,19 @@
   }
   function routeHash() {
     const m = /^#([A-Za-z0-9_-]+)(?:\/(\d{1,2}))?$/.exec(location.hash);
-    const lesson = m && LESSONS.find((l) => l.id === m[1]);
+    const lesson = m && LESSONS.find((l) => l.id === hashId(m[1]));
     if (!lesson) {                                  // hash ខុស/គ្មានមេរៀន → Dashboard ធម្មតា
       if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } }
       return false;
     }
     const tab = m[2] ? parseInt(m[2], 10) : 0;
-    if (state.lessonId === lesson.id && state.tab === tab) return true;
+    if (state.lessonId === lesson.id && state.tab === tab) { writeHash(); return true; }
     state.grade = 'all'; state.category = 'all'; state.query = '';
     const q = $('lesson-search'); if (q) q.value = '';
     state.lessonId = lesson.id;
     if (ready) { renderGradeTabs(); renderPills(); renderList(); }
     renderLesson(tab);
+    writeHash();
     return true;
   }
   window.addEventListener('hashchange', () => { if (location.hash !== lessonHash()) routeHash(); });
@@ -1236,7 +1238,7 @@
 
   pickLesson();
   ready = true;
-  const initTab = (() => { const m = /^#([A-Za-z0-9_-]+)(?:\/(\d{1,2}))?$/.exec(location.hash); const l = m && LESSONS.find((x) => x.id === m[1]); if (l) { state.lessonId = l.id; return m[2] ? parseInt(m[2], 10) : 0; } return 0; })();
+  const initTab = (() => { const m = /^#([A-Za-z0-9_-]+)(?:\/(\d{1,2}))?$/.exec(location.hash); const l = m && LESSONS.find((x) => x.id === hashId(m[1])); if (l) { state.lessonId = l.id; return m[2] ? parseInt(m[2], 10) : 0; } return 0; })();
   renderAll(initTab);
   if (!state.lessonId || !location.hash.startsWith('#' + state.lessonId)) routeHash();
 })();
