@@ -527,24 +527,29 @@
     el('stop', { offset: '100%', 'stop-color': '#ea580c', 'stop-opacity': '0.72' }, lg);
     const g = el('g', { 'pointer-events': 'none' }, svg);
     const rig = el('g', {}, g);
-    const shape = el('g', { transform: 'translate(-42,0)' }, rig);
-    el('path', { d: FC_OUTER_D + ' ' + FC_HOLE_D, fill: `url(#${gid})`, 'fill-rule': 'evenodd', stroke: '#c2410c', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, shape);
-    el('path', { d: FC_EDGE_D, fill: 'none', stroke: 'rgba(255,237,213,0.85)', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, shape);
-    el('circle', { cx: 26, cy: 98, r: 2.3, fill: 'rgba(255,237,213,0.9)', stroke: '#c2410c', 'stroke-width': 0.9 }, shape);
+    el('path', { d: FC_OUTER_D + ' ' + FC_HOLE_D, fill: `url(#${gid})`, 'fill-rule': 'evenodd', stroke: '#c2410c', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, rig);
+    el('path', { d: FC_EDGE_D, fill: 'none', stroke: 'rgba(255,237,213,0.88)', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, rig);
+    el('circle', { cx: 26, cy: 98, r: 2.3, fill: 'rgba(255,237,213,0.9)', stroke: '#c2410c', 'stroke-width': 0.9 }, rig);
+    // ចំណុចភ្ជាប់ ២ លើគែមក្រៅរលោងនៃបន្ទាត់ប៉ារ៉ាបូល (A ជិតកំពូល និង B ខាងចុង) — លម្អៀង < 1.3px ធៀបនឹងប៉ារ៉ាបូលពិត
+    const AX = 32.64, AY = 1.75, BX = 3.34, BY = 136.83;
+    const dfx = BX - AX, dfy = BY - AY, lfc = Math.hypot(dfx, dfy);
+    const ufx = dfx / lfc, ufy = dfy / lfc, nfx = ufy, nfy = -ufx;
     return {
       g,
-      /** ដាក់បន្ទាត់ប៉ារ៉ាបូលរឹងរលោង 1:1 ឱ្យចំកំពូល pts[0] និងគែមកោងផ្ទឹមចំហៀង pts (គ្មានខូចរាង) */
+      /** ដាក់បន្ទាត់ប៉ារ៉ាបូលរឹងរលោង 1:1 ឱ្យគែមក្រៅ A→B ផ្ទឹមចំខ្សែកោង pts[0]→pts[end] តែម្តង */
       set(pts, insidePt, transformStr) {
         if (!pts || pts.length < 4) { vis(g, false); return; }
-        const p0 = pts[0], pT = pts[Math.min(3, pts.length - 1)], pEnd = pts[pts.length - 1];
-        const tLen = Math.hypot(pT.x - p0.x, pT.y - p0.y) || 1;
-        const tx = (pT.x - p0.x) / tLen, ty = (pT.y - p0.y) / tLen;
-        let nx = -ty, ny = tx;
-        if (nx * (insidePt.x - p0.x) + ny * (insidePt.y - p0.y) < 0) { nx = -nx; ny = -ny; }
-        const chord = Math.hypot(pEnd.x - p0.x, pEnd.y - p0.y);
-        const s = clamp(chord / 138, 0.48, 0.88);
-        const a = -s * tx, b = -s * ty, c = s * nx, d = s * ny;
-        rig.setAttribute('transform', `matrix(${a.toFixed(4)},${b.toFixed(4)},${c.toFixed(4)},${d.toFixed(4)},${p0.x.toFixed(1)},${p0.y.toFixed(1)})`);
+        const p0 = pts[0], p1 = pts[pts.length - 1];
+        const dtx = p1.x - p0.x, dty = p1.y - p0.y, lt = Math.hypot(dtx, dty) || 1;
+        const utx = dtx / lt, uty = dty / lt;
+        let ntx = -uty, nty = utx;
+        const midX = (p0.x + p1.x) / 2, midY = (p0.y + p1.y) / 2;
+        if (ntx * (insidePt.x - midX) + nty * (insidePt.y - midY) < 0) { ntx = -ntx; nty = -nty; }
+        const s = lt / lfc;
+        const a = s * (utx * ufx + ntx * nfx), b = s * (uty * ufx + nty * nfx);
+        const c = s * (utx * ufy + ntx * nfy), d = s * (uty * ufy + nty * nfy);
+        const e = p0.x - (a * AX + c * AY), f = p0.y - (b * AX + d * AY);
+        rig.setAttribute('transform', `matrix(${a.toFixed(4)},${b.toFixed(4)},${c.toFixed(4)},${d.toFixed(4)},${e.toFixed(1)},${f.toFixed(1)})`);
         g.setAttribute('transform', transformStr || '');
       }
     };
