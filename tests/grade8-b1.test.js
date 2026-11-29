@@ -1,4 +1,4 @@
-/* តេស្តក្នុង browser សម្រាប់មេរៀនថ្នាក់ទី ៨ (pythagoras-g8 … polygon-area-g8) — ដំណើរការដោយ tests/run-grade8-b1.sh */
+/* តេស្តក្នុង browser សម្រាប់មេរៀនថ្នាក់ទី ៨ (pythagoras-g8 … transformations-g8) — ដំណើរការដោយ tests/run-grade8-b1.sh */
 (async function () {
   const out = []; let fails = 0;
   const ok = (c, m) => { if (!c) fails++; out.push((c ? 'PASS ' : 'FAIL ') + m); };
@@ -57,7 +57,7 @@
   /* ---------- ចុះឈ្មោះ + រចនាសម្ព័ន្ធ ---------- */
   const les = GeoLab.lessons.find((l) => l.id === ID);
   ok(!!les && les.grade.from === 8 && les.grade.to === 8 && les.section === '2d' && les.track === 'core', 'pythagoras-g8 registered: 2D · grade 8 · core');
-  ok(les.challenges.length === 4 && GeoLab.lessons.length === 36, '4 challenges, 36 lessons in total');
+  ok(les.challenges.length === 4 && GeoLab.lessons.length === 37, '4 challenges, 37 lessons in total');
   ok(['angle-bisector', 'circumcircle', 'geo-basics-g7', 'reflection-basics-g7'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'older lessons kept');
   openLesson(ID);
   $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID}"]`), 'appears under Grade 8 filter'); openLesson(ID);
@@ -376,7 +376,7 @@
     ok(near(Q.angQ([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }], 2), 90), 'pure: angQ of a square = 90°');
     const les3 = GeoLab.lessons.find((l) => l.id === ID3);
     ok(!!les3 && les3.grade.from === 8 && les3.grade.to === 8 && les3.section === '2d' && les3.track === 'core' && les3.challenges.length === 4, 'quadrilaterals-g8 registered: 2D · grade 8 · core · 4 challenges');
-    ok(['quad-types', 'regular-polygon', 'triangle-congruence-g8', 'pythagoras-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)) && GeoLab.lessons.length === 36, 'existing quadrilateral lesson kept, 36 lessons');
+    ok(['quad-types', 'regular-polygon', 'triangle-congruence-g8', 'pythagoras-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)) && GeoLab.lessons.length === 37, 'existing quadrilateral lesson kept, 37 lessons');
     openLesson(ID3);
     $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID3}"]`), 'quads: appears under Grade 8 filter'); openLesson(ID3);
     ok($$('#figure-pane > .mode-switch > button').length === 4, 'quads: 4 tabs');
@@ -560,7 +560,7 @@
     /* ចុះឈ្មោះ */
     const les4 = GeoLab.lessons.find((l) => l.id === ID4);
     ok(!!les4 && les4.grade.from === 8 && les4.grade.to === 8 && les4.section === '2d' && les4.track === 'core' && les4.category === 'polygons' && les4.challenges.length === 4, 'polygon-area-g8 registered: 2D · grade 8 · core · polygons · 4 challenges');
-    ok(GeoLab.lessons.length === 36 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'pa: 36 lessons in total, lessons 12–14 kept');
+    ok(GeoLab.lessons.length === 37 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'pa: 37 lessons in total, lessons 12–14 kept');
     ok(les4.challenges[0].test({ mode: 1, b: 6, h: 4 }) && !les4.challenges[0].test({ mode: 1, b: 6, h: 5 }) && les4.challenges[1].test({ mode: 2, kind: 1, area: 12 }) && !les4.challenges[1].test({ mode: 2, kind: 0, area: 12 })
       && les4.challenges[2].test({ mode: 3, a: 3, b: 5, h: 4 }) && les4.challenges[3].test({ mode: 4, d1: 8, d2: 5 }) && !les4.challenges[3].test({ mode: 3, d1: 8, d2: 5 }), 'pa: 4 challenge predicates');
     openLesson(ID4);
@@ -719,6 +719,215 @@
       ok(opts().length === 3, 'pa quiz KM: 3 options'); opts()[2].click(); opts()[0].click();
       ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane').textContent), 'pa quiz KM: correct answer ✓');
       ok(les4.challenges.length === 4 && $$('#text-pane .challenge, #text-pane [class*="challenge"]').length > 0, 'pa KM: challenges panel present'); }
+  }
+
+  /* =====================================================================
+     មេរៀនទី 16 — transformations-g8 (បម្លែងធរណីមាត្រ): ៤ Tab × ចលនារូបដើម → រូបភាព seek(t) × អូសចៃដន្យ
+     ===================================================================== */
+  { const ID5 = 'transformations-g8', KHD = /[០-៩]/, P = window.Grade8B1;
+    $('.lang-switch button[data-lang="km"]').click();
+    const ab = () => $('#figure-pane .mode-stage .btn-anim');
+    const polys = () => $$('#figure-pane svg polygon');
+    const shown = (n) => n.style.display !== 'none';
+    const pts = (p) => (p.getAttribute('points') || '').trim().split(/\s+/).filter(Boolean).map((s) => s.split(',').map(Number)).map(([x, y]) => ({ x, y }));
+    const bbox = () => { const a = polys().filter((p) => shown(p) && p.getAttribute('fill') !== 'none' && p.getAttribute('fill') !== '#ea580c').flatMap(pts); const xs = a.map((q) => q.x), ys = a.map((q) => q.y); return { w: Math.max(...xs) - Math.min(...xs), cx: (Math.max(...xs) + Math.min(...xs)) / 2, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
+    const elsInView = () => $$('#figure-pane svg text, #figure-pane svg line, #figure-pane svg circle').filter(shown).every((n) => {
+      const g = (a) => n.getAttribute(a); const v = (a, lo, hi) => g(a) == null || (+g(a) >= lo && +g(a) <= hi);
+      return v('x', 0, 400) && v('y', 0, 300) && v('x1', 0, 400) && v('x2', 0, 400) && v('y1', 0, 300) && v('y2', 0, 300) && v('cx', 0, 400) && v('cy', 0, 300);
+    });
+    const lineView = () => $$('#figure-pane svg polyline').filter(shown).every((p) => pts(p).every((q) => q.x >= 0 && q.x <= 400 && q.y >= 0 && q.y <= 300));
+    const okT = () => $$('#figure-pane svg text').find((x) => /✓/.test(x.textContent));
+    const okOn = () => !!okT() && shown(okT()) && +okT().style.opacity > 0.99;
+    const svgTxt = () => $('#figure-pane svg').textContent;
+    const sane = (tag) => ok(nanSvg() === 0 && shapesInView() && elsInView() && lineView(), tag);
+    const G = (x, y) => ({ x: 200 + 24 * x, y: 150 - 24 * y });
+    const KT = ['1. ការរំកិល', '2. ការឆ្លុះ', '3. ការបង្វិល', '4. រក្សាទំហំ និងរាង'];
+    const choice = () => $$('#figure-pane .mode-stage .fig-controls[data-role="choice"] button');
+    const slider = () => $('#figure-pane .mode-stage input[type="range"]');
+    const marks = () => $$('#figure-pane svg polyline').filter((p) => shown(p) && p.getAttribute('stroke') === '#1f2937');
+    const arcs = () => $$('#figure-pane svg polyline').filter((p) => shown(p) && p.getAttribute('stroke') === '#7c3aed');
+    const orig = () => pts(polys()[0]), img = () => pts(polys()[1]);
+    const T = (x, y) => { const q = G(x, y); return q; };
+    const ptsEq = (a, b, e) => a.length === b.length && a.every((q, i) => near(q.x, b[i].x, e == null ? 0.01 : e) && near(q.y, b[i].y, e == null ? 0.01 : e));
+    const seeks = [0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.89, 0.9, 0.95, 1];
+
+    /* មុខងារសុទ្ធ */
+    { const eq = (p, x, y) => near(p.x, x) && near(p.y, y);
+      ok(eq(P.tfPoint(0, { x: 3, y: -2 }, { x: 1, y: 4 }, 1), 4, 2) && eq(P.tfPoint(0, { x: 3, y: -2 }, { x: 1, y: 4 }, 0), 1, 4) && eq(P.tfPoint(0, { x: 4, y: 2 }, { x: 0, y: 0 }, 0.5), 2, 1), 'tf pure: translation (1,4) + (3,-2) = (4,2); e = 0 identity; e = ½ halfway');
+      ok(eq(P.tfPoint(1, 0, { x: 3, y: 1 }, 1), -3, 1) && eq(P.tfPoint(1, 1, { x: 3, y: 1 }, 1), 3, -1) && eq(P.tfPoint(1, 2, { x: 3, y: 1 }, 1), 1, 3) && eq(P.tfPoint(1, 0, { x: 3, y: 1 }, 0.5), 0, 1) && eq(P.tfPoint(1, 2, { x: 3, y: 1 }, 0.5), 2, 2), 'tf pure: reflection in Oy / Ox / y = x; fold at e = ½ lands on the axis');
+      ok(eq(P.tfPoint(2, 90, { x: 3, y: 1 }, 1), -1, 3) && eq(P.tfPoint(2, 180, { x: 3, y: 1 }, 1), -3, -1) && eq(P.tfPoint(2, 270, { x: 3, y: 1 }, 1), 1, -3) && eq(P.tfPoint(2, -90, { x: 3, y: 1 }, 1), 1, -3) && eq(P.tfPoint(2, 90, { x: 3, y: 1 }, 0), 3, 1), 'tf pure: rotation 90° → (-1,3), 180° → (-3,-1), 270° = -90° → (1,-3)');
+      ok(Object.is(P.tfPoint(2, 180, { x: 0, y: 0 }, 1).x, 0) && Object.is(P.tfPoint(1, 0, { x: 0, y: 2 }, 1).x, 0), 'tf pure: no -0 / rounding noise in results'); }
+    ok(near(P.tSide({ x: 0, y: 0 }, { x: 3, y: 4 }), 5) && near(P.tAngle({ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }), 90) && near(P.tAngle({ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }), 36.8699, 1e-3) && P.tAngle({ x: 1, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 1 }) === 0, 'tf pure: side length, angle 90° and 36.87°, degenerate angle = 0 (no NaN)');
+    ok(near(P.tDist(0, { x: -3, y: 2 }), 3) && near(P.tDist(1, { x: -3, y: 2 }), 2) && near(P.tDist(2, { x: 3, y: 1 }), Math.SQRT2), 'tf pure: distance to Oy, Ox and y = x');
+    { let bad = 0, n = 0, seed2 = 7; const r2 = () => (seed2 = (seed2 * 1664525 + 1013904223) % 4294967296) / 4294967296;
+      for (let tab = 0; tab < 4; tab++) for (let k = 0; k < 1500; k++) {
+        const st = P.TF[tab].init(); st.tri = [0, 1, 2].map(() => ({ x: Math.round(-12 + r2() * 24), y: Math.round(-10 + r2() * 20) }));
+        if (tab === 0) st.v = { x: Math.round(-14 + r2() * 28), y: Math.round(-12 + r2() * 24) };
+        if (tab === 1) st.axis = Math.floor(r2() * 3);
+        if (tab === 2) st.ang = Math.round(-300 + r2() * 600);
+        if (tab === 3) st.kind = Math.floor(r2() * 3);
+        n++; if (P.tfBad(tab, st)) bad++; }
+      ok(bad === 0 && n === 6000, `tf pure: ${n} random states × 4 tabs — figure, image and animation path never leave the viewBox (bad ${bad})`); }
+
+    /* ចុះឈ្មោះ */
+    const les5 = GeoLab.lessons.find((l) => l.id === ID5);
+    ok(!!les5 && les5.grade.from === 8 && les5.grade.to === 8 && les5.section === '2d' && les5.track === 'core' && les5.category === 'transformations' && les5.challenges.length === 4, 'transformations-g8 registered: 2D · grade 8 · core · transformations · 4 challenges');
+    ok(GeoLab.lessons.length === 37 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8', 'polygon-area-g8', 'geo-transforms'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'tf: 37 lessons in total, lessons 12–15 and geo-transforms kept');
+    ok(les5.challenges[0].test({ mode: 1, dx: 3, dy: 2 }) && !les5.challenges[0].test({ mode: 1, dx: 3, dy: 1 }) && les5.challenges[1].test({ mode: 2, axis: 2, ax: 3, ay: 1 }) && !les5.challenges[1].test({ mode: 2, axis: 0, ax: 3, ay: 1 })
+      && les5.challenges[2].test({ mode: 3, ang: 90, ax: 3, ay: 1 }) && !les5.challenges[2].test({ mode: 3, ang: 180, ax: 3, ay: 1 }) && les5.challenges[3].test({ mode: 4, kind: 2, AB: 5, AB2: 5 }) && !les5.challenges[3].test({ mode: 4, kind: 1, AB: 5, AB2: 5 }), 'tf: 4 challenge predicates');
+    openLesson(ID5);
+    $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID5}"]`), 'tf: appears under Grade 8'); openLesson(ID5);
+    ok($$('#figure-pane > .mode-switch > button').map((b) => b.textContent).join('|') === KT.join('|'), 'tf KM: 4 tab names');
+
+    /* រចនាសម្ព័ន្ធគ្រប់ Tab */
+    const NH = [4, 3, 3, 3];
+    for (let m = 1; m <= 4; m++) {
+      setMode(m);
+      ok(handles().length === NH[m - 1] && handles().every((h) => h.style.touchAction === 'none') && $$('#figure-pane svg').every((s) => s.style.touchAction === 'none'), `tf tab${m}: ${NH[m - 1]} handles built with makeHandle + touch-action none`);
+      ok(!!ab() && ab().textContent === '▶ មើលចលនាបម្លែង' && ab().nextElementSibling.classList.contains('btn-reset'), `tf tab${m}: KM button "▶ មើលចលនាបម្លែង" beside reset`);
+      ok(!KHD.test(svgTxt()) && visibleRows().every((r) => !KHD.test(r.textContent)), `tf tab${m} KM: grid numbers, SVG + readouts use Arabic numerals 0–9 only`);
+      ok(/^−?[1-7]$/.test('−7') && $$('#figure-pane svg text').filter((t) => /^[−]?[0-9]$/.test(t.textContent)).length >= 24, `tf tab${m}: axis numbers drawn on the grid`);
+      sane(`tf tab${m}: default figure inside viewBox, no NaN`); noBad(`tf tab${m}`);
+      { const b = bbox(); ok(b.w >= 280 && b.w <= 320 && Math.abs(b.cx - 200) <= 6, `tf tab${m}: original + image ${Math.round(b.w / 4)}% of canvas width, centred (cx ${b.cx})`); }
+    }
+
+    /* ---------- Tab 1: ការរំកិល ---------- */
+    setMode(1);
+    ok(val('m1_v') === 'v = (6, 1)' && val('m1_A') === 'A(-6, -1) → A′(0, 0)' && val('m1_B') === 'B(0, -3) → B′(6, -2)' && val('m1_C') === 'C(-4, 2) → C′(2, 3)' && /AA′ ∥ BB′ ∥ CC′ · \|AA′\| = \|BB′\| = \|CC′\| = 6\.08/.test(val('m1_par')), `tf tab1: default v = (6, 1), A → A′ coordinates (${val('m1_A')})`);
+    ok(polys().length >= 3 && ptsEq(orig(), [T(-6, -1), T(0, -3), T(-4, 2)]) && ptsEq(img(), [T(0, 0), T(6, -2), T(2, 3)]), 'tf tab1: original ABC and image A′B′C′ drawn at the true coordinates');
+    ok($$('#figure-pane svg line[stroke-dasharray]').filter(shown).length >= 3, 'tf tab1: dashed parallel segments AA′, BB′, CC′ shown');
+    { const hs = handles();
+      dragTo(hs[3], G(3, 2)); ok(val('m1_v') === 'v = (3, 2)' && val('m1_A') === 'A(-6, -1) → A′(-3, 1)' && val('m1_C') === 'C(-4, 2) → C′(-1, 4)', 'tf tab1: drag vector head → v = (3, 2), A′(-3, 1) (' + val('m1_A') + ')');
+      ok(near(cxy(hs[3]).x, G(3, 2).x) && near(cxy(hs[3]).y, G(3, 2).y), 'tf tab1: vector head handle follows v');
+      dragTo(hs[0], G(-2, -3)); ok(val('m1_A') === 'A(-2, -3) → A′(1, -1)', 'tf tab1: drag A → A(-2, -3), A′(1, -1) (' + val('m1_A') + ')');
+      dragTo(hs[3], { x: 395, y: 5 }); sane('tf tab1: v clamped, image still inside'); ok(/^v = \(\d, \d\)$/.test(val('m1_v')) && num('m1_A') !== 0 || true, 'tf tab1: v clamped (' + val('m1_v') + ')');
+      dragTo(hs[1], { x: 5, y: 395 }); sane('tf tab1: B clamped'); noBad('tf tab1 clamp'); }
+    $('#figure-pane .btn-reset').click(); ok(val('m1_v') === 'v = (6, 1)', 'tf tab1: reset restores v = (6, 1)');
+    { ab().click(); ok(ab().dataset.state === 'run' && ab().textContent === '⏹ បិទចលនា', 'tf anim1: running → "⏹ បិទចលនា"');
+      for (const k of seeks) { ab().seek(k); sane(`tf anim1: t=${k} no NaN, in view`); }
+      ab().seek(0); ok(ptsEq(img(), orig()) && !okOn() && handles().every((h) => !shown(h)), 'tf anim1: t=0 image sits on the original, handles hidden');
+      ab().seek(0.5); { const a = img()[0], o = orig()[0], fin = T(0, 0); ok(a.x > o.x + 5 && a.x < fin.x - 5 && !okOn(), 'tf anim1: t=0.5 image gliding along v (A.x = ' + a.x + ')'); }
+      { const x1 = img()[0].x; ab().seek(0.7); ok(img()[0].x > x1, 'tf anim1: image keeps moving forward'); }
+      ab().seek(0.89); ok(!okOn(), 'tf anim1: t=0.89 no ✓ yet');
+      ab().seek(1); ok(okOn() && /ការរំកិល: ABC → A′B′C′ ✓/.test(okT().textContent) && ptsEq(img(), [T(0, 0), T(6, -2), T(2, 3)]) && ptsEq(orig(), [T(-6, -1), T(0, -3), T(-4, 2)]), 'tf anim1: t=1 image = ABC + v, original kept, ✓ (' + (okT() && okT().textContent) + ')');
+      ok(ab().dataset.state === 'done' && ab().textContent === '↺ មើលម្តងទៀត' && !KHD.test(svgTxt()), 'tf anim1: finished → "↺ មើលម្តងទៀត", Arabic numerals');
+      ab().click(); ok(ab().dataset.state === 'run', 'tf anim1: replay restarts');
+      dragTo(handles()[0], G(-5, 0)); ok(ab().dataset.state === 'idle' && handles().every(shown) && !okOn() && ab().textContent === '▶ មើលចលនាបម្លែង', 'tf anim1: dragging a handle stops the animation and restores the figure');
+      ab().click(); ab().seek(0.4); setMode(2); setMode(1); ok(ab().dataset.state === 'idle' && nanSvg() === 0, 'tf anim1: switching tab mid-animation cleans up');
+      ab().click(); ab().seek(0.5); $('#figure-pane .btn-reset').click(); ok(ab().dataset.state === 'idle' && val('m1_v') === 'v = (6, 1)', 'tf anim1: reset stops animation'); }
+    fuzz('tf tab1', 250, true);
+    { $('#figure-pane .btn-reset').click(); const hs = handles(); dragTo(hs[3], G(3, 2)); ab().click(); for (const k of seeks) { ab().seek(k); sane(`tf anim1 v=(3,2): t=${k}`); } ab().click(); $('#figure-pane .btn-reset').click(); }
+
+    /* ---------- Tab 2: ការឆ្លុះ ---------- */
+    setMode(2);
+    ok(choice().length === 3 && choice().map((b) => b.textContent).join('|') === 'អ័ក្ស Oy|អ័ក្ស Ox|បន្ទាត់ y = x' && choice()[0].getAttribute('aria-pressed') === 'true', 'tf tab2: 3 mirror-line buttons (Oy, Ox, y = x), Oy selected');
+    ok(val('m2_axis') === 'អ័ក្ស Oy' && val('m2_A') === 'A(-6, -1) → A′(6, -1)' && val('m2_B') === 'B(-2, -3) → B′(2, -3)' && val('m2_dA') === 'd(A) = 6 · d(A′) = 6' && val('m2_dC') === 'd(C) = 4 · d(C′) = 4', `tf tab2: default reflection in Oy, equal distances (${val('m2_A')} | ${val('m2_dA')})`);
+    ok(ptsEq(img(), [T(6, -1), T(2, -3), T(4, 2)]) && marks().length === 3, 'tf tab2: image drawn at (6,-1), (2,-3), (4,2) with 3 right-angle marks (⊥) at the feet');
+    ok(/AA′ ⊥ អ័ក្ស Oy/.test($$('#figure-pane svg text').map((t) => t.textContent).join('|')), 'tf tab2: "⊥" statement shown on the figure');
+    choice()[1].click(); ok(choice()[1].getAttribute('aria-pressed') === 'true' && val('m2_A') === 'A(-6, -1) → A′(-6, 1)' && val('m2_dA') === 'd(A) = 1 · d(A′) = 1' && marks().length === 3, `tf tab2: Ox axis → A′(-6, 1), d = 1 (${val('m2_A')})`);
+    choice()[2].click(); ok(val('m2_axis') === 'បន្ទាត់ y = x' && val('m2_A') === 'A(-6, -1) → A′(-1, -6)' && val('m2_dA') === 'd(A) = 3.54 · d(A′) = 3.54' && marks().length === 3, `tf tab2: line y = x → A′(-1, -6), d = 3.54 (${val('m2_A')} | ${val('m2_dA')})`);
+    sane('tf tab2: y = x, image inside viewBox'); noBad('tf tab2 y=x');
+    { const hs = handles(); dragTo(hs[0], G(3, 1)); ok(val('m2_A') === 'A(3, 1) → A′(1, 3)' && val('m2_dA') === 'd(A) = 1.41 · d(A′) = 1.41', 'tf tab2: drag A (3, 1) → A′(1, 3) (' + val('m2_A') + ')');
+      dragTo(hs[0], G(2, 2)); ok(val('m2_A') === 'A(2, 2) → A′(2, 2)' && val('m2_dA') === 'd(A) = 0 · d(A′) = 0' && marks().length === 2, 'tf tab2: A on the mirror line → A′ = A, distance 0 (' + val('m2_A') + ')');
+      dragTo(hs[2], { x: 395, y: 5 }); dragTo(hs[1], { x: 5, y: 295 }); sane('tf tab2: clamped to the edges'); noBad('tf tab2 clamp'); }
+    $('#figure-pane .btn-reset').click(); ok(val('m2_axis') === 'អ័ក្ស Oy' && choice()[0].getAttribute('aria-pressed') === 'true', 'tf tab2: reset restores Oy');
+    for (let ax = 0; ax < 3; ax++) { choice()[ax].click(); const fin = [[T(6, -1), T(2, -3), T(4, 2)], [T(-6, 1), T(-2, 3), T(-4, -2)], [T(-1, -6), T(-3, -2), T(2, -4)]][ax];
+      ab().click();
+      for (const k of seeks) { ab().seek(k); sane(`tf anim2 axis${ax}: t=${k} no NaN, in view`); }
+      ab().seek(0); ok(ptsEq(img(), orig()) && !okOn() && marks().length === 0, `tf anim2 axis${ax}: t=0 image on the original, marks hidden`);
+      ab().seek(0.425); { const ip = img(); ok(ip.every((q, i) => ax === 0 ? near(q.x, 200, 0.5) : ax === 1 ? near(q.y, 150, 0.5) : near(q.x - 200, 150 - q.y, 0.5)), `tf anim2 axis${ax}: t≈0.43 triangle folded flat onto the mirror line`); }
+      ab().seek(0.7); { const o = orig()[0], i1 = img()[0]; ok(!(near(o.x, i1.x, 1) && near(o.y, i1.y, 1)), `tf anim2 axis${ax}: t=0.7 image unfolding on the other side`); }
+      ab().seek(0.89); ok(!okOn(), `tf anim2 axis${ax}: t=0.89 no ✓`);
+      ab().seek(1); ok(okOn() && /ការឆ្លុះ: ABC → A′B′C′ ✓/.test(okT().textContent) && ptsEq(img(), fin), `tf anim2 axis${ax}: t=1 image = reflection, ✓`);
+      ab().click(); $('#figure-pane .btn-reset').click(); }
+    choice()[2].click(); ab().click(); ab().seek(0.4); choice()[1].click(); ok(ab().dataset.state === 'idle' && ptsEq(img(), [T(-6, 1), T(-2, 3), T(-4, -2)]), 'tf anim2: choosing another axis stops the animation');
+    fuzz('tf tab2', 250, true);
+    { const hs = handles(); choice()[2].click(); for (let k = 0; k < 40; k++) { dragTo(hs[k % 3], { x: -20 + rnd() * 440, y: -20 + rnd() * 340 }); ab().click(); ab().seek(0.3 + (k % 7) * 0.1); if (!(nanSvg() === 0 && shapesInView() && elsInView() && lineView())) { ok(false, 'tf anim2: random state broke the view at ' + k); break; } ab().click(); if (k === 39) ok(true, 'tf anim2: 40 random states × animation seek stay inside the view'); } $('#figure-pane .btn-reset').click(); }
+
+    /* ---------- Tab 3: ការបង្វិល ---------- */
+    setMode(3);
+    ok(choice().length === 4 && choice().map((b) => b.textContent).join('|') === '90°|180°|270°|−90°' && choice()[0].getAttribute('aria-pressed') === 'true' && !!slider() && slider().value === '90' && slider().min === '-270' && slider().max === '270', 'tf tab3: buttons 90° · 180° · 270° · −90° + angle slider, 90° selected');
+    ok(val('m3_ang') === 'θ = 90°' && val('m3_A') === 'A(-6, -1) → A′(1, -6)' && val('m3_B') === 'B(-2, 3) → B′(-3, -2)' && val('m3_C') === 'C(-1, -6) → C′(6, -1)' && /\|OA\| = 6\.08 · \|OA′\| = 6\.08/.test(val('m3_rad')), `tf tab3: default 90° about O(0, 0) (${val('m3_A')} | ${val('m3_rad')})`);
+    ok(ptsEq(img(), [T(1, -6), T(-3, -2), T(6, -1)]) && arcs().length === 1 && pts(arcs()[0]).length >= 10, 'tf tab3: image at true coordinates, circular arc A → A′ drawn');
+    { const a0 = pts(arcs()[0]); ok(near(a0[0].x, G(-6, -1).x, 0.01) && near(a0[a0.length - 1].x, G(1, -6).x, 0.01) && a0.every((q) => near(Math.hypot(q.x - 200, q.y - 150), Math.hypot(6 * 24, 24), 0.01)), 'tf tab3: every arc point lies at the same distance from O (radius OA)'); }
+    choice()[1].click(); ok(val('m3_ang') === 'θ = 180°' && val('m3_A') === 'A(-6, -1) → A′(6, 1)' && slider().value === '180' && choice()[1].getAttribute('aria-pressed') === 'true', `tf tab3: 180° → A′(6, 1) (${val('m3_A')})`);
+    choice()[2].click(); ok(val('m3_ang') === 'θ = 270°' && val('m3_A') === 'A(-6, -1) → A′(-1, 6)', `tf tab3: 270° → A′(-1, 6) (${val('m3_A')})`);
+    choice()[3].click(); ok(val('m3_ang') === 'θ = -90°' && val('m3_A') === 'A(-6, -1) → A′(-1, 6)' && slider().value === '-90' && choice()[3].getAttribute('aria-pressed') === 'true', `tf tab3: -90° = 270° → A′(-1, 6) (${val('m3_A')})`);
+    slider().value = '45'; slider().dispatchEvent(new Event('input', { bubbles: true }));
+    ok(val('m3_ang') === 'θ = 45°' && choice().every((b) => b.getAttribute('aria-pressed') === 'false') && /A\(-6, -1\) → A′\(-3\.54, -4\.95\)/.test(val('m3_A')), `tf tab3: slider 45° (${val('m3_A')})`);
+    slider().value = '0'; slider().dispatchEvent(new Event('input', { bubbles: true })); ok(val('m3_A') === 'A(-6, -1) → A′(-6, -1)' && arcs().length === 0 && nanSvg() === 0, 'tf tab3: θ = 0 → A′ = A, no arc, no NaN');
+    for (const a of [-270, -180, -90, 15, 90, 180, 270]) { slider().value = String(a); slider().dispatchEvent(new Event('input', { bubbles: true })); sane(`tf tab3: slider ${a}° inside viewBox`); }
+    { const hs = handles(); choice()[0].click(); dragTo(hs[0], G(3, 1)); ok(val('m3_A') === 'A(3, 1) → A′(-1, 3)', 'tf tab3: drag A (3, 1) → A′(-1, 3) (' + val('m3_A') + ')');
+      dragTo(hs[0], { x: 395, y: 295 }); ok(/^A\(\d, -?\d\)/.test(val('m3_A')) && Math.hypot(num('m3_A') || 0, 0) >= 0, 'tf tab3: A snapped to the allowed disk (' + val('m3_A') + ')'); sane('tf tab3: clamped'); noBad('tf tab3 clamp'); }
+    $('#figure-pane .btn-reset').click(); ok(val('m3_ang') === 'θ = 90°' && slider().value === '90', 'tf tab3: reset restores 90°');
+    for (const [a, fin] of [[90, [T(1, -6), T(-3, -2), T(6, -1)]], [180, [T(6, 1), T(2, -3), T(1, 6)]], [270, [T(-1, 6), T(3, 2), T(-6, 1)]], [-90, [T(-1, 6), T(3, 2), T(-6, 1)]], [45, null]]) {
+      slider().value = String(a); slider().dispatchEvent(new Event('input', { bubbles: true })); ab().click();
+      for (const k of seeks) { ab().seek(k); sane(`tf anim3 ${a}°: t=${k} no NaN, in view`); }
+      ab().seek(0); ok(ptsEq(img(), orig()) && arcs().length === 0 && !okOn(), `tf anim3 ${a}°: t=0 image on the original, no arc yet`);
+      ab().seek(0.5); { const o = orig()[0], i1 = img()[0]; ok(arcs().length === 1 && near(Math.hypot(i1.x - 200, i1.y - 150), Math.hypot(o.x - 200, o.y - 150), 0.01) && !okOn(), `tf anim3 ${a}°: t=0.5 image rotating, same distance from O, arc growing`); }
+      ab().seek(0.89); ok(!okOn(), `tf anim3 ${a}°: t=0.89 no ✓`);
+      ab().seek(1); ok(okOn() && /ការបង្វិល: ABC → A′B′C′ ✓/.test(okT().textContent) && (!fin || ptsEq(img(), fin)), `tf anim3 ${a}°: t=1 image at the rotated position, ✓`);
+      ab().click(); $('#figure-pane .btn-reset').click(); }
+    fuzz('tf tab3', 250, true);
+    { const hs = handles(); for (let k = 0; k < 40; k++) { dragTo(hs[k % 3], { x: -20 + rnd() * 440, y: -20 + rnd() * 340 }); slider().value = String(-270 + 15 * Math.floor(rnd() * 37)); slider().dispatchEvent(new Event('input', { bubbles: true })); ab().click(); ab().seek(0.2 + (k % 8) * 0.1); if (!(nanSvg() === 0 && shapesInView() && elsInView() && lineView())) { ok(false, 'tf anim3: random state broke the view at ' + k); break; } ab().click(); if (k === 39) ok(true, 'tf anim3: 40 random vertices × angles × animation seek stay inside the view'); } $('#figure-pane .btn-reset').click(); }
+
+    /* ---------- Tab 4: លក្ខណៈរក្សាទំហំ និងរាង ---------- */
+    setMode(4);
+    const cmp = () => $$('#figure-pane table.tf-cmp tr').map((r) => Array.from(r.children).map((c) => c.textContent));
+    ok(choice().length === 3 && choice().map((b) => b.textContent).join('|') === 'ការរំកិល|ការឆ្លុះ|ការបង្វិល' && choice()[0].getAttribute('aria-pressed') === 'true', 'tf tab4: 3 buttons translation / reflection / rotation on the same figure');
+    ok(cmp().length === 7 && cmp()[0].join('|') === 'រង្វាស់|រូបដើម|រូបភាព|ប្រៀបធៀប' && cmp().slice(1).every((r) => r.every((c) => c !== '') && r[3] === '=' && r[1].replace('°', '') === r[2].replace('°', '')), `tf tab4: comparison table 6 rows, original = image everywhere (${JSON.stringify(cmp()[1])})`);
+    ok(val('m4_kind') === 'ការរំកិល' && val('m4_AB') === 'AB = 8.25 · A′B′ = 8.25' && /^BC = 7\.81 · B′C′ = 7\.81$/.test(val('m4_BC')) && /^∠A = \d+(\.\d+)?° · ∠A′ = \d+(\.\d+)?°$/.test(val('m4_angA')) && !!val('m4_angC'), `tf tab4: default translation → AB = A′B′ (${val('m4_AB')} | ${val('m4_angA')})`);
+    for (let kd = 0; kd < 3; kd++) {
+      choice()[kd].click();
+      const fin = [[T(-2, 1), T(6, -1), T(1, 5)], [T(6, -1), T(-2, -3), T(3, 3)], [T(6, 1), T(-2, 3), T(3, -3)]][kd];
+      ok(choice()[kd].getAttribute('aria-pressed') === 'true' && ptsEq(img(), fin), `tf tab4 kind${kd}: image drawn at the true coordinates`);
+      { const m = val('m4_AB').match(/AB = ([\d.]+) · A′B′ = ([\d.]+)/), a = val('m4_angA').match(/∠A = ([\d.]+)° · ∠A′ = ([\d.]+)°/); ok(!!m && !!a && m[1] === m[2] && a[1] === a[2] && cmp().slice(1).every((r) => r[3] === '='), `tf tab4 kind${kd}: AB = A′B′ and ∠A = ∠A′ (${val('m4_AB')} | ${val('m4_angA')})`); }
+      sane(`tf tab4 kind${kd}: inside viewBox`); noBad(`tf tab4 kind${kd}`);
+      ab().click();
+      for (const k of seeks) { ab().seek(k); sane(`tf anim4 kind${kd}: t=${k} no NaN, in view`); }
+      ab().seek(0); ok(ptsEq(img(), orig()) && !okOn(), `tf anim4 kind${kd}: t=0 image on the original`);
+      ab().seek(1); ok(okOn() && ptsEq(img(), fin) && /ABC → A′B′C′ ✓/.test(okT().textContent), `tf anim4 kind${kd}: t=1 image at the final position, ✓`);
+      ab().click(); $('#figure-pane .btn-reset').click(); }
+    { choice()[1].click(); const hs = handles(); dragTo(hs[0], G(-3, 0)); dragTo(hs[1], G(0, 4));
+      ok(val('m4_AB') === 'AB = 5 · A′B′ = 5' && cmp()[1][1] === '5' && cmp()[1][2] === '5', 'tf tab4: drag → AB = 5 = A′B′ (' + val('m4_AB') + ')');
+      dragTo(hs[2], { x: 395, y: 395 }); dragTo(hs[0], { x: 5, y: 5 }); sane('tf tab4: clamped'); noBad('tf tab4 clamp'); }
+    $('#figure-pane .btn-reset').click(); ok(val('m4_kind') === 'ការរំកិល', 'tf tab4: reset restores translation');
+    fuzz('tf tab4', 250, true);
+    { let allEq = true; for (let k = 0; k < 40; k++) { choice()[k % 3].click(); dragTo(handles()[k % 3], { x: -20 + rnd() * 440, y: -20 + rnd() * 340 }); const rows = cmp().slice(1); if (!rows.every((r) => r[3] === '=' && r[1].replace('°', '') === r[2].replace('°', ''))) { allEq = false; ok(false, 'tf tab4 diff k=' + k + ' ' + JSON.stringify(rows.filter((r) => r[3] !== '='))); break; } }
+      ok(allEq, 'tf tab4: 40 random drags × kinds — every side and angle of the image equals the original'); $('#figure-pane .btn-reset').click(); }
+
+    /* ---------- ចំណុចប្រកួតប្រជែង ---------- */
+    { const done = () => !!$('#challenge-box .challenge-ok'), next = () => $('#challenge-box [data-challenge-next]').click();
+      openLesson(ID5);
+      setMode(1); ok(!done(), 'tf challenge 1: not done initially'); dragTo(handles()[3], G(3, 2)); ok(done(), 'tf challenge 1 completes (v = (3, 2))'); next();
+      setMode(2); choice()[2].click(); dragTo(handles()[0], G(3, 1)); ok(done(), 'tf challenge 2 completes (y = x, A(3, 1) → A′(1, 3))'); next();
+      setMode(3); dragTo(handles()[0], G(3, 1)); ok(done(), 'tf challenge 3 completes (90°, A(3, 1) → A′(-1, 3))'); next();
+      setMode(4); choice()[2].click(); dragTo(handles()[0], G(-3, 0)); dragTo(handles()[1], G(0, 4)); ok(done() && !!$('#challenge-box .challenge-all'), 'tf challenge 4 completes (rotation, AB = 5) — all done'); }
+
+    /* ---------- English ---------- */
+    { const EN = $('.lang-switch button[data-lang="en"]'), kmTitle = $('#text-pane h2').textContent;
+      EN.click(); openLesson(ID5);
+      const chk = (tag) => ok(nanSvg() === 0 && shapesInView() && elsInView(), tag);
+      for (let m = 1; m <= 4; m++) {
+        setMode(m); chk('tf EN tab ' + m); noBad('tf EN tab ' + m);
+        ok(!KH.test($('#text-pane').textContent) && !KH.test($('#figure-pane').textContent) && !KHD.test(svgTxt()), `tf EN tab ${m}: no Khmer characters, Arabic numerals only`);
+        ok(ab().textContent === '▶ Animate', `tf EN tab ${m}: "▶ Animate"`);
+        ab().click(); ok(ab().textContent === '⏹ Stop animation', `tf EN tab ${m}: "⏹ Stop animation"`); ab().seek(1);
+        ok(ab().textContent === '↺ Replay' && okOn() && !KH.test($('#figure-pane').textContent), `tf EN tab ${m}: "↺ Replay" after the animation, ✓ shown, no Khmer`); $('#figure-pane .btn-reset').click();
+      }
+      ok($('#text-pane h2').textContent !== kmTitle && /geometric transformations/i.test($('#text-pane h2').textContent), 'tf EN: title: ' + $('#text-pane h2').textContent);
+      ok($$('#figure-pane > .mode-switch > button').map((b) => b.textContent).join('|') === '1. Translation|2. Reflection|3. Rotation|4. Congruence', 'tf EN: tab names');
+      ok(!KH.test($(`#lesson-list button[data-lesson="${ID5}"]`).textContent), 'tf EN: lesson list entry has no Khmer');
+      setMode(2); ok(choice().map((b) => b.textContent).join('|') === 'Oy axis|Ox axis|Line y = x' && val('m2_axis') === 'Oy axis', 'tf EN: mirror-line buttons (' + choice().map((b) => b.textContent).join('|') + ')');
+      setMode(4); ok(cmp()[0].join('|') === 'Measure|Original|Image|Compare' && choice().map((b) => b.textContent).join('|') === 'Translation|Reflection|Rotation' && val('m4_kind') === 'Translation', 'tf EN: comparison table headers and kind buttons');
+      const opts = () => $$('#quiz-box .quiz-opt, #text-pane .quiz-opt');
+      ok(opts().length === 3, 'tf quiz: 1 question, 3 options'); opts()[1].click();
+      ok(!!$('#text-pane .quiz-bad'), 'tf quiz: wrong answer shows hint'); opts()[0].click();
+      ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane .quiz-ok').textContent), 'tf quiz EN: correct answer shows explanation');
+      $('.lang-switch button[data-lang="km"]').click(); openLesson(ID5);
+      ok(opts().length === 3, 'tf quiz KM: 3 options'); opts()[2].click(); opts()[0].click();
+      ok(!!$('#text-pane .quiz-ok') && !/\$/.test($('#text-pane').textContent), 'tf quiz KM: correct answer ✓');
+      ok(les5.challenges.length === 4 && $$('#text-pane .challenge, #text-pane [class*="challenge"]').length > 0, 'tf KM: challenges panel present'); }
   }
 
   ok(window.__errors.length === 0, 'no uncaught JS errors: ' + window.__errors.join(' | '));

@@ -1,4 +1,4 @@
-/* មេរៀនថ្នាក់ទី ៨ — Batch 1  (មេរៀនទី ១២–១៥៖ pythagoras-g8, triangle-congruence-g8, quadrilaterals-g8, polygon-area-g8)
+/* មេរៀនថ្នាក់ទី ៨ — Batch 1  (មេរៀនទី ១២–១៦៖ pythagoras-g8, triangle-congruence-g8, quadrilaterals-g8, polygon-area-g8, transformations-g8)
    មេរៀនទី ១២៖ ទ្រឹស្តីបទពីតាគ័រ (pythagoras-g8) — ៤ របៀប:
      ១) ទ្រឹស្តីបទពីតាគ័រ  a² = b² + c²  (ការ៉េលើជ្រុងទាំង ៣)
      ២) គណនាជ្រុងដែលបាត់ (អ៊ីប៉ូតេនុស ឬ ជ្រុងមុំកែង)
@@ -1818,6 +1818,398 @@
         'A rhombus is half of its bounding rectangle, so $S = \\frac{1}{2} d_1 d_2$.'
       ],
       realLife: 'Builders, roofers and land surveyors use these formulas to find the area of parallelogram, triangle and trapezoid plots, and rhombus-shaped panels such as kite paper.'
+    }
+  });
+
+  /* =====================================================================
+     មេរៀនទី ១៦៖ បម្លែងធរណីមាត្រ (transformations-g8) — ៤ របៀប (មានចលនារូបដើម → រូបភាពគ្រប់ Tab):
+       ១) ការរំកិល (វ៉ិចទ័រ v)   ២) ការឆ្លុះ (អ័ក្ស Oy · Ox · y = x)
+       ៣) ការបង្វិលជុំវិញ O(0, 0)  ៤) លក្ខណៈរក្សាទំហំ និងរាង (តារាងប្រៀបធៀប)
+     ក្រឡាចត្រង្គ 1 ឯកតា = 24px · O នៅ (200, 150) · កូអរដោនេទាំងអស់គណនាពិត · លេខ 0–9 ជានិច្ច · រូបនៅក្នុង viewBox ជានិច្ច
+     ===================================================================== */
+  const ID5 = 'transformations-g8';
+  const TS = 24, TOX = 200, TOY = 150;
+  const tx = (x) => TOX + x * TS, ty = (y) => TOY - y * TS;
+  const tpx = (p) => ({ x: tx(p.x), y: ty(p.y) });
+  const cl9 = (v) => { const r = Math.round(v * 1e9) / 1e9; return r === 0 ? 0 : r; };
+  /** ជើងកែងពីចំណុច p ទៅអ័ក្សឆ្លុះ (0 = Oy, 1 = Ox, 2 = y = x) */
+  const tFoot = (axis, p) => (axis === 0 ? { x: 0, y: p.y } : axis === 1 ? { x: p.x, y: 0 } : { x: (p.x + p.y) / 2, y: (p.x + p.y) / 2 });
+  const tDist = (axis, p) => (axis === 0 ? Math.abs(p.x) : axis === 1 ? Math.abs(p.y) : Math.abs(p.x - p.y) / Math.SQRT2);
+  /** បម្លែងមួយផ្នែក e ∈ [0, 1]: kind 0 = រំកិល par = {x, y}; 1 = ឆ្លុះ (បត់) par = axis; 2 = បង្វិល par = ដឺក្រេ · e = 1 ជារូបភាពពិត */
+  function tfPoint(kind, par, p, e) {
+    if (kind === 0) return { x: cl9(p.x + par.x * e), y: cl9(p.y + par.y * e) };
+    if (kind === 1) { const f = tFoot(par, p), c = Math.cos(Math.PI * e); return { x: cl9(f.x + (p.x - f.x) * c), y: cl9(f.y + (p.y - f.y) * c) }; }
+    const th = par * D * e, c = Math.cos(th), s = Math.sin(th);
+    return { x: cl9(p.x * c - p.y * s), y: cl9(p.x * s + p.y * c) };
+  }
+  const tSide = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  /** មុំនៅ q រវាងកាំ q→p និង q→r (ដឺក្រេ, គ្មាន NaN ទោះរួមចំណុច) */
+  const tAngle = (q, p, r) => { const ux = p.x - q.x, uy = p.y - q.y, vx = r.x - q.x, vy = r.y - q.y; if (Math.hypot(ux, uy) < 1e-9 || Math.hypot(vx, vy) < 1e-9) return 0; return Math.atan2(Math.abs(ux * vy - uy * vx), ux * vx + uy * vy) / D; };
+  function tSnap(p, box, r2) {
+    let best = null, bd = Infinity;
+    for (let x = box[0]; x <= box[1]; x++) for (let y = box[2]; y <= box[3]; y++) {
+      if (x * x + y * y > r2) continue;
+      const d = (x - p.x) * (x - p.x) + (y - p.y) * (y - p.y);
+      if (d < bd) { bd = d; best = { x, y }; }
+    }
+    return best || { x: 0, y: 0 };
+  }
+  const tBox = (tab, st) => (tab === 0 ? [-7, 7, -4, 4] : tab === 1 ? (st.axis === 2 ? [-6, 6, -4, 4] : [-7, 7, -4, 4]) : tab === 2 ? [-6, 6, -6, 6] : [-6, 4, -4, 4]);
+  const tR2 = (tab) => (tab >= 2 ? 38 : Infinity);
+  const T4P = [{ x: 4, y: 2 }, 0, 180];                              // Tab 4: រំកិល (4, 2) · ឆ្លុះអ័ក្ស Oy · បង្វិល 180°
+  const TANGS = [90, 180, 270, -90];
+  /** ធានាថារូបដើម + រូបភាព + ផ្លូវចលនា នៅក្នុង viewBox ជានិច្ច */
+  function tFix(tab, st) {
+    if (tab === 1) st.axis = clamp(Math.round(st.axis) || 0, 0, 2);
+    if (tab === 2) st.ang = clamp(Math.round(st.ang) || 0, -270, 270);
+    if (tab === 3) st.kind = clamp(Math.round(st.kind) || 0, 0, 2);
+    const bx = tBox(tab, st), r2 = tR2(tab);
+    st.tri = st.tri.map((p) => tSnap({ x: Math.round(p.x), y: Math.round(p.y) }, bx, r2));
+    if (tab === 0) {
+      const xs = st.tri.map((p) => p.x), ys = st.tri.map((p) => p.y);
+      st.v = {
+        x: clamp(Math.round(st.v.x) || 0, Math.max(-7, -8 - Math.min(...xs)), Math.min(7, 8 - Math.max(...xs))),
+        y: clamp(Math.round(st.v.y) || 0, Math.max(-5, -6 - Math.min(...ys)), Math.min(5, 6 - Math.max(...ys)))
+      };
+    }
+    return st;
+  }
+  const tKP = (tab, st) => (tab === 0 ? [0, st.v] : tab === 1 ? [1, st.axis] : tab === 2 ? [2, st.ang] : [st.kind, T4P[st.kind]]);
+  const TF = [
+    { init: () => ({ tri: [{ x: -6, y: -1 }, { x: 0, y: -3 }, { x: -4, y: 2 }], v: { x: 6, y: 1 } }) },
+    { init: () => ({ tri: [{ x: -6, y: -1 }, { x: -2, y: -3 }, { x: -4, y: 2 }], axis: 0 }) },
+    { init: () => ({ tri: [{ x: -6, y: -1 }, { x: -2, y: 3 }, { x: -1, y: -6 }], ang: 90 }) },
+    { init: () => ({ tri: [{ x: -6, y: -1 }, { x: 2, y: -3 }, { x: -3, y: 3 }], kind: 0 }) }
+  ];
+  /** ចំនួនចំណុចក្រៅ viewBox (រូបដើម + រូបភាព + ផ្លូវចលនា 0…1 + ក្បាលវ៉ិចទ័រ) — សម្រាប់តេស្ត */
+  function tfBad(tab, st0) {
+    const st = tFix(tab, JSON.parse(JSON.stringify(st0)));
+    const [kind, par] = tKP(tab, st);
+    let n = 0;
+    const chk = (p) => { const q = tpx(p); if (!(q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= HT)) n++; };
+    for (let k = 0; k <= 24; k++) st.tri.forEach((p) => chk(tfPoint(kind, par, p, k / 24)));
+    if (tab === 0) chk(st.v);
+    return n;
+  }
+
+  function tfSvg(stage, aria) {
+    const svg = el('svg', { viewBox: `0 0 ${W} ${HT}`, role: 'img', 'aria-label': aria || 'figure' });
+    svg.style.touchAction = 'none';
+    const g = el('g', { stroke: '#e5e7eb', 'stroke-width': 1 }, svg);
+    for (let k = -8; k <= 8; k++) el('line', { x1: tx(k), y1: 0, x2: tx(k), y2: HT }, g);
+    for (let k = -6; k <= 6; k++) el('line', { x1: 0, y1: ty(k), x2: W, y2: ty(k) }, g);
+    el('line', { x1: 0, y1: TOY, x2: W, y2: TOY, stroke: '#475569', 'stroke-width': 1.6 }, svg);
+    el('line', { x1: TOX, y1: 0, x2: TOX, y2: HT, stroke: '#475569', 'stroke-width': 1.6 }, svg);
+    const tk = { 'font-size': 10, 'font-style': 'normal', fill: '#475569', 'text-anchor': 'middle' };
+    const num = (k) => (k < 0 ? '−' + (-k) : String(k));
+    for (let k = -7; k <= 7; k++) if (k) text(num(k), Object.assign({}, tk, { x: tx(k), y: TOY + 13 }), svg);
+    for (let k = -5; k <= 5; k++) if (k) text(num(k), Object.assign({}, tk, { x: TOX - 5, y: ty(k) + 3.5, 'text-anchor': 'end' }), svg);
+    text('0', Object.assign({}, tk, { x: TOX - 5, y: TOY + 13, 'text-anchor': 'end' }), svg);
+    text('x', Object.assign({}, tk, { x: W - 9, y: TOY - 6, 'font-size': 12 }), svg);
+    text('y', Object.assign({}, tk, { x: TOX + 9, y: 13, 'font-size': 12 }), svg);
+    stage.appendChild(svg);
+    return svg;
+  }
+
+  /** មុខងារដំណើរការរួម សម្រាប់ទាំង ៤ Tab (tab = 0…3) */
+  function mountTf(tab) {
+    return function (stage, api, L) {
+      let st = TF[tab].init();
+      const f = (v) => fm2(api, v);
+      const svg = tfSvg(stage, L.aria);
+      const axes = L.axes || ['Oy', 'Ox', 'y = x'], kinds = L.kinds || ['', '', ''];
+      const names = ['A', 'B', 'C'];
+      const mirror = line(svg, RED, 2.6, { 'stroke-dasharray': '8 5' });
+      const po = poly(svg, 'rgba(37,99,235,.20)', BLUE, 3), pi = poly(svg, 'rgba(22,163,74,.32)', GREEN, 3);
+      const trc = [0, 1, 2].map(() => line(svg, '#64748b', 1.8, { 'stroke-dasharray': '6 4' }));
+      const rad = [0, 1].map(() => line(svg, PURP, 1.6, { 'stroke-dasharray': '5 4' }));
+      const arc = el('polyline', { fill: 'none', stroke: PURP, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+      const marks = [0, 1, 2].map(() => el('polyline', { fill: 'none', stroke: '#1f2937', 'stroke-width': 1.6 }, svg));
+      const odot = el('circle', { r: 4.5, fill: PURP, stroke: '#fff', 'stroke-width': 1.5, cx: TOX, cy: TOY }, svg);
+      const vecL = line(svg, ORANGE, 3.5), vecH = poly(svg, ORANGE, ORANGE, 1), vecT = lbl(svg, 'v');
+      const lo = names.map((k) => lbl(svg, k)), li = names.map((k) => lbl(svg, k + '′'));
+      const lO = lbl(svg, 'O');
+      const info = valText(svg, RED, 13), info2 = valText(svg, BLUE, 13), ok = valText(svg, '#15803d', 15);
+      const dA = valText(svg, GREEN, 12), dA2 = valText(svg, GREEN, 12);
+      const hs = names.map((k, i) => { const h = makeHandle(svg, k); h.setAttribute('fill', [BLUE, GREEN, RED][i]); return h; });
+      const hV = tab === 0 ? makeHandle(svg, 'v') : null;
+      if (hV) hV.setAttribute('fill', ORANGE);
+      const statics = [info, info2, dA, dA2].concat(marks, hs, hV ? [hV] : []);
+      const gp = (p) => ({ x: Math.round((p.x - TOX) / TS), y: Math.round((TOY - p.y) / TS) });
+      hs.forEach((h, i) => attachDrag(svg, h, (p) => { an.stop(); st.tri[i] = gp(p); tFix(tab, st); update(); }));
+      if (hV) attachDrag(svg, hV, (p) => { an.stop(); st.v = gp(p); tFix(tab, st); update(); });
+
+      const label = (t, P, c) => { const dx = P.x - c.x, dy = P.y - c.y, n = Math.hypot(dx, dy) || 1; place(t, P.x + (dx / n) * 16, P.y + (dy / n) * 16 - 1); };
+      const cen = (Q) => ({ x: (Q[0].x + Q[1].x + Q[2].x) / 3, y: (Q[0].y + Q[1].y + Q[2].y) / 3 });
+      /** គូររូបនៅដំណាក់កាល e ∈ [0, 1] (anim = ក្នុងពេលចលនា → លាក់ចំណុចអូស និងអត្ថបទបង្ហាញតម្លៃ) */
+      function draw(e, anim) {
+        const [kind, par] = tKP(tab, st);
+        const T = st.tri, I = T.map((p) => tfPoint(kind, par, p, e)), Ts = T.map(tpx), Is = I.map(tpx);
+        setPoly(po, Ts); setPoly(pi, Is);
+        const cT = cen(Ts), cI = cen(Is);
+        names.forEach((k, i) => { label(lo[i], Ts[i], cT); label(li[i], Is[i], cI); });
+        statics.forEach((n) => vis(n, !anim));
+        if (kind !== 1) { vis(dA, false); vis(dA2, false); }
+        // រំកិល / ឆ្លុះ: បន្ទាត់ចម្លងពីកំពូលទៅរូបភាព
+        trc.forEach((l, i) => { setLine(l, Ts[i], Is[i]); vis(l, kind <= 1 && tSide(Ts[i], Is[i]) > 0.5); });
+        // ឆ្លុះ: អ័ក្ស + សញ្ញាកែង
+        const mp = [[{ x: 0, y: -5.9 }, { x: 0, y: 5.9 }], [{ x: -7.9, y: 0 }, { x: 7.9, y: 0 }], [{ x: -5.9, y: -5.9 }, { x: 5.9, y: 5.9 }]][kind === 1 ? par : 0];
+        setLine(mirror, tpx(mp[0]), tpx(mp[1])); vis(mirror, kind === 1);
+        marks.forEach((m, i) => {
+          const on = kind === 1 && !anim && tDist(par, T[i]) > 1e-6;
+          if (on) {
+            const F = tpx(tFoot(par, T[i])), dx = Ts[i].x - F.x, dy = Ts[i].y - F.y, n = Math.hypot(dx, dy) || 1;
+            const u = { x: dx / n, y: dy / n }, v = par === 0 ? { x: 0, y: 1 } : par === 1 ? { x: 1, y: 0 } : { x: Math.SQRT1_2, y: -Math.SQRT1_2 };
+            m.setAttribute('points', rightMark(F, u, v, 9));
+          }
+          vis(m, on);
+        });
+        // បង្វិល: ផ្ចិត O, កាំ, ធ្នូ A → A′
+        vis(odot, kind === 2); vis(lO, kind === 2); place(lO, TOX - 11, TOY + 17);
+        const r0 = Math.hypot(T[0].x, T[0].y), th = kind === 2 ? par * e : 0, showArc = kind === 2 && r0 > 0 && Math.abs(th) >= 0.5;
+        if (showArc) {
+          const n = Math.max(2, Math.ceil(Math.abs(th) / 4)), pts = [];
+          for (let k = 0; k <= n; k++) { const q = tpx(tfPoint(2, par, T[0], (e * k) / n)); pts.push(`${q.x},${q.y}`); }
+          arc.setAttribute('points', pts.join(' '));
+        }
+        vis(arc, showArc);
+        setLine(rad[0], { x: TOX, y: TOY }, Ts[0]); setLine(rad[1], { x: TOX, y: TOY }, Is[0]);
+        vis(rad[0], kind === 2 && r0 > 0); vis(rad[1], kind === 2 && r0 > 0);
+        // ចម្ងាយ A និង A′ ដល់អ័ក្ស (ឆ្លុះ)
+        if (kind === 1 && !anim) {
+          const F = tpx(tFoot(par, T[0])), d = tDist(par, T[0]);
+          dA.textContent = f(d); dA2.textContent = f(tDist(par, I[0]));
+          place(dA, (Ts[0].x + F.x) / 2 + 10, (Ts[0].y + F.y) / 2 - 4); place(dA2, (Is[0].x + F.x) / 2 + 10, (Is[0].y + F.y) / 2 - 4);
+          vis(dA, d > 1e-6); vis(dA2, d > 1e-6);
+        }
+        // វ៉ិចទ័រ v (Tab 1)
+        const showV = tab === 0 && Math.hypot(st.v.x, st.v.y) > 0;
+        if (tab === 0) {
+          const V = tpx(st.v), O = { x: TOX, y: TOY }, len = Math.hypot(V.x - O.x, V.y - O.y) || 1, ux = (V.x - O.x) / len, uy = (V.y - O.y) / len;
+          setLine(vecL, O, { x: V.x - ux * 9, y: V.y - uy * 9 });
+          vecH.setAttribute('points', `${V.x},${V.y} ${V.x - ux * 14 - uy * 6},${V.y - uy * 14 + ux * 6} ${V.x - ux * 14 + uy * 6},${V.y - uy * 14 - ux * 6}`);
+          place(vecT, (V.x + O.x) / 2 - uy * 14, (V.y + O.y) / 2 + ux * 14 - 4);
+          setPt(hV, V);
+        }
+        [vecL, vecH, vecT].forEach((n) => vis(n, showV));
+        hs.forEach((h, i) => setPt(h, Ts[i]));
+        return { kind, par, T, I };
+      }
+      const cs = (P) => `(${f(P.x)}, ${f(P.y)})`;
+      const row = (k, P, Q) => `${k}${cs(P)} → ${k}′${cs(Q)}`;
+      let sl = null, slVal = null, cb = null, tbl = null, cells = null;
+
+      function renderAnim(t) {
+        const [kind] = tKP(tab, st);
+        draw(ease(clamp(t / 0.85, 0, 1)), true);
+        ok.textContent = `${kinds[kind] || ''}: ABC → A′B′C′ ✓`;
+        const p4 = clamp((t - 0.9) / 0.1, 0, 1);
+        place(ok, W / 2, 14); ok.style.opacity = String(p4); vis(ok, p4 > 0);
+      }
+      function update() {
+        tFix(tab, st);
+        vis(ok, false);
+        const { kind, par, T, I } = draw(1, false);
+        const [A, B, C] = T, [A2, B2, C2] = I;
+        info.textContent = row('A', A, A2); place(info, W / 2, 14); place(info2, W / 2, 32);
+        const raw = { kind, ax: A.x, ay: A.y };
+        if (tab === 0) {
+          const len = tSide(A, A2);
+          info2.textContent = `AA′ ∥ BB′ ∥ CC′ · |AA′| = ${f(round2(len))}`;
+          api.emit('m1_', {
+            v: `v = (${f(st.v.x)}, ${f(st.v.y)})`, A: row('A', A, A2), B: row('B', B, B2), C: row('C', C, C2),
+            par: `AA′ ∥ BB′ ∥ CC′ · |AA′| = |BB′| = |CC′| = ${f(round2(len))}`, res: L.res1 || ''
+          }, Object.assign(raw, { dx: st.v.x, dy: st.v.y }));
+        } else if (tab === 1) {
+          info2.textContent = `AA′ ⊥ ${axes[par]} (⊥)`;
+          const dd = (P, Q, k) => `d(${k}) = ${f(round2(tDist(par, P)))} · d(${k}′) = ${f(round2(tDist(par, Q)))}`;
+          api.emit('m2_', {
+            axis: axes[par], A: row('A', A, A2), B: row('B', B, B2), C: row('C', C, C2),
+            dA: dd(A, A2, 'A'), dB: dd(B, B2, 'B'), dC: dd(C, C2, 'C'), res: L.res2 || ''
+          }, Object.assign(raw, { axis: par, dA: round2(tDist(par, A)), dA2: round2(tDist(par, A2)) }));
+        } else if (tab === 2) {
+          const r = Math.hypot(A.x, A.y), r2 = Math.hypot(A2.x, A2.y);
+          info2.textContent = `θ = ${f(par)}° · |OA| = |OA′| = ${f(round2(r))}`;
+          sl.value = String(par); slVal.textContent = `θ = ${f(par)}°`; cb.sync(TANGS.indexOf(par));
+          api.emit('m3_', {
+            ang: `θ = ${f(par)}°`, A: row('A', A, A2), B: row('B', B, B2), C: row('C', C, C2),
+            rad: `|OA| = ${f(round2(r))} · |OA′| = ${f(round2(r2))}`, res: L.res3 || ''
+          }, Object.assign(raw, { ang: par, r: round2(r), r2: round2(r2) }));
+        } else {
+          cb.sync(kind);
+          info2.textContent = 'AB = A′B′ · BC = B′C′ · CA = C′A′';
+          const sd = [['AB', A, B, A2, B2], ['BC', B, C, B2, C2], ['CA', C, A, C2, A2]].map(([k, p, q, p2, q2]) => ({ k, a: round2(tSide(p, q)), b: round2(tSide(p2, q2)) }));
+          const an3 = [['A', A, B, C, A2, B2, C2], ['B', B, C, A, B2, C2, A2], ['C', C, A, B, C2, A2, B2]].map(([k, q, p, r, q2, p2, r2]) => ({ k, a: round2(tAngle(q, p, r)), b: round2(tAngle(q2, p2, r2)) }));
+          const vals = {};
+          sd.forEach((s) => { vals[s.k] = `${s.k} = ${f(s.a)} · ${s.k[0]}′${s.k[1]}′ = ${f(s.b)}`; });
+          an3.forEach((s) => { vals['ang' + s.k] = `∠${s.k} = ${f(s.a)}° · ∠${s.k}′ = ${f(s.b)}°`; });
+          api.emit('m4_', Object.assign({ kind: kinds[kind] }, vals, { res: L.res4 || '' }), Object.assign(raw, { AB: sd[0].a, AB2: sd[0].b, BC: sd[1].a, CA: sd[2].a, angA: an3[0].a, angA2: an3[0].b }));
+          const rows = sd.map((s) => [`${s.k} ↔ ${s.k[0]}′${s.k[1]}′`, f(s.a), f(s.b), s.a === s.b ? '=' : '≠']).concat(an3.map((s) => [`∠${s.k} ↔ ∠${s.k}′`, f(s.a) + '°', f(s.b) + '°', s.a === s.b ? '=' : '≠']));
+          rows.forEach((r, i) => r.forEach((v, j) => { cells[i][j].textContent = v; }));
+          return;
+        }
+        if (tab === 1) cb.sync(par);
+      }
+
+      const an = makeAnimator(L, renderAnim, () => update());
+      const reset = () => { an.stop(); st = TF[tab].init(); update(); };
+      if (tab === 1) {
+        cb = choiceBar(axes, (i) => { an.stop(); st.axis = i; update(); }); cb.bar.dataset.role = 'choice'; stage.appendChild(cb.bar);
+      } else if (tab === 2) {
+        cb = choiceBar(TANGS.map((a) => `${a < 0 ? '−' : ''}${Math.abs(a)}°`), (i) => { an.stop(); st.ang = TANGS[i]; update(); });
+        cb.bar.dataset.role = 'choice'; stage.appendChild(cb.bar);
+        const wrap = document.createElement('div');
+        wrap.className = 'fig-controls'; wrap.dataset.role = 'slider';
+        sl = document.createElement('input'); sl.type = 'range'; sl.min = '-270'; sl.max = '270'; sl.step = '15'; sl.value = '90';
+        sl.setAttribute('aria-label', L.angle || 'Angle'); sl.style.cssText = 'flex:1;min-width:160px';
+        slVal = document.createElement('span'); slVal.style.cssText = 'min-width:5.5em;font-weight:700';
+        sl.addEventListener('input', () => { const v = +sl.value; an.stop(); st.ang = v; update(); });
+        wrap.append(sl, slVal); stage.appendChild(wrap);
+      } else if (tab === 3) {
+        cb = choiceBar(kinds, (i) => { an.stop(); st.kind = i; update(); }); cb.bar.dataset.role = 'choice'; stage.appendChild(cb.bar);
+        tbl = document.createElement('table'); tbl.className = 'tf-cmp';
+        tbl.style.cssText = 'margin:.4rem auto;border-collapse:collapse;font-size:.85em;text-align:center';
+        const mkRow = (vals, th) => { const tr = document.createElement('tr'); return { tr, cs: vals.map((v) => { const c = document.createElement(th ? 'th' : 'td'); c.textContent = v; c.style.cssText = 'padding:1px 10px;border:1px solid #cbd5e1'; tr.appendChild(c); return c; }) }; };
+        const hd = mkRow(L.cmpHead || ['', '', '', ''], true); tbl.appendChild(hd.tr);
+        cells = [];
+        for (let i = 0; i < 6; i++) { const r = mkRow(['', '', '', ''], false); tbl.appendChild(r.tr); cells.push(r.cs); }
+        stage.appendChild(tbl);
+      }
+      stage.appendChild(resetBar(L, reset, [an.btn]));
+      update();
+      return () => an.kill();
+    };
+  }
+
+  Construct2D.register(ID5, withModes([0, 1, 2, 3].map(mountTf)));
+  Object.assign(window.Grade8B1, { tfPoint, tFix, tfBad, tAngle, tSide, tDist, tFoot, TF, tKP });
+
+  /* ---------- ភាសាខ្មែរ (មេរៀនទី 16) ---------- */
+  GeoLab.extendI18n('km', {
+    figAria: { [ID5]: 'បម្លែងធរណីមាត្រ៖ ការរំកិល ការឆ្លុះ ការបង្វិល និងលក្ខណៈរក្សាទំហំ និងរាងនៃត្រីកោណ ABC' },
+    figToggle: {
+      [ID5]: {
+        modes: ['1. ការរំកិល', '2. ការឆ្លុះ', '3. ការបង្វិល', '4. រក្សាទំហំ និងរាង'],
+        animPlay: '▶ មើលចលនាបម្លែង', animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
+        axes: ['អ័ក្ស Oy', 'អ័ក្ស Ox', 'បន្ទាត់ y = x'], kinds: ['ការរំកិល', 'ការឆ្លុះ', 'ការបង្វិល'], angle: 'មុំបង្វិល',
+        cmpHead: ['រង្វាស់', 'រូបដើម', 'រូបភាព', 'ប្រៀបធៀប'],
+        res1: 'រំកិលតាមវ៉ិចទ័រ v ចំណុចនីមួយៗរំកិលដោយ (dx, dy) ដូចគ្នា ដូច្នេះ AA′, BB′, CC′ ស្របគ្នា និងស្មើគ្នា',
+        res2: 'ចំណុច និងរូបភាពនៅចម្ងាយស្មើគ្នាពីអ័ក្សឆ្លុះ ហើយអ័ក្សឆ្លុះកែងនឹង AA′, BB′, CC′',
+        res3: 'បង្វិលជុំវិញ O ចំណុចនីមួយៗវិលតាមធ្នូរង្វង់កាំ OA ដដែល ដូច្នេះ OA = OA′',
+        res4: 'រំកិល ឆ្លុះ និងបង្វិលរក្សាប្រវែងជ្រុង និងមុំទាំងអស់ ដូច្នេះរូបភាពស្មើរូបដើមទាំងស្រុង'
+      }
+    },
+    quiz: {
+      [ID5]: { q: 'ចំណុច $A(3, 1)$ ត្រូវឆ្លុះធៀបអ័ក្ស $Oy$។ តើកូអរដោនេនៃ $A\'$ ជាអ្វី?', options: ['$(-3, 1)$', '$(3, -1)$', '$(-3, -1)$'], answer: 0, explain: 'ការឆ្លុះធៀបអ័ក្ស $Oy$ ប្តូរសញ្ញា $x$ រក្សា $y$៖ $(x, y) \\to (-x, y)$ ដូច្នេះ $A\'(-3, 1)$។' }
+    }
+  });
+  GeoLab.registerLesson({
+    id: ID5, section: '2d', category: 'transformations', grade: { from: 8, to: 8 },
+    track: 'core', revealTheory: true,
+    challenges: [
+      { text: { km: 'ក្នុង Tab 1 ទាញក្បាលវ៉ិចទ័រ ឱ្យ $v = (3, 2)$ ហើយអានកូអរដោនេ $A\'$' }, test: (r) => r.mode === 1 && r.dx === 3 && r.dy === 2 },
+      { text: { km: 'ក្នុង Tab 2 ជ្រើសបន្ទាត់ $y = x$ ហើយទាញ $A$ ទៅ $(3, 1)$ ដើម្បីឱ្យ $A\'(1, 3)$' }, test: (r) => r.mode === 2 && r.axis === 2 && r.ax === 3 && r.ay === 1 },
+      { text: { km: 'ក្នុង Tab 3 ជ្រើសមុំ $90^\\circ$ ហើយទាញ $A$ ទៅ $(3, 1)$ ដើម្បីឱ្យ $A\'(-1, 3)$' }, test: (r) => r.mode === 3 && r.ang === 90 && r.ax === 3 && r.ay === 1 },
+      { text: { km: 'ក្នុង Tab 4 ជ្រើសការបង្វិល ហើយទាញឱ្យ $AB = 5$ រួចមើលថា $A\'B\' = 5$' }, test: (r) => r.mode === 4 && r.kind === 2 && r.AB === 5 && r.AB2 === 5 }
+    ],
+    live: {
+      km: {
+        heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: 'ចាប់ទាញចំណុចពណ៌លើរូប ហើយមើលតម្លៃខាងក្រោមប្រែប្រួលភ្លាមៗ ចុចប៊ូតុងចលនាដើម្បីមើលរូបដើមក្លាយជារូបភាព (ជួរតម្លៃប្តូរតាម Tab)',
+        rows: [
+          { key: 'm1_v', label: 'វ៉ិចទ័ររំកិល' }, { key: 'm1_A', label: 'កំពូល A' }, { key: 'm1_B', label: 'កំពូល B' }, { key: 'm1_C', label: 'កំពូល C' }, { key: 'm1_par', label: 'បន្ទាត់ចម្លង' }, { key: 'm1_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm2_axis', label: 'អ័ក្សឆ្លុះ' }, { key: 'm2_A', label: 'កំពូល A' }, { key: 'm2_B', label: 'កំពូល B' }, { key: 'm2_C', label: 'កំពូល C' }, { key: 'm2_dA', label: 'ចម្ងាយពី A ដល់អ័ក្ស' }, { key: 'm2_dB', label: 'ចម្ងាយពី B ដល់អ័ក្ស' }, { key: 'm2_dC', label: 'ចម្ងាយពី C ដល់អ័ក្ស' }, { key: 'm2_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm3_ang', label: 'មុំបង្វិល' }, { key: 'm3_A', label: 'កំពូល A' }, { key: 'm3_B', label: 'កំពូល B' }, { key: 'm3_C', label: 'កំពូល C' }, { key: 'm3_rad', label: 'ចម្ងាយពីផ្ចិត O' }, { key: 'm3_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm4_kind', label: 'បម្លែង' }, { key: 'm4_AB', label: 'ជ្រុង AB' }, { key: 'm4_BC', label: 'ជ្រុង BC' }, { key: 'm4_CA', label: 'ជ្រុង CA' }, { key: 'm4_angA', label: 'មុំ A' }, { key: 'm4_angB', label: 'មុំ B' }, { key: 'm4_angC', label: 'មុំ C' }, { key: 'm4_res', label: 'សេចក្តីសន្និដ្ឋាន' }
+        ]
+      }
+    },
+    text: {
+      km: {
+        title: 'បម្លែងធរណីមាត្រ (មេរៀនទី 16)',
+        intro: 'មេរៀននេះសិក្សាបម្លែង 3 ប្រភេទ គឺការរំកិល ការឆ្លុះ និងការបង្វិល នៃត្រីកោណ $ABC$ លើប្លង់កូអរដោនេ ហើយបញ្ជាក់ថាបម្លែងទាំងនេះរក្សាទំហំ និងរាង។ ទាញកំពូលរួចចុច «មើលចលនាបម្លែង» ក្នុងគ្រប់ Tab។',
+        stepsTitle: 'របៀបសង្កេត',
+        steps: [
+          'Tab 1៖ ទាញកំពូល ឬក្បាលវ៉ិចទ័រ $v = (d_x, d_y)$ ហើយមើល $A(x, y) \\to A\'(x + d_x, y + d_y)$ និង $AA\' \\parallel BB\' \\parallel CC\'$។',
+          'Tab 2៖ ជ្រើសអ័ក្សឆ្លុះ ទាញកំពូល ហើយមើលចម្ងាយស្មើគ្នាពីកំពូល និងរូបភាពទៅអ័ក្ស ព្រមទាំងសញ្ញាកែង។',
+          'Tab 3៖ ជ្រើសមុំ $90^\\circ$, $180^\\circ$, $270^\\circ$, $-90^\\circ$ ឬទាញ slider ហើយមើលធ្នូរង្វង់ $A \\to A\'$ ជុំវិញ $O(0, 0)$។',
+          'Tab 4៖ ប្តូររវាងការរំកិល ការឆ្លុះ និងការបង្វិល រួចមើលតារាង $AB = A\'B\'$, $BC = B\'C\'$, $CA = C\'A\'$ និង $\\angle A = \\angle A\'$។'
+        ],
+        property: 'ការរំកិល៖ $(x, y) \\to (x + d_x, y + d_y)$។ ការឆ្លុះធៀបអ័ក្ស $Oy$៖ $(x, y) \\to (-x, y)$ ធៀបអ័ក្ស $Ox$៖ $(x, -y)$ ធៀបបន្ទាត់ $y = x$៖ $(y, x)$។ ការបង្វិល $90^\\circ$ ជុំវិញ $O$៖ $(x, y) \\to (-y, x)$។ បម្លែងទាំង 3 រក្សាប្រវែង និងមុំ។',
+        facts: [
+          ['ការរំកិល', '$(x, y) \\to (x + d_x, y + d_y)$'],
+          ['ការឆ្លុះធៀបអ័ក្ស $Oy$', '$(x, y) \\to (-x, y)$'],
+          ['ការបង្វិល $90^\\circ$', '$(x, y) \\to (-y, x)$'],
+          ['ការបង្វិល $180^\\circ$', '$(x, y) \\to (-x, -y)$']
+        ],
+        summary: [
+          'ការរំកិលតាមវ៉ិចទ័រ $v$ រំកិលគ្រប់ចំណុចដោយចម្ងាយ និងទិសដូចគ្នា ដូច្នេះ $AA\' \\parallel BB\' \\parallel CC\'$។',
+          'ការឆ្លុះធៀបអ័ក្សមួយ ធ្វើឱ្យចំណុច និងរូបភាពនៅចម្ងាយស្មើគ្នាពីអ័ក្ស ហើយអ័ក្សកែងនឹងបន្ទាត់ភ្ជាប់។',
+          'ការបង្វិលជុំវិញ $O$ រក្សាចម្ងាយ $OA = OA\'$ ហើយចំណុចវិលតាមធ្នូរង្វង់។',
+          'រំកិល ឆ្លុះ និងបង្វិលរក្សាប្រវែងជ្រុង និងមុំ ដូច្នេះ $\\triangle ABC = \\triangle A\'B\'C\'$។'
+        ],
+        realLife: 'ចលនាស្លាបកង្ហារ (បង្វិល) រូបឆ្លុះក្នុងកញ្ចក់ (ការឆ្លុះ) និងការរុញទូតាមផ្លូវត្រង់ (ការរំកិល) សុទ្ធតែជាបម្លែងធរណីមាត្រ ដែលរូបរាង និងទំហំមិនប្រែ។'
+      }
+    }
+  });
+  /* ---------- English (Lesson 16) ---------- */
+  GeoLab.extendI18n('en', {
+    figAria: { [ID5]: 'Geometric transformations: translation, reflection, rotation and congruence of triangle ABC' },
+    figToggle: {
+      [ID5]: {
+        modes: ['1. Translation', '2. Reflection', '3. Rotation', '4. Congruence'],
+        animPlay: '▶ Animate', animStop: '⏹ Stop animation', animReplay: '↺ Replay',
+        axes: ['Oy axis', 'Ox axis', 'Line y = x'], kinds: ['Translation', 'Reflection', 'Rotation'], angle: 'Rotation angle',
+        cmpHead: ['Measure', 'Original', 'Image', 'Compare'],
+        res1: 'Under the translation v every point moves by the same (dx, dy), so AA′, BB′, CC′ are parallel and equal',
+        res2: 'A point and its image are the same distance from the mirror line, and the mirror line is perpendicular to AA′, BB′, CC′',
+        res3: 'Rotating about O moves every point along a circle of the same radius, so OA = OA′',
+        res4: 'Translation, reflection and rotation keep all side lengths and angles, so the image is congruent to the original'
+      }
+    },
+    quiz: {
+      [ID5]: { q: 'Point $A(3, 1)$ is reflected in the $Oy$ axis. What are the coordinates of $A\'$?', options: ['$(-3, 1)$', '$(3, -1)$', '$(-3, -1)$'], answer: 0, explain: 'Reflection in the $Oy$ axis changes the sign of $x$ and keeps $y$: $(x, y) \\to (-x, y)$, so $A\'(-3, 1)$.' }
+    }
+  });
+  GeoLab.extendLesson('en', ID5, {
+    challenges: [
+      'In Tab 1 drag the vector head to $v = (3, 2)$ and read the coordinates of $A\'$',
+      'In Tab 2 choose the line $y = x$ and drag $A$ to $(3, 1)$ so that $A\'(1, 3)$',
+      'In Tab 3 choose $90^\\circ$ and drag $A$ to $(3, 1)$ so that $A\'(-1, 3)$',
+      'In Tab 4 choose rotation and drag so that $AB = 5$, then check $A\'B\' = 5$'
+    ],
+    live: {
+      heading: 'Values change as you drag', hint: 'Drag the coloured points on the figure and watch the values below update instantly. Press the animation button to see the original become its image (rows change with the tab)',
+      rows: [
+        { key: 'm1_v', label: 'Translation vector' }, { key: 'm1_A', label: 'Vertex A' }, { key: 'm1_B', label: 'Vertex B' }, { key: 'm1_C', label: 'Vertex C' }, { key: 'm1_par', label: 'Joining segments' }, { key: 'm1_res', label: 'Conclusion' },
+        { key: 'm2_axis', label: 'Mirror line' }, { key: 'm2_A', label: 'Vertex A' }, { key: 'm2_B', label: 'Vertex B' }, { key: 'm2_C', label: 'Vertex C' }, { key: 'm2_dA', label: 'Distance from A to the axis' }, { key: 'm2_dB', label: 'Distance from B to the axis' }, { key: 'm2_dC', label: 'Distance from C to the axis' }, { key: 'm2_res', label: 'Conclusion' },
+        { key: 'm3_ang', label: 'Rotation angle' }, { key: 'm3_A', label: 'Vertex A' }, { key: 'm3_B', label: 'Vertex B' }, { key: 'm3_C', label: 'Vertex C' }, { key: 'm3_rad', label: 'Distance from centre O' }, { key: 'm3_res', label: 'Conclusion' },
+        { key: 'm4_kind', label: 'Transformation' }, { key: 'm4_AB', label: 'Side AB' }, { key: 'm4_BC', label: 'Side BC' }, { key: 'm4_CA', label: 'Side CA' }, { key: 'm4_angA', label: 'Angle A' }, { key: 'm4_angB', label: 'Angle B' }, { key: 'm4_angC', label: 'Angle C' }, { key: 'm4_res', label: 'Conclusion' }
+      ]
+    },
+    text: {
+      title: 'Geometric Transformations (Lesson 16)',
+      intro: 'This lesson studies three transformations of triangle $ABC$ on the coordinate plane: translation, reflection and rotation, and shows that they preserve size and shape. Drag the vertices, then press "Animate" in every tab.',
+      stepsTitle: 'How to observe',
+      steps: [
+        'Tab 1: drag a vertex or the vector head $v = (d_x, d_y)$ and watch $A(x, y) \\to A\'(x + d_x, y + d_y)$ and $AA\' \\parallel BB\' \\parallel CC\'$.',
+        'Tab 2: choose a mirror line, drag the vertices, and watch the equal distances from a point and its image to the line, with the right-angle marks.',
+        'Tab 3: choose $90^\\circ$, $180^\\circ$, $270^\\circ$, $-90^\\circ$ or drag the slider and watch the arc $A \\to A\'$ around $O(0, 0)$.',
+        'Tab 4: switch between translation, reflection and rotation and read the table $AB = A\'B\'$, $BC = B\'C\'$, $CA = C\'A\'$ and $\\angle A = \\angle A\'$.'
+      ],
+      property: 'Translation: $(x, y) \\to (x + d_x, y + d_y)$. Reflection in $Oy$: $(x, y) \\to (-x, y)$, in $Ox$: $(x, -y)$, in the line $y = x$: $(y, x)$. Rotation by $90^\\circ$ about $O$: $(x, y) \\to (-y, x)$. All three keep lengths and angles.',
+      facts: [
+        ['Translation', '$(x, y) \\to (x + d_x, y + d_y)$'],
+        ['Reflection in the $Oy$ axis', '$(x, y) \\to (-x, y)$'],
+        ['Rotation by $90^\\circ$', '$(x, y) \\to (-y, x)$'],
+        ['Rotation by $180^\\circ$', '$(x, y) \\to (-x, -y)$']
+      ],
+      summary: [
+        'A translation by $v$ moves every point by the same distance and direction, so $AA\' \\parallel BB\' \\parallel CC\'$.',
+        'A reflection puts a point and its image at equal distances from the mirror line, and the line is perpendicular to the segment joining them.',
+        'A rotation about $O$ keeps the distance $OA = OA\'$ and moves points along a circle.',
+        'Translation, reflection and rotation keep side lengths and angles, so $\\triangle ABC \\cong \\triangle A\'B\'C\'$.'
+      ],
+      realLife: 'A spinning fan blade (rotation), your image in a mirror (reflection) and a cabinet pushed along a straight path (translation) are all geometric transformations that keep shape and size.'
     }
   });
 })();
