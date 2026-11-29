@@ -1443,7 +1443,7 @@
       }, { h, k, a, b, horiz });
     }
 
-    an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[4] || L.animPlay }), renderAnim, () => update(), 7200);
+    an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[4] || L.animPlay }), renderAnim, () => update(), 11000);
     const rBtn = mkBtn(L.stencilBtn || '🟠 Ellipse Curve', () => { an.stop(); showRuler = !showRuler; update(); });
     const qBtn = mkBtn(L.flipBtn || '⇄ Next Quadrant', () => { an.stop(); showRuler = true; quad = (quad + 1) % 4; update(); });
     const oriBar = document.createElement('div'); oriBar.className = 'fig-controls';
@@ -1670,7 +1670,8 @@
     { init: () => ({ a: 3, b: 2, u: 0.9, br: 1 }) },
     { init: () => ({ h: 0.5, k: -0.5, a: 2.5, b: 2 }) },
     { init: () => ({ h: -0.5, k: 0.5, a: 2, b: 2.5 }) },
-    { init: () => ({ a: 3, b: 2, u: 0.85 }) }
+    { init: () => ({ a: 3, b: 2, u: 0.85 }) },
+    { init: () => ({ h: 0, k: 0, a: 2.5, b: 2, horiz: true }) }
   ];
   function hypFix(tab, st) {
     if (tab === 0) {
@@ -1689,6 +1690,12 @@
       st.k = clamp(half(+st.k || 0), -1.5, 1.5);
       st.a = clamp(half(+st.a || 2), 1, 3.5);
       st.b = clamp(half(+st.b || 2.5), 1, 4);
+    } else if (tab === 4) {
+      st.horiz = st.horiz !== false;
+      st.h = clamp(half(+st.h || 0), -2, 2);
+      st.k = clamp(half(+st.k || 0), -1.5, 1.5);
+      st.a = clamp(half(+st.a || 2.5), 1, st.horiz ? 4 : 3.5);
+      st.b = clamp(half(+st.b || 2), 1, st.horiz ? 3.5 : 4);
     } else {
       st.a = clamp(half(+st.a || 3), 1.5, 4.5);
       st.b = clamp(half(+st.b || 2), 1, 3.5);
@@ -1703,6 +1710,7 @@
     if (tab === 0) pts.push(hypPt(0, 0, st.a, st.b, st.u, st.br, true), { x: st.a, y: 0 }, { x: 0, y: st.b });
     else if (tab === 1) pts.push({ x: st.h, y: st.k }, { x: st.h + st.a, y: st.k }, { x: st.h, y: st.k + st.b });
     else if (tab === 2) pts.push({ x: st.h, y: st.k }, { x: st.h, y: st.k + st.a }, { x: st.h + st.b, y: st.k });
+    else if (tab === 4) pts.push({ x: st.h, y: st.k }, st.horiz ? { x: st.h + st.a, y: st.k } : { x: st.h, y: st.k + st.a }, st.horiz ? { x: st.h, y: st.k + st.b } : { x: st.h + st.b, y: st.k });
     else pts.push(hypPt(0, 0, st.a, st.b, st.u, 1, true), { x: st.a, y: 0 });
     return pts.filter((p) => { const q = toPx(p); return !(q.x >= 4 && q.x <= W - 4 && q.y >= 4 && q.y <= HT - 4); }).length;
   }
@@ -2050,27 +2058,207 @@
     return () => an.kill();
   }
 
+  /* =====================================================================
+     Tab 5 — សង់អ៊ីពែបូលលើក្រដាសដោយ «បន្ទាត់ប៉ារ៉ាបូលពណ៌ទឹកក្រូច» (គូសម្តង ១ ចំហៀង ហើយត្រឡប់ ៤ មែក)
+     ===================================================================== */
+  function mountHyp5(stage, api, L) {
+    let st = HYP[4].init(), showRuler = true, armIdx = 0;
+    const svg = coordSvg(stage, L.aria);
+    const box = el('rect', { fill: 'rgba(20,184,166,0.06)', stroke: TEAL, 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }, svg);
+    const asy1 = line(svg, RED, 1.7, { 'stroke-dasharray': '6 4' });
+    const asy2 = line(svg, RED, 1.7, { 'stroke-dasharray': '6 4' });
+    const br1 = pathEl(svg, BLUE, 2.8), br2 = pathEl(svg, BLUE, 2.8);
+    const arms = [0, 1, 2, 3].map(() => pathEl(svg, BLUE, 3));
+    arms.forEach((n) => vis(n, false));
+    const fc = makeFrenchCurve(svg);
+    const pencil = makePencil(svg);
+    const v2Dot = el('circle', { r: 3.6, fill: GREEN }, svg);
+    const f1Dot = el('circle', { r: 3.8, fill: RED }, svg), f2Dot = el('circle', { r: 3.8, fill: RED }, svg);
+    const lO = lbl(svg, 'I', { fill: PURP, 'font-weight': 700 });
+    const lV1 = lbl(svg, 'V₁', { fill: GREEN, 'font-weight': 700 }), lV2 = lbl(svg, 'V₂', { fill: GREEN, 'font-weight': 700 });
+    const lB1 = lbl(svg, 'B₁', { fill: TEAL, 'font-weight': 700 });
+    const banner = valText(svg, '#c2410c', 12.2);
+    const hO = makeHandle(svg, 'I'), hV = makeHandle(svg, 'V'), hB = makeHandle(svg, 'B');
+    hO.setAttribute('fill', PURP); hV.setAttribute('fill', GREEN); hB.setAttribute('fill', TEAL);
+    let an = null;
+
+    const armSpec = [[1, 1], [1, -1], [-1, 1], [-1, -1]]; // [branch, uSign]
+    function armPts(h, k, a, b, horiz, br, us, prog) {
+      const pts = [], N = 24, uEnd = 1.65 * (prog == null ? 1 : prog);
+      for (let i = 0; i <= N; i++) {
+        const p = hypPt(h, k, a, b, (uEnd * i) / N * us, br, horiz);
+        if (p.x >= -8.8 && p.x <= 8.8 && p.y >= -6.8 && p.y <= 6.8) pts.push(toPx(p));
+      }
+      return pts;
+    }
+    function fBranch(h, k, c, horiz, br) {
+      return toPx(horiz ? { x: h + br * c, y: k } : { x: h, y: k + br * c });
+    }
+    function vBranch(h, k, a, horiz, br) {
+      return toPx(horiz ? { x: h + br * a, y: k } : { x: h, y: k + br * a });
+    }
+    function setGuides(anim) {
+      const { h, k, a, b, horiz } = st, c = hypC(a, b);
+      const rx = horiz ? a : b, ry = horiz ? b : a;
+      const tl = toPx({ x: h - rx, y: k + ry });
+      box.setAttribute('x', tl.x); box.setAttribute('y', tl.y);
+      box.setAttribute('width', 2 * rx * SC); box.setAttribute('height', 2 * ry * SC);
+      const m = horiz ? b / a : a / b;
+      setLine(asy1, toPx({ x: -8.3, y: k + m * (-8.3 - h) }), toPx({ x: 8.3, y: k + m * (8.3 - h) }));
+      setLine(asy2, toPx({ x: -8.3, y: k - m * (-8.3 - h) }), toPx({ x: 8.3, y: k - m * (8.3 - h) }));
+      const O = toPx({ x: h, y: k });
+      const V1 = vBranch(h, k, a, horiz, 1), V2 = vBranch(h, k, a, horiz, -1);
+      const B1 = toPx(horiz ? { x: h, y: k + b } : { x: h + b, y: k });
+      const F1 = fBranch(h, k, c, horiz, -1), F2 = fBranch(h, k, c, horiz, 1);
+      setPt(v2Dot, V2); setPt(f1Dot, F1); setPt(f2Dot, F2);
+      setPt(hO, O); setPt(hV, V1); setPt(hB, B1);
+      place(lO, O.x - 12, O.y + 14);
+      place(lV1, V1.x + 12, V1.y - 6); place(lV2, V2.x - 14, V2.y - 6);
+      place(lB1, B1.x + 12, B1.y - 6);
+      [hO, hV, hB].forEach((n) => vis(n, !anim));
+      return c;
+    }
+
+    function renderAnim(t) {
+      // ៦ ជំហានគូសអ៊ីពែបូលលើសៀវភៅ៖ ១) I,V₁,V₂ → ២) ចតុកោណព្រាង+អាស៊ីមតូត → ៣-៦) គូសម្តង ១ ចំហៀងហើយត្រឡប់ ៤ មែក
+      const { h, k, a, b, horiz } = st;
+      const c = setGuides(true);
+      vis(br1, false); vis(br2, false);
+      const s2 = clamp((t - 0.10) / 0.10, 0, 1);
+      [box, asy1, asy2].forEach((n) => { vis(n, t >= 0.10); n.style.opacity = String(s2); });
+
+      if (t < 0.22) {
+        arms.forEach((n) => vis(n, false)); vis(fc.g, false); vis(pencil.g, false);
+      } else if (t < 0.94) {
+        const aT = (t - 0.22) / 0.72, idx = Math.min(3, Math.floor(aT * 4)), loc = aT * 4 - idx;
+        for (let j = 0; j < 4; j++) {
+          const [brJ, usJ] = armSpec[j];
+          if (j < idx) { arms[j].setAttribute('d', ptsToD(armPts(h, k, a, b, horiz, brJ, usJ, 1))); vis(arms[j], true); }
+          else if (j > idx) vis(arms[j], false);
+        }
+        const [br, us] = armSpec[idx];
+        const fullCur = armPts(h, k, a, b, horiz, br, us, 1);
+        const fCur = fBranch(h, k, c, horiz, br);
+        if (loc < 0.30) {
+          const fp = ease(loc / 0.30);
+          if (idx === 0 || idx === 2) {
+            // រំកិលបន្ទាត់ប៉ារ៉ាបូលមកផ្ទឹមកំពូល V₁ ឬ V₂
+            const dx = (1 - fp) * (br * 44), dy = (1 - fp) * -32;
+            fc.set(fullCur, fCur, `translate(${dx.toFixed(1)},${dy.toFixed(1)})`);
+            vis(fc.g, true); fc.g.style.opacity = String(fp);
+          } else {
+            // ត្រឡប់បន្ទាត់ប៉ារ៉ាបូលឆ្លងអ័ក្សទទឹងមកម្ខាងទៀតនៃកំពូលដដែល
+            const [brP, usP] = armSpec[idx - 1];
+            const fullPrev = armPts(h, k, a, b, horiz, brP, usP, 1);
+            const Vc = vBranch(h, k, a, horiz, br);
+            const sc = Math.max(0.05, Math.abs(1 - 2 * fp));
+            const tr = horiz
+              ? `translate(${Vc.x.toFixed(1)},${Vc.y.toFixed(1)}) scale(1,${sc.toFixed(3)}) translate(${(-Vc.x).toFixed(1)},${(-Vc.y).toFixed(1)})`
+              : `translate(${Vc.x.toFixed(1)},${Vc.y.toFixed(1)}) scale(${sc.toFixed(3)},1) translate(${(-Vc.x).toFixed(1)},${(-Vc.y).toFixed(1)})`;
+            fc.set(fp >= 0.5 ? fullCur : fullPrev, fCur, tr); vis(fc.g, true); fc.g.style.opacity = '1';
+          }
+          vis(arms[idx], false); vis(pencil.g, false);
+        } else {
+          const dr = ease((loc - 0.30) / 0.70);
+          fc.set(fullCur, fCur, ''); vis(fc.g, true); fc.g.style.opacity = '1';
+          const curPts = armPts(h, k, a, b, horiz, br, us, dr);
+          arms[idx].setAttribute('d', ptsToD(curPts)); vis(arms[idx], true);
+          if (curPts.length) { pencil.at(curPts[curPts.length - 1]); vis(pencil.g, true); }
+        }
+      } else {
+        const lift = clamp((t - 0.94) / 0.06, 0, 1);
+        for (let j = 0; j < 4; j++) {
+          const [brJ, usJ] = armSpec[j];
+          arms[j].setAttribute('d', ptsToD(armPts(h, k, a, b, horiz, brJ, usJ, 1))); vis(arms[j], true);
+        }
+        const [brL, usL] = armSpec[3];
+        fc.set(armPts(h, k, a, b, horiz, brL, usL, 1), fBranch(h, k, c, horiz, brL), `translate(${(-lift * 46).toFixed(1)},${(lift * 30).toFixed(1)})`);
+        vis(fc.g, lift < 0.99); fc.g.style.opacity = String(1 - lift); vis(pencil.g, false);
+      }
+      const steps = L.paperSteps || [
+        '1. Plot centre I & vertices V₁, V₂',
+        '2. Draw 2a × 2b rectangle & asymptotes',
+        '3. Trace Branch V₁ — Side 1 with French curve',
+        '4. Flip curve → Trace Branch V₁ — Side 2',
+        '5. Move to V₂ → Trace Branch V₂ — Side 1',
+        '6. Flip curve → Trace Branch V₂ — Side 2 ✓'
+      ];
+      const stepIdx = t < 0.10 ? 0 : t < 0.22 ? 1 : Math.min(5, 2 + Math.floor(((t - 0.22) / 0.72) * 4));
+      banner.textContent = steps[stepIdx];
+      place(banner, W / 2, 16);
+    }
+
+    function update() {
+      hypFix(4, st);
+      [box, asy1, asy2, br1, br2].forEach((n) => { vis(n, true); n.style.opacity = '1'; });
+      arms.forEach((n) => vis(n, false)); vis(pencil.g, false);
+      const c = setGuides(false);
+      const { h, k, a, b, horiz } = st;
+      br1.setAttribute('d', hypBranchD(h, k, a, b, 1, horiz, -2.6, 2.6));
+      br2.setAttribute('d', hypBranchD(h, k, a, b, -1, horiz, -2.6, 2.6));
+      const [br, us] = armSpec[armIdx];
+      fc.set(armPts(h, k, a, b, horiz, br, us, 1), fBranch(h, k, c, horiz, br), '');
+      vis(fc.g, showRuler); fc.g.style.opacity = '1';
+      rBtn.setAttribute('aria-pressed', String(showRuler));
+      oBtns.forEach((btn, j) => btn.setAttribute('aria-pressed', String((j === 0) === horiz)));
+      banner.textContent = `${eqHyp(h, k, a, b, horiz)}  (${armIdx + 1}/4)`;
+      place(banner, W / 2, 16);
+      sA.set(a, `a = ${fm2(a)}`); sB.set(b, `b = ${fm2(b)}`);
+      const verts = horiz ? `${ptStr(h - a, k)}, ${ptStr(h + a, k)}` : `${ptStr(h, k - a)}, ${ptStr(h, k + a)}`;
+      const slope = horiz ? `${fm2(b)}/${fm2(a)}` : `${fm2(a)}/${fm2(b)}`;
+      const asym = `${shiftExpr('y', k)} = ±(${slope})${shiftExpr('x', h)}`;
+      api.emit('m5_', {
+        eq: eqHyp(h, k, a, b, horiz),
+        I: `I${ptStr(h, k)}`, V: verts, asym,
+        axes: `2a = ${fm2(2 * a)}, 2b = ${fm2(2 * b)} (c = ${fm2(c)})`,
+        res: L.res5 || ''
+      }, { h, k, a, b, horiz });
+    }
+
+    an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[4] || L.animPlay }), renderAnim, () => update(), 11500);
+    const rBtn = mkBtn(L.rulerBtn || '🟠 French Curve', () => { an.stop(); showRuler = !showRuler; update(); });
+    const fBtn = mkBtn(L.flipBtn || '⇄ Next Side', () => { an.stop(); showRuler = true; armIdx = (armIdx + 1) % 4; update(); });
+    const oriBar = document.createElement('div'); oriBar.className = 'fig-controls';
+    const oLabels = L.oriLabels || ['↔ Horizontal', '↕ Vertical'];
+    const oBtns = [true, false].map((hz, i) => {
+      const btn = mkBtn(oLabels[i], () => { an.stop(); st.horiz = hz; hypFix(4, st); update(); });
+      oriBar.appendChild(btn); return btn;
+    });
+    stage.appendChild(oriBar);
+    attachDrag(svg, hO, (pt) => { an.stop(); const m = toMath(pt); st.h = m.x; st.k = m.y; hypFix(4, st); update(); });
+    attachDrag(svg, hV, (pt) => { an.stop(); const m = toMath(pt); st.a = Math.abs(st.horiz ? m.x - st.h : m.y - st.k); hypFix(4, st); update(); });
+    attachDrag(svg, hB, (pt) => { an.stop(); const m = toMath(pt); st.b = Math.abs(st.horiz ? m.y - st.k : m.x - st.h); hypFix(4, st); update(); });
+    const sA = makeSlider(stage, L.sa || 'a', 1, 4, 0.5, (v) => { an.stop(); st.a = v; update(); });
+    const sB = makeSlider(stage, L.sb || 'b', 1, 4, 0.5, (v) => { an.stop(); st.b = v; update(); });
+    stage.appendChild(resetBar(L, () => { an.stop(); showRuler = true; armIdx = 0; st = HYP[4].init(); update(); }, [an.btn, rBtn, fBtn]));
+    update();
+    return () => an.kill();
+  }
+
   const HID = 'hyperbola-g12';
-  Construct2D.register(HID, withModes([mountHyp1, mountHypAxis(true), mountHypAxis(false), mountHyp4]));
+  Construct2D.register(HID, withModes([mountHyp1, mountHypAxis(true), mountHypAxis(false), mountHyp4, mountHyp5]));
   Object.assign(window.Grade1012B1, { hypC, hypPt, hypDiff, hypTangent, hypFix, hypBad, eqHyp, HYP });
 
   /* ---------- ភាសាខ្មែរ (អ៊ីពែបូល) ---------- */
   GeoLab.extendI18n('km', {
-    figAria: { [HID]: 'អ៊ីពែបូល៖ និយមន័យ |PF₁ − PF₂| = 2a សមីការអ័ក្សទទឹងដេក អ័ក្សទទឹងឈរ ចតុកោណកែងព្រាង អាស៊ីមតូត បន្ទាត់ប៉ះ និងលក្ខណៈចាំងពន្លឺ' },
+    figAria: { [HID]: 'អ៊ីពែបូល៖ និយមន័យ |PF₁ − PF₂| = 2a សមីការអ័ក្សទទឹងដេក អ័ក្សទទឹងឈរ ចតុកោណកែងព្រាង អាស៊ីមតូត បន្ទាត់ប៉ះ និងការសង់លើក្រដាសដោយបន្ទាត់ប៉ារ៉ាបូល' },
     figToggle: {
       [HID]: {
-        modes: ['1. និយមន័យ |PF₁ − PF₂| = 2a', '2. អ័ក្សទទឹងដេក', '3. អ័ក្សទទឹងឈរ', '4. បន្ទាត់ប៉ះ និងចាំងពន្លឺ'],
+        modes: ['1. និយមន័យ |PF₁ − PF₂| = 2a', '2. អ័ក្សទទឹងដេក', '3. អ័ក្សទទឹងឈរ', '4. បន្ទាត់ប៉ះ និងចាំងពន្លឺ', '5. បន្ទាត់គូសអ៊ីពែបូល (លើក្រដាស)'],
         animPlay: '▶ មើលចលនា',
-        animPlays: ['▶ សង់តាមនិយមន័យ', '▶ សង់ ៤ ជំហាន (អាស៊ីមតូត)', '▶ សង់ ៤ ជំហាន (អាស៊ីមតូត)', '▶ បាញ់កាំពន្លឺកែវយឺត'],
+        animPlays: ['▶ សង់តាមនិយមន័យ', '▶ សង់ ៤ ជំហាន (អាស៊ីមតូត)', '▶ សង់ ៤ ជំហាន (អាស៊ីមតូត)', '▶ បាញ់កាំពន្លឺកែវយឺត', '▶ សង់លើក្រដាស ៤ ចំហៀង'],
         animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
         sa: 'កន្លះអ័ក្សទទឹង a', sb: 'កន្លះអ័ក្សឆ្លាស់ b',
-        rulerBtn: '🟠 បន្ទាត់ប៉ារ៉ាបូល', flipBtn: '⇄ ត្រឡប់ចំហៀង',
+        rulerBtn: '🟠 បន្ទាត់ប៉ារ៉ាបូល', flipBtn: '⇄ ត្រឡប់ចំហៀងបន្ទាប់',
+        oriLabels: ['↔ អ័ក្សទទឹងដេក', '↕ អ័ក្សទទឹងឈរ'],
         buildSteps: ['១. ដៅផ្ចិត I និងកំពូល V₁, V₂', '២. គូសចតុកោណកែងព្រាង 2a × 2b', '៣. គូសបន្ទាត់ខ្វែង (អាស៊ីមតូត)', '៤. ដាក់បន្ទាត់ប៉ារ៉ាបូលផ្ទឹម V₁, V₂ រួចគូសមែកអ៊ីពែបូល ✓'],
+        paperSteps: ['១. ដៅផ្ចិត I និងកំពូល V₁, V₂', '២. គូសចតុកោណកែងព្រាង 2a × 2b និងអាស៊ីមតូត', '៣. ដាក់បន្ទាត់ប៉ារ៉ាបូល → គូសមែក V₁ ចំហៀងទី ១', '៤. ត្រឡប់បន្ទាត់ → គូសមែក V₁ ចំហៀងទី ២', '៥. រំកិលទៅ V₂ → គូសមែក V₂ ចំហៀងទី ១', '៦. ត្រឡប់បន្ទាត់ → គូសមែក V₂ ចំហៀងទី ២ បញ្ចប់អ៊ីពែបូល ✓'],
         reflectDone: 'កាំពន្លឺតម្រង់ទៅ F₂ ចាំងត្រង់ចូលកំណុំ F₁ ✓',
         res1: 'ផលដកដាច់ខាតនៃចម្ងាយពីគ្រប់ចំណុច P លើអ៊ីពែបូលទៅកំណុំទាំងពីរថេរជានិច្ច៖ |PF₁ − PF₂| = 2a (ដោយ c² = a² + b²)',
         res2: 'តួ (x − h)² វិជ្ជមាន ⇒ អ័ក្សទទឹងដេក, កំពូល (h ± a, k), អាស៊ីមតូត y − k = ±(b/a)(x − h)',
         res3: 'តួ (y − k)² វិជ្ជមាន ⇒ អ័ក្សទទឹងឈរ, កំពូល (h, k ± a), អាស៊ីមតូត y − k = ±(a/b)(x − h)',
-        res4: 'បន្ទាត់ប៉ះត្រង់ M(x₀, y₀) គឺ xx₀/a² − yy₀/b² = 1 ហើយកាំពន្លឺតម្រង់ទៅ F₂ ចាំងចូល F₁'
+        res4: 'បន្ទាត់ប៉ះត្រង់ M(x₀, y₀) គឺ xx₀/a² − yy₀/b² = 1 ហើយកាំពន្លឺតម្រង់ទៅ F₂ ចាំងចូល F₁',
+        res5: 'វិធីគូសលើសៀវភៅ៖ ដៅ I, V₁, V₂ → គូសចតុកោណព្រាង និងអាស៊ីមតូត → ផ្ទឹមបន្ទាត់ប៉ារ៉ាបូលពណ៌ទឹកក្រូចគូសម្តង ១ ចំហៀង ហើយត្រឡប់ ៤ មែក'
       }
     },
     quiz: {
@@ -2104,20 +2292,22 @@
           { key: 'm3_eq', label: 'សមីការស្តង់ដារ' }, { key: 'm3_I', label: 'ផ្ចិត $I(h, k)$' }, { key: 'm3_V', label: 'កំពូល $V_1, V_2$' },
           { key: 'm3_F', label: 'កំណុំ $F_1, F_2$' }, { key: 'm3_asym', label: 'អាស៊ីមតូត' }, { key: 'm3_axes', label: 'ប្រវែងអ័ក្សទទឹង-ឆ្លាស់' }, { key: 'm3_ecc', label: '$c$ និង $e$' }, { key: 'm3_res', label: 'សេចក្តីសន្និដ្ឋាន' },
           { key: 'm4_eq', label: 'សមីការអ៊ីពែបូល' }, { key: 'm4_M', label: 'ចំណុចប៉ះ $M(x_0, y_0)$' }, { key: 'm4_std', label: 'ទម្រង់ $xx_0/a^2 - yy_0/b^2 = 1$' },
-          { key: 'm4_tan', label: 'សមីការបន្ទាត់ប៉ះ' }, { key: 'm4_F', label: 'កំណុំទាំងពីរ' }, { key: 'm4_res', label: 'សេចក្តីសន្និដ្ឋាន' }
+          { key: 'm4_tan', label: 'សមីការបន្ទាត់ប៉ះ' }, { key: 'm4_F', label: 'កំណុំទាំងពីរ' }, { key: 'm4_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm5_eq', label: 'សមីការអ៊ីពែបូល' }, { key: 'm5_I', label: 'ផ្ចិត $I(h, k)$' }, { key: 'm5_V', label: 'កំពូល $V_1, V_2$' }, { key: 'm5_asym', label: 'អាស៊ីមតូត' }, { key: 'm5_axes', label: 'ចតុកោណព្រាង $2a \times 2b$' }, { key: 'm5_res', label: 'វិធីគូសលើសៀវភៅ' }
         ]
       }
     },
     text: {
       km: {
         title: 'កោនិក៖ អ៊ីពែបូល',
-        intro: 'អ៊ីពែបូលគឺជាសំណុំចំណុច $P(x, y)$ ក្នុងប្លង់ដែលផលដកដាច់ខាតនៃចម្ងាយពី $P$ ទៅចំណុចនឹងពីរ $F_1, F_2$ (កំណុំ) ស្មើនឹងចំនួនថេរ $2a$៖ $|PF_1 - PF_2| = 2a$។ មេរៀននេះសិក្សានិយមន័យធរណីមាត្រ សមីការអ័ក្សទទឹងដេក-ឈរ ចតុកោណកែងព្រាង អាស៊ីមតូត បន្ទាត់ប៉ះ និងលក្ខណៈចាំងពន្លឺ។',
+        intro: 'អ៊ីពែបូលគឺជាសំណុំចំណុច $P(x, y)$ ក្នុងប្លង់ដែលផលដកដាច់ខាតនៃចម្ងាយពី $P$ ទៅចំណុចនឹងពីរ $F_1, F_2$ (កំណុំ) ស្មើនឹងចំនួនថេរ $2a$៖ $|PF_1 - PF_2| = 2a$។ មេរៀននេះសិក្សានិយមន័យធរណីមាត្រ សមីការអ័ក្សទទឹងដេក-ឈរ ចតុកោណកែងព្រាង អាស៊ីមតូត បន្ទាត់ប៉ះ លក្ខណៈចាំងពន្លឺ និងវិធីគូសលើសៀវភៅដោយបន្ទាត់ប៉ារ៉ាបូល។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'Tab 1៖ ទាញចំណុច $P$ តាមមែកឆ្វេង-ស្តាំ ឬកែ $a, b$ រួចចុច «សង់តាមនិយមន័យ» មើលធ្នូដែកឈាន និងផលដក $|PF_1 - PF_2| = 2a$ ថេរជានិច្ច។',
           'Tab 2៖ ទាញផ្ចិត $I(h, k)$ កំពូល $V_1$ និង $B_1$ នៃអ៊ីពែបូលអ័ក្សទទឹងដេក $\\frac{(x-h)^2}{a^2} - \\frac{(y-k)^2}{b^2} = 1$ រួចចុច «សង់ ៤ ជំហាន» មើលចតុកោណកែងព្រាង និងអាស៊ីមតូត។',
           'Tab 3៖ ប្រៀបធៀបជាមួយអ៊ីពែបូលអ័ក្សទទឹងឈរ $\\frac{(y-k)^2}{a^2} - \\frac{(x-h)^2}{b^2} = 1$ ដែលតួ $y^2$ មានសញ្ញាវិជ្ជមាន និងអាស៊ីមតូត $y - k = \\pm \\frac{a}{b}(x - h)$។',
-          'Tab 4៖ ទាញចំណុចប៉ះ $M(x_0, y_0)$ អានសមីការបន្ទាត់ប៉ះ រួចចុច «បាញ់កាំពន្លឺកែវយឺត» មើលកាំពន្លឺតម្រង់ទៅ $F_2$ ចាំងចូលកំណុំ $F_1$។'
+          'Tab 4៖ ទាញចំណុចប៉ះ $M(x_0, y_0)$ អានសមីការបន្ទាត់ប៉ះ រួចចុច «បាញ់កាំពន្លឺកែវយឺត» មើលកាំពន្លឺតម្រង់ទៅ $F_2$ ចាំងចូលកំណុំ $F_1$។',
+          'Tab 5៖ ចុច «សង់លើក្រដាស ៤ ចំហៀង» ដើម្បីមើលការផ្ទឹមបន្ទាត់ប៉ារ៉ាបូលពណ៌ទឹកក្រូចគូសម្តង ១ ចំហៀង ហើយត្រឡប់បន្តបន្ទាប់ទាំង ៤ មែកអោបអាស៊ីមតូត។'
         ],
         property: 'និយមន័យ៖ $|PF_1 - PF_2| = 2a$ ដោយ $c^2 = a^2 + b^2$ និង $e = \\frac{c}{a} > 1$។ អ័ក្សទទឹងដេក៖ $\\frac{(x-h)^2}{a^2} - \\frac{(y-k)^2}{b^2} = 1$, អាស៊ីមតូត $y - k = \\pm\\frac{b}{a}(x - h)$។ អ័ក្សទទឹងឈរ៖ $\\frac{(y-k)^2}{a^2} - \\frac{(x-h)^2}{b^2} = 1$, អាស៊ីមតូត $y - k = \\pm\\frac{a}{b}(x - h)$។',
         facts: [
@@ -2142,18 +2332,21 @@
     figAria: { [HID]: 'Hyperbola: geometric definition |PF₁ − PF₂| = 2a, horizontal and vertical standard equations, auxiliary rectangle, asymptotes, tangent and reflection' },
     figToggle: {
       [HID]: {
-        modes: ['1. Definition |PF₁ − PF₂| = 2a', '2. Horizontal transverse', '3. Vertical transverse', '4. Tangent & reflection'],
+        modes: ['1. Definition |PF₁ − PF₂| = 2a', '2. Horizontal transverse', '3. Vertical transverse', '4. Tangent & reflection', '5. Hyperbola Curve (Paper)'],
         animPlay: '▶ Animate',
-        animPlays: ['▶ Animate Construction', '▶ 4-Step Asymptote Build', '▶ 4-Step Asymptote Build', '▶ Shine Telescope Rays'],
+        animPlays: ['▶ Animate Construction', '▶ 4-Step Asymptote Build', '▶ 4-Step Asymptote Build', '▶ Shine Telescope Rays', '▶ Draw 4 Arms on Paper'],
         animStop: '⏹ Stop animation', animReplay: '↺ Replay',
         sa: 'Semi-transverse a', sb: 'Semi-conjugate b',
         rulerBtn: '🟠 French Curve', flipBtn: '⇄ Next Side',
+        oriLabels: ['↔ Horizontal', '↕ Vertical'],
         buildSteps: ['1. Plot centre I & vertices V₁, V₂', '2. Draw auxiliary rectangle 2a × 2b', '3. Draw diagonal asymptotes', '4. Align parabola ruler on V₁, V₂ & trace ✓'],
+        paperSteps: ['1. Plot centre I & vertices V₁, V₂', '2. Draw 2a × 2b rectangle & asymptotes', '3. Place French curve → Trace V₁ Side 1', '4. Flip curve → Trace V₁ Side 2', '5. Move to V₂ → Trace V₂ Side 1', '6. Flip curve → Trace V₂ Side 2 ✓'],
         reflectDone: 'Rays aimed at F₂ reflect directly into F₁ ✓',
         res1: 'For every point P on the hyperbola, the absolute difference of distances to the two foci is constant: |PF₁ − PF₂| = 2a (with c² = a² + b²)',
         res2: 'The (x − h)² term is positive ⇒ horizontal transverse axis, vertices (h ± a, k), asymptotes y − k = ±(b/a)(x − h)',
         res3: 'The (y − k)² term is positive ⇒ vertical transverse axis, vertices (h, k ± a), asymptotes y − k = ±(a/b)(x − h)',
-        res4: 'Tangent at M(x₀, y₀) is xx₀/a² − yy₀/b² = 1, and any ray aimed at F₂ reflects directly into F₁'
+        res4: 'Tangent at M(x₀, y₀) is xx₀/a² − yy₀/b² = 1, and any ray aimed at F₂ reflects directly into F₁',
+        res5: 'Notebook method: plot I, V₁, V₂ → draw the 2a×2b rectangle & asymptotes → trace 1 arm at a time with the orange French curve, flipping across the axis'
       }
     },
     quiz: {
@@ -2184,18 +2377,20 @@
         { key: 'm3_eq', label: 'Standard equation' }, { key: 'm3_I', label: 'Centre $I(h, k)$' }, { key: 'm3_V', label: 'Vertices $V_1, V_2$' },
         { key: 'm3_F', label: 'Foci $F_1, F_2$' }, { key: 'm3_asym', label: 'Asymptotes' }, { key: 'm3_axes', label: 'Transverse & conjugate axes' }, { key: 'm3_ecc', label: '$c$ and $e$' }, { key: 'm3_res', label: 'Conclusion' },
         { key: 'm4_eq', label: 'Hyperbola equation' }, { key: 'm4_M', label: 'Tangent point $M(x_0, y_0)$' }, { key: 'm4_std', label: 'Form $xx_0/a^2 - yy_0/b^2 = 1$' },
-        { key: 'm4_tan', label: 'Tangent equation' }, { key: 'm4_F', label: 'Foci' }, { key: 'm4_res', label: 'Conclusion' }
+        { key: 'm4_tan', label: 'Tangent equation' }, { key: 'm4_F', label: 'Foci' }, { key: 'm4_res', label: 'Conclusion' },
+        { key: 'm5_eq', label: 'Hyperbola equation' }, { key: 'm5_I', label: 'Centre $I(h, k)$' }, { key: 'm5_V', label: 'Vertices $V_1, V_2$' }, { key: 'm5_asym', label: 'Asymptotes' }, { key: 'm5_axes', label: 'Guide box $2a \times 2b$' }, { key: 'm5_res', label: 'Notebook steps' }
       ]
     },
     text: {
       title: 'Conic Sections: Hyperbola',
-      intro: 'A hyperbola is the set of all points $P(x, y)$ in a plane whose absolute difference of distances to two fixed points $F_1, F_2$ (the foci) is a constant $2a$: $|PF_1 - PF_2| = 2a$. This lesson explores the geometric definition, horizontal and vertical standard equations, auxiliary rectangle, asymptotes, tangents and the telescope reflection property.',
+      intro: 'A hyperbola is the set of all points $P(x, y)$ in a plane whose absolute difference of distances to two fixed points $F_1, F_2$ (the foci) is a constant $2a$: $|PF_1 - PF_2| = 2a$. This lesson explores the geometric definition, horizontal and vertical standard equations, auxiliary rectangle, asymptotes, tangents, reflection and sketching on paper with an orange French curve.',
       stepsTitle: 'How to observe',
       steps: [
         'Tab 1: drag point $P$ across either branch or adjust $a, b$, then press "Animate Construction" to watch the compass arcs prove $|PF_1 - PF_2| = 2a$ stays constant.',
         'Tab 2: drag the centre $I(h, k)$, vertex $V_1$ and $B_1$ of the horizontal hyperbola $\\frac{(x-h)^2}{a^2} - \\frac{(y-k)^2}{b^2} = 1$, then press "4-Step Asymptote Build" to see the auxiliary rectangle and asymptotes.',
         'Tab 3: compare with the vertical hyperbola $\\frac{(y-k)^2}{a^2} - \\frac{(x-h)^2}{b^2} = 1$ where the $y^2$ term is positive and the asymptotes are $y - k = \\pm \\frac{a}{b}(x - h)$.',
-        'Tab 4: drag the tangent point $M(x_0, y_0)$ to read the tangent equation, then press "Shine Telescope Rays" to see rays aimed at $F_2$ reflect directly into $F_1$.'
+        'Tab 4: drag the tangent point $M(x_0, y_0)$ to read the tangent equation, then press "Shine Telescope Rays" to see rays aimed at $F_2$ reflect directly into $F_1$.',
+        'Tab 5: press "Draw 4 Arms on Paper" to watch the orange French curve trace each half-arm one by one, flipping across the transverse axis at $V_1$ and $V_2$.'
       ],
       property: 'Definition: $|PF_1 - PF_2| = 2a$ with $c^2 = a^2 + b^2$ and $e = \\frac{c}{a} > 1$. Horizontal transverse axis: $\\frac{(x-h)^2}{a^2} - \\frac{(y-k)^2}{b^2} = 1$, asymptotes $y - k = \\pm\\frac{b}{a}(x - h)$. Vertical transverse axis: $\\frac{(y-k)^2}{a^2} - \\frac{(x-h)^2}{b^2} = 1$, asymptotes $y - k = \\pm\\frac{a}{b}(x - h)$.',
       facts: [
