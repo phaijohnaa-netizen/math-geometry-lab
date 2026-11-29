@@ -68,11 +68,11 @@
   ok(handles().length === 2 && handles().every((h) => h.style.touchAction === 'none') && $$('#figure-pane svg').every((s) => s.style.touchAction === 'none'), 'tab1: 2 handles + touch-action none');
   ok(num('m1_b') === 3 && num('m1_c') === 4 && num('m1_a2') === 25 && /25/.test(val('m1_eq')) && !/\$/.test(val('m1_eq')), 'tab1: default 3-4-5 → a² = 25 (' + val('m1_eq') + ')');
   { const hs = handles();   // A = hs[0] (c), C = hs[1] (b)
-    dragTo(hs[1], { x: 120 + 15 * 5, y: 195 }); dragTo(hs[0], { x: 120, y: 195 - 15 * 2 });
+    dragTo(hs[1], { x: 152 + 16 * 5, y: 198 }); dragTo(hs[0], { x: 152, y: 198 - 16 * 2 });
     ok(num('m1_b') === 5 && num('m1_c') === 2 && num('m1_b2') === 25 && num('m1_c2') === 4 && num('m1_a2') === 29, 'tab1: b = 5, c = 2 → b²+c² = a² = 29');
     ok(near(num('m1_a'), Math.sqrt(29), 0.01), 'tab1: a = √29 ≈ 5.39');
-    dragTo(hs[1], { x: 395, y: 195 }); ok(num('m1_b') === 6, 'tab1: b clamped to 6'); dragTo(hs[0], { x: 120, y: 21 }); ok(num('m1_c') === 6, 'tab1: c clamped to 6');
-    dragTo(hs[1], { x: 20, y: 195 }); ok(num('m1_b') === 1, 'tab1: b clamped to 1');
+    dragTo(hs[1], { x: 395, y: 198 }); ok(num('m1_b') === 6, 'tab1: b clamped to 6'); dragTo(hs[0], { x: 152, y: 21 }); ok(num('m1_c') === 6, 'tab1: c clamped to 6');
+    dragTo(hs[1], { x: 20, y: 198 }); ok(num('m1_b') === 1, 'tab1: b clamped to 1');
     noBad('tab1'); }
   fuzz('tab1', 200, true);
   $('#figure-pane .btn-reset').click(); ok(num('m1_b') === 3 && num('m1_c') === 4, 'tab1: reset');
@@ -80,7 +80,7 @@
   /* ---------- Perigal's Dissection (Tab 1) ---------- */
   { const area = (pts) => Math.abs(pts.reduce((s, q, i) => { const r = pts[(i + 1) % pts.length]; return s + q.x * r.y - r.x * q.y; }, 0)) / 2;
     const inPoly = (pt, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b2 = pts[j]; if ((a.y > pt.y) !== (b2.y > pt.y) && pt.x < (b2.x - a.x) * (pt.y - a.y) / (b2.y - a.y) + a.x) c = !c; } return c; };
-    const Bp = { x: 120, y: 195 }, S = 15;
+    const Bp = { x: 120, y: 198 }, S = 15;
     for (const [b, c] of [[4, 3], [2, 5], [4, 4], [6, 1], [1, 6], [1, 1], [6, 6], [3, 4]]) {
       const M = G.perigal(b, c, S, Bp), tag = `perigal(b=${b}, c=${c})`;
       const all = M.pieces.concat([M.small]), nums = JSON.stringify(M);
@@ -103,15 +103,27 @@
     const pieces = () => $$('#figure-pane svg polygon').filter((p) => p.style.display !== 'none');
     ok(!!ab() && /ស្រាយបញ្ជាក់ដោយចលនា/.test(ab().textContent) && ab().nextElementSibling.classList.contains('btn-reset'), 'anim: KM button "▶ ស្រាយបញ្ជាក់ដោយចលនា" beside reset');
     for (const [bx, cy, tag] of [[3, 4, 'c > b'], [4, 3, 'b > c'], [4, 4, 'b = c']]) {
-      const hs = handles(); dragTo(hs[1], { x: 120 + 15 * bx, y: 195 }); dragTo(hs[0], { x: 120, y: 195 - 15 * cy });
+      const hs = handles(); dragTo(hs[1], { x: 152 + 16 * bx, y: 198 }); dragTo(hs[0], { x: 152, y: 198 - 16 * cy });
       const before = pieces().length;
       ab().click(); ok(/បិទចលនា/.test(ab().textContent) && ab().dataset.state === 'run', `anim ${tag}: running → "⏹ បិទចលនា"`);
-      for (const k of [0, 0.1, 0.3, 0.5, 0.7, 0.85, 0.95]) { ab().seek(k); ok(nanSvg() === 0 && shapesInView() && ab().dataset.state === 'run', `anim ${tag}: t=${k} no NaN, in view`); }
+      for (const k of [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.7, 0.85, 0.9, 0.95]) { ab().seek(k); ok(nanSvg() === 0 && shapesInView() && ab().dataset.state === 'run', `anim ${tag}: t=${k} no NaN, in view`); }
+      /* ៤ ជំហាន: 1 (0–30%) ការ៉េលូតម្តងមួយ b²→c²→a² · 2 (30–50%) បន្ទាត់កាត់ · 3 (50–90%) រំកិល · 4 (90–100%) សញ្ញា ✓ */
+      { const vis2 = (p) => p.style.display !== 'none', polys = () => $$('#figure-pane svg polygon'), lines = () => $$('#figure-pane svg line').filter((l) => l.getAttribute('stroke-dasharray'));
+        const okT = () => $$('#figure-pane svg text').find((x) => /✓/.test(x.textContent));
+        const sqs = () => polys().slice(0, 3);
+        ab().seek(0); ok(sqs().every((p) => !vis2(p)) && lines().every((l) => !vis2(l)), `anim ${tag}: t=0 only triangle ABC (3 squares hidden)`);
+        ab().seek(0.05); ok(vis2(sqs()[0]) && !vis2(sqs()[1]) && !vis2(sqs()[2]), `anim ${tag}: t=0.05 only b² growing`);
+        ab().seek(0.15); ok(vis2(sqs()[0]) && vis2(sqs()[1]) && !vis2(sqs()[2]), `anim ${tag}: t=0.15 b², c² shown`);
+        ab().seek(0.25); ok(vis2(sqs()[2]), `anim ${tag}: t=0.25 hypotenuse square a² growing`);
+        ab().seek(0.4); ok(lines().length === 2 && lines().every(vis2) && !vis2(sqs()[0]) && !vis2(sqs()[1]) && !(okT() && vis2(okT())), `anim ${tag}: t=0.4 two perpendicular cuts, pieces shown`);
+        ab().seek(0.7); ok(lines().every((l) => +l.style.opacity < 0.01 || !vis2(l)), `anim ${tag}: t=0.7 pieces translating, cuts faded`);
+        ab().seek(0.89); ok(!(okT() && vis2(okT())), `anim ${tag}: t=0.89 no check mark yet`);
+        ab().seek(1); ok(okT() && vis2(okT()) && +okT().style.opacity === 1, `anim ${tag}: t=1 "c² + b² = a² ✓" visible`); }
       ab().seek(1);
       ok(ab().dataset.state === 'done' && /មើលម្តងទៀត/.test(ab().textContent), `anim ${tag}: finished → "↺ មើលម្តងទៀត"`);
       ok(/c² \+ b² = a² ✓/.test($('#figure-pane svg').textContent) && nanSvg() === 0 && shapesInView(), `anim ${tag}: final "c² + b² = a² ✓", no NaN`);
       ab().click(); ok(ab().dataset.state === 'run', `anim ${tag}: replay restarts`);
-      dragTo(handles()[0], { x: 120, y: 195 - 15 * 2 });
+      dragTo(handles()[0], { x: 152, y: 198 - 16 * 2 });
       ok(ab().dataset.state === 'idle' && /▶/.test(ab().textContent) && pieces().length === before && nanSvg() === 0, `anim ${tag}: dragging a handle resets animation`);
       noBad('anim ' + tag);
     }
@@ -123,6 +135,18 @@
     ab().click(); ok(ab().textContent === '⏹ Stop animation', 'anim EN: "⏹ Stop animation"');
     ab().seek(1); ok(ab().textContent === '↺ Replay', 'anim EN: "↺ Replay"');
     $('#figure-pane .btn-reset').click(); ok(ab().dataset.state === 'idle' && num('m1_b') === 3, 'anim EN: reset button stops animation');
+    $('.lang-switch button[data-lang="km"]').click(); openLesson(ID); }
+
+  /* ---------- លេខសកល 0–9 លើ SVG (KM និង EN) ---------- */
+  { const KHD = /[០-៩]/;
+    openLesson(ID); setMode(1);
+    const st = () => $('#figure-pane svg').textContent;
+    ok(/b² = 9/.test(st()) && /c² = 16/.test(st()) && /a² = 25/.test(st()) && !KHD.test(st()), 'tab1 KM: SVG labels b² = 9, c² = 16, a² = 25 use Arabic numerals');
+    for (let m = 1; m <= 4; m++) { setMode(m); ok(!KHD.test(st()) && visibleRows().every((r) => !KHD.test(r.textContent)), `tab${m} KM: SVG + readouts have no Khmer digits`); }
+    setMode(1); const abx = $('#figure-pane .mode-stage .btn-anim'); abx.click(); abx.seek(1);
+    ok(!KHD.test(st()), 'tab1 KM: animation SVG has no Khmer digits'); $('#figure-pane .btn-reset').click();
+    $('.lang-switch button[data-lang="en"]').click(); openLesson(ID); setMode(1);
+    ok(/a² = 25/.test(st()) && !KHD.test(st()), 'tab1 EN: SVG uses Arabic numerals');
     $('.lang-switch button[data-lang="km"]').click(); openLesson(ID); }
 
   /* ---------- Tab 2 ---------- */
@@ -169,7 +193,7 @@
   { openLesson(ID);
     const done = () => !!$('#challenge-box .challenge-ok'), next = () => $('#challenge-box [data-challenge-next]').click();
     setMode(1); let hs = handles(); ok(!done(), 'challenge 1: not done initially');
-    dragTo(hs[1], { x: 120 + 60, y: 195 }); dragTo(hs[0], { x: 120, y: 195 - 45 }); ok(done(), 'challenge 1 completes (b = 4, c = 3)'); next();
+    dragTo(hs[1], { x: 152 + 64, y: 198 }); dragTo(hs[0], { x: 152, y: 198 - 48 }); ok(done(), 'challenge 1 completes (b = 4, c = 3)'); next();
     setMode(2); btns()[1].click(); hs = handles(); dragTo(hs[1], { x: 260, y: 175 }); dragTo(hs[0], { x: 60, y: 255 - 120 }); ok(done(), 'challenge 2 completes (a = 10, c = 6 → b = 8)'); next();
     setMode(3); dragTo(handles()[0], { x: 200, y: 136 }); ok(done(), 'challenge 3 completes (A on the circle → right angle)'); next();
     setMode(4); btns()[3].click(); ok(done() && !!$('#challenge-box .challenge-all'), 'challenge 4 completes ((8, 15, 17)) — all done'); }

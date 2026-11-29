@@ -14,7 +14,9 @@
   const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
   const round2 = (x) => Math.round(x * 100) / 100;
   const t2 = (x) => String(+x.toFixed(2));
-  const fm2 = (api, v) => (api.fmt ? api.fmt(t2(v)) : t2(v));
+  /* pythagoras-g8: ប្រើលេខសកល 0–9 ជានិច្ច (ទាំង KM និង EN) */
+  const fm2 = (api, v) => t2(v);
+  const fmK = (api, v) => (api.fmt ? api.fmt(t2(v)) : t2(v));   // មេរៀនផ្សេងៗ: លេខខ្មែរក្នុង KM
 
   /* ---------- មុខងារសុទ្ធ (សម្រាប់តេស្ត) ---------- */
   /** អ៊ីប៉ូតេនុស a = √(b² + c²) */
@@ -168,7 +170,8 @@
      របៀប ១ — ទ្រឹស្តីបទពីតាគ័រ  a² = b² + c²  (កែងត្រង់ B; a = AC អ៊ីប៉ូតេនុស, b = BC, c = AB)
      ===================================================================== */
   function mountPy1(stage, api, L) {
-    const S = 15, B = { x: 120, y: 195 }, MAXL = 6;
+    /* S=16, MAXL=6: ប្រអប់ព័ទ្ធជុំវិញ ((b+2c)S × (c+2b)S) ធំបំផុត 288×288 នៅចំកណ្តាល viewBox 400×300 ជានិច្ច */
+    const S = 16, B = { x: 152, y: 198 }, MAXL = 6;
     let b = 3, c = 4;
     const svg = newSvg(stage, L.aria);
     const sqB = poly(svg, 'rgba(37,99,235,.18)', BLUE), sqC = poly(svg, 'rgba(22,163,74,.18)', GREEN), sqA = poly(svg, 'rgba(220,38,38,.16)', RED);
@@ -184,22 +187,32 @@
     const hA = makeHandle(svg, 'A'), hC = makeHandle(svg, 'C');
     hA.setAttribute('fill', GREEN); hC.setAttribute('fill', BLUE);
     let state = 'idle', raf = 0, t0 = 0;                               // idle | run | done
-    const DUR = 2800;
+    const DUR = 4300;
 
     function syncBtn() {
       animBtn.textContent = state === 'run' ? (L.animStop || '⏹ Stop animation') : state === 'done' ? (L.animReplay || '↺ Replay') : (L.animPlay || '▶ Animate Proof');
       animBtn.setAttribute('aria-pressed', String(state === 'run'));
       animBtn.dataset.state = state;
     }
-    /** គូរបណ្តោះអាសន្ន ត្រង់ progress t ∈ [0,1] */
+    /** ការ៉េលូតពីជ្រុងត្រីកោណ: pts[0],pts[1] = ជ្រុងមូលដ្ឋាន; pts[3] ភ្ជាប់ pts[0]; pts[2] ភ្ជាប់ pts[1]; g ∈ [0,1] */
+    const grow = (pts, g) => [pts[0], pts[1], { x: pts[1].x + (pts[2].x - pts[1].x) * g, y: pts[1].y + (pts[2].y - pts[1].y) * g }, { x: pts[0].x + (pts[3].x - pts[0].x) * g, y: pts[0].y + (pts[3].y - pts[0].y) * g }];
+    /** គូរបណ្តោះអាសន្ន ត្រង់ progress t ∈ [0,1]
+        ជំហាន ១ (0–30%) ការ៉េ b² → c² → a² លូតម្តងមួយៗ · ២ (30–50%) បន្ទាត់កាត់ ២ កែងគ្នា
+        ជំហាន ៣ (50–90%) រំកិលបំណែកទាំង ៤ + ការ៉េតូច ចូលក្នុង a² · ៤ (90–100%) សញ្ញា "c² + b² = a² ✓" */
     function renderAnim(t) {
       const M = perigal(b, c, S, B), bigCol = M.big === 'b' ? BLUE : GREEN, smallCol = M.big === 'b' ? GREEN : BLUE;
-      const p1 = clamp(t / 0.3, 0, 1), e = ease(clamp((t - 0.3) / 0.55, 0, 1)), p3 = clamp((t - 0.85) / 0.15, 0, 1);
-      [sqB, sqC, tB, tC, tA].forEach((n) => vis(n, false));
-      animEls.forEach((n) => vis(n, true));
-      const mv = (n, pc, col, fill) => {
-        setPoly(n, pc.pts.map((q) => ({ x: q.x + pc.dx * e, y: q.y + pc.dy * e })));
-        n.setAttribute('stroke', col); n.setAttribute('fill', fill);
+      const A = { x: B.x, y: B.y - c * S }, C = { x: B.x + b * S, y: B.y };
+      const aS = hyp(b, c) * S, n = { x: (c * S) / aS, y: -(b * S) / aS };
+      const gB = ease(clamp(t / 0.1, 0, 1)), gC = ease(clamp((t - 0.1) / 0.1, 0, 1)), gA = ease(clamp((t - 0.2) / 0.1, 0, 1));
+      const p2 = clamp((t - 0.3) / 0.2, 0, 1), e = ease(clamp((t - 0.5) / 0.4, 0, 1)), p4 = clamp((t - 0.9) / 0.1, 0, 1);
+      const split = t >= 0.3;                                           // ចាប់ពីជំហាន ២ ការ៉េជ្រុងកែង → បំណែក
+      [tB, tC, tA].forEach((n2) => vis(n2, false));
+      setPoly(sqB, grow([B, C, { x: C.x, y: C.y + b * S }, { x: B.x, y: B.y + b * S }], gB)); vis(sqB, !split && gB > 0);
+      setPoly(sqC, grow([B, A, { x: A.x - c * S, y: A.y }, { x: B.x - c * S, y: B.y }], gC)); vis(sqC, !split && gC > 0);
+      setPoly(sqA, grow([A, C, { x: C.x + n.x * aS, y: C.y + n.y * aS }, { x: A.x + n.x * aS, y: A.y + n.y * aS }], gA)); vis(sqA, gA > 0);
+      const mv = (n2, pc, col, fill) => {
+        setPoly(n2, pc.pts.map((q) => ({ x: q.x + pc.dx * e, y: q.y + pc.dy * e })));
+        n2.setAttribute('stroke', col); n2.setAttribute('fill', fill); vis(n2, split);
       };
       const fills = ['rgba(37,99,235,.22)', 'rgba(37,99,235,.36)', 'rgba(37,99,235,.28)', 'rgba(37,99,235,.42)'];
       const gfills = ['rgba(22,163,74,.22)', 'rgba(22,163,74,.36)', 'rgba(22,163,74,.28)', 'rgba(22,163,74,.42)'];
@@ -207,18 +220,20 @@
       mv(anim.small, M.small, smallCol, M.big === 'b' ? 'rgba(22,163,74,.30)' : 'rgba(37,99,235,.30)');
       M.cuts.forEach((cu, i) => {                                       // បន្ទាត់កាត់លូតពីផ្ចិតចេញ
         const O = M.O;
-        setLine(anim.cuts[i], { x: O.x + (cu[0].x - O.x) * p1, y: O.y + (cu[0].y - O.y) * p1 }, { x: O.x + (cu[1].x - O.x) * p1, y: O.y + (cu[1].y - O.y) * p1 });
-        anim.cuts[i].style.opacity = String(1 - e);
+        setLine(anim.cuts[i], { x: O.x + (cu[0].x - O.x) * p2, y: O.y + (cu[0].y - O.y) * p2 }, { x: O.x + (cu[1].x - O.x) * p2, y: O.y + (cu[1].y - O.y) * p2 });
+        anim.cuts[i].style.opacity = String(1 - ease(clamp((t - 0.5) / 0.1, 0, 1)));
+        vis(anim.cuts[i], split);
       });
       anim.ok.textContent = 'c² + b² = a² ✓';
       place(anim.ok, M.center.x, M.center.y);
-      anim.ok.style.opacity = String(p3); vis(anim.ok, p3 > 0);
+      anim.ok.style.opacity = String(p4); vis(anim.ok, p4 > 0);
     }
     function stopAnim() {
       if (raf) cancelAnimationFrame(raf);
       raf = 0; state = 'idle';
       animEls.forEach((n) => vis(n, false));
-      [sqB, sqC, tB, tC, tA].forEach((n) => vis(n, true));
+      [sqB, sqC, sqA, tB, tC, tA].forEach((n) => vis(n, true));
+      update();
       syncBtn();
     }
     function startAnim() {
@@ -447,7 +462,7 @@
         kinds: ['រកអ៊ីប៉ូតេនុស a', 'រកជ្រុងមុំកែង b'],
         unknown: '?',
         animPlay: '▶ ស្រាយបញ្ជាក់ដោយចលនា', animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
-        notes: ['ចំនួនពីតាគ័របឋម', 'ចំនួនពីតាគ័របឋម', 'ពហុគុណ ២ × (3, 4, 5)', 'ចំនួនពីតាគ័របឋម']
+        notes: ['ចំនួនពីតាគ័របឋម', 'ចំនួនពីតាគ័របឋម', 'ពហុគុណ 2 × (3, 4, 5)', 'ចំនួនពីតាគ័របឋម']
       }
     },
     quiz: {
@@ -641,7 +656,7 @@
   function mountTc1(stage, api, L) {
     const INIT = [{ x: 90, y: 90 }, { x: 30, y: 240 }, { x: 170, y: 240 }];
     let P = INIT.map((p) => ({ ...p })), rule = 0;
-    const f = (v) => fm2(api, v);
+    const f = (v) => fmK(api, v);
     const svg = newSvg(stage, L.aria);
     midLine(svg);
     const T1 = triView(svg, ['A', 'B', 'C'], 'rgba(250,204,21,.30)'), T2 = triView(svg, ['A′', 'B′', 'C′'], 'rgba(37,99,235,.14)');
@@ -672,7 +687,7 @@
   function mountTc2(stage, api, L) {
     const Y = 255, R = 42, HMAX = 215, INIT = { ax: 30, bx: 170, al: 50, be: 70 };
     let st = { ...INIT };
-    const f = (v) => fm2(api, v);
+    const f = (v) => fmK(api, v);
     const apex = (s) => apexASA(s.ax, s.bx, Y, s.al, s.be);
     const valid = (s) => s.bx - s.ax >= 40 && Y - apex(s).y <= HMAX;
     const svg = newSvg(stage, L.aria);
@@ -716,7 +731,7 @@
   function mountTc3(stage, api, L) {
     const B = { x: 40, y: 255 };
     let b = 4, c = 3, rule = 0;      // b = BC (ដេក), c = AB (ឈរ)
-    const f = (v) => fm2(api, v);
+    const f = (v) => fmK(api, v);
     const svg = newSvg(stage, L.aria);
     midLine(svg);
     const T1 = triView(svg, ['A', 'B', 'C'], 'rgba(250,204,21,.30)'), T2 = triView(svg, ['A′', 'B′', 'C′'], 'rgba(37,99,235,.14)');
@@ -749,7 +764,7 @@
     const X0 = 30, X1 = 210, Y0 = 215, TX0 = 60, TX1 = 340, TY = 268, K0 = 1.25;
     const BASE = [{ x: 40, y: -100 }, { x: 0, y: 0 }, { x: 120, y: 0 }];     // A, B, C
     let k = K0;
-    const f = (v) => fm2(api, v);
+    const f = (v) => fmK(api, v);
     const svg = newSvg(stage, L.aria);
     midLine(svg);
     line(svg, '#64748b', 4, { x1: TX0, y1: TY, x2: TX1, y2: TY });
@@ -1016,7 +1031,7 @@
   function mountQd1(stage, api, L) {
     const E = { x: 40, y: -100 }, INIT = { A: { x: 60, y: 230 }, B: { x: 200, y: 230 } };
     let A = { ...INIT.A }, B = { ...INIT.B };
-    const f = (v) => fm2(api, v);
+    const f = (v) => fmK(api, v);
     const svg = newSvg(stage, L.aria);
     const V = quadView(svg, ['A', 'B', 'C', 'D']);
     const hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B');
@@ -1047,7 +1062,7 @@
   function mountQd2(stage, api, L) {
     const INIT = { p: 100, th: 35, phi: 70, q: 60 };
     let st = { ...INIT }, kind = 0;
-    const f = (v) => fm2(api, v);
+    const f = (v) => fmK(api, v);
     const svg = newSvg(stage, L.aria);
     const V = quadView(svg, ['A', 'B', 'C', 'D']);
     const hC = makeHandle(svg, 'C'), hB = makeHandle(svg, 'B');
@@ -1097,7 +1112,7 @@
   function mountQd3(stage, api, L) {
     const INIT = { p: 70, th: 45 };
     let st = { ...INIT };
-    const f = (v) => fm2(api, v);
+    const f = (v) => fmK(api, v);
     const svg = newSvg(stage, L.aria);
     const V = quadView(svg, ['A', 'B', 'C', 'D']);
     const badge = valText(svg, GREEN, 14); badge.setAttribute('x', W / 2); badge.setAttribute('y', 292);
@@ -1127,7 +1142,7 @@
   function mountQd4(stage, api, L) {
     const Y = 255, DX = 30, INIT = { a: 100, b: 240, h: 140, s: 30 };
     let st = { ...INIT }, kind = 0;
-    const f = (v) => fm2(api, v);
+    const f = (v) => fmK(api, v);
     const svg = newSvg(stage, L.aria);
     const hLine = line(svg, GREEN, 1.8, { 'stroke-dasharray': '5 4' });
     const V = quadView(svg, ['A', 'B', 'C', 'D']);
