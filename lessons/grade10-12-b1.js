@@ -676,4 +676,505 @@
       realLife: 'Satellite dishes, car headlights, solar concentrators and suspension bridge cables all use the parabolic shape to focus or project waves and light through the focus $F$.'
     }
   });
+
+  /* =====================================================================
+     មេរៀនទី ២ — អេលីប (ellipse-g12)
+     យោងតាមសៀវភៅរូបមន្តសង្ខេប គណិតវិទ្យាថ្នាក់ទី ១២ NGS (កោនិក — អេលីប)៖
+       ១) និយមន័យធរណីមាត្រ PF₁ + PF₂ = 2a និងចលនាសង់ដោយខ្សែចងកំណុំ + ធ្នូដែកឈាន
+       ២) អេលីបអ័ក្សធំដេក (x − h)²/a² + (y − k)²/b² = 1
+       ៣) អេលីបអ័ក្សធំឈរ (x − h)²/b² + (y − k)²/a² = 1
+       ៤) បន្ទាត់ប៉ះ xx₀/a² + yy₀/b² = 1 និងលក្ខណៈចាំងរលកពី F₁ ទៅ F₂
+     ===================================================================== */
+  const ellC = (a, b) => Math.sqrt(Math.max(0, a * a - b * b));
+  function ellPt(h, k, a, b, deg, horiz) {
+    const r = (deg * Math.PI) / 180;
+    return horiz
+      ? { x: h + a * Math.cos(r), y: k + b * Math.sin(r) }
+      : { x: h + b * Math.cos(r), y: k + a * Math.sin(r) };
+  }
+  function ellSum(P, h, k, c, horiz) {
+    return horiz
+      ? Math.hypot(P.x - (h - c), P.y - k) + Math.hypot(P.x - (h + c), P.y - k)
+      : Math.hypot(P.x - h, P.y - (k - c)) + Math.hypot(P.x - h, P.y - (k + c));
+  }
+  function ellTangent(x0, y0, a, b) {
+    if (Math.abs(y0) < 1e-6) return { x0, y0, vertical: true, m: Infinity, b: NaN, yAt: () => NaN };
+    const m = -(b * b * x0) / (a * a * y0);
+    const bInt = (b * b) / y0;
+    return { x0, y0, vertical: false, m, b: bInt, yAt: (x) => m * x + bInt };
+  }
+  function eqEll(h, k, a, b, horiz) {
+    const dx = horiz ? a * a : b * b, dy = horiz ? b * b : a * a;
+    return `${shiftExpr('x', h)}²/${fm2(dx)} + ${shiftExpr('y', k)}²/${fm2(dy)} = 1`;
+  }
+  const ELL = [
+    { init: () => ({ a: 5, b: 3, deg: 50 }) },
+    { init: () => ({ h: 1, k: -0.5, a: 4, b: 2.5 }) },
+    { init: () => ({ h: -1, k: 0.5, a: 4, b: 2.5 }) },
+    { init: () => ({ a: 5, b: 3, deg: 55 }) }
+  ];
+  function ellFix(tab, st) {
+    if (tab === 0) {
+      st.a = clamp(half(+st.a || 5), 2, 6.5);
+      st.b = clamp(half(+st.b || 3), 1, Math.min(5, st.a - 0.5));
+      st.deg = ((Math.round(+st.deg || 0) % 360) + 360) % 360;
+    } else if (tab === 1) {
+      st.h = clamp(half(+st.h || 0), -2, 2);
+      st.k = clamp(half(+st.k || 0), -1.5, 1.5);
+      st.a = clamp(half(+st.a || 4), 2, 5.5);
+      st.b = clamp(half(+st.b || 2.5), 1, Math.min(4, st.a - 0.5));
+    } else if (tab === 2) {
+      st.h = clamp(half(+st.h || 0), -2.5, 2.5);
+      st.k = clamp(half(+st.k || 0), -1, 1);
+      st.a = clamp(half(+st.a || 4), 2, 4.5);
+      st.b = clamp(half(+st.b || 2.5), 1, Math.min(4, st.a - 0.5));
+    } else {
+      st.a = clamp(half(+st.a || 5), 2.5, 6);
+      st.b = clamp(half(+st.b || 3), 1.5, Math.min(4.5, st.a - 0.5));
+      st.deg = ((Math.round(+st.deg || 55) % 360) + 360) % 360;
+    }
+    return st;
+  }
+  function ellBad(tab, st0) {
+    const st = ellFix(tab, Object.assign({}, st0));
+    const pts = [];
+    if (tab === 0) pts.push(ellPt(0, 0, st.a, st.b, st.deg, true), { x: st.a, y: 0 }, { x: 0, y: st.b });
+    else if (tab === 1) pts.push({ x: st.h, y: st.k }, { x: st.h + st.a, y: st.k }, { x: st.h, y: st.k + st.b });
+    else if (tab === 2) pts.push({ x: st.h, y: st.k }, { x: st.h, y: st.k + st.a }, { x: st.h + st.b, y: st.k });
+    else pts.push(ellPt(0, 0, st.a, st.b, st.deg, true), { x: st.a, y: 0 });
+    return pts.filter((p) => { const q = toPx(p); return !(q.x >= 4 && q.x <= W - 4 && q.y >= 4 && q.y <= HT - 4); }).length;
+  }
+  function ellCurveD(h, k, a, b, horiz, maxDeg) {
+    const end = maxDeg == null ? 360 : maxDeg, N = Math.max(2, Math.round((end / 360) * 144));
+    const pts = [];
+    for (let i = 0; i <= N; i++) pts.push(toPx(ellPt(h, k, a, b, (end * i) / N, horiz)));
+    return pts.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' ') + (end >= 360 ? ' Z' : '');
+  }
+
+  /* Tab 1 — និយមន័យ PF₁ + PF₂ = 2a និងចលនាសង់ដោយខ្សែ + ធ្នូដែកឈាន */
+  function mountEll1(stage, api, L) {
+    let st = ELL[0].init();
+    const svg = coordSvg(stage, L.aria);
+    const curve = pathEl(svg, BLUE, 2.8);
+    const traceCurve = pathEl(svg, BLUE, 3);
+    const cArc1 = el('circle', { fill: 'none', stroke: ORANGE, 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, svg);
+    const cArc2 = el('circle', { fill: 'none', stroke: PURP, 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, svg);
+    const animEls = [traceCurve, cArc1, cArc2];
+    animEls.forEach((n) => vis(n, false));
+
+    const seg1 = line(svg, ORANGE, 2.3), seg2 = line(svg, PURP, 2.3);
+    const f1Dot = el('circle', { r: 4.5, fill: RED }, svg);
+    const f2Dot = el('circle', { r: 4.5, fill: RED }, svg);
+    const lF1 = lbl(svg, 'F₁', { fill: RED, 'font-weight': 700 });
+    const lF2 = lbl(svg, 'F₂', { fill: RED, 'font-weight': 700 });
+    const lP = lbl(svg, 'P', { fill: BLUE, 'font-weight': 700 });
+    const lA = lbl(svg, 'a', { fill: GREEN, 'font-weight': 700 });
+    const lB = lbl(svg, 'b', { fill: TEAL, 'font-weight': 700 });
+    const d1Lbl = valText(svg, ORANGE, 12), d2Lbl = valText(svg, PURP, 12);
+    const banner = valText(svg, '#15803d', 13);
+    const hP = makeHandle(svg, 'P'), hA = makeHandle(svg, 'A'), hB = makeHandle(svg, 'B');
+    hP.setAttribute('fill', BLUE); hA.setAttribute('fill', GREEN); hB.setAttribute('fill', TEAL);
+    let an = null;
+
+    function drawStatic(degVal, anim) {
+      const a = st.a, b = st.b, c = ellC(a, b);
+      const Pm = ellPt(0, 0, a, b, degVal, true);
+      const F1 = toPx({ x: -c, y: 0 }), F2 = toPx({ x: c, y: 0 }), P = toPx(Pm);
+      const A = toPx({ x: a, y: 0 }), B = toPx({ x: 0, y: b });
+      const d1 = Math.hypot(Pm.x + c, Pm.y), d2 = Math.hypot(Pm.x - c, Pm.y);
+      setLine(seg1, F1, P); setLine(seg2, F2, P);
+      setPt(f1Dot, F1); setPt(f2Dot, F2);
+      setPt(hP, P); setPt(hA, A); setPt(hB, B);
+      place(lF1, F1.x, F1.y + 15); place(lF2, F2.x, F2.y + 15);
+      place(lP, P.x + (Pm.x >= 0 ? 12 : -14), P.y + (Pm.y >= 0 ? -10 : 14));
+      place(lA, A.x + 10, A.y - 10); place(lB, B.x + 12, B.y - 6);
+      d1Lbl.textContent = fm2(d1); place(d1Lbl, (F1.x + P.x) / 2 - 6, (F1.y + P.y) / 2 - 8);
+      d2Lbl.textContent = fm2(d2); place(d2Lbl, (F2.x + P.x) / 2 + 6, (F2.y + P.y) / 2 - 8);
+      [hP, hA, hB].forEach((n) => vis(n, !anim));
+      return { Pm, c, d1, d2, F1, F2, P };
+    }
+
+    function renderAnim(t) {
+      const prog = ease(clamp(t / 0.88, 0, 1)), degCur = 360 * prog;
+      vis(curve, false);
+      traceCurve.setAttribute('d', ellCurveD(0, 0, st.a, st.b, true, Math.max(2, degCur))); vis(traceCurve, true);
+      const { d1, d2, F1, F2 } = drawStatic(degCur, true);
+      cArc1.setAttribute('cx', F1.x); cArc1.setAttribute('cy', F1.y); cArc1.setAttribute('r', String(d1 * SC));
+      cArc2.setAttribute('cx', F2.x); cArc2.setAttribute('cy', F2.y); cArc2.setAttribute('r', String(d2 * SC));
+      const fade = 1 - clamp((t - 0.88) / 0.12, 0, 1);
+      [cArc1, cArc2].forEach((n) => { vis(n, fade > 0.01); n.style.opacity = String(fade); });
+      banner.textContent = `PF₁ + PF₂ = ${fm2(d1)} + ${fm2(d2)} = ${fm2(2 * st.a)} ✓`;
+      place(banner, W / 2, 16); vis(banner, true);
+    }
+
+    function update() {
+      ellFix(0, st);
+      animEls.forEach((n) => { vis(n, false); n.style.opacity = '1'; });
+      vis(curve, true);
+      curve.setAttribute('d', ellCurveD(0, 0, st.a, st.b, true));
+      const { Pm, c, d1, d2 } = drawStatic(st.deg, false);
+      banner.textContent = `PF₁ + PF₂ = ${fm2(d1)} + ${fm2(d2)} = ${fm2(2 * st.a)} = 2a`;
+      place(banner, W / 2, 16); vis(banner, true);
+      sA.set(st.a, `a = ${fm2(st.a)}`); sB.set(st.b, `b = ${fm2(st.b)}`);
+      api.emit('m1_', {
+        eq: eqEll(0, 0, st.a, st.b, true),
+        abc: `a = ${fm2(st.a)}, b = ${fm2(st.b)}, c = ${fm2(c)}`,
+        F: `F₁(−${fm2(c)}, 0), F₂(${fm2(c)}, 0)`,
+        P: `P${ptStr(Pm.x, Pm.y)}`,
+        sum: `${fm2(d1)} + ${fm2(d2)} = ${fm2(2 * st.a)} = 2a`,
+        ecc: `e = c/a = ${fm2(c / st.a)}`,
+        res: L.res1 || ''
+      }, { a: st.a, b: st.b, c: round2(c), deg: st.deg });
+    }
+
+    an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[0] || L.animPlay }), renderAnim, () => update());
+    attachDrag(svg, hP, (pt) => { an.stop(); const m = toMath(pt); st.deg = (Math.atan2(m.y / st.b, m.x / st.a) * 180) / Math.PI; ellFix(0, st); update(); });
+    attachDrag(svg, hA, (pt) => { an.stop(); st.a = Math.abs(toMath(pt).x); ellFix(0, st); update(); });
+    attachDrag(svg, hB, (pt) => { an.stop(); st.b = Math.abs(toMath(pt).y); ellFix(0, st); update(); });
+    const sA = makeSlider(stage, L.sa || 'a', 2, 6.5, 0.5, (v) => { an.stop(); st.a = v; if (st.b >= st.a) st.b = st.a - 0.5; update(); });
+    const sB = makeSlider(stage, L.sb || 'b', 1, 5, 0.5, (v) => { an.stop(); st.b = Math.min(v, st.a - 0.5); update(); });
+    stage.appendChild(resetBar(L, () => { an.stop(); st = ELL[0].init(); update(); }, [an.btn]));
+    update();
+    return () => an.kill();
+  }
+
+  /* Tab 2 & Tab 3 — អេលីបអ័ក្សធំដេក (horiz=true) និងឈរ (horiz=false) */
+  function mountEllAxis(horiz) {
+    const tab = horiz ? 1 : 2, pref = horiz ? 'm2_' : 'm3_';
+    return function (stage, api, L) {
+      let st = ELL[tab].init();
+      const svg = coordSvg(stage, L.aria);
+      const majL = line(svg, GREEN, 1.8, { 'stroke-dasharray': '5 4' });
+      const minL = line(svg, TEAL, 1.8, { 'stroke-dasharray': '5 4' });
+      const curve = pathEl(svg, BLUE, 2.8);
+      const f1Dot = el('circle', { r: 4, fill: RED }, svg), f2Dot = el('circle', { r: 4, fill: RED }, svg);
+      const lO = lbl(svg, 'O', { fill: PURP, 'font-weight': 700 });
+      const lF1 = lbl(svg, 'F₁', { fill: RED, 'font-weight': 700 }), lF2 = lbl(svg, 'F₂', { fill: RED, 'font-weight': 700 });
+      const lV = lbl(svg, 'V₁', { fill: GREEN, 'font-weight': 700 }), lB = lbl(svg, 'B₁', { fill: TEAL, 'font-weight': 700 });
+      const banner = valText(svg, BLUE, 12.5);
+      const hO = makeHandle(svg, 'O'), hV = makeHandle(svg, 'V'), hB = makeHandle(svg, 'B');
+      hO.setAttribute('fill', PURP); hV.setAttribute('fill', GREEN); hB.setAttribute('fill', TEAL);
+      let an = null;
+
+      function draw(h, k, a, b, anim) {
+        const c = ellC(a, b);
+        curve.setAttribute('d', ellCurveD(h, k, a, b, horiz));
+        const O = toPx({ x: h, y: k });
+        const V1 = toPx(horiz ? { x: h + a, y: k } : { x: h, y: k + a });
+        const V2 = toPx(horiz ? { x: h - a, y: k } : { x: h, y: k - a });
+        const B1 = toPx(horiz ? { x: h, y: k + b } : { x: h + b, y: k });
+        const B2 = toPx(horiz ? { x: h, y: k - b } : { x: h - b, y: k });
+        const F1 = toPx(horiz ? { x: h - c, y: k } : { x: h, y: k - c });
+        const F2 = toPx(horiz ? { x: h + c, y: k } : { x: h, y: k + c });
+        setLine(majL, V2, V1); setLine(minL, B2, B1);
+        setPt(f1Dot, F1); setPt(f2Dot, F2);
+        setPt(hO, O); setPt(hV, V1); setPt(hB, B1);
+        place(lO, O.x - 12, O.y + 14);
+        place(lF1, F1.x + (horiz ? 0 : -14), F1.y + (horiz ? 14 : 4));
+        place(lF2, F2.x + (horiz ? 0 : -14), F2.y + (horiz ? 14 : -4));
+        place(lV, V1.x + 12, V1.y - 6); place(lB, B1.x + 12, B1.y - 6);
+        [hO, hV, hB].forEach((n) => vis(n, !anim));
+        banner.textContent = `${eqEll(h, k, a, b, horiz)}  (e = ${fm2(c / a)})`;
+        place(banner, W / 2, 16);
+        return c;
+      }
+
+      function renderAnim(t) {
+        const bLo = 1, bHi = Math.max(1.5, st.a - 0.5);
+        const w = t < 0.5 ? ease(t * 2) : 1 - ease((t - 0.5) * 2);
+        draw(st.h, st.k, st.a, bLo + (bHi - bLo) * w, true);
+      }
+
+      function update() {
+        ellFix(tab, st);
+        const c = draw(st.h, st.k, st.a, st.b, false);
+        sA.set(st.a, `a = ${fm2(st.a)}`); sB.set(st.b, `b = ${fm2(st.b)}`);
+        const verts = horiz
+          ? `${ptStr(st.h - st.a, st.k)}, ${ptStr(st.h + st.a, st.k)}`
+          : `${ptStr(st.h, st.k - st.a)}, ${ptStr(st.h, st.k + st.a)}`;
+        const foci = horiz
+          ? `${ptStr(st.h - c, st.k)}, ${ptStr(st.h + c, st.k)}`
+          : `${ptStr(st.h, st.k - c)}, ${ptStr(st.h, st.k + c)}`;
+        const cov = horiz
+          ? `${ptStr(st.h, st.k - st.b)}, ${ptStr(st.h, st.k + st.b)}`
+          : `${ptStr(st.h - st.b, st.k)}, ${ptStr(st.h + st.b, st.k)}`;
+        api.emit(pref, {
+          eq: eqEll(st.h, st.k, st.a, st.b, horiz),
+          O: `O${ptStr(st.h, st.k)}`,
+          V: verts, F: foci, B: cov,
+          axes: `2a = ${fm2(2 * st.a)}, 2b = ${fm2(2 * st.b)}`,
+          ecc: `c = ${fm2(c)}, e = ${fm2(c / st.a)}`,
+          res: (horiz ? L.res2 : L.res3) || ''
+        }, { h: st.h, k: st.k, a: st.a, b: st.b, c: round2(c) });
+      }
+
+      an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[tab] || L.animPlay }), renderAnim, () => update(), 4200);
+      attachDrag(svg, hO, (pt) => { an.stop(); const m = toMath(pt); st.h = m.x; st.k = m.y; ellFix(tab, st); update(); });
+      attachDrag(svg, hV, (pt) => { an.stop(); const m = toMath(pt); st.a = Math.abs(horiz ? m.x - st.h : m.y - st.k); ellFix(tab, st); update(); });
+      attachDrag(svg, hB, (pt) => { an.stop(); const m = toMath(pt); st.b = Math.abs(horiz ? m.y - st.k : m.x - st.h); ellFix(tab, st); update(); });
+      const sA = makeSlider(stage, L.sa || 'a', 2, horiz ? 5.5 : 4.5, 0.5, (v) => { an.stop(); st.a = v; if (st.b >= st.a) st.b = st.a - 0.5; update(); });
+      const sB = makeSlider(stage, L.sb || 'b', 1, 4, 0.5, (v) => { an.stop(); st.b = Math.min(v, st.a - 0.5); update(); });
+      stage.appendChild(resetBar(L, () => { an.stop(); st = ELL[tab].init(); update(); }, [an.btn]));
+      update();
+      return () => an.kill();
+    };
+  }
+
+  /* Tab 4 — បន្ទាត់ប៉ះ និងលក្ខណៈចាំងរលកពី F₁ ទៅ F₂ */
+  function mountEll4(stage, api, L) {
+    let st = ELL[3].init();
+    const svg = coordSvg(stage, L.aria);
+    const curve = pathEl(svg, BLUE, 2.8);
+    const tanL = line(svg, GREEN, 2.4);
+    const ray1 = line(svg, ORANGE, 2.2), ray2 = line(svg, RED, 2.2);
+    const waveDegs = [35, 115, 225, 315];
+    const wIn = waveDegs.map(() => line(svg, ORANGE, 1.8, { 'stroke-dasharray': '5 3' }));
+    const wOut = waveDegs.map(() => line(svg, RED, 1.8));
+    const pulse = waveDegs.map(() => el('circle', { r: 4, fill: '#f59e0b', stroke: '#fff', 'stroke-width': 1.2 }, svg));
+    const animEls = wIn.concat(wOut, pulse);
+    animEls.forEach((n) => vis(n, false));
+
+    const f1Dot = el('circle', { r: 4.5, fill: RED }, svg), f2Dot = el('circle', { r: 4.5, fill: RED }, svg);
+    const lF1 = lbl(svg, 'F₁', { fill: RED, 'font-weight': 700 }), lF2 = lbl(svg, 'F₂', { fill: RED, 'font-weight': 700 });
+    const lM = lbl(svg, 'M', { fill: GREEN, 'font-weight': 700 });
+    const lT = valText(svg, GREEN, 12);
+    const banner = valText(svg, '#15803d', 12.5);
+    const hM = makeHandle(svg, 'M'), hA = makeHandle(svg, 'A');
+    hM.setAttribute('fill', GREEN); hA.setAttribute('fill', BLUE);
+    let an = null;
+
+    function drawStatic(anim) {
+      const a = st.a, b = st.b, c = ellC(a, b);
+      const Mm = ellPt(0, 0, a, b, st.deg, true);
+      const T = ellTangent(Mm.x, Mm.y, a, b);
+      curve.setAttribute('d', ellCurveD(0, 0, a, b, true));
+      const F1 = toPx({ x: -c, y: 0 }), F2 = toPx({ x: c, y: 0 }), M = toPx(Mm), A = toPx({ x: a, y: 0 });
+      if (T.vertical) setLine(tanL, toPx({ x: T.x0, y: -6.2 }), toPx({ x: T.x0, y: 6.2 }));
+      else setLine(tanL, toPx({ x: -8.3, y: T.yAt(-8.3) }), toPx({ x: 8.3, y: T.yAt(8.3) }));
+      setLine(ray1, F1, M); setLine(ray2, M, F2);
+      setPt(f1Dot, F1); setPt(f2Dot, F2); setPt(hM, M); setPt(hA, A);
+      place(lF1, F1.x, F1.y + 15); place(lF2, F2.x, F2.y + 15);
+      place(lM, M.x + (Mm.x >= 0 ? 12 : -14), M.y + (Mm.y >= 0 ? -10 : 14));
+      lT.textContent = '(T)'; place(lT, clamp(M.x + 28, 24, W - 24), clamp(M.y - 16, 28, HT - 16));
+      [hM, hA, tanL, ray1, ray2, lM, lT].forEach((n) => vis(n, !anim));
+      return { Mm, T, c, F1, F2 };
+    }
+
+    function renderAnim(t) {
+      const a = st.a, b = st.b, c = ellC(a, b);
+      const F1 = toPx({ x: -c, y: 0 }), F2 = toPx({ x: c, y: 0 });
+      drawStatic(true);
+      waveDegs.forEach((deg, i) => {
+        const Hm = ellPt(0, 0, a, b, deg, true), H = toPx(Hm);
+        const d1 = Math.hypot(Hm.x + c, Hm.y), total = 2 * a, frac = d1 / total;
+        const dist = t * total;
+        if (dist <= d1) {
+          const u = dist / d1;
+          const cur = { x: F1.x + (H.x - F1.x) * u, y: F1.y + (H.y - F1.y) * u };
+          setLine(wIn[i], F1, cur); vis(wIn[i], true); vis(wOut[i], false);
+          setPt(pulse[i], cur); vis(pulse[i], true);
+        } else {
+          const u = clamp((t - frac) / (1 - frac), 0, 1);
+          const cur = { x: H.x + (F2.x - H.x) * u, y: H.y + (F2.y - H.y) * u };
+          setLine(wIn[i], F1, H); vis(wIn[i], true);
+          setLine(wOut[i], H, cur); vis(wOut[i], true);
+          setPt(pulse[i], cur); vis(pulse[i], true);
+        }
+      });
+      banner.textContent = L.reflectDone || 'All waves from F₁ arrive at F₂ simultaneously ✓';
+      place(banner, W / 2, 16); vis(banner, true);
+    }
+
+    function update() {
+      ellFix(3, st);
+      animEls.forEach((n) => vis(n, false));
+      const { Mm, T, c } = drawStatic(false);
+      let tanEq;
+      if (T.vertical) tanEq = `x = ${sNum(T.x0)}`;
+      else if (Math.abs(T.m) < 1e-6) tanEq = `y = ${sNum(T.y0)}`;
+      else {
+        const bStr = Math.abs(T.b) < 1e-6 ? '' : T.b > 0 ? ` + ${fm2(T.b)}` : ` − ${fm2(-T.b)}`;
+        tanEq = `y = ${sNum(T.m)}x${bStr}`;
+      }
+      banner.textContent = `(T): ${tanEq}`;
+      place(banner, W / 2, 16); vis(banner, true);
+      sA.set(st.a, `a = ${fm2(st.a)}`);
+      api.emit('m4_', {
+        eq: eqEll(0, 0, st.a, st.b, true),
+        M: `M${ptStr(Mm.x, Mm.y)}`,
+        std: `(${sNum(Mm.x)})x/${fm2(st.a * st.a)} + (${sNum(Mm.y)})y/${fm2(st.b * st.b)} = 1`,
+        tan: `(T): ${tanEq}`,
+        F: `F₁(−${fm2(c)}, 0), F₂(${fm2(c)}, 0)`,
+        res: L.res4 || ''
+      }, { a: st.a, b: st.b, deg: st.deg, x0: round2(Mm.x), y0: round2(Mm.y) });
+    }
+
+    an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[3] || L.animPlay }), renderAnim, () => update(), 4200);
+    attachDrag(svg, hM, (pt) => { an.stop(); const m = toMath(pt); st.deg = (Math.atan2(m.y / st.b, m.x / st.a) * 180) / Math.PI; ellFix(3, st); update(); });
+    attachDrag(svg, hA, (pt) => { an.stop(); st.a = Math.abs(toMath(pt).x); ellFix(3, st); update(); });
+    const sA = makeSlider(stage, L.sa || 'a', 2.5, 6, 0.5, (v) => { an.stop(); st.a = v; if (st.b >= st.a) st.b = st.a - 0.5; update(); });
+    stage.appendChild(resetBar(L, () => { an.stop(); st = ELL[3].init(); update(); }, [an.btn]));
+    update();
+    return () => an.kill();
+  }
+
+  const EID = 'ellipse-g12';
+  Construct2D.register(EID, withModes([mountEll1, mountEllAxis(true), mountEllAxis(false), mountEll4]));
+  Object.assign(window.Grade1012B1, { ellC, ellPt, ellSum, ellTangent, ellFix, ellBad, eqEll, ELL });
+
+  /* ---------- ភាសាខ្មែរ (អេលីប) ---------- */
+  GeoLab.extendI18n('km', {
+    figAria: { [EID]: 'អេលីប៖ និយមន័យ PF₁ + PF₂ = 2a សមីការអ័ក្សធំដេក អ័ក្សធំឈរ បន្ទាត់ប៉ះ និងលក្ខណៈចាំងរលកពី F₁ ទៅ F₂' },
+    figToggle: {
+      [EID]: {
+        modes: ['1. និយមន័យ PF₁ + PF₂ = 2a', '2. អ័ក្សធំដេក', '3. អ័ក្សធំឈរ', '4. បន្ទាត់ប៉ះ និងចាំងរលក'],
+        animPlay: '▶ មើលចលនា',
+        animPlays: ['▶ សង់ដោយខ្សែចងកំណុំ', '▶ ប្តូរភាពសំប៉ែត e', '▶ ប្តូរភាពសំប៉ែត e', '▶ បាញ់រលកពី F₁ ទៅ F₂'],
+        animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
+        sa: 'កន្លះអ័ក្សធំ a', sb: 'កន្លះអ័ក្សតូច b',
+        reflectDone: 'រលកគ្រប់ទិសពី F₁ មកដល់ F₂ ព្រមគ្នា ✓',
+        res1: 'ផលបូកចម្ងាយពីគ្រប់ចំណុច P លើអេលីបទៅកំណុំទាំងពីរថេរជានិច្ច៖ PF₁ + PF₂ = 2a (ដោយ c² = a² − b²)',
+        res2: 'ភាគបែងធំ a² នៅក្រោម (x − h)² ⇒ អ័ក្សធំដេក (ស្របអ័ក្ស Ox) ហើយកំណុំស្ថិតលើបន្ទាត់ y = k',
+        res3: 'ភាគបែងធំ a² នៅក្រោម (y − k)² ⇒ អ័ក្សធំឈរ (ស្របអ័ក្ស Oy) ហើយកំណុំស្ថិតលើបន្ទាត់ x = h',
+        res4: 'បន្ទាត់ប៉ះត្រង់ M(x₀, y₀) មានសមីការ xx₀/a² + yy₀/b² = 1 ហើយរលកចេញពី F₁ ចាំងចូល F₂ ព្រមគ្នា'
+      }
+    },
+    quiz: {
+      [EID]: {
+        q: 'អេលីបមានសមីការ $\\frac{x^2}{25} + \\frac{y^2}{9} = 1$។ តើចម្ងាយកំណុំ $c$ និងកំណុំទាំងពីរជាអ្វី?',
+        options: ['$c = 4$, $F_1(-4, 0)$ និង $F_2(4, 0)$', '$c = 4$, $F_1(0, -4)$ និង $F_2(0, 4)$', '$c = \\sqrt{34}$, $F_1(-\\sqrt{34}, 0)$ និង $F_2(\\sqrt{34}, 0)$'],
+        answer: 0,
+        explain: 'យើងមាន $a^2 = 25, b^2 = 9$ (ភាគបែងធំនៅក្រោម $x^2$ ⇒ អ័ក្សធំដេក) ដូច្នេះ $c = \\sqrt{a^2 - b^2} = \\sqrt{25 - 9} = 4$ ហើយកំណុំគឺ $F_1(-4, 0)$ និង $F_2(4, 0)$។'
+      }
+    }
+  });
+
+  GeoLab.registerLesson({
+    id: EID, section: '2d', category: 'conics', grade: { from: 12, to: 12 },
+    track: 'core', revealTheory: true,
+    challenges: [
+      { text: { km: 'ក្នុង Tab 1 កែឱ្យ $a = 5, b = 3$ ដើម្បីបាន $c = 4$ និង $PF_1 + PF_2 = 10$' }, test: (r) => r.mode === 1 && r.a === 5 && r.b === 3 },
+      { text: { km: 'ក្នុង Tab 2 ទាញផ្ចិត $O$ ទៅ $(0, 0)$ និងកំណត់ $a = 5, b = 4$ ដើម្បីបាន $c = 3$' }, test: (r) => r.mode === 2 && r.h === 0 && r.k === 0 && r.a === 5 && r.b === 4 },
+      { text: { km: 'ក្នុង Tab 3 ទាញផ្ចិត $O$ ទៅ $(0, 0)$ និងកំណត់ $a = 4, b = 2$ (អ័ក្សធំឈរ)' }, test: (r) => r.mode === 3 && r.h === 0 && r.k === 0 && r.a === 4 && r.b === 2 },
+      { text: { km: 'ក្នុង Tab 4 ទាញចំណុចប៉ះ $M$ ទៅកំពូលលើ ($y_0 = b$) ដើម្បីឱ្យបន្ទាត់ប៉ះដេក $y = b$' }, test: (r) => r.mode === 4 && Math.abs(r.x0) < 0.25 && r.y0 > 0 }
+    ],
+    live: {
+      km: {
+        heading: 'តម្លៃប្រែប្រួលតាមការទាញ',
+        hint: 'ចាប់ទាញចំណុចពណ៌លើរូប ឬ slider ហើយមើលសមីការ កំណុំ និងផលបូកចម្ងាយប្រែប្រួលភ្លាមៗ (ជួរតម្លៃប្តូរតាម Tab)',
+        rows: [
+          { key: 'm1_eq', label: 'សមីការអេលីប' }, { key: 'm1_abc', label: 'ប៉ារ៉ាម៉ែត្រ $a, b, c$' }, { key: 'm1_F', label: 'កំណុំទាំងពីរ' },
+          { key: 'm1_P', label: 'ចំណុចលើអេលីប' }, { key: 'm1_sum', label: 'ផលបូក $PF_1 + PF_2$' }, { key: 'm1_ecc', label: 'ភាពសំប៉ែត $e$' }, { key: 'm1_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm2_eq', label: 'សមីការស្តង់ដារ' }, { key: 'm2_O', label: 'ផ្ចិត $O(h, k)$' }, { key: 'm2_V', label: 'កំពូលអ័ក្សធំ $V$' },
+          { key: 'm2_F', label: 'កំណុំ $F_1, F_2$' }, { key: 'm2_B', label: 'កំពូលអ័ក្សតូច $B$' }, { key: 'm2_axes', label: 'ប្រវែងអ័ក្សធំ-តូច' }, { key: 'm2_ecc', label: '$c$ និង $e$' }, { key: 'm2_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm3_eq', label: 'សមីការស្តង់ដារ' }, { key: 'm3_O', label: 'ផ្ចិត $O(h, k)$' }, { key: 'm3_V', label: 'កំពូលអ័ក្សធំ $V$' },
+          { key: 'm3_F', label: 'កំណុំ $F_1, F_2$' }, { key: 'm3_B', label: 'កំពូលអ័ក្សតូច $B$' }, { key: 'm3_axes', label: 'ប្រវែងអ័ក្សធំ-តូច' }, { key: 'm3_ecc', label: '$c$ និង $e$' }, { key: 'm3_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm4_eq', label: 'សមីការអេលីប' }, { key: 'm4_M', label: 'ចំណុចប៉ះ $M(x_0, y_0)$' }, { key: 'm4_std', label: 'ទម្រង់ $xx_0/a^2 + yy_0/b^2 = 1$' },
+          { key: 'm4_tan', label: 'សមីការបន្ទាត់ប៉ះ' }, { key: 'm4_F', label: 'កំណុំទាំងពីរ' }, { key: 'm4_res', label: 'សេចក្តីសន្និដ្ឋាន' }
+        ]
+      }
+    },
+    text: {
+      km: {
+        title: 'កោនិក៖ អេលីប',
+        intro: 'អេលីបគឺជាសំណុំចំណុច $P(x, y)$ ក្នុងប្លង់ដែលផលបូកចម្ងាយពី $P$ ទៅចំណុចនឹងពីរ $F_1, F_2$ (កំណុំ) ស្មើនឹងចំនួនថេរ $2a$ ($2a > F_1F_2$)៖ $PF_1 + PF_2 = 2a$។ មេរៀននេះសិក្សានិយមន័យធរណីមាត្រ សមីការអ័ក្សធំដេក អ័ក្សធំឈរ បន្ទាត់ប៉ះ និងលក្ខណៈចាំងរលក។',
+        stepsTitle: 'របៀបសង្កេត',
+        steps: [
+          'Tab 1៖ ទាញចំណុច $P$ ជុំវិញអេលីប ឬកែ $a, b$ រួចចុច «សង់ដោយខ្សែចងកំណុំ» ដើម្បីមើលធ្នូដែកឈាន និងផលបូក $PF_1 + PF_2 = 2a$ ថេរជានិច្ច។',
+          'Tab 2៖ ទាញផ្ចិត $O(h, k)$ កំពូល $V_1$ និង $B_1$ នៃអេលីបអ័ក្សធំដេក $\\frac{(x-h)^2}{a^2} + \\frac{(y-k)^2}{b^2} = 1$ ($a > b$) ហើយសង្កេតភាពសំប៉ែត $e = c/a$។',
+          'Tab 3៖ ប្រៀបធៀបជាមួយអេលីបអ័ក្សធំឈរ $\\frac{(x-h)^2}{b^2} + \\frac{(y-k)^2}{a^2} = 1$ ដែលភាគបែងធំ $a^2$ ស្ថិតនៅក្រោមតួ $y$។',
+          'Tab 4៖ ទាញចំណុចប៉ះ $M(x_0, y_0)$ ដើម្បីអានសមីការបន្ទាត់ប៉ះ រួចចុច «បាញ់រលកពី $F_1$ ទៅ $F_2$» មើលរលកគ្រប់ទិសមកដល់កំណុំ $F_2$ ព្រមគ្នា។'
+        ],
+        property: 'និយមន័យ៖ $PF_1 + PF_2 = 2a$ ដោយ $a > b > 0$ និង $c^2 = a^2 - b^2$។ អ័ក្សធំដេក៖ $\\frac{(x-h)^2}{a^2} + \\frac{(y-k)^2}{b^2} = 1$។ អ័ក្សធំឈរ៖ $\\frac{(x-h)^2}{b^2} + \\frac{(y-k)^2}{a^2} = 1$។ បន្ទាត់ប៉ះត្រង់ $M(x_0, y_0)$ (ផ្ចិត $O(0,0)$)៖ $\\frac{xx_0}{a^2} + \\frac{yy_0}{b^2} = 1$។',
+        facts: [
+          ['និយមន័យ និងទំនាក់ទំនង $a,b,c$', '$PF_1 + PF_2 = 2a$ · $c^2 = a^2 - b^2$ · $0 < e = \\frac{c}{a} < 1$'],
+          ['អ័ក្សធំដេក', '$\\frac{(x-h)^2}{a^2} + \\frac{(y-k)^2}{b^2} = 1$ · $F(h \\pm c, k)$ · $V(h \\pm a, k)$'],
+          ['អ័ក្សធំឈរ', '$\\frac{(x-h)^2}{b^2} + \\frac{(y-k)^2}{a^2} = 1$ · $F(h, k \\pm c)$ · $V(h, k \\pm a)$'],
+          ['បន្ទាត់ប៉ះត្រង់ $M(x_0, y_0)$', '$\\frac{xx_0}{a^2} + \\frac{yy_0}{b^2} = 1$ (ផ្ចិត $(0, 0)$)']
+        ],
+        summary: [
+          'គ្រប់ចំណុច $P$ លើអេលីបផ្ទៀងផ្ទាត់ $PF_1 + PF_2 = 2a$ ដោយ $a$ ជាកន្លះអ័ក្សធំ, $b$ ជាកន្លះអ័ក្សតូច និង $c = \\sqrt{a^2 - b^2}$។',
+          'សម្គាល់ទិសអ័ក្សធំតាមភាគបែងធំ $a^2$៖ នៅក្រោម $x^2$ គឺអ័ក្សធំដេក, នៅក្រោម $y^2$ គឺអ័ក្សធំឈរ។',
+          'ភាពសំប៉ែត $e = c/a \\in (0, 1)$៖ $e$ កាន់តែខិតជិត $0$ រាងកាន់តែមូល, ខិតជិត $1$ កាន់តែសំប៉ែត។',
+          'រលកសំឡេង ឬពន្លឺដែលចេញពីកំណុំ $F_1$ ប៉ះជញ្ជាំងអេលីប នឹងចាំងត្រង់ចូលកំណុំ $F_2$ ព្រមគ្នា។'
+        ],
+        realLife: 'គន្លងភពវិលជុំវិញព្រះអាទិត្យ (ច្បាប់កែប្លែរ) ដំបូលសាលសំឡេង (Whispering Gallery) និងម៉ាស៊ីនបំបែកគ្រួសក្នុងតម្រងនោមដោយរលកសំឡេង (Lithotripsy) សុទ្ធតែប្រើលក្ខណៈកំណុំទាំងពីរនៃអេលីប។'
+      }
+    }
+  });
+
+  /* ---------- English (Ellipse) ---------- */
+  GeoLab.extendI18n('en', {
+    figAria: { [EID]: 'Ellipse: geometric definition PF₁ + PF₂ = 2a, horizontal and vertical standard equations, tangent line and focus-to-focus reflection' },
+    figToggle: {
+      [EID]: {
+        modes: ['1. Definition PF₁ + PF₂ = 2a', '2. Horizontal major axis', '3. Vertical major axis', '4. Tangent & reflection'],
+        animPlay: '▶ Animate',
+        animPlays: ['▶ Animate String Construction', '▶ Sweep Eccentricity e', '▶ Sweep Eccentricity e', '▶ Emit Waves F₁ → F₂'],
+        animStop: '⏹ Stop animation', animReplay: '↺ Replay',
+        sa: 'Semi-major a', sb: 'Semi-minor b',
+        reflectDone: 'All waves from F₁ arrive at F₂ simultaneously ✓',
+        res1: 'For every point P on the ellipse, the sum of distances to the two foci is constant: PF₁ + PF₂ = 2a (with c² = a² − b²)',
+        res2: 'The larger denominator a² is under (x − h)² ⇒ horizontal major axis and foci along y = k',
+        res3: 'The larger denominator a² is under (y − k)² ⇒ vertical major axis and foci along x = h',
+        res4: 'Tangent at M(x₀, y₀) is xx₀/a² + yy₀/b² = 1, and every wave emitted from F₁ reflects directly to F₂'
+      }
+    },
+    quiz: {
+      [EID]: {
+        q: 'An ellipse has equation $\\frac{x^2}{25} + \\frac{y^2}{9} = 1$. What are its focal distance $c$ and foci?',
+        options: ['$c = 4$, $F_1(-4, 0)$ and $F_2(4, 0)$', '$c = 4$, $F_1(0, -4)$ and $F_2(0, 4)$', '$c = \\sqrt{34}$, $F_1(-\\sqrt{34}, 0)$ and $F_2(\\sqrt{34}, 0)$'],
+        answer: 0,
+        explain: 'Here $a^2 = 25$ and $b^2 = 9$ (larger denominator under $x^2$ ⇒ horizontal major axis), so $c = \\sqrt{a^2 - b^2} = \\sqrt{25 - 9} = 4$ and the foci are $F_1(-4, 0)$ and $F_2(4, 0)$.'
+      }
+    }
+  });
+
+  GeoLab.extendLesson('en', EID, {
+    challenges: [
+      'In Tab 1 set $a = 5, b = 3$ to get $c = 4$ and $PF_1 + PF_2 = 10$',
+      'In Tab 2 drag the centre $O$ to $(0, 0)$ and set $a = 5, b = 4$ to get $c = 3$',
+      'In Tab 3 drag the centre $O$ to $(0, 0)$ and set $a = 4, b = 2$ (vertical major axis)',
+      'In Tab 4 drag the tangent point $M$ to the top co-vertex ($y_0 = b$) so the tangent is horizontal $y = b$'
+    ],
+    live: {
+      heading: 'Values change as you drag',
+      hint: 'Drag the coloured points on the figure or the sliders and watch the equation, foci and distance sum update instantly (rows change with the tab)',
+      rows: [
+        { key: 'm1_eq', label: 'Ellipse equation' }, { key: 'm1_abc', label: 'Parameters $a, b, c$' }, { key: 'm1_F', label: 'Foci' },
+        { key: 'm1_P', label: 'Point on ellipse' }, { key: 'm1_sum', label: 'Sum $PF_1 + PF_2$' }, { key: 'm1_ecc', label: 'Eccentricity $e$' }, { key: 'm1_res', label: 'Conclusion' },
+        { key: 'm2_eq', label: 'Standard equation' }, { key: 'm2_O', label: 'Centre $O(h, k)$' }, { key: 'm2_V', label: 'Major vertices $V$' },
+        { key: 'm2_F', label: 'Foci $F_1, F_2$' }, { key: 'm2_B', label: 'Co-vertices $B$' }, { key: 'm2_axes', label: 'Major & minor axes' }, { key: 'm2_ecc', label: '$c$ and $e$' }, { key: 'm2_res', label: 'Conclusion' },
+        { key: 'm3_eq', label: 'Standard equation' }, { key: 'm3_O', label: 'Centre $O(h, k)$' }, { key: 'm3_V', label: 'Major vertices $V$' },
+        { key: 'm3_F', label: 'Foci $F_1, F_2$' }, { key: 'm3_B', label: 'Co-vertices $B$' }, { key: 'm3_axes', label: 'Major & minor axes' }, { key: 'm3_ecc', label: '$c$ and $e$' }, { key: 'm3_res', label: 'Conclusion' },
+        { key: 'm4_eq', label: 'Ellipse equation' }, { key: 'm4_M', label: 'Tangent point $M(x_0, y_0)$' }, { key: 'm4_std', label: 'Form $xx_0/a^2 + yy_0/b^2 = 1$' },
+        { key: 'm4_tan', label: 'Tangent equation' }, { key: 'm4_F', label: 'Foci' }, { key: 'm4_res', label: 'Conclusion' }
+      ]
+    },
+    text: {
+      title: 'Conic Sections: Ellipse',
+      intro: 'An ellipse is the set of all points $P(x, y)$ in a plane whose sum of distances to two fixed points $F_1, F_2$ (the foci) is a constant $2a$ ($2a > F_1F_2$): $PF_1 + PF_2 = 2a$. This lesson explores the geometric definition, horizontal and vertical standard equations, tangents and the wave-reflection property.',
+      stepsTitle: 'How to observe',
+      steps: [
+        'Tab 1: drag point $P$ around the ellipse or adjust $a, b$, then press "Animate String Construction" to watch the compass arcs and see $PF_1 + PF_2 = 2a$ stay constant.',
+        'Tab 2: drag the centre $O(h, k)$, vertex $V_1$ and co-vertex $B_1$ of the horizontal ellipse $\\frac{(x-h)^2}{a^2} + \\frac{(y-k)^2}{b^2} = 1$ ($a > b$) and watch the eccentricity $e = c/a$.',
+        'Tab 3: compare with the vertical ellipse $\\frac{(x-h)^2}{b^2} + \\frac{(y-k)^2}{a^2} = 1$ where the larger denominator $a^2$ lies under the $y$ term.',
+        'Tab 4: drag the tangent point $M(x_0, y_0)$ to read the tangent equation, then press "Emit Waves F₁ → F₂" to watch waves from every direction arrive at $F_2$ at the same instant.'
+      ],
+      property: 'Definition: $PF_1 + PF_2 = 2a$ with $a > b > 0$ and $c^2 = a^2 - b^2$. Horizontal major axis: $\\frac{(x-h)^2}{a^2} + \\frac{(y-k)^2}{b^2} = 1$. Vertical major axis: $\\frac{(x-h)^2}{b^2} + \\frac{(y-k)^2}{a^2} = 1$. Tangent at $M(x_0, y_0)$ (centre $(0,0)$): $\\frac{xx_0}{a^2} + \\frac{yy_0}{b^2} = 1$.',
+      facts: [
+        ['Definition & $a, b, c$ relation', '$PF_1 + PF_2 = 2a$ · $c^2 = a^2 - b^2$ · $0 < e = \\frac{c}{a} < 1$'],
+        ['Horizontal major axis', '$\\frac{(x-h)^2}{a^2} + \\frac{(y-k)^2}{b^2} = 1$ · $F(h \\pm c, k)$ · $V(h \\pm a, k)$'],
+        ['Vertical major axis', '$\\frac{(x-h)^2}{b^2} + \\frac{(y-k)^2}{a^2} = 1$ · $F(h, k \\pm c)$ · $V(h, k \\pm a)$'],
+        ['Tangent at $M(x_0, y_0)$', '$\\frac{xx_0}{a^2} + \\frac{yy_0}{b^2} = 1$ (centre $(0, 0)$)']
+      ],
+      summary: [
+        'Every point $P$ on an ellipse satisfies $PF_1 + PF_2 = 2a$, with semi-major axis $a$, semi-minor axis $b$ and $c = \\sqrt{a^2 - b^2}$.',
+        'Identify the major axis from the larger denominator $a^2$: under $x^2$ means horizontal, under $y^2$ means vertical.',
+        'Eccentricity $e = c/a \\in (0, 1)$: closer to $0$ is nearly circular, closer to $1$ is more elongated.',
+        'Sound or light waves emitted from one focus $F_1$ bounce off the ellipse and converge simultaneously at the other focus $F_2$.'
+      ],
+      realLife: 'Planetary orbits around the Sun (Kepler\'s laws), whispering-gallery domes and medical shock-wave lithotripsy machines for breaking kidney stones all rely on the two-focus property of an ellipse.'
+    }
+  });
 })();

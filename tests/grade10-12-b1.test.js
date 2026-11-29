@@ -46,9 +46,9 @@
       ok(G.paraBad(tab, G.PARA[tab].init()) === 0, `tab ${tab + 1}: default state inside viewBox`);
     }
 
-    // តេស្ត UI & Registry
+    // តេស្ត UI & Registry (parabola-g12)
     const les = GeoLab.lessons.find((l) => l.id === 'parabola-g12');
-    ok(!!les && GeoLab.lessons.length === 40 && les.category === 'conics' && les.grade.from === 12, 'parabola-g12 registered (40 lessons total, category=conics)');
+    ok(!!les && GeoLab.lessons.length === 41 && les.category === 'conics' && les.grade.from === 12, 'parabola-g12 registered (41 lessons total, category=conics)');
     window.location.hash = '#parabola-g12'; await wait(120);
     ok($('#lesson-items button.active').dataset.lesson === 'parabola-g12', 'opened parabola-g12 via hash');
     ok(tabs().length === 4, '4 tabs rendered');
@@ -79,12 +79,35 @@
     ab().click(); ab().seek(0.3); ab().seek(0.75); ab().seek(1); ok(ab().dataset.state === 'done', 'tab4: light-ray reflection animation completes');
     noBad('tab4');
 
-    // Quiz & Bilingual KM/EN
+    // Quiz & Bilingual KM/EN (parabola-g12)
     $$('#text-pane .quiz-opt')[0].click();
-    ok(!!$('#text-pane .quiz-ok'), 'KM quiz answer 0 is correct');
+    ok(!!$('#text-pane .quiz-ok'), 'parabola KM quiz answer 0 is correct');
     $('.lang-switch button[data-lang="en"]').click(); await wait(80);
     ok(!KH.test($('#text-pane').innerText + ' ' + $('#figure-pane').innerText), 'EN: zero Khmer characters in parabola-g12');
-    noBad('EN');
+    noBad('parabola EN');
+    $('.lang-switch button[data-lang="km"]').click(); await wait(80);
+
+    // តេស្តមេរៀនទី ២៖ អេលីប (ellipse-g12)
+    ok(near(G.ellC(5, 3), 4, 1e-9), 'ellC(5, 3) = 4');
+    for (const deg of [0, 45, 90, 150, 240, 315]) {
+      const P = G.ellPt(0, 0, 5, 3, deg, true);
+      ok(near(G.ellSum(P, 0, 0, 4, true), 10, 1e-9), `ellipse PF1+PF2 = 10 at deg=${deg}`);
+    }
+    for (let tab = 0; tab < 4; tab++) ok(G.ellBad(tab, G.ELL[tab].init()) === 0, `ellipse tab ${tab + 1}: default inside viewBox`);
+    const les2 = GeoLab.lessons.find((l) => l.id === 'ellipse-g12');
+    ok(!!les2 && les2.category === 'conics' && les2.grade.from === 12, 'ellipse-g12 registered');
+    window.location.hash = '#ellipse-g12'; await wait(120);
+    ok($('#lesson-items button.active').dataset.lesson === 'ellipse-g12' && tabs().length === 4, 'opened ellipse-g12 with 4 tabs');
+    ok(/= 10 = 2a/.test(val('m1_sum')), 'ellipse tab1: d1 + d2 = 10 = 2a');
+    ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab1: string animation completes');
+    noBad('ell-tab1');
+    tabs()[1].click(); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab2: sweep animation completes'); noBad('ell-tab2');
+    tabs()[2].click(); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab3: sweep animation completes'); noBad('ell-tab3');
+    tabs()[3].click(); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab4: wave reflection completes'); noBad('ell-tab4');
+    $$('#text-pane .quiz-opt')[0].click(); ok(!!$('#text-pane .quiz-ok'), 'ellipse KM quiz answer 0 is correct');
+    $('.lang-switch button[data-lang="en"]').click(); await wait(80);
+    ok(!KH.test($('#text-pane').innerText + ' ' + $('#figure-pane').innerText), 'EN: zero Khmer characters in ellipse-g12');
+    noBad('ellipse EN');
     $('.lang-switch button[data-lang="km"]').click(); await wait(80);
     ok((window.__errors || []).length === 0, 'no JS errors: ' + (window.__errors || []).join('|'));
   } catch (e) { ok(false, 'EXC ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
