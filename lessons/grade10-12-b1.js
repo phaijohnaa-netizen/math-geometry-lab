@@ -942,7 +942,8 @@
     { init: () => ({ a: 5, b: 3, deg: 50 }) },
     { init: () => ({ h: 1, k: -0.5, a: 4, b: 2.5 }) },
     { init: () => ({ h: -1, k: 0.5, a: 4, b: 2.5 }) },
-    { init: () => ({ a: 5, b: 3, deg: 55 }) }
+    { init: () => ({ a: 5, b: 3, deg: 55 }) },
+    { init: () => ({ h: 0, k: 0, a: 4.5, b: 3, horiz: true }) }
   ];
   function ellFix(tab, st) {
     if (tab === 0) {
@@ -959,6 +960,12 @@
       st.k = clamp(half(+st.k || 0), -1, 1);
       st.a = clamp(half(+st.a || 4), 2, 4.5);
       st.b = clamp(half(+st.b || 2.5), 1, Math.min(4, st.a - 0.5));
+    } else if (tab === 4) {
+      st.horiz = st.horiz !== false;
+      st.h = clamp(half(+st.h || 0), -2, 2);
+      st.k = clamp(half(+st.k || 0), -1, 1);
+      st.a = clamp(half(+st.a || 4.5), 2, st.horiz ? 5.5 : 4.5);
+      st.b = clamp(half(+st.b || 3), 1, Math.min(4, st.a - 0.5));
     } else {
       st.a = clamp(half(+st.a || 5), 2.5, 6);
       st.b = clamp(half(+st.b || 3), 1.5, Math.min(4.5, st.a - 0.5));
@@ -972,8 +979,50 @@
     if (tab === 0) pts.push(ellPt(0, 0, st.a, st.b, st.deg, true), { x: st.a, y: 0 }, { x: 0, y: st.b });
     else if (tab === 1) pts.push({ x: st.h, y: st.k }, { x: st.h + st.a, y: st.k }, { x: st.h, y: st.k + st.b });
     else if (tab === 2) pts.push({ x: st.h, y: st.k }, { x: st.h, y: st.k + st.a }, { x: st.h + st.b, y: st.k });
+    else if (tab === 4) pts.push({ x: st.h, y: st.k }, st.horiz ? { x: st.h + st.a, y: st.k } : { x: st.h, y: st.k + st.a }, st.horiz ? { x: st.h, y: st.k + st.b } : { x: st.h + st.b, y: st.k });
     else pts.push(ellPt(0, 0, st.a, st.b, st.deg, true), { x: st.a, y: 0 });
     return pts.filter((p) => { const q = toPx(p); return !(q.x >= 4 && q.x <= W - 4 && q.y >= 4 && q.y <= HT - 4); }).length;
+  }
+
+  /* ---------- បន្ទាត់គូសអេលីបពណ៌ទឹកក្រូចស្តង់ដារ (រូបបន្ទាត់កោងខាងស្តាំក្រោមក្នុងឈុត ៣ — គែមក្រៅចំ 1/4 អេលីប 0.0px) ---------- */
+  const EFC_OUTER_D = 'M 90,22 C 90,48.5 57.8,70 18,70 C 4,70 -2,60 4,51 C 10,43 20,46 18,54 C 26,52 34,42 30,33 C 26,24 14,22 14,12 C 14,3 28,-2 42,2 C 54,5 60,16 54,24 C 50,29 43,27 45,21 C 56,16 74,4 86,2 C 92,1 90,11 90,22 Z';
+  const EFC_HOLE_D = 'M 76,28 C 76,44 58,58 34,58 C 30,58 30,51 37,47 C 52,39 64,30 70,24 C 74,21 76,24 76,28 Z';
+  const EFC_EDGE_D = 'M 88.6,22 C 88.6,47.5 57.2,68.6 18,68.6';
+  function makeEllFrenchCurve(svg) {
+    const gid = 'efc-grad-' + (++fcGradSeq);
+    const defs = el('defs', {}, svg);
+    const lg = el('linearGradient', { id: gid, x1: '0', y1: '0', x2: '1', y2: '1' }, defs);
+    el('stop', { offset: '0%', 'stop-color': '#fb923c', 'stop-opacity': '0.72' }, lg);
+    el('stop', { offset: '55%', 'stop-color': '#f97316', 'stop-opacity': '0.58' }, lg);
+    el('stop', { offset: '100%', 'stop-color': '#ea580c', 'stop-opacity': '0.72' }, lg);
+    const g = el('g', { 'pointer-events': 'none' }, svg);
+    const rig = el('g', {}, g);
+    el('path', { d: EFC_OUTER_D + ' ' + EFC_HOLE_D, fill: `url(#${gid})`, 'fill-rule': 'evenodd', stroke: '#c2410c', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, rig);
+    el('path', { d: EFC_EDGE_D, fill: 'none', stroke: 'rgba(255,237,213,0.88)', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, rig);
+    el('circle', { cx: 44, cy: 34, r: 2.2, fill: 'rgba(255,237,213,0.9)', stroke: '#c2410c', 'stroke-width': 0.9 }, rig);
+    // ផ្ចិតកាដ្រង់ក្នុងបន្ទាត់ O_fc=(18, 22), អ័ក្សធំ rx=72 → A=(90, 22), អ័ក្សតូច ry=48 → B=(18, 70)
+    const OXf = 18, OYf = 22, RXf = 72, RYf = 48;
+    return {
+      g,
+      /** ដាក់បន្ទាត់គូសអេលីបឱ្យគែមក្រៅ A→B ជាប់ចំកាដ្រង់អេលីប Vq→Bq (លម្អៀង 0.0px) */
+      setQuad(O, Vq, Bq, transformStr) {
+        const ux = (Vq.x - O.x) / RXf, uy = (Vq.y - O.y) / RXf;
+        const vx = (Bq.x - O.x) / RYf, vy = (Bq.y - O.y) / RYf;
+        const e = O.x - (ux * OXf + vx * OYf);
+        const f = O.y - (uy * OXf + vy * OYf);
+        rig.setAttribute('transform', `matrix(${ux.toFixed(4)},${uy.toFixed(4)},${vx.toFixed(4)},${vy.toFixed(4)},${e.toFixed(1)},${f.toFixed(1)})`);
+        g.setAttribute('transform', transformStr || '');
+      }
+    };
+  }
+  function ellQuadEndpoints(h, k, a, b, horiz, qIdx) {
+    // កាដ្រង់ទាំង ៤ ជុំវិញផ្ចិត O: q=0 (+,+), q=1 (−,+), q=2 (−,−), q=3 (+,−)
+    const sx = (qIdx === 0 || qIdx === 3) ? 1 : -1;
+    const sy = (qIdx === 0 || qIdx === 1) ? 1 : -1;
+    const O = toPx({ x: h, y: k });
+    const Vq = toPx(horiz ? { x: h + sx * a, y: k } : { x: h, y: k + sy * a });
+    const Bq = toPx(horiz ? { x: h, y: k + sy * b } : { x: h + sx * b, y: k });
+    return { O, Vq, Bq };
   }
   function ellCurveD(h, k, a, b, horiz, maxDeg) {
     const end = maxDeg == null ? 360 : maxDeg, N = Math.max(2, Math.round((end / 360) * 144));
@@ -1078,8 +1127,8 @@
       const majL = line(svg, GREEN, 1.8, { 'stroke-dasharray': '5 4' });
       const minL = line(svg, TEAL, 1.8, { 'stroke-dasharray': '5 4' });
       const curve = pathEl(svg, BLUE, 2.8);
-      const fc = makeFrenchCurve(svg);
-      vis(fc.g, false);
+      const efc = makeEllFrenchCurve(svg);
+      vis(efc.g, false);
       const f1Dot = el('circle', { r: 4, fill: RED }, svg), f2Dot = el('circle', { r: 4, fill: RED }, svg);
       const lO = lbl(svg, 'O', { fill: PURP, 'font-weight': 700 });
       const lF1 = lbl(svg, 'F₁', { fill: RED, 'font-weight': 700 }), lF2 = lbl(svg, 'F₂', { fill: RED, 'font-weight': 700 });
@@ -1089,19 +1138,12 @@
       hO.setAttribute('fill', PURP); hV.setAttribute('fill', GREEN); hB.setAttribute('fill', TEAL);
       let an = null;
 
-      function ellQuadPts(h, k, a, b, qIdx) {
-        // ១ កាដ្រង់នៃអេលីប (90°) ដើម្បីផ្ទឹមបន្ទាត់ប៉ារ៉ាបូលពណ៌ទឹកក្រូចម្តងមួយចំហៀង
-        const d0 = qIdx * 90, pts = [], N = 24;
-        for (let i = 0; i <= N; i++) pts.push(toPx(ellPt(h, k, a, b, d0 + (90 * i) / N, horiz)));
-        return pts;
-      }
-
       function draw(h, k, a, b, anim) {
         const c = ellC(a, b);
         curve.setAttribute('d', ellCurveD(h, k, a, b, horiz));
-        const O = toPx({ x: h, y: k });
-        fc.set(ellQuadPts(h, k, a, b, quad), O, '');
-        vis(fc.g, showRuler && !anim);
+        const { O, Vq, Bq } = ellQuadEndpoints(h, k, a, b, horiz, quad);
+        efc.setQuad(O, Vq, Bq, '');
+        vis(efc.g, showRuler && !anim);
         const V1 = toPx(horiz ? { x: h + a, y: k } : { x: h, y: k + a });
         const V2 = toPx(horiz ? { x: h - a, y: k } : { x: h, y: k - a });
         const B1 = toPx(horiz ? { x: h, y: k + b } : { x: h + b, y: k });
@@ -1263,26 +1305,187 @@
     return () => an.kill();
   }
 
+  /* =====================================================================
+     Tab 5 — សង់អេលីបលើក្រដាសដោយ «បន្ទាត់គូសអេលីបពណ៌ទឹកក្រូច» (គូសម្តង ១ កាដ្រង់ ហើយត្រឡប់ ៤ ដង)
+     ===================================================================== */
+  function mountEll5(stage, api, L) {
+    let st = ELL[4].init(), showRuler = true, quad = 0;
+    const svg = coordSvg(stage, L.aria);
+    const box = el('rect', { fill: 'rgba(20,184,166,0.05)', stroke: TEAL, 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, svg);
+    const majL = line(svg, GREEN, 1.7, { 'stroke-dasharray': '5 4' });
+    const minL = line(svg, TEAL, 1.7, { 'stroke-dasharray': '5 4' });
+    const curve = pathEl(svg, BLUE, 2.8);
+    const qPaths = [0, 1, 2, 3].map(() => pathEl(svg, BLUE, 3));
+    qPaths.forEach((n) => vis(n, false));
+    const efc = makeEllFrenchCurve(svg);
+    const pencil = makePencil(svg);
+    const v2Dot = el('circle', { r: 3.6, fill: GREEN }, svg), b2Dot = el('circle', { r: 3.6, fill: TEAL }, svg);
+    const lO = lbl(svg, 'O', { fill: PURP, 'font-weight': 700 });
+    const lV1 = lbl(svg, 'V₁', { fill: GREEN, 'font-weight': 700 }), lV2 = lbl(svg, 'V₂', { fill: GREEN, 'font-weight': 700 });
+    const lB1 = lbl(svg, 'B₁', { fill: TEAL, 'font-weight': 700 }), lB2 = lbl(svg, 'B₂', { fill: TEAL, 'font-weight': 700 });
+    const banner = valText(svg, '#c2410c', 12.2);
+    const hO = makeHandle(svg, 'O'), hV = makeHandle(svg, 'V'), hB = makeHandle(svg, 'B');
+    hO.setAttribute('fill', PURP); hV.setAttribute('fill', GREEN); hB.setAttribute('fill', TEAL);
+    let an = null;
+
+    function quadArcPts(h, k, a, b, horiz, qIdx, prog) {
+      const d0 = qIdx * 90, pts = [], N = 24, span = 90 * (prog == null ? 1 : prog);
+      for (let i = 0; i <= N; i++) pts.push(toPx(ellPt(h, k, a, b, d0 + (span * i) / N, horiz)));
+      return pts;
+    }
+    function setGuides(anim) {
+      const { h, k, a, b, horiz } = st;
+      const rx = horiz ? a : b, ry = horiz ? b : a;
+      const tl = toPx({ x: h - rx, y: k + ry });
+      box.setAttribute('x', tl.x); box.setAttribute('y', tl.y);
+      box.setAttribute('width', 2 * rx * SC); box.setAttribute('height', 2 * ry * SC);
+      const O = toPx({ x: h, y: k });
+      const V1 = toPx(horiz ? { x: h + a, y: k } : { x: h, y: k + a });
+      const V2 = toPx(horiz ? { x: h - a, y: k } : { x: h, y: k - a });
+      const B1 = toPx(horiz ? { x: h, y: k + b } : { x: h + b, y: k });
+      const B2 = toPx(horiz ? { x: h, y: k - b } : { x: h - b, y: k });
+      setLine(majL, V2, V1); setLine(minL, B2, B1);
+      setPt(v2Dot, V2); setPt(b2Dot, B2);
+      setPt(hO, O); setPt(hV, V1); setPt(hB, B1);
+      place(lO, O.x - 12, O.y + 14);
+      place(lV1, V1.x + 12, V1.y - 6); place(lV2, V2.x - 14, V2.y - 6);
+      place(lB1, B1.x + 12, B1.y - 6); place(lB2, B2.x + 12, B2.y + 12);
+      [hO, hV, hB].forEach((n) => vis(n, !anim));
+      return { O, V1, V2, B1, B2 };
+    }
+
+    function renderAnim(t) {
+      // ៦ ជំហានគូសអេលីបលើសៀវភៅ៖ ១) ដៅ O, V, B → ២) ប្រអប់ព្រាង 2a×2b → ៣-៦) គូសម្តង ១ កាដ្រង់ ហើយត្រឡប់បន្ទាត់ ៤ ដង
+      const { h, k, a, b, horiz } = st;
+      const { O } = setGuides(true);
+      vis(curve, false);
+      const s2 = clamp((t - 0.10) / 0.10, 0, 1);
+      [box, majL, minL].forEach((n) => { vis(n, t >= 0.10); n.style.opacity = String(s2); });
+
+      if (t < 0.22) {
+        qPaths.forEach((n) => vis(n, false)); vis(efc.g, false); vis(pencil.g, false);
+      } else if (t < 0.94) {
+        const qT = (t - 0.22) / 0.72, idx = Math.min(3, Math.floor(qT * 4)), loc = qT * 4 - idx;
+        for (let j = 0; j < 4; j++) {
+          if (j < idx) { qPaths[j].setAttribute('d', ptsToD(quadArcPts(h, k, a, b, horiz, j, 1))); vis(qPaths[j], true); }
+          else if (j > idx) vis(qPaths[j], false);
+        }
+        const cur = ellQuadEndpoints(h, k, a, b, horiz, idx);
+        if (loc < 0.30) {
+          // រំកិល / ត្រឡប់បន្ទាត់គូសអេលីបមកកាដ្រង់ទី idx + 1
+          const fp = ease(loc / 0.30);
+          if (idx === 0) {
+            const dx = (1 - fp) * 52, dy = (1 - fp) * -36;
+            efc.setQuad(cur.O, cur.Vq, cur.Bq, `translate(${dx.toFixed(1)},${dy.toFixed(1)})`);
+            vis(efc.g, true); efc.g.style.opacity = String(fp);
+          } else {
+            const prev = ellQuadEndpoints(h, k, a, b, horiz, idx - 1);
+            const flipH = (idx === 2); // Q1→Q2 ឆ្លងអ័ក្សឈរ, Q2→Q3 ឆ្លងអ័ក្សដេក, Q3→Q4 ឆ្លងអ័ក្សឈរ
+            const sc = Math.max(0.05, Math.abs(1 - 2 * fp));
+            const tr = flipH
+              ? `translate(${O.x.toFixed(1)},${O.y.toFixed(1)}) scale(1,${sc.toFixed(3)}) translate(${(-O.x).toFixed(1)},${(-O.y).toFixed(1)})`
+              : `translate(${O.x.toFixed(1)},${O.y.toFixed(1)}) scale(${sc.toFixed(3)},1) translate(${(-O.x).toFixed(1)},${(-O.y).toFixed(1)})`;
+            const src = fp >= 0.5 ? cur : prev;
+            efc.setQuad(src.O, src.Vq, src.Bq, tr); vis(efc.g, true); efc.g.style.opacity = '1';
+          }
+          vis(qPaths[idx], false); vis(pencil.g, false);
+        } else {
+          // ខ្មៅដៃគូសកាដ្រង់ទី idx + 1 តាមគែមក្រៅបន្ទាត់គូសអេលីប
+          const dr = ease((loc - 0.30) / 0.70);
+          efc.setQuad(cur.O, cur.Vq, cur.Bq, ''); vis(efc.g, true); efc.g.style.opacity = '1';
+          const pts = quadArcPts(h, k, a, b, horiz, idx, dr);
+          qPaths[idx].setAttribute('d', ptsToD(pts)); vis(qPaths[idx], true);
+          if (pts.length) { pencil.at(pts[pts.length - 1]); vis(pencil.g, true); }
+        }
+      } else {
+        const lift = clamp((t - 0.94) / 0.06, 0, 1);
+        for (let j = 0; j < 4; j++) { qPaths[j].setAttribute('d', ptsToD(quadArcPts(h, k, a, b, horiz, j, 1))); vis(qPaths[j], true); }
+        const last = ellQuadEndpoints(h, k, a, b, horiz, 3);
+        efc.setQuad(last.O, last.Vq, last.Bq, `translate(${(lift * 48).toFixed(1)},${(lift * 32).toFixed(1)})`);
+        vis(efc.g, lift < 0.99); efc.g.style.opacity = String(1 - lift); vis(pencil.g, false);
+      }
+      const steps = L.paperSteps || [
+        '1. Plot centre O & 4 vertices V₁, V₂, B₁, B₂',
+        '2. Draw 2a × 2b guide box & axes',
+        '3. Trace Quadrant 1 with orange French curve',
+        '4. Flip curve → Trace Quadrant 2',
+        '5. Flip curve → Trace Quadrant 3',
+        '6. Flip curve → Trace Quadrant 4 ✓'
+      ];
+      const stepIdx = t < 0.10 ? 0 : t < 0.22 ? 1 : Math.min(5, 2 + Math.floor(((t - 0.22) / 0.72) * 4));
+      banner.textContent = steps[stepIdx];
+      place(banner, W / 2, 16);
+    }
+
+    function update() {
+      ellFix(4, st);
+      [box, majL, minL, curve].forEach((n) => { vis(n, true); n.style.opacity = '1'; });
+      qPaths.forEach((n) => vis(n, false)); vis(pencil.g, false);
+      setGuides(false);
+      const { h, k, a, b, horiz } = st;
+      curve.setAttribute('d', ellCurveD(h, k, a, b, horiz));
+      const qE = ellQuadEndpoints(h, k, a, b, horiz, quad);
+      efc.setQuad(qE.O, qE.Vq, qE.Bq, '');
+      vis(efc.g, showRuler); efc.g.style.opacity = '1';
+      rBtn.setAttribute('aria-pressed', String(showRuler));
+      oBtns.forEach((btn, j) => btn.setAttribute('aria-pressed', String((j === 0) === horiz)));
+      const c = ellC(a, b);
+      banner.textContent = `${eqEll(h, k, a, b, horiz)}  (Q${quad + 1}/4)`;
+      place(banner, W / 2, 16);
+      sA.set(a, `a = ${fm2(a)}`); sB.set(b, `b = ${fm2(b)}`);
+      const verts = horiz ? `${ptStr(h - a, k)}, ${ptStr(h + a, k)}` : `${ptStr(h, k - a)}, ${ptStr(h, k + a)}`;
+      const cov = horiz ? `${ptStr(h, k - b)}, ${ptStr(h, k + b)}` : `${ptStr(h - b, k)}, ${ptStr(h + b, k)}`;
+      api.emit('m5_', {
+        eq: eqEll(h, k, a, b, horiz),
+        O: `O${ptStr(h, k)}`, V: verts, B: cov,
+        axes: `2a = ${fm2(2 * a)}, 2b = ${fm2(2 * b)} (c = ${fm2(c)})`,
+        res: L.res5 || ''
+      }, { h, k, a, b, horiz });
+    }
+
+    an = makeAnimator(Object.assign({}, L, { animPlay: (L.animPlays || [])[4] || L.animPlay }), renderAnim, () => update(), 7200);
+    const rBtn = mkBtn(L.stencilBtn || '🟠 Ellipse Curve', () => { an.stop(); showRuler = !showRuler; update(); });
+    const qBtn = mkBtn(L.flipBtn || '⇄ Next Quadrant', () => { an.stop(); showRuler = true; quad = (quad + 1) % 4; update(); });
+    const oriBar = document.createElement('div'); oriBar.className = 'fig-controls';
+    const oLabels = L.oriLabels || ['↔ Horizontal', '↕ Vertical'];
+    const oBtns = [true, false].map((hz, i) => {
+      const btn = mkBtn(oLabels[i], () => { an.stop(); st.horiz = hz; ellFix(4, st); update(); });
+      oriBar.appendChild(btn); return btn;
+    });
+    stage.appendChild(oriBar);
+    attachDrag(svg, hO, (pt) => { an.stop(); const m = toMath(pt); st.h = m.x; st.k = m.y; ellFix(4, st); update(); });
+    attachDrag(svg, hV, (pt) => { an.stop(); const m = toMath(pt); st.a = Math.abs(st.horiz ? m.x - st.h : m.y - st.k); ellFix(4, st); update(); });
+    attachDrag(svg, hB, (pt) => { an.stop(); const m = toMath(pt); st.b = Math.abs(st.horiz ? m.y - st.k : m.x - st.h); ellFix(4, st); update(); });
+    const sA = makeSlider(stage, L.sa || 'a', 2, 5.5, 0.5, (v) => { an.stop(); st.a = v; if (st.b >= st.a) st.b = st.a - 0.5; update(); });
+    const sB = makeSlider(stage, L.sb || 'b', 1, 4, 0.5, (v) => { an.stop(); st.b = Math.min(v, st.a - 0.5); update(); });
+    stage.appendChild(resetBar(L, () => { an.stop(); showRuler = true; quad = 0; st = ELL[4].init(); update(); }, [an.btn, rBtn, qBtn]));
+    update();
+    return () => an.kill();
+  }
+
   const EID = 'ellipse-g12';
-  Construct2D.register(EID, withModes([mountEll1, mountEllAxis(true), mountEllAxis(false), mountEll4]));
+  Construct2D.register(EID, withModes([mountEll1, mountEllAxis(true), mountEllAxis(false), mountEll4, mountEll5]));
   Object.assign(window.Grade1012B1, { ellC, ellPt, ellSum, ellTangent, ellFix, ellBad, eqEll, ELL });
 
   /* ---------- ភាសាខ្មែរ (អេលីប) ---------- */
   GeoLab.extendI18n('km', {
-    figAria: { [EID]: 'អេលីប៖ និយមន័យ PF₁ + PF₂ = 2a សមីការអ័ក្សធំដេក អ័ក្សធំឈរ បន្ទាត់ប៉ះ និងលក្ខណៈចាំងរលកពី F₁ ទៅ F₂' },
+    figAria: { [EID]: 'អេលីប៖ និយមន័យ PF₁ + PF₂ = 2a សមីការអ័ក្សធំដេក អ័ក្សធំឈរ បន្ទាត់ប៉ះ និងការសង់លើក្រដាសដោយបន្ទាត់គូសអេលីបពណ៌ទឹកក្រូច' },
     figToggle: {
       [EID]: {
-        modes: ['1. និយមន័យ PF₁ + PF₂ = 2a', '2. អ័ក្សធំដេក', '3. អ័ក្សធំឈរ', '4. បន្ទាត់ប៉ះ និងចាំងរលក'],
+        modes: ['1. និយមន័យ PF₁ + PF₂ = 2a', '2. អ័ក្សធំដេក', '3. អ័ក្សធំឈរ', '4. បន្ទាត់ប៉ះ និងចាំងរលក', '5. បន្ទាត់គូសអេលីប (លើក្រដាស)'],
         animPlay: '▶ មើលចលនា',
-        animPlays: ['▶ សង់ដោយខ្សែចងកំណុំ', '▶ ប្តូរភាពសំប៉ែត e', '▶ ប្តូរភាពសំប៉ែត e', '▶ បាញ់រលកពី F₁ ទៅ F₂'],
+        animPlays: ['▶ សង់ដោយខ្សែចងកំណុំ', '▶ ប្តូរភាពសំប៉ែត e', '▶ ប្តូរភាពសំប៉ែត e', '▶ បាញ់រលកពី F₁ ទៅ F₂', '▶ សង់លើក្រដាស ៤ កាដ្រង់'],
         animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
         sa: 'កន្លះអ័ក្សធំ a', sb: 'កន្លះអ័ក្សតូច b',
-        stencilBtn: '🟠 បន្ទាត់ប៉ារ៉ាបូល', flipBtn: '⇄ បង្វិលចំហៀង',
+        stencilBtn: '🟠 បន្ទាត់គូសអេលីប', flipBtn: '⇄ ត្រឡប់កាដ្រង់បន្ទាប់',
+        oriLabels: ['↔ អ័ក្សធំដេក', '↕ អ័ក្សធំឈរ'],
+        paperSteps: ['១. ដៅផ្ចិត O និងកំពូលទាំង ៤ (V₁, V₂, B₁, B₂)', '២. គូសប្រអប់ព្រាង 2a × 2b និងអ័ក្សទាំងពីរ', '៣. ដាក់បន្ទាត់គូសអេលីប → គូសកាដ្រង់ទី ១', '៤. ត្រឡប់បន្ទាត់ → គូសកាដ្រង់ទី ២', '៥. ត្រឡប់បន្ទាត់ → គូសកាដ្រង់ទី ៣', '៦. ត្រឡប់បន្ទាត់ → គូសកាដ្រង់ទី ៤ បញ្ចប់អេលីប ✓'],
         reflectDone: 'រលកគ្រប់ទិសពី F₁ មកដល់ F₂ ព្រមគ្នា ✓',
         res1: 'ផលបូកចម្ងាយពីគ្រប់ចំណុច P លើអេលីបទៅកំណុំទាំងពីរថេរជានិច្ច៖ PF₁ + PF₂ = 2a (ដោយ c² = a² − b²)',
         res2: 'ភាគបែងធំ a² នៅក្រោម (x − h)² ⇒ អ័ក្សធំដេក (ស្របអ័ក្ស Ox) ហើយកំណុំស្ថិតលើបន្ទាត់ y = k',
         res3: 'ភាគបែងធំ a² នៅក្រោម (y − k)² ⇒ អ័ក្សធំឈរ (ស្របអ័ក្ស Oy) ហើយកំណុំស្ថិតលើបន្ទាត់ x = h',
-        res4: 'បន្ទាត់ប៉ះត្រង់ M(x₀, y₀) មានសមីការ xx₀/a² + yy₀/b² = 1 ហើយរលកចេញពី F₁ ចាំងចូល F₂ ព្រមគ្នា'
+        res4: 'បន្ទាត់ប៉ះត្រង់ M(x₀, y₀) មានសមីការ xx₀/a² + yy₀/b² = 1 ហើយរលកចេញពី F₁ ចាំងចូល F₂ ព្រមគ្នា',
+        res5: 'វិធីគូសលើសៀវភៅ៖ ដៅ O និងកំពូល ៤ → គូសប្រអប់ព្រាង 2a×2b → ផ្ទឹមបន្ទាត់កោងពណ៌ទឹកក្រូចគូសម្តង ១ កាដ្រង់ ហើយត្រឡប់ ៤ ដង'
       }
     },
     quiz: {
@@ -1316,20 +1519,22 @@
           { key: 'm3_eq', label: 'សមីការស្តង់ដារ' }, { key: 'm3_O', label: 'ផ្ចិត $O(h, k)$' }, { key: 'm3_V', label: 'កំពូលអ័ក្សធំ $V$' },
           { key: 'm3_F', label: 'កំណុំ $F_1, F_2$' }, { key: 'm3_B', label: 'កំពូលអ័ក្សតូច $B$' }, { key: 'm3_axes', label: 'ប្រវែងអ័ក្សធំ-តូច' }, { key: 'm3_ecc', label: '$c$ និង $e$' }, { key: 'm3_res', label: 'សេចក្តីសន្និដ្ឋាន' },
           { key: 'm4_eq', label: 'សមីការអេលីប' }, { key: 'm4_M', label: 'ចំណុចប៉ះ $M(x_0, y_0)$' }, { key: 'm4_std', label: 'ទម្រង់ $xx_0/a^2 + yy_0/b^2 = 1$' },
-          { key: 'm4_tan', label: 'សមីការបន្ទាត់ប៉ះ' }, { key: 'm4_F', label: 'កំណុំទាំងពីរ' }, { key: 'm4_res', label: 'សេចក្តីសន្និដ្ឋាន' }
+          { key: 'm4_tan', label: 'សមីការបន្ទាត់ប៉ះ' }, { key: 'm4_F', label: 'កំណុំទាំងពីរ' }, { key: 'm4_res', label: 'សេចក្តីសន្និដ្ឋាន' },
+          { key: 'm5_eq', label: 'សមីការអេលីប' }, { key: 'm5_O', label: 'ផ្ចិត $O(h, k)$' }, { key: 'm5_V', label: 'កំពូលអ័ក្សធំ $V_1, V_2$' }, { key: 'm5_B', label: 'កំពូលអ័ក្សតូច $B_1, B_2$' }, { key: 'm5_axes', label: 'ប្រអប់ព្រាង $2a \times 2b$' }, { key: 'm5_res', label: 'វិធីគូសលើសៀវភៅ' }
         ]
       }
     },
     text: {
       km: {
         title: 'កោនិក៖ អេលីប',
-        intro: 'អេលីបគឺជាសំណុំចំណុច $P(x, y)$ ក្នុងប្លង់ដែលផលបូកចម្ងាយពី $P$ ទៅចំណុចនឹងពីរ $F_1, F_2$ (កំណុំ) ស្មើនឹងចំនួនថេរ $2a$ ($2a > F_1F_2$)៖ $PF_1 + PF_2 = 2a$។ មេរៀននេះសិក្សានិយមន័យធរណីមាត្រ សមីការអ័ក្សធំដេក អ័ក្សធំឈរ បន្ទាត់ប៉ះ និងលក្ខណៈចាំងរលក។',
+        intro: 'អេលីបគឺជាសំណុំចំណុច $P(x, y)$ ក្នុងប្លង់ដែលផលបូកចម្ងាយពី $P$ ទៅចំណុចនឹងពីរ $F_1, F_2$ (កំណុំ) ស្មើនឹងចំនួនថេរ $2a$ ($2a > F_1F_2$)៖ $PF_1 + PF_2 = 2a$។ មេរៀននេះសិក្សានិយមន័យធរណីមាត្រ សមីការអ័ក្សធំដេក អ័ក្សធំឈរ បន្ទាត់ប៉ះ លក្ខណៈចាំងរលក និងវិធីគូសលើសៀវភៅដោយបន្ទាត់កោង។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'Tab 1៖ ទាញចំណុច $P$ ជុំវិញអេលីប ឬកែ $a, b$ រួចចុច «សង់ដោយខ្សែចងកំណុំ» ដើម្បីមើលធ្នូដែកឈាន និងផលបូក $PF_1 + PF_2 = 2a$ ថេរជានិច្ច។',
           'Tab 2៖ ទាញផ្ចិត $O(h, k)$ កំពូល $V_1$ និង $B_1$ នៃអេលីបអ័ក្សធំដេក $\\frac{(x-h)^2}{a^2} + \\frac{(y-k)^2}{b^2} = 1$ ($a > b$) ហើយសង្កេតភាពសំប៉ែត $e = c/a$។',
           'Tab 3៖ ប្រៀបធៀបជាមួយអេលីបអ័ក្សធំឈរ $\\frac{(x-h)^2}{b^2} + \\frac{(y-k)^2}{a^2} = 1$ ដែលភាគបែងធំ $a^2$ ស្ថិតនៅក្រោមតួ $y$។',
-          'Tab 4៖ ទាញចំណុចប៉ះ $M(x_0, y_0)$ ដើម្បីអានសមីការបន្ទាត់ប៉ះ រួចចុច «បាញ់រលកពី $F_1$ ទៅ $F_2$» មើលរលកគ្រប់ទិសមកដល់កំណុំ $F_2$ ព្រមគ្នា។'
+          'Tab 4៖ ទាញចំណុចប៉ះ $M(x_0, y_0)$ ដើម្បីអានសមីការបន្ទាត់ប៉ះ រួចចុច «បាញ់រលកពី $F_1$ ទៅ $F_2$» មើលរលកគ្រប់ទិសមកដល់កំណុំ $F_2$ ព្រមគ្នា។',
+          'Tab 5៖ ចុច «សង់លើក្រដាស ៤ កាដ្រង់» ដើម្បីមើលការផ្ទឹមបន្ទាត់គូសអេលីបពណ៌ទឹកក្រូចគូសម្តង ១ កាដ្រង់ ហើយត្រឡប់ ៤ ដងជុំវិញផ្ចិត $O$។'
         ],
         property: 'និយមន័យ៖ $PF_1 + PF_2 = 2a$ ដោយ $a > b > 0$ និង $c^2 = a^2 - b^2$។ អ័ក្សធំដេក៖ $\\frac{(x-h)^2}{a^2} + \\frac{(y-k)^2}{b^2} = 1$។ អ័ក្សធំឈរ៖ $\\frac{(x-h)^2}{b^2} + \\frac{(y-k)^2}{a^2} = 1$។ បន្ទាត់ប៉ះត្រង់ $M(x_0, y_0)$ (ផ្ចិត $O(0,0)$)៖ $\\frac{xx_0}{a^2} + \\frac{yy_0}{b^2} = 1$។',
         facts: [
@@ -1354,17 +1559,20 @@
     figAria: { [EID]: 'Ellipse: geometric definition PF₁ + PF₂ = 2a, horizontal and vertical standard equations, tangent line and focus-to-focus reflection' },
     figToggle: {
       [EID]: {
-        modes: ['1. Definition PF₁ + PF₂ = 2a', '2. Horizontal major axis', '3. Vertical major axis', '4. Tangent & reflection'],
+        modes: ['1. Definition PF₁ + PF₂ = 2a', '2. Horizontal major axis', '3. Vertical major axis', '4. Tangent & reflection', '5. Ellipse Curve (Paper)'],
         animPlay: '▶ Animate',
-        animPlays: ['▶ Animate String Construction', '▶ Sweep Eccentricity e', '▶ Sweep Eccentricity e', '▶ Emit Waves F₁ → F₂'],
+        animPlays: ['▶ Animate String Construction', '▶ Sweep Eccentricity e', '▶ Sweep Eccentricity e', '▶ Emit Waves F₁ → F₂', '▶ Draw 4 Quadrants'],
         animStop: '⏹ Stop animation', animReplay: '↺ Replay',
         sa: 'Semi-major a', sb: 'Semi-minor b',
-        stencilBtn: '🟠 French Curve', flipBtn: '⇄ Next Side',
+        stencilBtn: '🟠 Ellipse Curve', flipBtn: '⇄ Next Quadrant',
+        oriLabels: ['↔ Horizontal', '↕ Vertical'],
+        paperSteps: ['1. Plot centre O & 4 vertices V₁, V₂, B₁, B₂', '2. Draw 2a × 2b guide box & axes', '3. Place orange French curve → Trace Q1', '4. Flip curve → Trace Quadrant 2', '5. Flip curve → Trace Quadrant 3', '6. Flip curve → Trace Quadrant 4 ✓'],
         reflectDone: 'All waves from F₁ arrive at F₂ simultaneously ✓',
         res1: 'For every point P on the ellipse, the sum of distances to the two foci is constant: PF₁ + PF₂ = 2a (with c² = a² − b²)',
         res2: 'The larger denominator a² is under (x − h)² ⇒ horizontal major axis and foci along y = k',
         res3: 'The larger denominator a² is under (y − k)² ⇒ vertical major axis and foci along x = h',
-        res4: 'Tangent at M(x₀, y₀) is xx₀/a² + yy₀/b² = 1, and every wave emitted from F₁ reflects directly to F₂'
+        res4: 'Tangent at M(x₀, y₀) is xx₀/a² + yy₀/b² = 1, and every wave emitted from F₁ reflects directly to F₂',
+        res5: 'Notebook method: plot O & 4 vertices → draw the 2a×2b guide box → trace 1 quadrant at a time with the orange French curve, flipping 4 times'
       }
     },
     quiz: {
@@ -1395,18 +1603,20 @@
         { key: 'm3_eq', label: 'Standard equation' }, { key: 'm3_O', label: 'Centre $O(h, k)$' }, { key: 'm3_V', label: 'Major vertices $V$' },
         { key: 'm3_F', label: 'Foci $F_1, F_2$' }, { key: 'm3_B', label: 'Co-vertices $B$' }, { key: 'm3_axes', label: 'Major & minor axes' }, { key: 'm3_ecc', label: '$c$ and $e$' }, { key: 'm3_res', label: 'Conclusion' },
         { key: 'm4_eq', label: 'Ellipse equation' }, { key: 'm4_M', label: 'Tangent point $M(x_0, y_0)$' }, { key: 'm4_std', label: 'Form $xx_0/a^2 + yy_0/b^2 = 1$' },
-        { key: 'm4_tan', label: 'Tangent equation' }, { key: 'm4_F', label: 'Foci' }, { key: 'm4_res', label: 'Conclusion' }
+        { key: 'm4_tan', label: 'Tangent equation' }, { key: 'm4_F', label: 'Foci' }, { key: 'm4_res', label: 'Conclusion' },
+        { key: 'm5_eq', label: 'Ellipse equation' }, { key: 'm5_O', label: 'Centre $O(h, k)$' }, { key: 'm5_V', label: 'Major vertices $V_1, V_2$' }, { key: 'm5_B', label: 'Co-vertices $B_1, B_2$' }, { key: 'm5_axes', label: 'Guide box $2a \times 2b$' }, { key: 'm5_res', label: 'Notebook steps' }
       ]
     },
     text: {
       title: 'Conic Sections: Ellipse',
-      intro: 'An ellipse is the set of all points $P(x, y)$ in a plane whose sum of distances to two fixed points $F_1, F_2$ (the foci) is a constant $2a$ ($2a > F_1F_2$): $PF_1 + PF_2 = 2a$. This lesson explores the geometric definition, horizontal and vertical standard equations, tangents and the wave-reflection property.',
+      intro: 'An ellipse is the set of all points $P(x, y)$ in a plane whose sum of distances to two fixed points $F_1, F_2$ (the foci) is a constant $2a$ ($2a > F_1F_2$): $PF_1 + PF_2 = 2a$. This lesson explores the geometric definition, horizontal and vertical standard equations, tangents, wave reflection and sketching on paper with an orange French curve.',
       stepsTitle: 'How to observe',
       steps: [
         'Tab 1: drag point $P$ around the ellipse or adjust $a, b$, then press "Animate String Construction" to watch the compass arcs and see $PF_1 + PF_2 = 2a$ stay constant.',
         'Tab 2: drag the centre $O(h, k)$, vertex $V_1$ and co-vertex $B_1$ of the horizontal ellipse $\\frac{(x-h)^2}{a^2} + \\frac{(y-k)^2}{b^2} = 1$ ($a > b$) and watch the eccentricity $e = c/a$.',
         'Tab 3: compare with the vertical ellipse $\\frac{(x-h)^2}{b^2} + \\frac{(y-k)^2}{a^2} = 1$ where the larger denominator $a^2$ lies under the $y$ term.',
-        'Tab 4: drag the tangent point $M(x_0, y_0)$ to read the tangent equation, then press "Emit Waves F₁ → F₂" to watch waves from every direction arrive at $F_2$ at the same instant.'
+        'Tab 4: drag the tangent point $M(x_0, y_0)$ to read the tangent equation, then press "Emit Waves F₁ → F₂" to watch waves from every direction arrive at $F_2$ at the same instant.',
+        'Tab 5: press "Draw 4 Quadrants" to watch the orange French curve trace one quadrant at a time, flipping four times around centre $O$.'
       ],
       property: 'Definition: $PF_1 + PF_2 = 2a$ with $a > b > 0$ and $c^2 = a^2 - b^2$. Horizontal major axis: $\\frac{(x-h)^2}{a^2} + \\frac{(y-k)^2}{b^2} = 1$. Vertical major axis: $\\frac{(x-h)^2}{b^2} + \\frac{(y-k)^2}{a^2} = 1$. Tangent at $M(x_0, y_0)$ (centre $(0,0)$): $\\frac{xx_0}{a^2} + \\frac{yy_0}{b^2} = 1$.',
       facts: [

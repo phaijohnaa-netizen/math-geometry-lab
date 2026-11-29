@@ -99,17 +99,18 @@
       const P = G.ellPt(0, 0, 5, 3, deg, true);
       ok(near(G.ellSum(P, 0, 0, 4, true), 10, 1e-9), `ellipse PF1+PF2 = 10 at deg=${deg}`);
     }
-    for (let tab = 0; tab < 4; tab++) ok(G.ellBad(tab, G.ELL[tab].init()) === 0, `ellipse tab ${tab + 1}: default inside viewBox`);
+    for (let tab = 0; tab < 5; tab++) ok(G.ellBad(tab, G.ELL[tab].init()) === 0, `ellipse tab ${tab + 1}: default inside viewBox`);
     const les2 = GeoLab.lessons.find((l) => l.id === 'ellipse-g12');
     ok(!!les2 && les2.category === 'conics' && les2.grade.from === 12, 'ellipse-g12 registered');
     window.location.hash = '#ellipse-g12'; await wait(120);
-    ok($('#lesson-items button.active').dataset.lesson === 'ellipse-g12' && tabs().length === 4, 'opened ellipse-g12 with 4 tabs');
+    ok($('#lesson-items button.active').dataset.lesson === 'ellipse-g12' && tabs().length === 5, 'opened ellipse-g12 with 5 tabs');
     ok(/= 10 = 2a/.test(val('m1_sum')), 'ellipse tab1: d1 + d2 = 10 = 2a');
     ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab1: string animation completes');
     noBad('ell-tab1');
     tabs()[1].click(); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab2: sweep animation completes'); noBad('ell-tab2');
     tabs()[2].click(); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab3: sweep animation completes'); noBad('ell-tab3');
     tabs()[3].click(); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab4: wave reflection completes'); noBad('ell-tab4');
+    tabs()[4].click(); await wait(50); ab().click(); ab().seek(0.3); ab().seek(0.65); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab5: 4-quadrant orange French curve drawing completes'); noBad('ell-tab5');
     $$('#text-pane .quiz-opt')[0].click(); ok(!!$('#text-pane .quiz-ok'), 'ellipse KM quiz answer 0 is correct');
     $('.lang-switch button[data-lang="en"]').click(); await wait(80);
     ok(!KH.test($('#text-pane').innerText + ' ' + $('#figure-pane').innerText), 'EN: zero Khmer characters in ellipse-g12');
