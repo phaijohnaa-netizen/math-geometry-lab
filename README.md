@@ -16,7 +16,7 @@
 
 An interactive geometry learning app for students in grades 7–12.
 
-- **41 lessons** covering 2D geometry and 3D solids (including Grades 7, 8, 9 and 10–12)
+- **42 lessons** covering 2D geometry and 3D solids (including Grades 7, 8, 9 and 10–12)
 - **Live construction tools** — drag, adjust and build figures and see results instantly
 - **Bilingual** Khmer / English (switch at any time)
 - **Works anywhere** — open `index.html` directly (fully offline) or host on GitHub Pages

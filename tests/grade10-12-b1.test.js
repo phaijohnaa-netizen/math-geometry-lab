@@ -48,7 +48,7 @@
 
     // តេស្ត UI & Registry (parabola-g12)
     const les = GeoLab.lessons.find((l) => l.id === 'parabola-g12');
-    ok(!!les && GeoLab.lessons.length === 41 && les.category === 'conics' && les.grade.from === 12, 'parabola-g12 registered (41 lessons total, category=conics)');
+    ok(!!les && GeoLab.lessons.length === 42 && les.category === 'conics' && les.grade.from === 12, 'parabola-g12 registered (42 lessons total, category=conics)');
     window.location.hash = '#parabola-g12'; await wait(120);
     ok($('#lesson-items button.active').dataset.lesson === 'parabola-g12', 'opened parabola-g12 via hash');
     ok(tabs().length === 4, '4 tabs rendered');
@@ -108,6 +108,28 @@
     $('.lang-switch button[data-lang="en"]').click(); await wait(80);
     ok(!KH.test($('#text-pane').innerText + ' ' + $('#figure-pane').innerText), 'EN: zero Khmer characters in ellipse-g12');
     noBad('ellipse EN');
+    $('.lang-switch button[data-lang="km"]').click(); await wait(80);
+
+    // តេស្តមេរៀនទី ៣៖ អ៊ីពែបូល (hyperbola-g12)
+    ok(near(G.hypC(3, 4), 5, 1e-9), 'hypC(3, 4) = 5');
+    for (const u of [-1, -0.4, 0, 0.6, 1.1]) {
+      const P = G.hypPt(0, 0, 3, 2, u, 1, true);
+      ok(near(G.hypDiff(P, 0, 0, G.hypC(3, 2), true), 6, 1e-8), `hyperbola |PF1-PF2| = 6 at u=${u}`);
+    }
+    for (let tab = 0; tab < 4; tab++) ok(G.hypBad(tab, G.HYP[tab].init()) === 0, `hyperbola tab ${tab + 1}: default inside viewBox`);
+    const les3 = GeoLab.lessons.find((l) => l.id === 'hyperbola-g12');
+    ok(!!les3 && les3.category === 'conics' && les3.grade.from === 12, 'hyperbola-g12 registered');
+    window.location.hash = '#hyperbola-g12'; await wait(120);
+    ok($('#lesson-items button.active').dataset.lesson === 'hyperbola-g12' && tabs().length === 4, 'opened hyperbola-g12 with 4 tabs');
+    ok(/= 6 = 2a/.test(val('m1_diff')), 'hyperbola tab1: |d1 - d2| = 6 = 2a');
+    ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab1: construction animation completes'); noBad('hyp-tab1');
+    tabs()[1].click(); await wait(50); ab().click(); ab().seek(0.3); ab().seek(0.75); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab2: 4-step asymptote build completes'); noBad('hyp-tab2');
+    tabs()[2].click(); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab3: 4-step asymptote build completes'); noBad('hyp-tab3');
+    tabs()[3].click(); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab4: telescope reflection completes'); noBad('hyp-tab4');
+    $$('#text-pane .quiz-opt')[0].click(); ok(!!$('#text-pane .quiz-ok'), 'hyperbola KM quiz answer 0 is correct');
+    $('.lang-switch button[data-lang="en"]').click(); await wait(80);
+    ok(!KH.test($('#text-pane').innerText + ' ' + $('#figure-pane').innerText), 'EN: zero Khmer characters in hyperbola-g12');
+    noBad('hyperbola EN');
     $('.lang-switch button[data-lang="km"]').click(); await wait(80);
     ok((window.__errors || []).length === 0, 'no JS errors: ' + (window.__errors || []).join('|'));
   } catch (e) { ok(false, 'EXC ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
