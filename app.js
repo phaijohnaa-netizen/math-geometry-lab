@@ -64,7 +64,7 @@
       categories: {
         all: 'ទាំងអស់',
         'lines-angles': 'មុំ និងបន្ទាត់', triangles: 'ត្រីកោណ', polygons: 'ចតុកោណ និងពហុកោណ',
-        circles: 'រង្វង់', transformations: 'បំលែងធរណីមាត្រ',
+        circles: 'រង្វង់', transformations: 'បំលែងធរណីមាត្រ', conics: 'ខ្សែកោងកោណិច',
         prism: 'ព្រីស៊ឹម', pyramid: 'ពីរ៉ាមីត', revolution: 'រូបរង្វិល'
       },
       soon: {
@@ -226,7 +226,7 @@
       categories: {
         all: 'All',
         'lines-angles': 'Angles & Lines', triangles: 'Triangles', polygons: 'Quadrilaterals & Polygons',
-        circles: 'Circles', transformations: 'Geometric Transformations',
+        circles: 'Circles', transformations: 'Geometric Transformations', conics: 'Conic Sections',
         prism: 'Prisms', pyramid: 'Pyramids', revolution: 'Solids of Revolution'
       },
       soon: {
@@ -485,7 +485,7 @@
   /* ---------- Registry មេរៀន (window.GeoLab) ---------- */
   const SECTIONS = ['2d', '3d'];
   const CATEGORIES = {                           // ក្រុមច្រោះក្នុងផ្នែកនីមួយៗ (label ក្នុង I18N.km.categories)
-    '2d': ['all', 'lines-angles', 'triangles', 'polygons', 'circles', 'transformations'],
+    '2d': ['all', 'lines-angles', 'triangles', 'polygons', 'circles', 'transformations', 'conics'],
     '3d': ['all', 'prism', 'pyramid', 'revolution']
   };
   const LESSONS = [];
@@ -727,6 +727,7 @@
     polygons: '<path d="M12 3l8.5 6.2-3.2 10H6.7l-3.2-10z"/>',
     circles: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.2"/>',
     transformations: '<path d="M4 18V6l6 4z"/><path d="M20 18V6l-6 4z" stroke-dasharray="2 2"/><path d="M12 3v18" stroke-dasharray="1 3"/>',
+    conics: '<path d="M4 19Q12 1 20 19"/><circle cx="12" cy="11" r="1.4"/><path d="M4 21h16" stroke-dasharray="2 2"/>',
     prism: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
     pyramid: '<path d="M12 3L21 18l-9 3-9-3z"/><path d="M12 3v18"/>',
     revolution: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/>'

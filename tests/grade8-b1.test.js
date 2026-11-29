@@ -57,7 +57,7 @@
   /* ---------- ចុះឈ្មោះ + រចនាសម្ព័ន្ធ ---------- */
   const les = GeoLab.lessons.find((l) => l.id === ID);
   ok(!!les && les.grade.from === 8 && les.grade.to === 8 && les.section === '2d' && les.track === 'core', 'pythagoras-g8 registered: 2D · grade 8 · core');
-  ok(les.challenges.length === 4 && GeoLab.lessons.length === 39, '4 challenges, 39 lessons in total');
+  ok(les.challenges.length === 4 && GeoLab.lessons.length === 40, '4 challenges, 39 lessons in total');
   ok(['angle-bisector', 'circumcircle', 'geo-basics-g7', 'reflection-basics-g7'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'older lessons kept');
   openLesson(ID);
   $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID}"]`), 'appears under Grade 8 filter'); openLesson(ID);
@@ -376,7 +376,7 @@
     ok(near(Q.angQ([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }], 2), 90), 'pure: angQ of a square = 90°');
     const les3 = GeoLab.lessons.find((l) => l.id === ID3);
     ok(!!les3 && les3.grade.from === 8 && les3.grade.to === 8 && les3.section === '2d' && les3.track === 'core' && les3.challenges.length === 4, 'quadrilaterals-g8 registered: 2D · grade 8 · core · 4 challenges');
-    ok(['quad-types', 'regular-polygon', 'triangle-congruence-g8', 'pythagoras-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)) && GeoLab.lessons.length === 39, 'existing quadrilateral lesson kept, 39 lessons');
+    ok(['quad-types', 'regular-polygon', 'triangle-congruence-g8', 'pythagoras-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)) && GeoLab.lessons.length === 40, 'existing quadrilateral lesson kept, 39 lessons');
     openLesson(ID3);
     $('#grade-tabs button[data-grade="g8"]').click(); ok(!!$(`#lesson-list button[data-lesson="${ID3}"]`), 'quads: appears under Grade 8 filter'); openLesson(ID3);
     ok($$('#figure-pane > .mode-switch > button').length === 4, 'quads: 4 tabs');
@@ -560,7 +560,7 @@
     /* ចុះឈ្មោះ */
     const les4 = GeoLab.lessons.find((l) => l.id === ID4);
     ok(!!les4 && les4.grade.from === 8 && les4.grade.to === 8 && les4.section === '2d' && les4.track === 'core' && les4.category === 'polygons' && les4.challenges.length === 4, 'polygon-area-g8 registered: 2D · grade 8 · core · polygons · 4 challenges');
-    ok(GeoLab.lessons.length === 39 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'pa: 39 lessons in total, lessons 12–14 kept');
+    ok(GeoLab.lessons.length === 40 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'pa: 39 lessons in total, lessons 12–14 kept');
     ok(les4.challenges[0].test({ mode: 1, b: 6, h: 4 }) && !les4.challenges[0].test({ mode: 1, b: 6, h: 5 }) && les4.challenges[1].test({ mode: 2, kind: 1, area: 12 }) && !les4.challenges[1].test({ mode: 2, kind: 0, area: 12 })
       && les4.challenges[2].test({ mode: 3, a: 3, b: 5, h: 4 }) && les4.challenges[3].test({ mode: 4, d1: 8, d2: 5 }) && !les4.challenges[3].test({ mode: 3, d1: 8, d2: 5 }), 'pa: 4 challenge predicates');
     openLesson(ID4);
@@ -772,7 +772,7 @@
     /* ចុះឈ្មោះ */
     const les5 = GeoLab.lessons.find((l) => l.id === ID5);
     ok(!!les5 && les5.grade.from === 8 && les5.grade.to === 8 && les5.section === '2d' && les5.track === 'core' && les5.category === 'transformations' && les5.challenges.length === 4, 'transformations-g8 registered: 2D · grade 8 · core · transformations · 4 challenges');
-    ok(GeoLab.lessons.length === 39 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8', 'polygon-area-g8', 'geo-transforms'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'tf: 39 lessons in total, lessons 12–15 and geo-transforms kept');
+    ok(GeoLab.lessons.length === 40 && ['pythagoras-g8', 'triangle-congruence-g8', 'quadrilaterals-g8', 'polygon-area-g8', 'geo-transforms'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'tf: 39 lessons in total, lessons 12–15 and geo-transforms kept');
     ok(les5.challenges[0].test({ mode: 1, dx: 3, dy: 2 }) && !les5.challenges[0].test({ mode: 1, dx: 3, dy: 1 }) && les5.challenges[1].test({ mode: 2, axis: 2, ax: 3, ay: 1 }) && !les5.challenges[1].test({ mode: 2, axis: 0, ax: 3, ay: 1 })
       && les5.challenges[2].test({ mode: 3, ang: 90, ax: 3, ay: 1 }) && !les5.challenges[2].test({ mode: 3, ang: 180, ax: 3, ay: 1 }) && les5.challenges[3].test({ mode: 4, kind: 2, AB: 5, AB2: 5 }) && !les5.challenges[3].test({ mode: 4, kind: 1, AB: 5, AB2: 5 }), 'tf: 4 challenge predicates');
     openLesson(ID5);
@@ -981,7 +981,7 @@
     /* ចុះឈ្មោះ */
     const les6 = GeoLab.lessons.find((l) => l.id === ID6);
     ok(!!les6 && les6.grade.from === 8 && les6.grade.to === 8 && les6.section === '3d' && les6.track === 'core' && les6.category === 'pyramid' && les6.challenges.length === 4, 'pyramid-g8 registered: grade 8 · core · category pyramid · 4 challenges');
-    ok(GeoLab.lessons.length === 39 && GeoLab.lessons.filter((l) => l.category === 'pyramid').length >= 2 && ['pythagoras-g8', 'transformations-g8', 'pyramid-view', 'solids-g9'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'py: 39 lessons in total, pyramid category holds pyramid-g8 + the older pyramid lessons');
+    ok(GeoLab.lessons.length === 40 && GeoLab.lessons.filter((l) => l.category === 'pyramid').length >= 2 && ['pythagoras-g8', 'transformations-g8', 'pyramid-view', 'solids-g9'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'py: 39 lessons in total, pyramid category holds pyramid-g8 + the older pyramid lessons');
     ok(les6.challenges[0].test({ mode: 1, a: 3, h: 2, s: 2.5 }) && !les6.challenges[0].test({ mode: 1, a: 3, h: 3, s: 2.5 }) && les6.challenges[1].test({ mode: 2, a: 3, h: 2, u: 100, St: 24 }) && !les6.challenges[1].test({ mode: 2, a: 3, h: 2, u: 95, St: 24 })
       && les6.challenges[2].test({ mode: 3, a: 3, h: 4, Vb: 36, Vp: 12 }) && !les6.challenges[2].test({ mode: 3, a: 3, h: 3, Vb: 27, Vp: 9 }) && les6.challenges[3].test({ mode: 4, a: 2, h: 3, V: 1.73 }) && !les6.challenges[3].test({ mode: 4, a: 2, h: 3, V: 2 }), 'py: 4 challenge predicates');
     openLesson(ID6);
@@ -1184,7 +1184,7 @@
     /* ចុះឈ្មោះ */
     const les7 = GeoLab.lessons.find((l) => l.id === ID7);
     ok(!!les7 && les7.grade.from === 8 && les7.grade.to === 8 && les7.section === '3d' && les7.track === 'core' && les7.category === 'prism' && les7.challenges.length === 4, 'triangular-prism-g8 registered: grade 8 · core · category prism · 4 challenges');
-    ok(GeoLab.lessons.length === 39 && ['pyramid-g8', 'cube-view', 'pythagoras-g8', 'transformations-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'pr: 39 lessons in total, earlier lessons kept');
+    ok(GeoLab.lessons.length === 40 && ['pyramid-g8', 'cube-view', 'pythagoras-g8', 'transformations-g8'].every((id) => !!GeoLab.lessons.find((l) => l.id === id)), 'pr: 39 lessons in total, earlier lessons kept');
     ok(les7.challenges[0].test({ mode: 1, b: 6, ht: 4, L: 5, F: 5 }) && !les7.challenges[0].test({ mode: 1, b: 6, ht: 4, L: 4, F: 5 }) && les7.challenges[1].test({ mode: 2, b: 6, ht: 4, L: 5, u: 100, St: 104 }) && !les7.challenges[1].test({ mode: 2, b: 6, ht: 4, L: 5, u: 95, St: 104 })
       && les7.challenges[2].test({ mode: 3, b: 4, ht: 3, L: 5, V: 30 }) && !les7.challenges[2].test({ mode: 3, b: 4, ht: 3, L: 4, V: 24 }) && les7.challenges[3].test({ mode: 4, a: 4, b: 5, L: 3, Vc: 60, Vp: 30 }) && !les7.challenges[3].test({ mode: 4, a: 4, b: 4, L: 3, Vc: 48, Vp: 24 }), 'pr: 4 challenge predicates');
     openLesson(ID7);
