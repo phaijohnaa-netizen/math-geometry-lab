@@ -379,6 +379,8 @@ body.projector .math-display .katex { font-size: 1.5em; }
 .dash { background: var(--panel); border-bottom: 1px solid var(--line); }
 .dash-row { display: flex; align-items: center; gap: 8px 14px; padding: 10px 20px; }
 .dash-row-1 { flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.brand-logo { height: 38px; width: auto; object-fit: contain; display: block; flex: 0 0 auto; border-radius: 6px; }
 .dash-row-1 h1 { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: 1.05rem; line-height: 2; }
 .dash-row-2 { padding: 0; border-top: 1px solid var(--line); background: #fafbff; }
 .dash .pills { border-top: 0; background: transparent; flex: 1 1 auto; padding: 8px 20px; min-width: 0; }
@@ -413,6 +415,8 @@ body.projector .math-display .katex { font-size: 1.5em; }
 @media (max-width: 900px) {
   .dash-row { padding: 8px 14px; }
   .dash .pills { padding: 6px 14px; }
+  .brand { gap: 8px; }
+  .brand-logo { height: 30px; }
   .dash-row-1 h1 { font-size: .95rem; }
   .dash .topbar-tools { margin-left: 0; width: 100%; }
   .grade-tabs button { font-size: .85rem; padding: 3px 10px; }
