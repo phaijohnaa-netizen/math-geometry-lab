@@ -10,7 +10,7 @@
   const val = (k) => { const n = $('#v-' + k); return n ? (n.dataset.plain || n.textContent).trim() : ''; };
   const tabs = () => $$('#figure-pane > .mode-switch > button');
   const ab = () => $('#figure-pane .btn-anim');
-  const handles = () => $$('#figure-pane svg circle.handle');
+  const handles = () => $$('#figure-pane svg circle[cursor="grab"]');
   const slider = () => $('#figure-pane [data-role="slider"] input[type="range"]');
 
   function dragTo(handle, pt) {
@@ -18,8 +18,8 @@
     const cx = r.left + (pt.x / 400) * r.width, cy = r.top + (pt.y / 300) * r.height;
     const o = { bubbles: true, cancelable: true, clientX: cx, clientY: cy, pointerId: 1 };
     handle.dispatchEvent(new PointerEvent('pointerdown', o));
-    svg.dispatchEvent(new PointerEvent('pointermove', o));
-    svg.dispatchEvent(new PointerEvent('pointerup', o));
+    handle.dispatchEvent(new PointerEvent('pointermove', o));
+    handle.dispatchEvent(new PointerEvent('pointerup', o));
   }
   function noBad(tag) {
     const t = $('#text-pane').innerText + ' ' + $('#figure-pane').innerText;
@@ -172,6 +172,7 @@
     noBad('tab7-plotter');
 
     $('.lang-switch button[data-lang="en"]').click(); await wait(80);
+    tabs()[6].click(); await wait(60);
     ok(!KH.test($('#figure-pane').innerText), 'EN: zero Khmer characters in Tab 7 Plotter');
     tabs()[5].click(); await wait(60);
     ok(!KH.test($('#figure-pane').innerText), 'EN: zero Khmer characters in Tab 6 Quiz');
