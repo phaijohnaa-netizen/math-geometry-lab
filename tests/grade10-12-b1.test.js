@@ -54,7 +54,7 @@
 
     // តេស្ត UI & Registry (parabola-g12)
     const les = GeoLab.lessons.find((l) => l.id === 'parabola-g12');
-    ok(!!les && GeoLab.lessons.length === 44 && les.category === 'conics' && les.grade.from === 12, 'parabola-g12 registered (44 lessons total, category=conics)');
+    ok(!!les && GeoLab.lessons.length === 45 && les.category === 'conics' && les.grade.from === 12, 'parabola-g12 registered (45 lessons total, category=conics)');
     window.location.hash = '#parabola-g12'; await wait(120);
     ok($('#lesson-items button.active').dataset.lesson === 'parabola-g12', 'opened parabola-g12 via hash');
     ok(!!modeSel() && modeCount() === 7 && !!$('#figure-pane .mode-prev') && !!$('#figure-pane .mode-next'), 'single-row dropdown with 7 modes + Prev/Next rendered');
