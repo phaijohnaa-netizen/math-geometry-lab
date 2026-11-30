@@ -458,7 +458,7 @@
     }
 
     const anim = makeVecAnim(L, onFrame, () => { k = half(k); update(); }, 5600);
-    slInp.addEventListener('input', () => { anim.stop(); k = +slInp.value; update(); });
+    slInp.addEventListener('input', () => { const nv = +slInp.value; anim.stop(); k = nv; update(); });
     attachDrag(svg, hU, (pt) => { anim.stop(); u = clampVec(toMath(pt)); update(); });
     attachDrag(svg, hV, (pt) => { anim.stop(); v = clampVec(toMath(pt)); update(); });
     stage.append(slWrap, resetBar(L, () => { anim.stop(); u = { x: 2, y: 1.5 }; v = { x: 1, y: 3 }; k = 1.5; update(); }, [anim.btn]));

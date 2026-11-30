@@ -465,7 +465,7 @@
     }
 
     const anim = makeAnim(L, onFrame, update, 3800);
-    slInp.addEventListener('input', () => { anim.stop(); theta = +slInp.value; update(); });
+    slInp.addEventListener('input', () => { const nv = +slInp.value; anim.stop(); theta = nv; update(); });
     angBtns.forEach((b) => b.addEventListener('click', () => { anim.stop(); theta = +b.dataset.ang; update(); }));
     attachDrag(svg, hA, (pt) => { anim.stop(); A = clampPt(toMath(pt)); update(); });
     attachDrag(svg, hB, (pt) => { anim.stop(); B = clampPt(toMath(pt)); update(); });
@@ -555,8 +555,8 @@
 
     const anim = makeAnim(L, onFrame, () => { k = half(k) || 0.5; update(); }, 5400);
     slInp.addEventListener('input', () => {
-      anim.stop();
       let nv = +slInp.value;
+      anim.stop();
       if (nv === 0) nv = k < 0 ? 0.5 : -0.5;
       k = nv; update();
     });
