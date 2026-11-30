@@ -78,7 +78,7 @@ body {
 .lesson { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
 .pane { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
 .pane-figure { position: sticky; top: 16px; min-height: 360px; }
-.pane-figure canvas, .pane-figure svg { width: 100%; height: auto; display: block; background: #fff; border-radius: 8px; }
+.pane-figure canvas, .pane-figure svg:not(.katex svg) { width: 100%; height: auto; display: block; background: #fff; border-radius: 8px; }
 .pane-text h2 { margin: .4em 0 .3em; font-family: var(--font-title); font-weight: 400; font-size: 1.05rem; line-height: 2; }
 .pane-text h3 { font-size: 1rem; line-height: 1.8; margin: 16px 0 4px; }
 .pane-text ol, .pane-text ul { padding-left: 1.3em; }
@@ -96,7 +96,7 @@ body {
 }
 
 /* ជំហានទី ២: ប៊ូតុងរូប និងតម្លៃផ្ទាល់ */
-.pane-figure svg { touch-action: none; user-select: none; -webkit-user-select: none; }
+.pane-figure svg:not(.katex svg) { touch-action: none; user-select: none; -webkit-user-select: none; }
 .fig-controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .fig-controls button {
   font: inherit; padding: 6px 14px; border: 1px solid var(--accent); color: var(--accent);
@@ -132,7 +132,7 @@ body {
 .facts td, .live td { vertical-align: top; }
 .live th { white-space: nowrap; vertical-align: top; }
 /* អក្សរលើ SVG ប្រើពុម្ពអក្សរគណិតដូច Canvas (A, B, M, ០°…) */
-.pane-figure svg text { font-family: var(--font-math); }
+.pane-figure svg:not(.katex svg) text { font-family: var(--font-math); }
 
 @media (max-width: 900px) {
   .topbar { flex-wrap: wrap; gap: 4px 12px; padding: 8px 14px; }
@@ -239,7 +239,7 @@ details.theory > summary:focus-visible { outline: 2px solid var(--accent); outli
 .tools2d button.tool-aux { border-color: var(--muted); color: var(--muted); }
 .tools2d button.tool-aux:first-of-type { margin-left: auto; }
 .tools2d button:disabled { opacity: .4; cursor: not-allowed; }
-.mode-stage svg { touch-action: none; }
+.mode-stage svg:not(.katex svg) { touch-action: none; }
 .construct-status { margin: 8px 0 0; padding: 6px 12px; border-radius: 8px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; min-height: 2.6em; }
 .construct-status.ok { background: #dcfce7; border-color: #86efac; color: #15803d; font-weight: 700; }
 .pane-text.mode-construct .live { display: none; }
@@ -317,7 +317,7 @@ body.projector .dash, body.projector .lesson-list { display: none; }
 body.projector .layout { grid-template-columns: 1fr; padding: 12px 16px 24px; min-height: 100vh; border-top: 0; }
 body.projector .lesson { grid-template-columns: 1fr; }
 body.projector .pane-figure { position: static; padding: 12px; text-align: center; }
-body.projector .pane-figure svg, body.projector .pane-figure canvas {
+body.projector .pane-figure svg:not(.katex svg), body.projector .pane-figure canvas {
   width: auto; max-width: 100%; height: calc(100vh - 190px); min-height: 220px; aspect-ratio: 4 / 3; margin: 0 auto;
 }
 body.projector .pane-figure .fig-controls, body.projector .pane-figure .sliders, body.projector .pane-figure .replay-bar,
@@ -464,7 +464,7 @@ body.projector .qr-btn { display: none; }
 .lesson-list { overflow: hidden; transition: opacity .2s ease, visibility .25s; }
 body.sidebar-collapsed .layout { grid-template-columns: 0 1fr; column-gap: 0; }
 body.sidebar-collapsed .lesson-list { opacity: 0; visibility: hidden; }
-.pane-figure svg { touch-action: none; }
+.pane-figure svg:not(.katex svg) { touch-action: none; }
 @media (max-width: 900px) {
   .dash-row-2 { padding-left: 14px; flex-wrap: wrap; }
   body.sidebar-collapsed .layout { grid-template-columns: 1fr; }
@@ -534,3 +534,51 @@ body.projector .sidebar-toggle { display: none; }
 .ci-step-title { font-weight: 700; color: var(--accent); font-size: .92rem; }
 .ci-step-body { font-size: .94rem; overflow-x: auto; }
 body.projector .ci-card { max-width: 760px; margin-left: auto; margin-right: auto; font-size: 1.08rem; }
+
+/* ===== ត្រីកោណមាត្រ 360° (តារាង KaTeX, Layer Toggles, ក្រាបរលក, Quiz) ===== */
+.pane-figure .katex svg { background: transparent; border-radius: 0; }
+.trig-table td { line-height: 1.5; vertical-align: middle; }
+.trig-toggles { margin-top: 8px; gap: 6px; align-items: center; }
+.trig-toggles button.trig-layer-btn {
+  padding: 3px 12px; border-radius: 999px; font-weight: 700; font-size: .9rem;
+  background: #fff; border: 1.5px solid var(--line); color: var(--muted);
+}
+.trig-toggles button.trig-layer-btn[data-layer="sin"][aria-pressed="true"] { background: #dc2626; border-color: #dc2626; color: #fff; }
+.trig-toggles button.trig-layer-btn[data-layer="cos"][aria-pressed="true"] { background: #2563eb; border-color: #2563eb; color: #fff; }
+.trig-toggles button.trig-layer-btn[data-layer="tan"][aria-pressed="true"] { background: #d97706; border-color: #d97706; color: #fff; }
+.trig-toggles button.trig-layer-btn[data-layer="cot"][aria-pressed="true"] { background: #059669; border-color: #059669; color: #fff; }
+.trig-toggles button.trig-layer-btn[aria-pressed="false"]:hover { border-color: var(--ink); color: var(--ink); background: #f8fafc; }
+.trig-wave-bar button.btn-wave-play { background: var(--accent-3d); border-color: var(--accent-3d); color: #fff; font-weight: 700; }
+.trig-wave-bar button.btn-wave-play:hover { background: #6d28d9; }
+.trig-wave-bar button.btn-wave-play[aria-pressed="true"] { background: #fff; color: var(--accent-3d); }
+.trig-wave-bar button.wave-toggle[data-wave="sin"][aria-pressed="true"] { background: #dc2626; border-color: #dc2626; color: #fff; }
+.trig-wave-bar button.wave-toggle[data-wave="cos"][aria-pressed="true"] { background: #2563eb; border-color: #2563eb; color: #fff; }
+.trig-wave-bar button.wave-toggle[aria-pressed="false"] { background: #fff; border-color: var(--line); color: var(--muted); }
+.tq-card {
+  margin-top: 10px; padding: 12px 14px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: var(--radius); text-align: left;
+}
+.tq-head {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  padding: 6px 12px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--line); margin-bottom: 8px;
+}
+.tq-angle { font-size: 1.08rem; font-weight: 700; color: var(--accent); }
+.tq-stage-badge { font-size: .84rem; padding: 2px 10px; border-radius: 999px; background: var(--rian-gold-soft); color: #92400e; font-weight: 700; }
+.tq-stage-badge.done { background: #dcfce7; color: #166534; }
+.tq-hint {
+  margin: 8px 0; padding: 8px 12px; border-radius: 8px;
+  background: #eff6ff; border-left: 4px solid var(--accent); font-size: .94rem;
+}
+.tq-hint[hidden] { display: none; }
+.tq-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.tq-cell {
+  padding: 8px 6px; border-radius: 8px; text-align: center;
+  border: 1.5px dashed var(--rian-gold); background: var(--rian-gold-soft);
+}
+.tq-cell.revealed { border-style: solid; border-color: #86efac; background: #f0fdf4; }
+.tq-fn { font-size: .86rem; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+.tq-val { font-size: 1.08rem; font-weight: 700; color: #92400e; min-height: 1.9em; display: flex; align-items: center; justify-content: center; }
+.tq-cell.revealed .tq-val { color: #166534; }
+@media (max-width: 520px) { .tq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+body.projector .tq-card, body.projector .trig-table-wrap { max-width: 760px; margin-left: auto; margin-right: auto; }
+body.projector .tq-card { font-size: 1.08rem; }

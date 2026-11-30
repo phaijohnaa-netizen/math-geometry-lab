@@ -5,7 +5,7 @@
   const near = (a, b, e) => Math.abs(a - b) <= (e == null ? 1e-6 : e);
   const KH = /[ក-៿᧠-᧿]/;
   const IDS = ['solids-g9', 'trig-ratios'];
-  const MODES = { 'solids-g9': 4, 'trig-ratios': 5 };
+  const MODES = { 'solids-g9': 4, 'trig-ratios': 7 };
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
   Element.prototype.setPointerCapture = function () {};
@@ -118,6 +118,7 @@
         noBad(`${tag} (initial)`);
         if (id === 'solids-g9') { ok(sliders().length >= 1 && (!!$('#figure-pane canvas') || v === 1), `${tag}: canvas + sliders`); if ($('#figure-pane canvas')) { rotateCanvas(80, -40); noBad(`${tag} after rotate`); } }
         else if (id === 'trig-ratios' && m === 5) ok(sliders().length === 1 && $$('#figure-pane .fn-btn').length === 4, `${tag}: 4 function buttons + x slider`);
+        else if (id === 'trig-ratios' && m === 7) ok(!!$('#figure-pane .tq-new') && !!$('#figure-pane .tq-hint-btn') && !!$('#figure-pane .tq-reveal-btn'), `${tag}: quiz controls present`);
         else ok(handles().length >= 1, `${tag}: has draggable handles`);
         fuzz(tag, 100);
         $('#figure-pane .btn-reset, #figure-pane .fig-controls button:last-child').click(); noBad(`${tag} after reset`);
@@ -217,7 +218,17 @@
       });
       cols()[3].click();
       ok(bad.length === 0, 'no overlapping labels at all 17 angles (P, θ°, sin/cos/tan/cot tags vs. degree & radian labels)' + (bad.length ? ' → ' + bad.slice(0, 8).join(' | ') : '')); }
-    if (window.katex) ok($$('#figure-pane .trig-table .katex').length >= 17 * 5 && $$('#figure-pane .trig-table .katex .mfrac').length >= 17 && $$('#figure-pane .trig-table .katex .sqrt').length >= 8, `table is 100% KaTeX (${$$('#figure-pane .trig-table .katex').length} formulas, stacked fractions + radicals)`);
+    if (window.katex) {
+      ok($$('#figure-pane .trig-table .katex').length >= 17 * 5 && $$('#figure-pane .trig-table .katex .mfrac').length >= 17 && $$('#figure-pane .trig-table .katex .sqrt').length >= 8, `table is 100% KaTeX (${$$('#figure-pane .trig-table .katex').length} formulas, stacked fractions + radicals)`);
+      const rSvg = $('#figure-pane .trig-table .katex .sqrt svg');
+      if (rSvg) { const cs = getComputedStyle(rSvg); ok(cs.borderRadius === '0px' && cs.backgroundColor !== 'rgb(255, 255, 255)' && rSvg.getBoundingClientRect().width > 10, 'KaTeX radical SVG inside .trig-table is not collapsed by .pane-figure svg'); }
+    }
+    { cols()[1].click(); // 30°
+      ok(!!$('#figure-pane svg line[data-ray="tan"]') && !!$('#figure-pane svg line[data-ray="cot"]') && $('#figure-pane svg line[data-ray="cot"]').style.display === '', 'unit circle: dashed tan and cot ray extensions present and visible at 30°');
+      const lbs = $$('#figure-pane .trig-layer-btn'); ok(lbs.length === 4 && lbs.every((b) => b.getAttribute('aria-pressed') === 'true'), 'unit circle: 4 layer toggles (sin, cos, tan, cot) ON by default');
+      lbs[2].click(); ok(lbs[2].getAttribute('aria-pressed') === 'false' && $('#figure-pane svg line[data-seg="tan"]').style.display === 'none' && $('#figure-pane svg line[data-ray="tan"]').style.display === 'none', 'layer toggle hides tan segment & ray');
+      lbs[3].click(); ok(lbs[3].getAttribute('aria-pressed') === 'false' && $('#figure-pane svg line[data-seg="cot"]').style.display === 'none' && $('#figure-pane svg line[data-ray="cot"]').style.display === 'none', 'layer toggle hides cot segment & ray');
+      $('#figure-pane .btn-reset').click(); ok(lbs.every((b) => b.getAttribute('aria-pressed') === 'true') && $('#figure-pane svg line[data-seg="cot"]').style.display === '', 'unit circle Reset restores all 4 layers'); }
     ok($$('#figure-pane .trig-table td[data-fn]').every((td) => td.dataset.plain != null || td.textContent === '—') && $$('#figure-pane .trig-table td:nth-child(2)').every((td) => td.dataset.plain != null), 'table: every value cell is a formula (or — when undefined)');
     { if (window.katex) ok(!!$('#v-m3_sin .katex') && !!$('#v-m3_rad .katex'), 'live panel values are rendered with KaTeX'); ok(window.renderMathTex('\\frac{1}{2}', false).length > 5 && !/<script/i.test(window.renderMathTex('<script>alert(1)</script>')), 'renderMathTex returns safe HTML'); }
     ok($('#figure-pane td[data-deg="90"][data-fn="tan"]').textContent === '—' && $('#figure-pane td[data-deg="270"][data-fn="tan"]').textContent === '—' && $('#figure-pane td[data-deg="180"][data-fn="cot"]').textContent === '—' && $('#figure-pane td[data-deg="0"][data-fn="cot"]').textContent === '—' && $('#figure-pane td[data-deg="360"][data-fn="cot"]').textContent === '—', 'table shows — where tan/cot are undefined');
@@ -297,6 +308,35 @@
     fuzz('inverse tab fuzz', 120); noBad('inverse tab after fuzz');
     $('#figure-pane .btn-reset').click(); ok(fnBtn('arcsin').getAttribute('aria-pressed') === 'true' && near(num('m5_deg'), 30, 0.001), 'inverse tab reset → arcsin(1/2) = 30°'); }
 
+  /* ---------- របៀប ៦: រង្វង់ + ក្រាបរលក (Unit Circle → Sine/Cosine Wave) ---------- */
+  setMode(6);
+  { ok(!!$('#figure-pane svg path[data-wave-path="sin"]') && !!$('#figure-pane svg path[data-wave-path="cos"]') && !!$('#figure-pane svg line[data-wave-proj="sin"]'), 'wave tab: sine/cosine wave paths and horizontal projection line drawn');
+    ok(near(num('m6_ang'), 30, 0.1) && near(num('m6_sin'), 0.5, 0.002) && near(num('m6_cos'), Math.sqrt(3) / 2, 0.002), 'wave tab initial 30°: sin=0.500, cos=0.866');
+    const ph = pair('m6_phase'); ok(near(ph[0], ph[1], 0.002), 'wave tab: cos θ = sin(θ + 90°)');
+    const bSin = $('#figure-pane .wave-toggle[data-wave="sin"]'), bCos = $('#figure-pane .wave-toggle[data-wave="cos"]'), bPlay = $('#figure-pane .btn-wave-play');
+    bCos.click(); ok(bCos.getAttribute('aria-pressed') === 'false' && $('#figure-pane svg path[data-wave-path="cos"]').style.display === 'none', 'wave tab: cos wave toggles off');
+    bCos.click(); ok(bCos.getAttribute('aria-pressed') === 'true' && $('#figure-pane svg path[data-wave-path="cos"]').style.display === '', 'wave tab: cos wave toggles on');
+    bPlay.click(); ok(bPlay.getAttribute('aria-pressed') === 'true', 'wave tab: Play starts animation');
+    bPlay.click(); ok(bPlay.getAttribute('aria-pressed') === 'false', 'wave tab: Pause stops animation');
+    fuzz('wave tab fuzz', 60); noBad('wave tab after fuzz');
+    $('#figure-pane .btn-reset').click(); ok(near(num('m6_ang'), 30, 0.1) && bSin.getAttribute('aria-pressed') === 'true' && bCos.getAttribute('aria-pressed') === 'true', 'wave tab reset → 30°, both waves ON'); }
+
+  /* ---------- របៀប ៧: លាក់តម្លៃ (Unit Circle Quiz — 2-Stage Reveal) ---------- */
+  setMode(7);
+  { const vals = () => $$('#figure-pane .tq-val').map((v) => v.dataset.plain || v.textContent);
+    ok(vals().every((x) => x === '?') && $('#figure-pane .tq-hint').hidden && val('m7_sin') === '?', 'quiz tab stage 0: values & hint hidden');
+    $('#figure-pane .tq-hint-btn').click();
+    ok(!$('#figure-pane .tq-hint').hidden && vals().every((x) => x === '?') && val('m7_quad') !== '?' && val('m7_ref') !== '?', 'quiz tab stage 1: quadrant & reference-angle hint shown, values still hidden');
+    $('#figure-pane .tq-reveal-btn').click();
+    const d0 = num('m7_ang'), ex0 = G.EXACT[d0].map((x) => (x === null ? '—' : x));
+    ok(vals().join(',') === ex0.join(',') && val('m7_sin') === ex0[0], `quiz tab stage 2: exact values revealed for ${d0}° (${ex0.join(', ')})`);
+    if (window.katex) ok($$('#figure-pane .tq-card .katex').length >= 4, 'quiz tab stage 2: KaTeX formulas rendered in card');
+    $('#figure-pane .tq-scope-btn[data-scope="q1"]').click();
+    for (let k = 0; k < 6; k++) { $('#figure-pane .tq-new').click(); ok([0, 30, 45, 60, 90].includes(num('m7_ang')) && vals().every((x) => x === '?'), `quiz tab Q1 new problem #${k + 1}: angle ${num('m7_ang')}° in Q1, reset to hidden`); }
+    $('#figure-pane .tq-scope-btn[data-scope="all"]').click(); $('#figure-pane .tq-new').click();
+    ok(G.SPECIAL.includes(num('m7_ang')) && vals().every((x) => x === '?'), 'quiz tab All-4-Quadrants new problem resets to hidden');
+    $('#figure-pane .btn-reset').click(); ok(num('m7_ang') === 120 && vals().every((x) => x === '?'), 'quiz tab reset → 120° hidden'); }
+
   /* ---------- បេសកកម្ម (challenges) ---------- */
   const challengeDone = () => /challenge-ok/.test($('#challenge-box').innerHTML);
   const nextCh = () => { const b = $('#challenge-box [data-challenge-next]'); if (b) b.click(); };
@@ -320,7 +360,7 @@
       'similar-metric': [['AC² = BC · HC', 'AB² = BC · HB', 'HA² = HC · HB', 'AB · AC = BC · AH', 'BC² = AB² + AC²', '1 ÷ AC² + 1 ÷ AB² = 1 ÷ AH²'], 2],
       'polygons': [['(n − 2) × 180°', '360°', 'd = n(n − 3) ÷ 2', 'S = ½ × a × p'], 3],
       'solids-g9': [['S_L = ½ × p × a', 'V = ⅓ × S_B × h', 'S = 4πR²', 'V = (4/3)πR³', 'S₂ ÷ S₁ = k²', 'S_L = ½ × a × 2πR = πRa'], 4],
-      'trig-ratios': [['a ÷ c', 'tan A = sin A ÷ cos A', '1 : √3 : 2', '1 : 1 : √2', '√3/3', 'a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R', 'a² = b² + c² − 2bc·cos A', 'c² = a² + b² − 2ab·cos C', 'arcsin x ∈ [−π/2, π/2]', 'arccos x ∈ [0, π]', 'arctan x ∈ (−π/2, π/2)', 'arccot x ∈ (0, π)', '11π/6'], 5]
+      'trig-ratios': [['a ÷ c', 'tan A = sin A ÷ cos A', '1 : √3 : 2', '1 : 1 : √2', '√3/3', 'a ÷ sin A = b ÷ sin B = c ÷ sin C = 2R', 'a² = b² + c² − 2bc·cos A', 'c² = a² + b² − 2ab·cos C', 'arcsin x ∈ [−π/2, π/2]', 'arccos x ∈ [0, π]', 'arctan x ∈ (−π/2, π/2)', 'arccot x ∈ (0, π)', '11π/6'], 7]
     };
     Object.keys(COV).forEach((id) => {
       openAny2(id);
@@ -363,6 +403,8 @@
       if (id === 'trig-ratios' && m === 3) $$('#figure-pane .trig-col').forEach((b) => b.click());
       if (id === 'trig-ratios' && m === 4) { $('#figure-pane .btn-circ').click(); $('#figure-pane .btn-circ').click(); }
       if (id === 'trig-ratios' && m === 5) $$('#figure-pane .fn-btn').forEach((b) => b.click());
+      if (id === 'trig-ratios' && m === 6) { $('#figure-pane .btn-wave-play').click(); $('#figure-pane .btn-wave-play').click(); }
+      if (id === 'trig-ratios' && m === 7) { $('#figure-pane .tq-hint-btn').click(); $('#figure-pane .tq-reveal-btn').click(); }
       if (id === 'solids-g9' && m === 1) { const bt = $$('#figure-pane .fig-controls button')[2]; bt.click(); if (!$('#figure-pane .net-box svg')) $('#figure-pane .btn-net').click(); }
       if (id === 'solids-g9' && m === 2) { if (!$('#figure-pane .net-box svg')) $('#figure-pane .btn-net').click(); }
       if (id === 'solids-g9' && m === 4) subs().forEach((b) => b.click());
@@ -403,7 +445,7 @@
     const err0 = window.__errors.length;
 
     // របៀបផ្សេងមិនមានប៊ូតុងចលនា
-    open2('trig-ratios'); for (const m of [1, 3, 4, 5]) { setMode(m); ok(!bar(), `anim trig-ratios mode ${m}: no construction demo (not requested)`); }
+    open2('trig-ratios'); for (const m of [1, 3, 4, 5, 6, 7]) { setMode(m); ok(!bar(), `anim trig-ratios mode ${m}: no construction demo (not requested)`); }
 
     for (const [sub, tools] of PLAN) {
       const tag = `anim trig-ratios m2 ${sub ? '45-45-90' : '30-60-90'}`, N = tools.length;

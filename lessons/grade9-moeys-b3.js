@@ -750,14 +750,20 @@
   function mountTable(stage, api, L) {
     const { O, R } = UC;
     let deg = 30;
+    const layers = { sin: true, cos: true, tan: true, cot: true };
     const svg = newSvg(stage, L.aria);
     const fixed = circleBase(svg, true);
     fixed.push(textBox('O', 16, O.x - 10, O.y + 15));
     const COL = { cos: '#2563eb', sin: '#dc2626', tan: '#d97706', cot: '#059669' };
-    const guideV = line(svg, '#9ca3af', 1.2, { 'stroke-dasharray': '4 3' }), guideH = line(svg, '#9ca3af', 1.2, { 'stroke-dasharray': '4 3' });
-    const tanLine = line(svg, COL.tan, 3.4), cotLine = line(svg, COL.cot, 3.4), tanRay = line(svg, COL.tan, 1.2, { 'stroke-dasharray': '5 3' });
-    const cosL = line(svg, COL.cos, 3.4), sinL = line(svg, COL.sin, 3.4), rad = line(svg, '#1f2937', 2.6);
-    const arc = el('path', { fill: 'none', stroke: '#7c3aed', 'stroke-width': 2.5 }, svg);
+    /* ដាក់បន្ទាត់កោង/កាំនៅខាងក្រោមស្លាកដឺក្រេ-រ៉ាដ្យង់ កុំឱ្យបន្ទាត់ cot θ កាត់លើ π/3 */
+    const lineLayer = el('g', { class: 'uc-lines' });
+    const firstLbl = Array.from(svg.children).find((n) => n.tagName === 'text' && n.textContent === '0°/360°');
+    if (firstLbl) svg.insertBefore(lineLayer, firstLbl); else svg.appendChild(lineLayer);
+    const guideV = line(lineLayer, '#9ca3af', 1.2, { 'stroke-dasharray': '4 3' }), guideH = line(lineLayer, '#9ca3af', 1.2, { 'stroke-dasharray': '4 3' });
+    const tanRay = line(lineLayer, COL.tan, 1.2, { 'stroke-dasharray': '5 3', 'data-ray': 'tan' }), cotRay = line(lineLayer, COL.cot, 1.2, { 'stroke-dasharray': '5 3', 'data-ray': 'cot' });
+    const tanLine = line(lineLayer, COL.tan, 3.4, { 'data-seg': 'tan' }), cotLine = line(lineLayer, COL.cot, 3.4, { 'data-seg': 'cot' });
+    const cosL = line(lineLayer, COL.cos, 3.4, { 'data-seg': 'cos' }), sinL = line(lineLayer, COL.sin, 3.4, { 'data-seg': 'sin' }), rad = line(lineLayer, '#1f2937', 2.6);
+    const arc = el('path', { fill: 'none', stroke: '#7c3aed', 'stroke-width': 2.5 }, lineLayer);
     const marks = SPECIAL.map((d) => {
       const m = dot(svg, '#9ca3af', 4.5); m.dataset.deg = String(d); setPt(m, pol(d, R));
       if (d === 360) m.style.pointerEvents = 'none'; else m.style.cursor = 'pointer';
@@ -772,6 +778,16 @@
     place(lO, O.x - 10, O.y + 14);
     const hP = makeHandle(svg, 'P'); hP.setAttribute('fill', '#7c3aed');
     const show = (n, on) => { n.style.display = on ? '' : 'none'; };
+    /* ប៊ូតុងបិទ/បើកស្រទាប់ sin θ, cos θ, tan θ, cot θ ដោយឯករាជ្យ */
+    const togBar = document.createElement('div'); togBar.className = 'fig-controls trig-toggles'; togBar.setAttribute('role', 'group');
+    const togBtns = {};
+    [['sin', 'sin θ'], ['cos', 'cos θ'], ['tan', 'tan θ'], ['cot', 'cot θ']].forEach(([k, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'trig-layer-btn'; b.dataset.layer = k; b.textContent = label;
+      b.setAttribute('aria-pressed', 'true');
+      b.addEventListener('click', () => { layers[k] = !layers[k]; b.setAttribute('aria-pressed', String(layers[k])); update(); });
+      togBar.appendChild(b); togBtns[k] = b;
+    });
     /* តារាង HTML: ១ ជួរក្នុងមួយមុំ (១៧ ជួរ) — តម្លៃទាំងអស់ជា KaTeX (data-plain = អត្ថបទធម្មតាសម្រាប់ផ្ទៀងផ្ទាត់) */
     const wrap = document.createElement('div'); wrap.className = 'trig-table-wrap'; wrap.style.cssText = 'overflow:auto;max-height:230px;margin-top:8px';
     const tbl = document.createElement('table'); tbl.className = 'trig-table'; tbl.style.cssText = 'border-collapse:collapse;margin:0 auto;font-size:13px;text-align:center';
@@ -793,35 +809,38 @@
       });
       tbl.appendChild(tr);
     });
-    tbl.querySelectorAll('td,th').forEach((c) => { c.style.border = '1px solid #d1d5db'; c.style.padding = '2px 6px'; });
+    tbl.querySelectorAll('td,th').forEach((c) => { c.style.border = '1px solid #d1d5db'; c.style.padding = '3px 6px'; });
     wrap.appendChild(tbl);
     function update() {
       const P = pol(deg, R), Px = { x: P.x, y: O.y }, Py = { x: O.x, y: P.y };
       setLine(rad, O, P); setLine(cosL, O, Px); setLine(sinL, O, Py); setPt(hP, P);
       setLine(guideV, P, Px); setLine(guideH, P, Py);
+      show(cosL, layers.cos); show(guideV, layers.cos); show(sinL, layers.sin); show(guideH, layers.sin);
       const t = trigTable(deg), s = t[0].val, c = t[1].val;
       const tv = t[2].val, cv = t[3].val;
-      show(tanLine, tv !== null); show(tanRay, tv !== null); show(tags.tan, tv !== null);
+      const showTan = layers.tan && tv !== null, showCot = layers.cot && cv !== null;
+      show(tanLine, showTan); show(tanRay, showTan); show(tags.tan, showTan);
+      show(cotLine, showCot); show(cotRay, showCot); show(tags.cot, showCot);
       /* ស្លាកផ្លាស់ទីដាក់ទៅកន្លែងទំនេរ: រក្សាបញ្ជីប្រអប់ដែលបានកាន់ (ស្លាកដឺក្រេ/រ៉ាដ្យង់ + ស្លាកដែលបានដាក់រួច) */
       const taken = fixed.slice(), wdt = (n, sz, bold) => String(n.textContent).length * sz * (bold ? 0.5 : 0.46) + 3;
       const put = (node, sz, bold, cands) => { const w = wdt(node, sz, bold), h = sz * 1.2, r = pickSpot(w, h + 2, cands.map((p) => ({ x: p.x, y: p.y + 1 })), taken); place(node, r.c.x, r.c.y - 1); taken.push(r.b); };
-      taken.push(boxOf(P.x, P.y, 16, 16));                 // ចំណុចអូស P
-      if (tv !== null) {
+      taken.push(boxOf(P.x, P.y, 18, 18));                 // ចំណុចអូស P
+      if (showTan) {
         const ty = clamp(O.y - R * tv, O.y - 140, O.y + 140), T = { x: O.x + R, y: ty };
-        setLine(tanLine, { x: O.x + R, y: O.y }, T); setLine(tanRay, O, T);
+        setLine(tanLine, { x: O.x + R, y: O.y }, T); setLine(tanRay, c >= 0 ? O : P, T);
         const my = (O.y + ty) / 2, bx = O.x + R + 22;
         put(tags.tan, 11, true, spread({ x: bx, y: my }, [0, 8, 16, -44, -52], [0, -12, 12, -24, 24, -36, 36, -50, 50]).concat(spread({ x: O.x + R - 24, y: my }, [0, -10], [0, -14, 14, -28, 28])));
       }
-      show(cotLine, cv !== null); show(tags.cot, cv !== null);
-      if (cv !== null) {
-        const cx = clamp(O.x + R * cv, O.x - 140, O.x + 140), mx = (O.x + cx) / 2, up = O.y - R - 11, dn = O.y - R + 13;
-        setLine(cotLine, { x: O.x, y: O.y - R }, { x: cx, y: O.y - R });
+      if (showCot) {
+        const cx = clamp(O.x + R * cv, O.x - 140, O.x + 140), C = { x: cx, y: O.y - R }, mx = (O.x + cx) / 2, up = O.y - R - 11, dn = O.y - R + 13;
+        setLine(cotLine, { x: O.x, y: O.y - R }, C); setLine(cotRay, s >= 0 ? O : P, C);
         put(tags.cot, 11, true, spread({ x: mx, y: up }, [0, 14, -14, 28, -28, 42, -42, 56, -56], [0]).concat(spread({ x: mx, y: dn }, [0, 14, -14, 28, -28, 42, -42], [0, 12])));
       }
       const side = s >= 0 ? 1 : -1;
-      show(tags.cos, Math.abs(c) > 0.05); show(tags.sin, Math.abs(s) > 0.05);
-      put(tags.cos, 11, true, spread({ x: (O.x + Px.x) / 2, y: O.y + side * 13 }, [0, 12, -12, 24, -24, 36, -36], [0, -2 * side * 13 + 0.001, side * 12]));
-      put(tags.sin, 11, true, spread({ x: O.x + (c >= 0 ? -23 : 23), y: (O.y + Py.y) / 2 }, [0, (c >= 0 ? -6 : 6), (c >= 0 ? 46 : -46)], [0, -12, 12, -24, 24, -36, 36]));
+      const showCosTag = layers.cos && Math.abs(c) > 0.05, showSinTag = layers.sin && Math.abs(s) > 0.05;
+      show(tags.cos, showCosTag); show(tags.sin, showSinTag);
+      if (showCosTag) put(tags.cos, 11, true, spread({ x: (O.x + Px.x) / 2, y: O.y + side * 13 }, [0, 12, -12, 24, -24, 36, -36], [0, -2 * side * 13 + 0.001, side * 12]));
+      if (showSinTag) put(tags.sin, 11, true, spread({ x: O.x + (c >= 0 ? -23 : 23), y: (O.y + Py.y) / 2 }, [0, (c >= 0 ? -6 : 6), (c >= 0 ? 46 : -46)], [0, -12, 12, -24, 24, -36, 36]));
       /* ស្លាកដែលមានកន្លែងជ្រើសច្រើន (P និងមុំ θ) ដាក់ក្រោយគេ ដើម្បីគេចស្លាកបន្ទាត់ដែលមានកន្លែងតិច */
       const mA = deg === 0 ? 0 : (deg === 360 ? 45 : deg / 2); tA.textContent = deg + '°';
       put(tA, 11, true, [30, 36, 42, 48, 54].map((r) => pol(mA, r)).concat(ringSpots(pol(mA, 40), mA, [10, 18])));
@@ -846,7 +865,11 @@
       if (a < 0) a += 360;
       select(snapAngle(a, deg));
     });
-    stage.append(wrap, resetBar(L, () => { deg = 30; update(); }));
+    stage.append(togBar, wrap, resetBar(L, () => {
+      deg = 30;
+      Object.keys(layers).forEach((k) => { layers[k] = true; togBtns[k].setAttribute('aria-pressed', 'true'); });
+      update();
+    }));
     update();
   }
 
@@ -950,10 +973,242 @@
     setRange(); update();
   }
 
-  Construct2D.register('trig-ratios', withModes([mountTrig1, withSubs([mountSpecial(30), mountSpecial(45)], ['m2a_', 'm2b_']), mountTable, mountLaws, mountInverse], { select: true }));
+  /* ---- របៀប ៦: រង្វង់ត្រីកោណមាត្រ + ក្រាបរលក sin θ / cos θ ---- */
+  function mountWave(stage, api, L) {
+    const O = { x: 78, y: 150 }, R = 60, GX0 = 166, GW = 216, GY = 150;
+    let deg = 30, showSin = true, showCos = true, playing = false, rafId = null, lastTs = 0;
+    const svg = newSvg(stage, L.aria);
+    const gx = (d) => GX0 + (d / 360) * GW;
+    const wavePath = (fn, upTo) => {
+      const pts = [];
+      const maxD = Math.max(0, Math.min(360, upTo));
+      for (let d = 0; d <= maxD; d += 3) pts.push(`${d === 0 ? 'M' : 'L'} ${gx(d).toFixed(1)} ${(GY - R * fn(d * D)).toFixed(1)}`);
+      if (maxD % 3 !== 0) pts.push(`L ${gx(maxD).toFixed(1)} ${(GY - R * fn(maxD * D)).toFixed(1)}`);
+      return pts.join(' ');
+    };
+    /* រង្វង់ខាងឆ្វេង */
+    el('circle', { cx: O.x, cy: O.y, r: R, fill: 'rgba(37,99,235,.05)', stroke: '#9ca3af', 'stroke-width': 2 }, svg);
+    line(svg, '#6b7280', 1.3, { x1: O.x - R - 12, y1: O.y, x2: O.x + R + 12, y2: O.y });
+    line(svg, '#6b7280', 1.3, { x1: O.x, y1: O.y + R + 14, x2: O.x, y2: O.y - R - 14 });
+    const lO = lbl(svg, 'O', Object.assign({ 'font-size': 11, fill: '#374151' }, NUM)); place(lO, O.x - 9, O.y + 12);
+    /* អ័ក្សក្រាបរលកខាងស្ដាំ */
+    line(svg, '#6b7280', 1.4, { x1: GX0 - 6, y1: GY, x2: GX0 + GW + 10, y2: GY });
+    line(svg, '#6b7280', 1.4, { x1: GX0, y1: GY + R + 16, x2: GX0, y2: GY - R - 16 });
+    line(svg, '#e5e7eb', 1.1, { x1: GX0, y1: GY - R, x2: GX0 + GW, y2: GY - R, 'stroke-dasharray': '4 3' });
+    line(svg, '#e5e7eb', 1.1, { x1: GX0, y1: GY + R, x2: GX0 + GW, y2: GY + R, 'stroke-dasharray': '4 3' });
+    [[0, '0'], [90, 'π/2'], [180, 'π'], [270, '3π/2'], [360, '2π']].forEach(([d, txt]) => {
+      const x = gx(d);
+      if (d > 0) line(svg, '#e5e7eb', 1, { x1: x, y1: GY - R - 6, x2: x, y2: GY + R + 6 });
+      const t = lbl(svg, txt, Object.assign({ 'font-size': 10, fill: '#4b5563', 'text-anchor': 'middle' }, NUM)); place(t, x, GY + R + 22);
+    });
+    const t1 = lbl(svg, '+1', Object.assign({ 'font-size': 10, fill: '#4b5563', 'text-anchor': 'end' }, NUM)); place(t1, GX0 - 5, GY - R + 3);
+    const tm1 = lbl(svg, '−1', Object.assign({ 'font-size': 10, fill: '#4b5563', 'text-anchor': 'end' }, NUM)); place(tm1, GX0 - 5, GY + R + 3);
+    const tTh = lbl(svg, 'θ', Object.assign({ 'font-size': 12, fill: '#374151', 'font-weight': 700 }, NUM)); place(tTh, GX0 + GW + 10, GY + 13);
+    /* ក្រាបរលកពេញ (ស្រាល) + ក្រាបគូសតាម θ (ដិត) */
+    const sinGhost = el('path', { d: wavePath(Math.sin, 360), fill: 'none', stroke: '#dc2626', 'stroke-width': 1.4, 'stroke-opacity': 0.25 }, svg);
+    const cosGhost = el('path', { d: wavePath(Math.cos, 360), fill: 'none', stroke: '#2563eb', 'stroke-width': 1.4, 'stroke-opacity': 0.25 }, svg);
+    const sinTrace = el('path', { fill: 'none', stroke: '#dc2626', 'stroke-width': 2.6, 'data-wave-path': 'sin' }, svg);
+    const cosTrace = el('path', { fill: 'none', stroke: '#2563eb', 'stroke-width': 2.6, 'data-wave-path': 'cos' }, svg);
+    /* ខ្សែបញ្ចាំងផ្ដេកពី P → ក្រាប sin θ និងបន្ទាត់ឈរត្រង់ θ */
+    const projH = line(svg, '#dc2626', 1.4, { 'stroke-dasharray': '5 3', 'data-wave-proj': 'sin' });
+    const vCursor = line(svg, '#9ca3af', 1.2, { 'stroke-dasharray': '3 3' });
+    const cosSeg = line(svg, '#2563eb', 3), sinSeg = line(svg, '#dc2626', 3), radL = line(svg, '#1f2937', 2.2);
+    const angPath = el('path', { fill: 'none', stroke: '#7c3aed', 'stroke-width': 2 }, svg);
+    const dotSin = dot(svg, '#dc2626', 4.5), dotCos = dot(svg, '#2563eb', 4.5);
+    const lP = halo(lbl(svg, 'P', Object.assign({ 'font-size': 12, 'font-weight': 700, fill: '#7c3aed' }, NUM)));
+    const lDeg = halo(lbl(svg, '', Object.assign({ 'font-size': 11, 'font-weight': 700, fill: '#7c3aed', 'text-anchor': 'middle' }, NUM))); place(lDeg, O.x, O.y - R - 22);
+    const lLegendS = halo(lbl(svg, 'y = sin θ', Object.assign({ 'font-size': 11, 'font-weight': 700, fill: '#dc2626', 'text-anchor': 'start' }, NUM))); place(lLegendS, GX0 + 8, 20);
+    const lLegendC = halo(lbl(svg, 'y = cos θ', Object.assign({ 'font-size': 11, 'font-weight': 700, fill: '#2563eb', 'text-anchor': 'start' }, NUM))); place(lLegendC, GX0 + 96, 20);
+    const hP = makeHandle(svg, 'P'); hP.setAttribute('fill', '#7c3aed');
+    const show = (n, on) => { n.style.display = on ? '' : 'none'; };
+    const sched = () => Construct2D.scheduler || { request: (fn) => requestAnimationFrame(fn), cancel: (id) => cancelAnimationFrame(id) };
+    function stopPlay() {
+      if (rafId !== null) { sched().cancel(rafId); rafId = null; }
+      playing = false;
+      btnPlay.setAttribute('aria-pressed', 'false');
+      btnPlay.textContent = L.wavePlay || '▶ Play';
+    }
+    function tick(ts) {
+      if (!playing) return;
+      const dt = lastTs ? Math.min(0.1, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      deg = (deg + dt * 60) % 360;
+      update();
+      rafId = sched().request(tick);
+    }
+    function startPlay() {
+      if (playing) return;
+      playing = true; lastTs = 0;
+      btnPlay.setAttribute('aria-pressed', 'true');
+      btnPlay.textContent = L.wavePause || '⏸ Pause';
+      rafId = sched().request(tick);
+    }
+    /* របារបញ្ជា: លេង/ផ្អាក + បិទបើក sin/cos + កំណត់ដើម */
+    const bar = document.createElement('div'); bar.className = 'fig-controls trig-wave-bar';
+    const btnPlay = document.createElement('button'); btnPlay.type = 'button'; btnPlay.className = 'btn-wave-play';
+    btnPlay.textContent = L.wavePlay || '▶ Play'; btnPlay.setAttribute('aria-pressed', 'false');
+    btnPlay.addEventListener('click', () => { if (playing) stopPlay(); else startPlay(); });
+    const btnSin = document.createElement('button'); btnSin.type = 'button'; btnSin.className = 'wave-toggle'; btnSin.dataset.wave = 'sin'; btnSin.textContent = 'y = sin θ'; btnSin.setAttribute('aria-pressed', 'true');
+    btnSin.addEventListener('click', () => { showSin = !showSin; btnSin.setAttribute('aria-pressed', String(showSin)); update(); });
+    const btnCos = document.createElement('button'); btnCos.type = 'button'; btnCos.className = 'wave-toggle'; btnCos.dataset.wave = 'cos'; btnCos.textContent = 'y = cos θ'; btnCos.setAttribute('aria-pressed', 'true');
+    btnCos.addEventListener('click', () => { showCos = !showCos; btnCos.setAttribute('aria-pressed', String(showCos)); update(); });
+    const btnRes = document.createElement('button'); btnRes.type = 'button'; btnRes.className = 'btn-reset'; btnRes.textContent = L.reset || 'Reset';
+    btnRes.addEventListener('click', () => { stopPlay(); deg = 30; showSin = true; showCos = true; btnSin.setAttribute('aria-pressed', 'true'); btnCos.setAttribute('aria-pressed', 'true'); update(); });
+    bar.append(btnPlay, btnSin, btnCos, btnRes);
+    function update() {
+      const radV = deg * D, s = Math.sin(radV), c = Math.cos(radV);
+      const P = { x: O.x + R * c, y: O.y - R * s };
+      const wx = gx(deg), ys = GY - R * s, yc = GY - R * c;
+      setLine(radL, O, P); setLine(cosSeg, O, { x: P.x, y: O.y }); setLine(sinSeg, { x: P.x, y: O.y }, P); setPt(hP, P);
+      const lp = away(O, P, 14); place(lP, lp.x, lp.y);
+      lDeg.textContent = `θ = ${Math.round(deg)}°`;
+      if (deg < 0.5) angPath.setAttribute('d', '');
+      else if (deg >= 359.5) angPath.setAttribute('d', `M ${O.x + 18} ${O.y} A 18 18 0 1 0 ${O.x - 18} ${O.y} A 18 18 0 1 0 ${O.x + 18} ${O.y}`);
+      else angPath.setAttribute('d', `M ${O.x + 18} ${O.y} A 18 18 0 ${deg > 180 ? 1 : 0} 0 ${O.x + 18 * c} ${O.y - 18 * s}`);
+      sinTrace.setAttribute('d', wavePath(Math.sin, deg));
+      cosTrace.setAttribute('d', wavePath(Math.cos, deg));
+      setLine(projH, P, { x: wx, y: ys });
+      setLine(vCursor, { x: wx, y: GY - R - 6 }, { x: wx, y: GY + R + 6 });
+      setPt(dotSin, { x: wx, y: ys }); setPt(dotCos, { x: wx, y: yc });
+      [sinGhost, sinTrace, projH, dotSin, sinSeg, lLegendS].forEach((n) => show(n, showSin));
+      [cosGhost, cosTrace, dotCos, cosSeg, lLegendC].forEach((n) => show(n, showCos));
+      const dRound = Math.round(deg);
+      const radStr = SPECIAL.includes(dRound) ? `${radLabel(dRound)} ≈ ${f3(radV)}` : `${f3(radV / PI)}π ≈ ${f3(radV)}`;
+      api.emit('m6_', {
+        ang: deg, rad: radStr, sin: f3(s), cos: f3(c),
+        phase: `${f3(c)} = ${f3(Math.sin((deg + 90) * D))}`
+      }, { deg, sin: s, cos: c, playing });
+    }
+    attachDrag(svg, hP, (p) => {
+      stopPlay();
+      let a = Math.atan2(O.y - p.y, p.x - O.x) / D;
+      if (a < 0) a += 360;
+      const sn = snapAngle(a, deg);
+      deg = Math.abs(sn - a) <= 3.5 ? sn : Math.round(a);
+      update();
+    });
+    stage.appendChild(bar);
+    update();
+    return stopPlay;
+  }
+
+  /* ---- របៀប ៧: លាក់តម្លៃ (Unit Circle Quiz — 2-Stage Reveal) ---- */
+  const Q1_ANGLES = [0, 30, 45, 60, 90];
+  const ALL_Q_ANGLES = SPECIAL.slice(0, 16); // 0°..330°
+  function mountTrigQuiz(stage, api, L) {
+    const { O, R } = UC;
+    let scope = 'all', deg = 120, revealStage = 0;
+    const svg = newSvg(stage, L.aria);
+    circleBase(svg, false);
+    const refTri = el('polygon', { fill: 'rgba(245,166,35,.16)', stroke: '#d97706', 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, svg);
+    const guideV = line(svg, '#9ca3af', 1.2, { 'stroke-dasharray': '4 3' }), guideH = line(svg, '#9ca3af', 1.2, { 'stroke-dasharray': '4 3' });
+    const cosL = line(svg, '#2563eb', 3.4), sinL = line(svg, '#dc2626', 3.4), rad = line(svg, '#1f2937', 2.6);
+    const arc = el('path', { fill: 'none', stroke: '#7c3aed', 'stroke-width': 2.5 }, svg);
+    const pDot = dot(svg, '#7c3aed', 6.5);
+    const lO = lbl(svg, 'O'); place(lO, O.x - 10, O.y + 14);
+    const lP = halo(lbl(svg, 'P', Object.assign({ 'font-size': 14, 'font-weight': 700, fill: '#7c3aed' }, NUM)));
+    const lAng = halo(lbl(svg, '', Object.assign({ 'font-size': 13, 'font-weight': 700, fill: '#7c3aed', 'text-anchor': 'start' }, NUM)));
+    lAng.setAttribute('x', 10); lAng.setAttribute('y', 22);
+    const lRef = halo(lbl(svg, '', Object.assign({ 'font-size': 12, 'font-weight': 700, fill: '#d97706', 'text-anchor': 'start' }, NUM)));
+    lRef.setAttribute('x', 10); lRef.setAttribute('y', 42);
+    const show = (n, on) => { n.style.display = on ? '' : 'none'; };
+    /* របារប៊ូតុង Quiz */
+    const bar = document.createElement('div'); bar.className = 'fig-controls ci-bar tq-bar';
+    const bQ1 = document.createElement('button'); bQ1.type = 'button'; bQ1.className = 'tq-scope-btn'; bQ1.dataset.scope = 'q1'; bQ1.textContent = L.qScopeQ1 || 'Quadrant I (0°–90°)';
+    const bAll = document.createElement('button'); bAll.type = 'button'; bAll.className = 'tq-scope-btn'; bAll.dataset.scope = 'all'; bAll.textContent = L.qScopeAll || 'All 4 Quadrants';
+    const bNew = document.createElement('button'); bNew.type = 'button'; bNew.className = 'tq-new ci-primary'; bNew.textContent = L.qNew || 'New Problem';
+    const bHint = document.createElement('button'); bHint.type = 'button'; bHint.className = 'tq-hint-btn'; bHint.textContent = L.qHint || '1. Show Hint';
+    const bRev = document.createElement('button'); bRev.type = 'button'; bRev.className = 'tq-reveal-btn ci-reveal'; bRev.textContent = L.qReveal || '2. Reveal Values';
+    const bRes = document.createElement('button'); bRes.type = 'button'; bRes.className = 'btn-reset'; bRes.textContent = L.reset || 'Reset';
+    bar.append(bQ1, bAll, bNew, bHint, bRev, bRes);
+    /* កាត Quiz ខាងក្រោម */
+    const card = document.createElement('div'); card.className = 'tq-card';
+    const head = document.createElement('div'); head.className = 'tq-head';
+    const angEl = document.createElement('div'); angEl.className = 'tq-angle';
+    const badgeEl = document.createElement('span'); badgeEl.className = 'tq-stage-badge';
+    head.append(angEl, badgeEl);
+    const hintEl = document.createElement('div'); hintEl.className = 'tq-hint'; hintEl.hidden = true;
+    const grid = document.createElement('div'); grid.className = 'tq-grid';
+    const qCells = {};
+    [['sin', '\\sin\\theta'], ['cos', '\\cos\\theta'], ['tan', '\\tan\\theta'], ['cot', '\\cot\\theta']].forEach(([k, tex]) => {
+      const c = document.createElement('div'); c.className = 'tq-cell'; c.dataset.fn = k;
+      const f = document.createElement('div'); f.className = 'tq-fn'; f.innerHTML = mathHtml(tex);
+      const v = document.createElement('div'); v.className = 'tq-val';
+      c.append(f, v); grid.appendChild(c); qCells[k] = { c, v };
+    });
+    card.append(head, hintEl, grid);
+    function pickNew() {
+      const pool = (scope === 'q1' ? Q1_ANGLES : ALL_Q_ANGLES).filter((d) => d !== deg);
+      deg = pool[Math.floor(Math.random() * pool.length)];
+      revealStage = 0; update();
+    }
+    bQ1.addEventListener('click', () => { scope = 'q1'; if (!Q1_ANGLES.includes(deg)) deg = 30; revealStage = 0; update(); });
+    bAll.addEventListener('click', () => { scope = 'all'; revealStage = 0; update(); });
+    bNew.addEventListener('click', pickNew);
+    bHint.addEventListener('click', () => { revealStage = Math.max(revealStage, 1); update(); });
+    bRev.addEventListener('click', () => { revealStage = 2; update(); });
+    bRes.addEventListener('click', () => { scope = 'all'; deg = 120; revealStage = 0; update(); });
+    function signRule(d) {
+      const q = quadOf(d);
+      const signs = [
+        'sin +, cos +, tan +, cot +',
+        'sin +, cos −, tan −, cot −',
+        'sin −, cos −, tan +, cot +',
+        'sin −, cos +, tan −, cot −'
+      ];
+      return d % 90 === 0 ? (L.qAxisNote || 'On coordinate axis') : signs[q];
+    }
+    function update() {
+      const P = pol(deg, R), Px = { x: P.x, y: O.y }, Py = { x: O.x, y: P.y };
+      setLine(rad, O, P); setPt(pDot, P);
+      const lp = away(O, P, 15); place(lP, lp.x, lp.y);
+      arc.setAttribute('d', sweepD(24, deg));
+      setLine(guideV, P, Px); setLine(guideH, P, Py);
+      setLine(cosL, O, Px); setLine(sinL, O, Py);
+      refTri.setAttribute('points', `${O.x},${O.y} ${Px.x},${Px.y} ${P.x},${P.y}`);
+      const rAng = refAngle(deg), qTxt = quadText(deg);
+      show(refTri, revealStage >= 1 && deg % 90 !== 0);
+      show(lRef, revealStage >= 1);
+      show(cosL, revealStage >= 2); show(sinL, revealStage >= 2);
+      lAng.textContent = `θ = ${deg}° (${radLabel(deg)})`;
+      lRef.textContent = deg % 90 === 0 ? qTxt : `α = ${rAng}° (${qTxt})`;
+      bQ1.setAttribute('aria-pressed', String(scope === 'q1'));
+      bAll.setAttribute('aria-pressed', String(scope === 'all'));
+      bHint.setAttribute('aria-pressed', String(revealStage >= 1));
+      bRev.setAttribute('aria-pressed', String(revealStage >= 2));
+      angEl.innerHTML = mathHtml(`\\theta = ${deg}^{\\circ} = ${radTex(deg)}`);
+      badgeEl.className = 'tq-stage-badge' + (revealStage === 2 ? ' done' : '');
+      badgeEl.textContent = revealStage === 0 ? (L.qHidden || 'Values hidden') : (revealStage === 1 ? (L.qHintTitle || 'Hint shown') : (L.qShown || 'Values revealed'));
+      hintEl.hidden = revealStage < 1;
+      if (revealStage >= 1) {
+        const qLbl = L.qQuadLabel || 'Quadrant / Axis', rLbl = L.qRefLabel || 'Reference angle', sLbl = L.qSignLabel || 'Signs';
+        hintEl.innerHTML = `<strong>${qLbl}:</strong> ${qTxt} &nbsp;|&nbsp; <strong>${rLbl}:</strong> ${mathHtml(rAng + '^{\\circ} = ' + radTex(rAng))} &nbsp;|&nbsp; <strong>${sLbl}:</strong> ${signRule(deg)}`;
+      }
+      const t = trigTable(deg), ex = EXACT[deg];
+      ['sin', 'cos', 'tan', 'cot'].forEach((k, i) => {
+        const cell = qCells[k];
+        cell.c.classList.toggle('revealed', revealStage === 2);
+        if (revealStage < 2) { cell.v.textContent = '?'; cell.v.dataset.plain = '?'; }
+        else if (ex[i] === null) { cell.v.textContent = '—'; cell.v.dataset.plain = '—'; }
+        else { cell.v.innerHTML = mathHtml(exTex(ex[i])); cell.v.dataset.plain = ex[i]; }
+      });
+      const mv = (tex, plain) => ({ tex, plain });
+      const cellOut = (i) => (revealStage < 2 ? '?' : (ex[i] === null ? '—' : mv(exTex(ex[i]), ex[i])));
+      api.emit('m7_', {
+        ang: deg, rad: mv(radTex(deg), radLabel(deg)),
+        quad: revealStage >= 1 ? qTxt : '?',
+        ref: revealStage >= 1 ? `${rAng}° (${radLabel(rAng)})` : '?',
+        sin: cellOut(0), cos: cellOut(1), tan: cellOut(2), cot: cellOut(3)
+      }, { deg, scope, stage: revealStage, sin: t[0].val, cos: t[1].val });
+    }
+    stage.append(bar, card);
+    update();
+  }
+
+  Construct2D.register('trig-ratios', withModes([mountTrig1, withSubs([mountSpecial(30), mountSpecial(45)], ['m2a_', 'm2b_']), mountTable, mountLaws, mountInverse, mountWave, mountTrigQuiz], { select: true }));
 
   /* ---------- មុខងារសុទ្ធ សម្រាប់តេស្ត ---------- */
-  window.Grade9B3 = { similarRects, pyramidNet, coneNet, pyramidStats, coneStats, sphereStats, similarSolids, trigRatios, trigTable, SPECIAL, EXACT, TRI_K, radLabel, exTex, radTex, pickSpot, boxOf, boxHit, UC, snapAngle, relText, solveTriangle, inverseTrig, INV, snapX, angText };
+  window.Grade9B3 = { similarRects, pyramidNet, coneNet, pyramidStats, coneStats, sphereStats, similarSolids, trigRatios, trigTable, SPECIAL, EXACT, TRI_K, radLabel, exTex, radTex, pickSpot, boxOf, boxHit, UC, snapAngle, relText, solveTriangle, inverseTrig, INV, snapX, angText, refAngle, quadOf, quadText };
 
   /* =====================================================================
      តារាងតម្លៃផ្ទាល់ (KM/EN): [key, label KM, label EN, unit]
@@ -998,7 +1253,12 @@
     ['m4_sa', '$\\frac{a}{\\sin A}$', '$\\frac{a}{\\sin A}$'], ['m4_sb', '$\\frac{b}{\\sin B}$', '$\\frac{b}{\\sin B}$'], ['m4_sc', '$\\frac{c}{\\sin C}$', '$\\frac{c}{\\sin C}$'], ['m4_R2', '2R (ពីកាំរង្វង់ចារឹកក្រៅ)', '2R (from the circumradius)'],
     ['m4_la', '$a^2 = b^2 + c^2 - 2bc \\cdot \\cos A$', '$a^2 = b^2 + c^2 - 2bc \\cdot \\cos A$'], ['m4_lb', '$b^2 = a^2 + c^2 - 2ac \\cdot \\cos B$', '$b^2 = a^2 + c^2 - 2ac \\cdot \\cos B$'], ['m4_lc', '$c^2 = a^2 + b^2 - 2ab \\cdot \\cos C$', '$c^2 = a^2 + b^2 - 2ab \\cdot \\cos C$'],
     ['m5_fn', 'អនុគមន៍', 'Function'], ['m5_x', 'តម្លៃ x', 'Value x'], ['m5_rad', 'លទ្ធផល (រ៉ាដ្យង់)', 'Result (radians)'], ['m5_deg', 'លទ្ធផល (ដឺក្រេ)', 'Result (degrees)', 'd'],
-    ['m5_dom', 'ដែនកំណត់ x', 'Domain of x'], ['m5_rng', 'ដែនតម្លៃ (មុំគោល)', 'Range (principal value)'], ['m5_quad', 'កាដ្រង់នៃមុំ', 'Quadrants of the angle'], ['m5_chk', 'ផ្ទៀងផ្ទាត់', 'Check']
+    ['m5_dom', 'ដែនកំណត់ x', 'Domain of x'], ['m5_rng', 'ដែនតម្លៃ (មុំគោល)', 'Range (principal value)'], ['m5_quad', 'កាដ្រង់នៃមុំ', 'Quadrants of the angle'], ['m5_chk', 'ផ្ទៀងផ្ទាត់', 'Check'],
+    ['m6_ang', 'មុំ $\\theta$ (ដឺក្រេ)', 'Angle $\\theta$ (degrees)', 'd'], ['m6_rad', 'មុំ $\\theta$ (រ៉ាដ្យង់)', 'Angle $\\theta$ (radians)'],
+    ['m6_sin', '$y = \\sin \\theta$', '$y = \\sin \\theta$'], ['m6_cos', '$y = \\cos \\theta$', '$y = \\cos \\theta$'], ['m6_phase', '$\\cos \\theta = \\sin (\\theta + 90^{\\circ})$', '$\\cos \\theta = \\sin (\\theta + 90^{\\circ})$'],
+    ['m7_ang', 'មុំ $\\theta$ (ដឺក្រេ)', 'Angle $\\theta$ (degrees)', 'd'], ['m7_rad', 'មុំ $\\theta$ (រ៉ាដ្យង់)', 'Angle $\\theta$ (radians)'],
+    ['m7_quad', 'កាដ្រង់ / អ័ក្ស', 'Quadrant / axis'], ['m7_ref', 'មុំយោង $\\alpha$', 'Reference angle $\\alpha$'],
+    ['m7_sin', '$\\sin \\theta$', '$\\sin \\theta$'], ['m7_cos', '$\\cos \\theta$', '$\\cos \\theta$'], ['m7_tan', '$\\tan \\theta$', '$\\tan \\theta$'], ['m7_cot', '$\\cot \\theta$', '$\\cot \\theta$']
   ]);
 
   /* =====================================================================
@@ -1023,9 +1283,14 @@
     },
     figToggle: {
       'trig-ratios': {
-        modes: ['១. ផលធៀបក្នុងត្រីកោណកែង', '២. ត្រីកោណពិសេស', '៣. រង្វង់ត្រីកោណមាត្រ 360°', '៤. ទ្រឹស្តីបទស៊ីនុស-កូស៊ីនុស', '៥. អនុគមន៍ត្រីកោណមាត្រច្រាស'], modeLabel: 'ជ្រើសរបៀបរៀន',
+        modes: ['១. ផលធៀបក្នុងត្រីកោណកែង', '២. ត្រីកោណពិសេស', '៣. រង្វង់ត្រីកោណមាត្រ 360°', '៤. ទ្រឹស្តីបទស៊ីនុស-កូស៊ីនុស', '៥. អនុគមន៍ត្រីកោណមាត្រច្រាស', '៦. រង្វង់ + ក្រាបរលក', '៧. លាក់តម្លៃ (Quiz)'], modeLabel: 'ជ្រើសរបៀបរៀន',
         hideCirc: 'លាក់រង្វង់ចារឹកក្រៅ', showCirc: 'បង្ហាញរង្វង់ចារឹកក្រៅ',
-        sub: ['30°-60°-90° (កន្លះសម័ង្ស)', '45°-45°-90° (កែងសមបាត)']
+        sub: ['30°-60°-90° (កន្លះសម័ង្ស)', '45°-45°-90° (កែងសមបាត)'],
+        wavePlay: '▶ លេងចលនា', wavePause: '⏸ ផ្អាក',
+        qScopeQ1: 'កាដ្រង់ I (0°–90°)', qScopeAll: 'ទាំង ៤ កាដ្រង់ (0°–360°)',
+        qNew: 'បង្កើតលំហាត់ថ្មី', qHint: '១. មើលតម្រុយ', qReveal: '២. បង្ហាញចម្លើយ',
+        qHidden: 'លាក់តម្លៃ', qHintTitle: 'បង្ហាញតម្រុយ', qShown: 'បង្ហាញចម្លើយ',
+        qQuadLabel: 'កាដ្រង់ / អ័ក្ស', qRefLabel: 'មុំយោង', qSignLabel: 'សញ្ញា', qAxisNote: 'ស្ថិតលើអ័ក្សកូអរដោនេ'
       }
     },
     quiz: {
@@ -1100,7 +1365,9 @@
           'របៀប ២៖ ជ្រើសត្រីកោណកន្លះសម័ង្ស $(1 : \\sqrt{3} : 2)$ ឬត្រីកោណកែងសមបាត $(1 : 1 : \\sqrt{2})$ ហើយទាញ B ដើម្បីប្តូរទំហំ ផលធៀបនៅថេរជានិច្ច។',
           'របៀប ៣៖ អូសចំណុច P ជុំវិញរង្វង់ត្រីកោណមាត្រ $0^{\\circ} \\to 360^{\\circ}$ (snap ជាប់មុំពិសេសទាំង ១៧) ឬចុចមុំលើរង្វង់/លើតារាង ដើម្បីមើល $\\cos \\theta$ (លើ Ox), $\\sin \\theta$ (លើ Oy), បន្ទាត់ $\\tan \\theta ,\\ \\cot \\theta$ ជាដឺក្រេ និងរ៉ាដ្យង់។ — មានន័យថាមិនមានតម្លៃ។',
           'របៀប ៤៖ អូសកំពូល A, B, C នៃត្រីកោណ ABC ដោយសេរី បើក/បិទរង្វង់ចារឹកក្រៅកាំ R ហើយផ្ទៀងផ្ទាត់ $\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R$ និងទ្រឹស្តីបទកូស៊ីនុសទាំងបី។',
-          'របៀប ៥៖ ជ្រើស arcsin, arccos, arctan ឬ arccot ហើយរុញ slider x (snap ត្រង់តម្លៃពិសេស)។ ធ្នូពណ៌បៃតងលើរង្វង់ជាដែនតម្លៃគោល ហើយមុំលទ្ធផលបង្ហាញជារ៉ាដ្យង់ និងដឺក្រេ។'
+          'របៀប ៥៖ ជ្រើស arcsin, arccos, arctan ឬ arccot ហើយរុញ slider x (snap ត្រង់តម្លៃពិសេស)។ ធ្នូពណ៌បៃតងលើរង្វង់ជាដែនតម្លៃគោល ហើយមុំលទ្ធផលបង្ហាញជារ៉ាដ្យង់ និងដឺក្រេ។',
+          'របៀប ៦៖ អូសចំណុច P ឬចុច «▶ លេងចលនា» ដើម្បីមើលចំណុចលើរង្វង់ត្រីកោណមាត្របញ្ចាំងផ្ដេកបង្កើតជាក្រាបរលក $y = \\sin \\theta$ និង $y = \\cos \\theta$។',
+          'របៀប ៧៖ ចុច «បង្កើតលំហាត់ថ្មី» ដើម្បីលាក់តម្លៃត្រីកោណមាត្រ រួចបើកតម្រុយ (កាដ្រង់ និងមុំយោង) មុននឹងបង្ហាញចម្លើយពិតប្រាកដទាំង ៤។'
         ],
         property: 'លក្ខណៈ៖ ក្នុងត្រីកោណកែង sin A = ឈម ÷ អ៊ីប៉ូតេនុស, cos A = ជាប់ ÷ អ៊ីប៉ូតេនុស, tan A = ឈម ÷ ជាប់, cot A = ជាប់ ÷ ឈម ហើយ $\\sin ^2A + \\cos ^2A = 1$។',
         facts: [
@@ -1156,9 +1423,14 @@
     },
     figToggle: {
       'trig-ratios': {
-        modes: ['1. Ratios in a right-angled triangle', '2. Special triangles', '3. The 360° unit circle', '4. Law of Sines and Cosines', '5. Inverse trigonometric functions'], modeLabel: 'Choose a mode',
+        modes: ['1. Ratios in a right-angled triangle', '2. Special triangles', '3. The 360° unit circle', '4. Law of Sines and Cosines', '5. Inverse trigonometric functions', '6. Unit Circle → Sine/Cosine Wave', '7. Unit Circle Quiz'], modeLabel: 'Choose a mode',
         hideCirc: 'Hide circumcircle', showCirc: 'Show circumcircle',
-        sub: ['30°-60°-90° (half equilateral)', '45°-45°-90° (isosceles right-angled)']
+        sub: ['30°-60°-90° (half equilateral)', '45°-45°-90° (isosceles right-angled)'],
+        wavePlay: '▶ Play', wavePause: '⏸ Pause',
+        qScopeQ1: 'Quadrant I (0°–90°)', qScopeAll: 'All 4 Quadrants (0°–360°)',
+        qNew: 'New Problem', qHint: '1. Show Hint', qReveal: '2. Reveal Values',
+        qHidden: 'Values hidden', qHintTitle: 'Hint shown', qShown: 'Values revealed',
+        qQuadLabel: 'Quadrant / Axis', qRefLabel: 'Reference angle', qSignLabel: 'Signs', qAxisNote: 'On coordinate axis'
       }
     },
     quiz: {
@@ -1226,7 +1498,9 @@
         'Mode 2: choose the half-equilateral triangle $(1 : \\sqrt{3} : 2)$ or the isosceles right-angled triangle $(1 : 1 : \\sqrt{2})$ and drag B to change the size: the ratios never change.',
         'Mode 3: drag the point P around the unit circle $0^{\\circ} \\to 360^{\\circ}$ (it snaps to the 17 special angles) or click an angle on the circle or in the table to read $\\cos \\theta$ (on Ox), $\\sin \\theta$ (on Oy), the $\\tan \\theta$ and $\\cot \\theta$ lines in degrees and radians; — means undefined.',
         'Mode 4: drag the vertices A, B and C of triangle ABC freely, show or hide the circumcircle of radius R, and check $\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R$ and the three cosine rules.',
-        'Mode 5: choose arcsin, arccos, arctan or arccot and move the slider x (it snaps at special values). The green arc on the circle is the principal value range, and the result angle is shown in radians and degrees.'
+        'Mode 5: choose arcsin, arccos, arctan or arccot and move the slider x (it snaps at special values). The green arc on the circle is the principal value range, and the result angle is shown in radians and degrees.',
+        'Mode 6: drag point P or press “▶ Play” to watch the unit circle project horizontally onto the $y = \\sin \\theta$ and $y = \\cos \\theta$ waves.',
+        'Mode 7: press “New Problem” to hide all four exact ratios, reveal the quadrant and reference-angle hint first, then reveal the exact KaTeX values.'
       ],
       property: 'Property: in a right-angled triangle sin A = opposite ÷ hypotenuse, cos A = adjacent ÷ hypotenuse, tan A = opposite ÷ adjacent, cot A = adjacent ÷ opposite, and $\\sin ^2A + \\cos ^2A = 1$.',
       facts: [
