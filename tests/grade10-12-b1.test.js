@@ -8,7 +8,13 @@
   const $$ = (s) => Array.from(document.querySelectorAll(s));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const val = (k) => { const n = $('#v-' + k); return n ? (n.dataset.plain || n.textContent).trim() : ''; };
-  const tabs = () => $$('#figure-pane > .mode-switch > button');
+  const modeSel = () => $('#figure-pane select.mode-select');
+  const modeCount = () => (modeSel() ? modeSel().options.length : $$('#figure-pane > .mode-switch > button').length);
+  const selectTab = (i) => {
+    const s = modeSel();
+    if (s) { s.selectedIndex = i; s.dispatchEvent(new Event('change')); }
+    else $$('#figure-pane > .mode-switch > button')[i].click();
+  };
   const ab = () => $('#figure-pane .btn-anim');
   const handles = () => $$('#figure-pane svg circle[cursor="grab"]');
   const slider = () => $('#figure-pane [data-role="slider"] input[type="range"]');
@@ -51,7 +57,7 @@
     ok(!!les && GeoLab.lessons.length === 42 && les.category === 'conics' && les.grade.from === 12, 'parabola-g12 registered (42 lessons total, category=conics)');
     window.location.hash = '#parabola-g12'; await wait(120);
     ok($('#lesson-items button.active').dataset.lesson === 'parabola-g12', 'opened parabola-g12 via hash');
-    ok(tabs().length === 7, '7 tabs rendered (5 animations + Quiz + Plotter)');
+    ok(!!modeSel() && modeCount() === 7 && !!$('#figure-pane .mode-prev') && !!$('#figure-pane .mode-next'), 'single-row dropdown with 7 modes + Prev/Next rendered');
 
     // Tab 1: PF = PH + animation
     ok(val('m1_PF') === val('m1_PH') && parseFloat(val('m1_PF')) > 0, 'tab1: PF = PH (' + val('m1_PF') + ')');
@@ -59,8 +65,9 @@
     dragTo(handles()[1], { x: 248, y: 120 }); ok(ab().dataset.state === 'idle', 'tab1: dragging P stops animation');
     noBad('tab1');
 
-    // Tab 2: Vertical axis
-    tabs()[1].click(); await wait(50);
+    // Tab 2: Vertical axis (test Next button + #hash update)
+    $('#figure-pane .mode-next').click(); await wait(50);
+    ok(modeSel().selectedIndex === 1 && location.hash === '#parabola-g12/1', 'mode-next advances to tab 2 & updates hash: ' + location.hash);
     ok(/=/.test(val('m2_eq')) && /V\(/.test(val('m2_V')), 'tab2: equation & vertex shown');
     ab().click(); ab().seek(0.25); ab().seek(0.8); ab().seek(1); ok(ab().dataset.state === 'done', 'tab2: sweep animation completes');
     slider().value = '-1'; slider().dispatchEvent(new Event('input', { bubbles: true }));
@@ -68,19 +75,19 @@
     noBad('tab2');
 
     // Tab 3: Horizontal axis
-    tabs()[2].click(); await wait(50);
+    selectTab(2); await wait(50);
     ok(/y/.test(val('m3_eq')) && /x =/.test(val('m3_dir')), 'tab3: horizontal equation & directrix shown');
     ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'tab3: sweep animation completes');
     noBad('tab3');
 
     // Tab 4: Tangent & reflection
-    tabs()[3].click(); await wait(50);
+    selectTab(3); await wait(50);
     ok(/\(T\):/.test(val('m4_tan')), 'tab4: tangent equation shown');
     ab().click(); ab().seek(0.3); ab().seek(0.75); ab().seek(1); ok(ab().dataset.state === 'done', 'tab4: light-ray reflection animation completes');
     noBad('tab4');
 
     // Tab 5: Paper sketch with transparent Parabola Ruler + pencil
-    tabs()[4].click(); await wait(50);
+    selectTab(4); await wait(50);
     ok(/V\(/.test(val('m5_V')) && /L₁, L₂/.test(val('m5_lr')), 'tab5: paper sketch vertex & latus rectum shown');
     ab().click(); ab().seek(0.2); ab().seek(0.5); ab().seek(0.8); ab().seek(1); ok(ab().dataset.state === 'done', 'tab5: 5-step parabola ruler & pencil animation completes');
     noBad('tab5');
@@ -103,14 +110,14 @@
     const les2 = GeoLab.lessons.find((l) => l.id === 'ellipse-g12');
     ok(!!les2 && les2.category === 'conics' && les2.grade.from === 12, 'ellipse-g12 registered');
     window.location.hash = '#ellipse-g12'; await wait(120);
-    ok($('#lesson-items button.active').dataset.lesson === 'ellipse-g12' && tabs().length === 7, 'opened ellipse-g12 with 7 tabs');
+    ok($('#lesson-items button.active').dataset.lesson === 'ellipse-g12' && !!modeSel() && modeCount() === 7, 'opened ellipse-g12 with 7-mode dropdown');
     ok(/= 10 = 2a/.test(val('m1_sum')), 'ellipse tab1: d1 + d2 = 10 = 2a');
     ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab1: string animation completes');
     noBad('ell-tab1');
-    tabs()[1].click(); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab2: sweep animation completes'); noBad('ell-tab2');
-    tabs()[2].click(); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab3: sweep animation completes'); noBad('ell-tab3');
-    tabs()[3].click(); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab4: wave reflection completes'); noBad('ell-tab4');
-    tabs()[4].click(); await wait(50); ab().click(); ab().seek(0.3); ab().seek(0.65); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab5: 4-quadrant orange French curve drawing completes'); noBad('ell-tab5');
+    selectTab(1); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab2: sweep animation completes'); noBad('ell-tab2');
+    selectTab(2); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab3: sweep animation completes'); noBad('ell-tab3');
+    selectTab(3); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab4: wave reflection completes'); noBad('ell-tab4');
+    selectTab(4); await wait(50); ab().click(); ab().seek(0.3); ab().seek(0.65); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab5: 4-quadrant orange French curve drawing completes'); noBad('ell-tab5');
     $$('#text-pane .quiz-opt')[0].click(); ok(!!$('#text-pane .quiz-ok'), 'ellipse KM quiz answer 0 is correct');
     $('.lang-switch button[data-lang="en"]').click(); await wait(80);
     ok(!KH.test($('#text-pane').innerText + ' ' + $('#figure-pane').innerText), 'EN: zero Khmer characters in ellipse-g12');
@@ -127,13 +134,13 @@
     const les3 = GeoLab.lessons.find((l) => l.id === 'hyperbola-g12');
     ok(!!les3 && les3.category === 'conics' && les3.grade.from === 12, 'hyperbola-g12 registered');
     window.location.hash = '#hyperbola-g12'; await wait(120);
-    ok($('#lesson-items button.active').dataset.lesson === 'hyperbola-g12' && tabs().length === 7, 'opened hyperbola-g12 with 7 tabs');
+    ok($('#lesson-items button.active').dataset.lesson === 'hyperbola-g12' && !!modeSel() && modeCount() === 7, 'opened hyperbola-g12 with 7-mode dropdown');
     ok(/= 6 = 2a/.test(val('m1_diff')), 'hyperbola tab1: |d1 - d2| = 6 = 2a');
     ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab1: construction animation completes'); noBad('hyp-tab1');
-    tabs()[1].click(); await wait(50); ab().click(); ab().seek(0.3); ab().seek(0.75); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab2: 4-step asymptote build completes'); noBad('hyp-tab2');
-    tabs()[2].click(); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab3: 4-step asymptote build completes'); noBad('hyp-tab3');
-    tabs()[3].click(); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab4: telescope reflection completes'); noBad('hyp-tab4');
-    tabs()[4].click(); await wait(50); ab().click(); ab().seek(0.3); ab().seek(0.65); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab5: 4-arm orange French curve drawing completes'); noBad('hyp-tab5');
+    selectTab(1); await wait(50); ab().click(); ab().seek(0.3); ab().seek(0.75); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab2: 4-step asymptote build completes'); noBad('hyp-tab2');
+    selectTab(2); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab3: 4-step asymptote build completes'); noBad('hyp-tab3');
+    selectTab(3); await wait(50); ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab4: telescope reflection completes'); noBad('hyp-tab4');
+    selectTab(4); await wait(50); ab().click(); ab().seek(0.3); ab().seek(0.65); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab5: 4-arm orange French curve drawing completes'); noBad('hyp-tab5');
     $$('#text-pane .quiz-opt')[0].click(); ok(!!$('#text-pane .quiz-ok'), 'hyperbola KM quiz answer 0 is correct');
     $('.lang-switch button[data-lang="en"]').click(); await wait(80);
     ok(!KH.test($('#text-pane').innerText + ' ' + $('#figure-pane').innerText), 'EN: zero Khmer characters in hyperbola-g12');
@@ -157,7 +164,7 @@
     ok(CI.buildSteps({ type: 'hyperbola', horiz: true, h: 1, k: -2, a: 3, b: 4 }, 'km').length === 4, 'buildSteps returns 4 steps');
 
     // UI: Tab 6 (Quiz) & Tab 7 (Plotter) លើ hyperbola-g12
-    tabs()[5].click(); await wait(60);
+    selectTab(5); await wait(60);
     ok(!!$('#figure-pane .ci-eq-box.ci-hidden') && !!$('#figure-pane svg'), 'tab6: quiz hidden card & SVG rendered');
     $('#figure-pane button[data-action="hint"]').click(); await wait(40);
     ok(!$('#figure-pane .ci-hint').hidden, 'tab6: hint revealed on click');
@@ -165,17 +172,18 @@
     ok(!!$('#figure-pane .ci-eq-box.ci-revealed') && $$('#figure-pane .ci-eq-box .katex').length > 0, 'tab6: KaTeX equation revealed');
     noBad('tab6-quiz');
 
-    tabs()[6].click(); await wait(60);
+    $('#figure-pane .mode-next').click(); await wait(60);
+    ok(modeSel().selectedIndex === 6 && location.hash === '#hyperbola-g12/6', 'mode-next advances to tab 7 & updates hash: ' + location.hash);
     ok($$('#figure-pane .ci-step').length === 4, 'tab7: 4 interactive steps rendered');
     $$('#figure-pane .ci-step')[0].click(); await wait(40);
     ok($$('#figure-pane .ci-step')[0].classList.contains('active'), 'tab7: clicking step 1 highlights step 1');
     noBad('tab7-plotter');
 
     $('.lang-switch button[data-lang="en"]').click(); await wait(80);
-    tabs()[6].click(); await wait(60);
+    selectTab(6); await wait(60);
     ok(!KH.test($('#figure-pane').innerText), 'EN: zero Khmer characters in Tab 7 Plotter');
-    tabs()[5].click(); await wait(60);
-    ok(!KH.test($('#figure-pane').innerText), 'EN: zero Khmer characters in Tab 6 Quiz');
+    $('#figure-pane .mode-prev').click(); await wait(60);
+    ok(modeSel().selectedIndex === 5 && !KH.test($('#figure-pane').innerText), 'EN: mode-prev returns to Tab 6 Quiz with 0 Khmer');
     $('.lang-switch button[data-lang="km"]').click(); await wait(80);
 
     ok((window.__errors || []).length === 0, 'no JS errors: ' + (window.__errors || []).join('|'));

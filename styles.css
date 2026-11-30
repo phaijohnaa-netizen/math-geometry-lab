@@ -338,20 +338,31 @@ body.projector .pane-text { font-size: 1.1rem; }
 body.projector .katex { font-size: 1.3em; }
 body.projector .trig-table .katex { font-size: 1.15em; }
 
-/* Dropdown ជ្រើសរបៀប (ជំនួសប៊ូតុង Tab ជាច្រើនជួរ) */
-.mode-select-wrap { margin-bottom: 10px; }
+/* Dropdown ជ្រើសរបៀប ១ ជួរ + ប៊ូតុង Prev/Next (ជំនួសប៊ូតុង Tab ជាច្រើនជួរ) */
+.mode-select-wrap { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
 .mode-select {
-  font: inherit; line-height: 1.7; width: 100%; max-width: 100%; padding: 4px 40px 4px 16px; cursor: pointer;
-  border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); background-color: #fff; font-weight: 700;
+  flex: 1 1 auto; min-width: 0; font: inherit; line-height: 1.7; width: 100%; max-width: 100%;
+  padding: 5px 40px 5px 16px; cursor: pointer;
+  border: 1.5px solid var(--accent); border-radius: 999px; color: var(--accent); background-color: #fff; font-weight: 700;
   -webkit-appearance: none; appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231746a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 16px center;
 }
 .mode-select:hover { background-color: var(--accent-soft); }
 .mode-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mode-select option { color: #1f2937; font-weight: 400; }
+.mode-nav-btn {
+  flex: 0 0 auto; font: inherit; font-size: 1.15rem; font-weight: 700; line-height: 1;
+  width: 36px; height: 36px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--accent); background: #fff; color: var(--accent);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.mode-nav-btn:hover:not(:disabled) { background: var(--accent); color: #fff; }
+.mode-nav-btn:disabled { opacity: .35; cursor: not-allowed; border-color: var(--line); color: var(--muted); }
+.mode-nav-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 body.projector .pane-figure .mode-select-wrap { text-align: left; max-width: 760px; margin-left: auto; margin-right: auto; }
 body.projector .mode-select { font-size: 1.1rem; }
+body.projector .mode-nav-btn { width: 42px; height: 42px; font-size: 1.3rem; }
 
 /* KaTeX ក្នុងអត្ថបទមេរៀនខ្មែរ/អង់គ្លេស (renderMathInContainer): ស្មើជួរ មិនបំបែកបន្ទាត់ខ្មែរ */
 .math-tex { display: inline; white-space: normal; }

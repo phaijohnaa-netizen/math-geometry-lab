@@ -148,6 +148,44 @@
     return { btn, stop, kill() { if (raf) cancelAnimationFrame(raf); raf = 0; state = 'idle'; } };
   }
   function makeSwitch(labels, onSelect) {
+    if (labels.length > 4) {
+      const isEn = document.documentElement.lang === 'en';
+      const wrap = document.createElement('div');
+      wrap.className = 'mode-select-wrap'; wrap.setAttribute('role', 'group');
+      const prev = document.createElement('button');
+      prev.type = 'button'; prev.className = 'mode-nav-btn mode-prev'; prev.textContent = '‹';
+      prev.setAttribute('aria-label', isEn ? 'Previous mode' : 'របៀបមុន');
+      const sel = document.createElement('select');
+      sel.className = 'mode-select';
+      sel.setAttribute('aria-label', isEn ? 'Select mode' : 'ជ្រើសរបៀប');
+      labels.forEach((txt, i) => {
+        const opt = document.createElement('option');
+        opt.value = String(i); opt.textContent = txt;
+        sel.appendChild(opt);
+      });
+      const next = document.createElement('button');
+      next.type = 'button'; next.className = 'mode-nav-btn mode-next'; next.textContent = '›';
+      next.setAttribute('aria-label', isEn ? 'Next mode' : 'របៀបបន្ទាប់');
+      const go = (i) => {
+        const idx = clamp(i, 0, labels.length - 1);
+        if (sel.selectedIndex !== idx) {
+          sel.selectedIndex = idx;
+          sel.dispatchEvent(new Event('change'));
+        }
+      };
+      sel.addEventListener('change', () => onSelect(sel.selectedIndex));
+      prev.addEventListener('click', () => go(sel.selectedIndex - 1));
+      next.addEventListener('click', () => go(sel.selectedIndex + 1));
+      wrap.append(prev, sel, next);
+      return {
+        sw: wrap,
+        set(i) {
+          sel.selectedIndex = i;
+          prev.disabled = i <= 0;
+          next.disabled = i >= labels.length - 1;
+        }
+      };
+    }
     const sw = document.createElement('div');
     sw.className = 'mode-switch'; sw.setAttribute('role', 'group');
     const btns = labels.map((txt, i) => {
