@@ -16,7 +16,7 @@
   const ids = () => $$('#lesson-items button[data-lesson]').map((b) => b.dataset.lesson);
 
   try {
-    ok(total === 42, 'registry has 42 lessons: ' + total);
+    ok(total === 43, 'registry has 43 lessons: ' + total);
     ok($$('.dash-row').length === 2 && !!$('.dash-row-1 #grade-tabs') && !!$('.dash-row-2 #category-pills'), 'dashboard has 2 rows');
     ok($$('#grade-tabs button').length === 5 && !!$('.dash-row-1 #projector-btn') && !!$('.dash-row-1 .lang-switch') && !!$('.dash-row-1 #progress-reset'), 'row 1: 5 grade buttons + projector + lang + reset');
     ok($$('#category-pills button svg.ico').length === cats().length + 1, 'every topic chip has an SVG icon');
@@ -30,6 +30,7 @@
       const n = listN(); gsum += n;
       ok(pillCount('all') === n && cats().reduce((a, c) => a + pillCount(c), 0) === n, `${g}: All count ${n} = list = topic sum`);
       ok(n > 0, `${g}: has lessons`);
+      if (g === 'g1012') ok(n === 7, 'g1012 has 7 lessons (including vectors-2d-g10): ' + n);
       const gk = (l) => { const f = l.grade.from; return f <= 7 ? 'g7' : f === 8 ? 'g8' : f === 9 ? 'g9' : 'g1012'; };
       ok(ids().every((i) => gk(lessons.find((l) => l.id === i)) === g), `${g}: list shows only that grade`);
     }

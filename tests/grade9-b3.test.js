@@ -98,8 +98,8 @@
   const L3 = GeoLab.lessons.find((l) => l.id === 'solids-g9'), L2 = GeoLab.lessons.find((l) => l.id === 'trig-ratios');
   ok(!!L3 && L3.section === '3d' && L3.grade.from === 9 && L3.grade.to === 9 && L3.track === 'core', 'solids-g9: 3D · grade 9 · core');
   ok(!!L2 && L2.section === '2d' && L2.category === 'triangles' && L2.grade.from === 9 && L2.grade.to === 12 && L2.track === 'core', 'trig-ratios: 2D · triangles · grades 9–12 · core');
-  ok(total === 42, 'total lessons = 42 (got ' + total + ')');
-  ok(/42/.test($('#progress-text').textContent.replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d))), 'progress bar shows total 42: ' + $('#progress-text').textContent);
+  ok(total === 43, 'total lessons = 43 (got ' + total + ')');
+  ok(/43/.test($('#progress-text').textContent.replace(/[០-៩]/g, (d) => '០១២៣៤៥៦៧៨៩'.indexOf(d))), 'progress bar shows total 43: ' + $('#progress-text').textContent);
 
   /* ---------- មេរៀននីមួយៗ ---------- */
   IDS.forEach((id) => {
