@@ -797,9 +797,10 @@
         setPt(extDot, toPx(p.cross.x, p.cross.y));
       }
 
-      const area = bac2Area(p.id, lo, hi);
-      const isStd = Math.abs(lo - p.stdA) < 0.03 && Math.abs(hi - p.stdB) < 0.03;
-      const hiTex = Math.abs(hi - Math.E) < 0.03 ? 'e' : texNum(hi);
+      const evalHi = Math.abs(hi - Math.E) < 0.02 ? Math.E : hi;
+      const area = bac2Area(p.id, lo, evalHi);
+      const isStd = Math.abs(lo - p.stdA) < 0.03 && Math.abs(evalHi - p.stdB) < 0.03;
+      const hiTex = Math.abs(evalHi - Math.E) < 0.02 ? 'e' : texNum(hi);
       const areaNum = (Math.round(area * 10000) / 10000).toFixed(4);
       const areaTex = isStd
         ? `S = \\int_{${texNum(lo)}}^{${hiTex}} |f(x)-y_D|\\,dx = ${p.exactDefTex} \\approx ${areaNum}`
