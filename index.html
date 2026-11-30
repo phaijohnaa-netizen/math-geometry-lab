@@ -20,7 +20,7 @@
   <script>
     /* renderMathTex(tex, displayMode) → HTML string. ប្រើ katex.renderToString; បើ KaTeX មិនមាន (offline/jsdom) ឬ tex មិនត្រឹមត្រូវ → អត្ថបទសុវត្ថិភាព (escape) */
     window.renderMathTex = function (tex, displayMode) {
-      tex = String(tex == null ? '' : tex);
+      tex = String(tex == null ? '' : tex).replace(/\\(?:t)?frac(?![a-zA-Z])/g, '\\dfrac');
       try {
         if (window.katex && typeof window.katex.renderToString === 'function') {
           return window.katex.renderToString(tex, { displayMode: !!displayMode, throwOnError: false, strict: 'ignore', output: 'htmlAndMathml' });

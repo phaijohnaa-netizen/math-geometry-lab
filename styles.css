@@ -371,9 +371,11 @@ body.projector .mode-nav-btn { width: 42px; height: 42px; font-size: 1.3rem; }
 .math-display { display: block; text-align: center; margin: .4em 0; overflow-x: auto; }
 .math-display .katex { font-size: 1.2em; }
 .lesson-list .katex, .quiz-opt .katex { font-size: 1em; }
-.pane-text li, .pane-text p, .quiz-opt { line-height: 1.85; }
+.pane-text li, .pane-text p, .quiz-opt { line-height: 2.05; }
+.live th, .live td, .facts th, .facts td { padding-top: 5px; padding-bottom: 5px; line-height: 1.9; }
 body.projector .math-tex .katex { font-size: 1.28em; }
 body.projector .math-display .katex { font-size: 1.5em; }
+body.projector .pane-text li, body.projector .pane-text p, body.projector .live td { line-height: 2.15; }
 
 /* Dashboard ២ ជួរ: ជួរ ១ = ថ្នាក់ + មុខងារប្រព័ន្ធ; ជួរ ២ = ប្រធានបទ (icon + ចំនួន) */
 .dash { background: var(--panel); border-bottom: 1px solid var(--line); }
@@ -537,7 +539,7 @@ body.projector .ci-card { max-width: 760px; margin-left: auto; margin-right: aut
 
 /* ===== ត្រីកោណមាត្រ 360° (តារាង KaTeX, Layer Toggles, ក្រាបរលក, Quiz) ===== */
 .pane-figure .katex svg { background: transparent; border-radius: 0; }
-.trig-table td { line-height: 1.5; vertical-align: middle; }
+.trig-table td { line-height: 1.85; padding-top: 5px; padding-bottom: 5px; vertical-align: middle; }
 .trig-toggles { margin-top: 8px; gap: 6px; align-items: center; }
 .trig-toggles button.trig-layer-btn {
   padding: 3px 12px; border-radius: 999px; font-weight: 700; font-size: .9rem;
@@ -562,12 +564,12 @@ body.projector .ci-card { max-width: 760px; margin-left: auto; margin-right: aut
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
   padding: 6px 12px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--line); margin-bottom: 8px;
 }
-.tq-angle { font-size: 1.08rem; font-weight: 700; color: var(--accent); }
+.tq-angle { font-size: 1.08rem; font-weight: 700; color: var(--accent); line-height: 1.9; }
 .tq-stage-badge { font-size: .84rem; padding: 2px 10px; border-radius: 999px; background: var(--rian-gold-soft); color: #92400e; font-weight: 700; }
 .tq-stage-badge.done { background: #dcfce7; color: #166534; }
 .tq-hint {
   margin: 8px 0; padding: 8px 12px; border-radius: 8px;
-  background: #eff6ff; border-left: 4px solid var(--accent); font-size: .94rem;
+  background: #eff6ff; border-left: 4px solid var(--accent); font-size: .94rem; line-height: 1.9;
 }
 .tq-hint[hidden] { display: none; }
 .tq-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
@@ -577,7 +579,7 @@ body.projector .ci-card { max-width: 760px; margin-left: auto; margin-right: aut
 }
 .tq-cell.revealed { border-style: solid; border-color: #86efac; background: #f0fdf4; }
 .tq-fn { font-size: .86rem; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
-.tq-val { font-size: 1.08rem; font-weight: 700; color: #92400e; min-height: 1.9em; display: flex; align-items: center; justify-content: center; }
+.tq-val { font-size: 1.08rem; font-weight: 700; color: #92400e; min-height: 2.4em; padding: 4px 0; line-height: 1.9; display: flex; align-items: center; justify-content: center; }
 .tq-cell.revealed .tq-val { color: #166534; }
 @media (max-width: 520px) { .tq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 body.projector .tq-card, body.projector .trig-table-wrap { max-width: 760px; margin-left: auto; margin-right: auto; }
