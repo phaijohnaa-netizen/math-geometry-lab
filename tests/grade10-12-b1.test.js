@@ -51,7 +51,7 @@
     ok(!!les && GeoLab.lessons.length === 42 && les.category === 'conics' && les.grade.from === 12, 'parabola-g12 registered (42 lessons total, category=conics)');
     window.location.hash = '#parabola-g12'; await wait(120);
     ok($('#lesson-items button.active').dataset.lesson === 'parabola-g12', 'opened parabola-g12 via hash');
-    ok(tabs().length === 5, '5 tabs rendered (including Parabola Ruler tab)');
+    ok(tabs().length === 7, '7 tabs rendered (5 animations + Quiz + Plotter)');
 
     // Tab 1: PF = PH + animation
     ok(val('m1_PF') === val('m1_PH') && parseFloat(val('m1_PF')) > 0, 'tab1: PF = PH (' + val('m1_PF') + ')');
@@ -103,7 +103,7 @@
     const les2 = GeoLab.lessons.find((l) => l.id === 'ellipse-g12');
     ok(!!les2 && les2.category === 'conics' && les2.grade.from === 12, 'ellipse-g12 registered');
     window.location.hash = '#ellipse-g12'; await wait(120);
-    ok($('#lesson-items button.active').dataset.lesson === 'ellipse-g12' && tabs().length === 5, 'opened ellipse-g12 with 5 tabs');
+    ok($('#lesson-items button.active').dataset.lesson === 'ellipse-g12' && tabs().length === 7, 'opened ellipse-g12 with 7 tabs');
     ok(/= 10 = 2a/.test(val('m1_sum')), 'ellipse tab1: d1 + d2 = 10 = 2a');
     ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'ellipse tab1: string animation completes');
     noBad('ell-tab1');
@@ -127,7 +127,7 @@
     const les3 = GeoLab.lessons.find((l) => l.id === 'hyperbola-g12');
     ok(!!les3 && les3.category === 'conics' && les3.grade.from === 12, 'hyperbola-g12 registered');
     window.location.hash = '#hyperbola-g12'; await wait(120);
-    ok($('#lesson-items button.active').dataset.lesson === 'hyperbola-g12' && tabs().length === 5, 'opened hyperbola-g12 with 5 tabs');
+    ok($('#lesson-items button.active').dataset.lesson === 'hyperbola-g12' && tabs().length === 7, 'opened hyperbola-g12 with 7 tabs');
     ok(/= 6 = 2a/.test(val('m1_diff')), 'hyperbola tab1: |d1 - d2| = 6 = 2a');
     ab().click(); ab().seek(0.5); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab1: construction animation completes'); noBad('hyp-tab1');
     tabs()[1].click(); await wait(50); ab().click(); ab().seek(0.3); ab().seek(0.75); ab().seek(1); ok(ab().dataset.state === 'done', 'hyperbola tab2: 4-step asymptote build completes'); noBad('hyp-tab2');
@@ -139,6 +139,44 @@
     ok(!KH.test($('#text-pane').innerText + ' ' + $('#figure-pane').innerText), 'EN: zero Khmer characters in hyperbola-g12');
     noBad('hyperbola EN');
     $('.lang-switch button[data-lang="km"]').click(); await wait(80);
+
+    // តេស្ត ConicsInteractive (Tab 6 Quiz & Tab 7 Equation Plotter)
+    const CI = window.ConicsInteractive;
+    ok(!!CI && typeof CI.genQuizProblem === 'function' && typeof CI.validateParams === 'function' && typeof CI.buildSteps === 'function', 'ConicsInteractive helpers exported');
+    for (const tp of ['parabola', 'ellipse', 'hyperbola', 'random']) {
+      const q0 = CI.genQuizProblem(tp, false);
+      ok(q0.h === 0 && q0.k === 0, `quiz(${tp}, origin): h=0, k=0`);
+      const q1 = CI.genQuizProblem(tp, true);
+      ok(Number.isInteger(q1.h) && q1.h >= -3 && q1.h <= 3 && Number.isInteger(q1.k) && q1.k >= -3 && q1.k <= 3, `quiz(${tp}, shifted): h,k in [-3,3]`);
+      if (q1.type === 'ellipse') ok(q1.a > q1.b && q1.b >= 2, `quiz(${tp}): ellipse a > b >= 2`);
+      if (q1.type === 'parabola') ok(q1.p !== 0 && Math.abs(q1.p) <= 4, `quiz(${tp}): parabola |p| in [1,4]`);
+    }
+    ok(!CI.validateParams({ type: 'ellipse', horiz: true, h: 0, k: 0, a: 2, b: 5 }, 'km').ok, 'validateParams rejects ellipse a <= b');
+    ok(!CI.validateParams({ type: 'parabola', horiz: false, h: 0, k: 0, p: 0 }, 'en').ok, 'validateParams rejects parabola p = 0');
+    ok(CI.validateParams({ type: 'hyperbola', horiz: true, h: 1, k: -2, a: 3, b: 4 }, 'km').ok, 'validateParams accepts valid hyperbola');
+    ok(CI.buildSteps({ type: 'hyperbola', horiz: true, h: 1, k: -2, a: 3, b: 4 }, 'km').length === 4, 'buildSteps returns 4 steps');
+
+    // UI: Tab 6 (Quiz) & Tab 7 (Plotter) លើ hyperbola-g12
+    tabs()[5].click(); await wait(60);
+    ok(!!$('#figure-pane .ci-eq-box.ci-hidden') && !!$('#figure-pane svg'), 'tab6: quiz hidden card & SVG rendered');
+    $('#figure-pane button[data-action="hint"]').click(); await wait(40);
+    ok(!$('#figure-pane .ci-hint').hidden, 'tab6: hint revealed on click');
+    $('#figure-pane button[data-action="reveal"]').click(); await wait(40);
+    ok(!!$('#figure-pane .ci-eq-box.ci-revealed') && $$('#figure-pane .ci-eq-box .katex').length > 0, 'tab6: KaTeX equation revealed');
+    noBad('tab6-quiz');
+
+    tabs()[6].click(); await wait(60);
+    ok($$('#figure-pane .ci-step').length === 4, 'tab7: 4 interactive steps rendered');
+    $$('#figure-pane .ci-step')[0].click(); await wait(40);
+    ok($$('#figure-pane .ci-step')[0].classList.contains('active'), 'tab7: clicking step 1 highlights step 1');
+    noBad('tab7-plotter');
+
+    $('.lang-switch button[data-lang="en"]').click(); await wait(80);
+    ok(!KH.test($('#figure-pane').innerText), 'EN: zero Khmer characters in Tab 7 Plotter');
+    tabs()[5].click(); await wait(60);
+    ok(!KH.test($('#figure-pane').innerText), 'EN: zero Khmer characters in Tab 6 Quiz');
+    $('.lang-switch button[data-lang="km"]').click(); await wait(80);
+
     ok((window.__errors || []).length === 0, 'no JS errors: ' + (window.__errors || []).join('|'));
   } catch (e) { ok(false, 'EXC ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
   const pre = document.createElement('pre'); pre.id = '__result';

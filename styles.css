@@ -457,3 +457,65 @@ body.sidebar-collapsed .lesson-list { opacity: 0; visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .layout, .lesson-list { transition: none; } }
 body.projector .sidebar-toggle { display: none; }
+
+/* ===== កោនិកអន្តរកម្ម ២ ទិស (Tab 6: លាក់សមីការ Quiz & Tab 7: បញ្ចូលសមីការ Plotter) ===== */
+.ci-bar { margin-top: 8px; align-items: center; }
+.ci-bar button.ci-primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+.ci-bar button.ci-primary:hover { background: #0f3480; }
+.ci-bar button.ci-reveal { border-color: #15803d; color: #15803d; font-weight: 700; }
+.ci-bar button.ci-reveal[aria-pressed="true"], .ci-bar button.ci-reveal:hover { background: #15803d; color: #fff; }
+.ci-card {
+  margin-top: 10px; padding: 12px 14px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: var(--radius); text-align: left;
+}
+.ci-eq-box { padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; }
+.ci-eq-box.ci-hidden {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--rian-gold-soft); border: 2px dashed var(--rian-gold); color: #92400e;
+}
+.ci-qmark {
+  flex: 0 0 auto; width: 34px; height: 34px; border-radius: 999px;
+  background: var(--rian-gold); color: #fff; font-weight: 700; font-size: 1.25rem;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ci-sub { font-size: .88rem; color: var(--muted); }
+.ci-eq-box.ci-revealed { background: #f0fdf4; border: 2px solid #86efac; color: #166534; }
+.ci-ans-label { font-size: .88rem; font-weight: 700; margin-bottom: 2px; }
+.ci-ans-tex { font-size: 1.15rem; overflow-x: auto; }
+.ci-hint {
+  margin: 8px 0; padding: 8px 12px; border-radius: 8px;
+  background: #eff6ff; border-left: 4px solid var(--accent);
+}
+.ci-hint-head { font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.ci-hint ol { margin: 0; padding-left: 1.3em; }
+.ci-tpl {
+  padding: 6px 10px; margin-bottom: 8px; border-radius: 8px;
+  background: #f8fafc; border: 1px solid var(--line); text-align: center; overflow-x: auto;
+}
+.ci-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.ci-field { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--ink); }
+.ci-field[hidden] { display: none; }
+.ci-num {
+  width: 64px; font: inherit; line-height: 1.5; padding: 4px 8px; text-align: center;
+  border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.ci-num:focus-visible { outline: 2px solid var(--accent); border-color: var(--accent); }
+.ci-err {
+  margin-top: 8px; padding: 6px 12px; border-radius: 8px;
+  background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; font-weight: 700;
+}
+.ci-step-ind { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; padding: 0 4px; }
+.ci-steps { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ci-step {
+  text-align: left; font: inherit; padding: 8px 12px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink);
+}
+.ci-step:hover { border-color: var(--accent); background: #f8fafc; }
+.ci-step.active {
+  background: var(--accent-soft); border-color: var(--accent);
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+.ci-step-title { font-weight: 700; color: var(--accent); font-size: .92rem; }
+.ci-step-body { font-size: .94rem; overflow-x: auto; }
+body.projector .ci-card { max-width: 760px; margin-left: auto; margin-right: auto; font-size: 1.08rem; }

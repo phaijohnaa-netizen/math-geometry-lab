@@ -740,7 +740,9 @@
   }
 
   const ID = 'parabola-g12';
-  Construct2D.register(ID, withModes([mountPara1, mountParaAxis(false), mountParaAxis(true), mountPara4, mountPara5]));
+  const ciQuiz = (tp) => (window.ConicsInteractive ? window.ConicsInteractive.mountQuiz(tp) : () => {});
+  const ciPlot = (tp) => (window.ConicsInteractive ? window.ConicsInteractive.mountPlotter(tp) : () => {});
+  Construct2D.register(ID, withModes([mountPara1, mountParaAxis(false), mountParaAxis(true), mountPara4, mountPara5, ciQuiz('parabola'), ciPlot('parabola')]));
   window.Grade1012B1 = { paraY, paraX, paraDistF, paraDistD, paraTangent, paraFix, paraBad, eqVert, eqHoriz, PARA };
 
   /* ---------- ភាសាខ្មែរ ---------- */
@@ -748,7 +750,7 @@
     figAria: { [ID]: 'ប៉ារ៉ាបូល៖ និយមន័យ PF = PH សមីការស្តង់ដារអ័ក្សឆ្លុះឈរ អ័ក្សឆ្លុះដេក បន្ទាត់ប៉ះ និងការសង់លើក្រដាសដោយបន្ទាត់ប៉ារ៉ាបូល' },
     figToggle: {
       [ID]: {
-        modes: ['1. និយមន័យ PF = PH', '2. អ័ក្សឆ្លុះឈរ', '3. អ័ក្សឆ្លុះដេក', '4. បន្ទាត់ប៉ះ និងចាំងពន្លឺ', '5. បន្ទាត់ប៉ារ៉ាបូល (លើក្រដាស)'],
+        modes: ['1. និយមន័យ PF = PH', '2. អ័ក្សឆ្លុះឈរ', '3. អ័ក្សឆ្លុះដេក', '4. បន្ទាត់ប៉ះ និងចាំងពន្លឺ', '5. បន្ទាត់ប៉ារ៉ាបូល (លើក្រដាស)', '6. លាក់សមីការ (Quiz)', '7. បញ្ចូលសមីការ (Plotter)'],
         animPlay: '▶ មើលចលនា',
         animPlays: ['▶ សង់តាមនិយមន័យ', '▶ ប្តូរសញ្ញា p', '▶ ប្តូរសញ្ញា p', '▶ បាញ់កាំពន្លឺ', '▶ សង់លើក្រដាសតាមជំហាន'],
         animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
@@ -837,7 +839,7 @@
     figAria: { [ID]: 'Parabola: geometric definition PF = PH, vertical and horizontal standard equations, tangent line, reflection property and paper drawing with a parabolic ruler' },
     figToggle: {
       [ID]: {
-        modes: ['1. Definition PF = PH', '2. Vertical axis', '3. Horizontal axis', '4. Tangent & reflection', '5. Parabola Ruler (Paper)'],
+        modes: ['1. Definition PF = PH', '2. Vertical axis', '3. Horizontal axis', '4. Tangent & reflection', '5. Parabola Ruler (Paper)', '6. Hide Equation (Quiz)', '7. Equation Plotter'],
         animPlay: '▶ Animate',
         animPlays: ['▶ Animate Construction', '▶ Sweep p', '▶ Sweep p', '▶ Shine Light Rays', '▶ Draw on Paper'],
         animStop: '⏹ Stop animation', animReplay: '↺ Replay',
@@ -1471,7 +1473,7 @@
   }
 
   const EID = 'ellipse-g12';
-  Construct2D.register(EID, withModes([mountEll1, mountEllAxis(true), mountEllAxis(false), mountEll4, mountEll5]));
+  Construct2D.register(EID, withModes([mountEll1, mountEllAxis(true), mountEllAxis(false), mountEll4, mountEll5, ciQuiz('ellipse'), ciPlot('ellipse')]));
   Object.assign(window.Grade1012B1, { ellC, ellPt, ellSum, ellTangent, ellFix, ellBad, eqEll, ELL });
 
   /* ---------- ភាសាខ្មែរ (អេលីប) ---------- */
@@ -1479,7 +1481,7 @@
     figAria: { [EID]: 'អេលីប៖ និយមន័យ PF₁ + PF₂ = 2a សមីការអ័ក្សធំដេក អ័ក្សធំឈរ បន្ទាត់ប៉ះ និងការសង់លើក្រដាសដោយបន្ទាត់គូសអេលីបពណ៌ទឹកក្រូច' },
     figToggle: {
       [EID]: {
-        modes: ['1. និយមន័យ PF₁ + PF₂ = 2a', '2. អ័ក្សធំដេក', '3. អ័ក្សធំឈរ', '4. បន្ទាត់ប៉ះ និងចាំងរលក', '5. បន្ទាត់គូសអេលីប (លើក្រដាស)'],
+        modes: ['1. និយមន័យ PF₁ + PF₂ = 2a', '2. អ័ក្សធំដេក', '3. អ័ក្សធំឈរ', '4. បន្ទាត់ប៉ះ និងចាំងរលក', '5. បន្ទាត់គូសអេលីប (លើក្រដាស)', '6. លាក់សមីការ (Quiz)', '7. បញ្ចូលសមីការ (Plotter)'],
         animPlay: '▶ មើលចលនា',
         animPlays: ['▶ សង់ដោយខ្សែចងកំណុំ', '▶ ប្តូរភាពសំប៉ែត e', '▶ ប្តូរភាពសំប៉ែត e', '▶ បាញ់រលកពី F₁ ទៅ F₂', '▶ សង់លើក្រដាស ៤ កាដ្រង់'],
         animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
@@ -1566,7 +1568,7 @@
     figAria: { [EID]: 'Ellipse: geometric definition PF₁ + PF₂ = 2a, horizontal and vertical standard equations, tangent line and focus-to-focus reflection' },
     figToggle: {
       [EID]: {
-        modes: ['1. Definition PF₁ + PF₂ = 2a', '2. Horizontal major axis', '3. Vertical major axis', '4. Tangent & reflection', '5. Ellipse Curve (Paper)'],
+        modes: ['1. Definition PF₁ + PF₂ = 2a', '2. Horizontal major axis', '3. Vertical major axis', '4. Tangent & reflection', '5. Ellipse Curve (Paper)', '6. Hide Equation (Quiz)', '7. Equation Plotter'],
         animPlay: '▶ Animate',
         animPlays: ['▶ Animate String Construction', '▶ Sweep Eccentricity e', '▶ Sweep Eccentricity e', '▶ Emit Waves F₁ → F₂', '▶ Draw 4 Quadrants'],
         animStop: '⏹ Stop animation', animReplay: '↺ Replay',
@@ -2243,7 +2245,7 @@
   }
 
   const HID = 'hyperbola-g12';
-  Construct2D.register(HID, withModes([mountHyp1, mountHypAxis(true), mountHypAxis(false), mountHyp4, mountHyp5]));
+  Construct2D.register(HID, withModes([mountHyp1, mountHypAxis(true), mountHypAxis(false), mountHyp4, mountHyp5, ciQuiz('hyperbola'), ciPlot('hyperbola')]));
   Object.assign(window.Grade1012B1, { hypC, hypPt, hypDiff, hypTangent, hypFix, hypBad, eqHyp, HYP });
 
   /* ---------- ភាសាខ្មែរ (អ៊ីពែបូល) ---------- */
@@ -2251,7 +2253,7 @@
     figAria: { [HID]: 'អ៊ីពែបូល៖ និយមន័យ |PF₁ − PF₂| = 2a សមីការអ័ក្សទទឹងដេក អ័ក្សទទឹងឈរ ចតុកោណកែងព្រាង អាស៊ីមតូត បន្ទាត់ប៉ះ និងការសង់លើក្រដាសដោយបន្ទាត់ប៉ារ៉ាបូល' },
     figToggle: {
       [HID]: {
-        modes: ['1. និយមន័យ |PF₁ − PF₂| = 2a', '2. អ័ក្សទទឹងដេក', '3. អ័ក្សទទឹងឈរ', '4. បន្ទាត់ប៉ះ និងចាំងពន្លឺ', '5. បន្ទាត់គូសអ៊ីពែបូល (លើក្រដាស)'],
+        modes: ['1. និយមន័យ |PF₁ − PF₂| = 2a', '2. អ័ក្សទទឹងដេក', '3. អ័ក្សទទឹងឈរ', '4. បន្ទាត់ប៉ះ និងចាំងពន្លឺ', '5. បន្ទាត់គូសអ៊ីពែបូល (លើក្រដាស)', '6. លាក់សមីការ (Quiz)', '7. បញ្ចូលសមីការ (Plotter)'],
         animPlay: '▶ មើលចលនា',
         animPlays: ['▶ សង់តាមនិយមន័យ', '▶ សង់ ៤ ជំហាន (អាស៊ីមតូត)', '▶ សង់ ៤ ជំហាន (អាស៊ីមតូត)', '▶ បាញ់កាំពន្លឺកែវយឺត', '▶ សង់លើក្រដាស ៤ ចំហៀង'],
         animStop: '⏹ បិទចលនា', animReplay: '↺ មើលម្តងទៀត',
@@ -2339,7 +2341,7 @@
     figAria: { [HID]: 'Hyperbola: geometric definition |PF₁ − PF₂| = 2a, horizontal and vertical standard equations, auxiliary rectangle, asymptotes, tangent and reflection' },
     figToggle: {
       [HID]: {
-        modes: ['1. Definition |PF₁ − PF₂| = 2a', '2. Horizontal transverse', '3. Vertical transverse', '4. Tangent & reflection', '5. Hyperbola Curve (Paper)'],
+        modes: ['1. Definition |PF₁ − PF₂| = 2a', '2. Horizontal transverse', '3. Vertical transverse', '4. Tangent & reflection', '5. Hyperbola Curve (Paper)', '6. Hide Equation (Quiz)', '7. Equation Plotter'],
         animPlay: '▶ Animate',
         animPlays: ['▶ Animate Construction', '▶ 4-Step Asymptote Build', '▶ 4-Step Asymptote Build', '▶ Shine Telescope Rays', '▶ Draw 4 Arms on Paper'],
         animStop: '⏹ Stop animation', animReplay: '↺ Replay',
