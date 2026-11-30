@@ -22,7 +22,7 @@
 
   /* ---------- 2. ចុះបញ្ជីមេរៀន #46 ---------- */
   const les = GeoLab.lessons.find((l) => l.id === 'complex-plane-g12');
-  ok(!!les && GeoLab.lessons.length === 46 && les.category === 'transformations' && les.grade.from === 12 && les.grade.to === 12 && les.track === 'core', 'complex-plane-g12 registered as lesson #46 (Grade 12, transformations, core)');
+  ok(!!les && GeoLab.lessons.length === 47 && les.category === 'transformations' && les.grade.from === 12 && les.grade.to === 12 && les.track === 'core', 'complex-plane-g12 registered (47 lessons total, Grade 12, transformations, core)');
 
   const openCP = () => {
     $('#grade-tabs button[data-grade="all"]').click();

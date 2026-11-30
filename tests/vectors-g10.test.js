@@ -24,7 +24,7 @@
 
   /* ---------- 2. ចុះបញ្ជីមេរៀន #43 ---------- */
   const les = GeoLab.lessons.find((l) => l.id === 'vectors-2d-g10');
-  ok(!!les && GeoLab.lessons.length === 46 && les.category === 'transformations' && les.grade.from === 10 && les.grade.to === 10 && les.track === 'core', 'vectors-2d-g10 registered (46 lessons total, Grade 10, transformations, core)');
+  ok(!!les && GeoLab.lessons.length === 47 && les.category === 'transformations' && les.grade.from === 10 && les.grade.to === 10 && les.track === 'core', 'vectors-2d-g10 registered (47 lessons total, Grade 10, transformations, core)');
 
   const openVec = () => {
     $('#grade-tabs button[data-grade="all"]').click();
