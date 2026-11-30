@@ -49,33 +49,44 @@
   setMode(1);
   ok(handles().length === 1 && visibleRows().length === 4, 'Mode 1: 1 draggable handle + 4 live rows');
   ok(/\(4, 3\)/.test(val('m1_u')) && /5/.test(val('m1_mag')), 'Mode 1 initial (4,3) → ||u|| = 5');
+  { const p = $('#figure-pane .btn-vec-play');
+    ok(!!p && p.getAttribute('aria-pressed') === 'false', 'Mode 1: Play animation button present');
+    p.click(); ok(p.getAttribute('aria-pressed') === 'true', 'Mode 1: Play starts animation');
+    p.click(); ok(p.getAttribute('aria-pressed') === 'false', 'Mode 1: Pause pauses animation');
+    p.click(); $('#figure-pane .btn-reset').click(); ok(p.getAttribute('aria-pressed') === 'false', 'Mode 1: Reset stops animation'); }
   noBad('Mode 1');
 
   // Mode 2: Vector Addition
   setMode(2);
   ok(handles().length === 2 && $$('#figure-pane .vec-rule-btn').length === 2, 'Mode 2: 2 handles + Parallelogram/Triangle toggle');
   ok(/\(4, 4\)/.test(val('m2_sum')), 'Mode 2 initial (3,1)+(1,3)=(4,4)');
-  $('#figure-pane .vec-rule-btn[data-rule="tri"]').click();
-  ok($('#figure-pane .vec-rule-btn[data-rule="tri"]').getAttribute('aria-pressed') === 'true', 'Mode 2 switches to Triangle (Head-to-Tail) rule');
+  { const p = $('#figure-pane .btn-vec-play');
+    p.click(); ok(p.getAttribute('aria-pressed') === 'true', 'Mode 2: Play starts animation');
+    $('#figure-pane .vec-rule-btn[data-rule="tri"]').click();
+    ok(p.getAttribute('aria-pressed') === 'false' && $('#figure-pane .vec-rule-btn[data-rule="tri"]').getAttribute('aria-pressed') === 'true', 'Mode 2: switching to Triangle rule stops animation'); }
   noBad('Mode 2');
 
   // Mode 3: Subtraction & Scalar Multiplication
   setMode(3);
-  { const sl = $('#figure-pane .sliders input[type=range]');
+  { const sl = $('#figure-pane .sliders input[type=range]'), p = $('#figure-pane .btn-vec-play');
     ok(!!sl && +sl.min === -3 && +sl.max === 3 && +sl.step === 0.5, 'Mode 3: scalar slider k in [-3, 3] step 0.5');
+    p.click(); ok(p.getAttribute('aria-pressed') === 'true', 'Mode 3: Play starts scalar animation');
     sl.value = '-2'; sl.dispatchEvent(new Event('input', { bubbles: true }));
-    ok(/−4, −3/.test(val('m3_ku')) && /k < 0/.test(val('m3_dir')), 'Mode 3 k=-2 reverses direction and scales u');
+    ok(p.getAttribute('aria-pressed') === 'false' && /−4, −3/.test(val('m3_ku')) && /k < 0/.test(val('m3_dir')), 'Mode 3: slider stops animation, k=-2 reverses direction');
     noBad('Mode 3'); }
 
   // Mode 4: Dot Product & Angle
   setMode(4);
   ok(/12/.test(val('m4_dot')), 'Mode 4 initial (3,3)·(4,0) = 12');
-  $('#figure-pane .btn-perp-ex').click();
-  ok(/u·v = 0/.test(val('m4_dot')) && $('#figure-pane svg [data-perp-mark="1"]').style.display === '', 'Mode 4 perpendicular (u·v = 0) shows right-angle mark');
+  { const p = $('#figure-pane .btn-vec-play');
+    p.click(); ok(p.getAttribute('aria-pressed') === 'true', 'Mode 4: Play starts rotation animation');
+    $('#figure-pane .btn-perp-ex').click();
+    ok(p.getAttribute('aria-pressed') === 'false' && /u·v = 0/.test(val('m4_dot')) && $('#figure-pane svg [data-perp-mark="1"]').style.display === '', 'Mode 4: Try 90° stops animation and shows right-angle mark'); }
   noBad('Mode 4');
 
   // Mode 5: Interactive Vector Quiz (2-stage reveal)
   setMode(5);
+  ok(!$('#figure-pane .btn-vec-play'), 'Mode 5: no Play animation button on Quiz mode');
   ok($('#figure-pane .vq-val').textContent === '?' && $('#figure-pane .vq-hint').hidden && val('m5_ans') === '?', 'Mode 5 stage 0: answer & hint hidden');
   $('#figure-pane .vq-hint-btn').click();
   ok(!$('#figure-pane .vq-hint').hidden && $('#figure-pane .vq-val').textContent === '?' && val('m5_u') !== '?', 'Mode 5 stage 1: formula/hint shown, answer still hidden');
@@ -93,6 +104,7 @@
   openVec();
   for (let m = 1; m <= 5; m++) {
     setMode(m);
+    if (m <= 4) { const p = $('#figure-pane .btn-vec-play'); p.click(); ok(p.textContent === '⏸ Pause', `EN mode ${m}: Pause label in English`); p.click(); }
     if (m === 5) { $('#figure-pane .vq-hint-btn').click(); $('#figure-pane .vq-reveal-btn').click(); }
     const txt = $('#figure-pane').textContent + ' ' + $$('#figure-pane [aria-label]').map((s) => s.getAttribute('aria-label')).join(' ') + ' ' + $('#text-pane').innerText;
     ok(!KH.test(txt), `EN vectors-2d-g10 mode ${m}: 0 Khmer characters` + (KH.test(txt) ? ' → ' + txt.match(/.{0,15}[ក-៿]+.{0,15}/)[0] : ''));

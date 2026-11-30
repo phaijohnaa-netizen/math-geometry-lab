@@ -189,6 +189,55 @@
     };
   }
 
+  const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const lerpPt = (p, q, t) => ({ x: lerp(p.x, q.x, t), y: lerp(p.y, q.y, t) });
+
+  /** ប៊ូតុង ▶ លេងចលនា / ⏸ ផ្អាក ជាមួយ rAF cleanup សុវត្ថិភាព */
+  function makeVecAnim(L, onFrame, onStop, dur) {
+    let playing = false, rafId = null, lastTs = 0, elapsed = 0;
+    const DUR = dur || 4200;
+    const sched = () => Construct2D.scheduler || { request: (fn) => requestAnimationFrame(fn), cancel: (id) => cancelAnimationFrame(id) };
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'btn-vec-play';
+    const sync = () => {
+      btn.setAttribute('aria-pressed', String(playing));
+      btn.textContent = playing ? (L.animPause || '⏸ Pause') : (L.animPlay || '▶ Play animation');
+    };
+    function tick(ts) {
+      if (!playing) return;
+      const dt = lastTs ? Math.min(100, Math.max(0, ts - lastTs)) : 16;
+      lastTs = ts;
+      elapsed = (elapsed + dt) % DUR;
+      onFrame(elapsed / DUR);
+      rafId = sched().request(tick);
+    }
+    function start() {
+      if (playing) return;
+      playing = true; lastTs = 0; sync();
+      onFrame(elapsed / DUR);
+      rafId = sched().request(tick);
+    }
+    function pause() {
+      if (rafId !== null) { sched().cancel(rafId); rafId = null; }
+      playing = false; sync();
+    }
+    function stop(restore) {
+      if (rafId !== null) { sched().cancel(rafId); rafId = null; }
+      const was = playing || elapsed > 0;
+      playing = false; elapsed = 0; lastTs = 0; sync();
+      if (restore !== false && was && onStop) onStop();
+    }
+    btn.addEventListener('click', () => { if (playing) pause(); else start(); });
+    sync();
+    return {
+      btn,
+      isPlaying: () => playing,
+      stop: () => stop(true),
+      kill: () => stop(false)
+    };
+  }
+
   /* =====================================================================
      Mode 1 — និយមន័យ និងកូអរដោនេ (Components & Magnitude)
      ===================================================================== */
@@ -206,9 +255,23 @@
     const lTh = lbl(svg, '', { fill: PURP, 'font-size': 11.5 });
     const hU = makeHandle(svg, 'u'); hU.setAttribute('fill', BLUE);
 
+    function renderArc(O, mag, ang, frac) {
+      const a = ang * frac;
+      if (mag > 0.25 && a > 0.5 && a < 359.5) {
+        const r = Math.min(26, mag * SC * 0.45);
+        const ex = O.x + r * Math.cos(a * D), ey = O.y - r * Math.sin(a * D);
+        arc.setAttribute('d', `M ${O.x + r} ${O.y} A ${r} ${r} 0 ${a > 180 ? 1 : 0} 0 ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+        vis(arc, true); vis(lTh, frac > 0.4);
+        lTh.textContent = `${fm2(ang)}°`;
+        const midA = (a / 2) * D;
+        place(lTh, O.x + (r + 14) * Math.cos(midA), O.y - (r + 14) * Math.sin(midA));
+      } else { vis(arc, false); vis(lTh, false); }
+    }
+
     function update() {
       const O = toPx({ x: 0, y: 0 }), P = toPx(u), Px = toPx({ x: u.x, y: 0 });
       arrU.set(O, P); setPt(hU, P);
+      vis(legX, true); vis(legY, true);
       setLine(legX, O, Px); setLine(legY, Px, P);
       const showRt = Math.abs(u.x) >= 0.5 && Math.abs(u.y) >= 0.5;
       vis(rt, showRt);
@@ -221,16 +284,8 @@
       lX.textContent = `x = ${sNum(u.x)}`; place(lX, (O.x + Px.x) / 2, OY + (u.y >= 0 ? 16 : -14));
       vis(lY, Math.abs(u.y) > 0.1);
       lY.textContent = `y = ${sNum(u.y)}`; place(lY, Px.x + (u.x >= 0 ? 24 : -24), (Px.y + P.y) / 2);
-      lU.textContent = `u${ptPlain(u)}`; place(lU, P.x + (u.x >= 0 ? 16 : -16), P.y + (u.y >= 0 ? -12 : 16));
-      if (mag > 0.25 && ang > 0.5 && ang < 359.5) {
-        const r = Math.min(26, mag * SC * 0.45);
-        const ex = O.x + r * Math.cos(ang * D), ey = O.y - r * Math.sin(ang * D);
-        arc.setAttribute('d', `M ${O.x + r} ${O.y} A ${r} ${r} 0 ${ang > 180 ? 1 : 0} 0 ${ex.toFixed(1)} ${ey.toFixed(1)}`);
-        vis(arc, true); vis(lTh, true);
-        lTh.textContent = `${fm2(ang)}°`;
-        const midA = (ang / 2) * D;
-        place(lTh, O.x + (r + 14) * Math.cos(midA), O.y - (r + 14) * Math.sin(midA));
-      } else { vis(arc, false); vis(lTh, false); }
+      vis(lU, true); lU.textContent = `u${ptPlain(u)}`; place(lU, P.x + (u.x >= 0 ? 16 : -16), P.y + (u.y >= 0 ? -12 : 16));
+      renderArc(O, mag, ang, 1);
       api.emit('m1_', {
         u: mv(`\\vec{u} = ${ptTex(u)}`, `u = ${ptPlain(u)}`),
         xy: mv(`x = ${texNum(u.x)},\\ y = ${texNum(u.y)}`, `x = ${sNum(u.x)}, y = ${sNum(u.y)}`),
@@ -239,9 +294,27 @@
       }, { ux: u.x, uy: u.y, mag, ang });
     }
 
-    attachDrag(svg, hU, (pt) => { u = clampVec(toMath(pt)); update(); });
-    stage.appendChild(resetBar(L, () => { u = { x: 4, y: 3 }; update(); }));
+    function onFrame(t) {
+      const O = toPx({ x: 0, y: 0 }), P = toPx(u), Px = toPx({ x: u.x, y: 0 });
+      const mag = vecMag(u), ang = vecAngle(u);
+      const px = ease(clamp(t / 0.28, 0, 1));
+      const py = ease(clamp((t - 0.28) / 0.28, 0, 1));
+      const pu = ease(clamp((t - 0.56) / 0.28, 0, 1));
+      vis(legX, px > 0.01); setLine(legX, O, lerpPt(O, Px, px));
+      vis(lX, px > 0.35 && Math.abs(u.x) > 0.1);
+      vis(legY, py > 0.01); setLine(legY, Px, lerpPt(Px, P, py));
+      vis(lY, py > 0.35 && Math.abs(u.y) > 0.1);
+      vis(rt, py > 0.15 && Math.abs(u.x) >= 0.5 && Math.abs(u.y) >= 0.5);
+      if (pu > 0.02) arrU.set(O, lerpPt(O, P, pu)); else vis(arrU.g, false);
+      vis(lU, pu > 0.65);
+      renderArc(O, mag, ang, pu);
+    }
+
+    const anim = makeVecAnim(L, onFrame, update, 4200);
+    attachDrag(svg, hU, (pt) => { anim.stop(); u = clampVec(toMath(pt)); update(); });
+    stage.appendChild(resetBar(L, () => { anim.stop(); u = { x: 4, y: 3 }; update(); }, [anim.btn]));
     update();
+    return () => anim.kill();
   }
 
   /* =====================================================================
@@ -263,8 +336,6 @@
 
     const bPara = document.createElement('button'); bPara.type = 'button'; bPara.className = 'vec-rule-btn'; bPara.dataset.rule = 'para'; bPara.textContent = L.rulePara || 'Parallelogram Rule';
     const bTri = document.createElement('button'); bTri.type = 'button'; bTri.className = 'vec-rule-btn'; bTri.dataset.rule = 'tri'; bTri.textContent = L.ruleTri || 'Triangle Rule (Head-to-Tail)';
-    bPara.addEventListener('click', () => { rule = 'para'; update(); });
-    bTri.addEventListener('click', () => { rule = 'tri'; update(); });
 
     function update() {
       const s = vecAdd(u, v);
@@ -273,8 +344,10 @@
       setPt(hU, U); setPt(hV, V);
       bPara.setAttribute('aria-pressed', String(rule === 'para'));
       bTri.setAttribute('aria-pressed', String(rule === 'tri'));
+      paraFill.style.opacity = '1';
       if (rule === 'para') {
-        arrV.set(O, V); ghostV.set(U, S); ghostU.set(V, S); vis(arrVShift.g, false);
+        arrV.set(O, V); arrV.g.style.opacity = '1';
+        ghostV.set(U, S); ghostU.set(V, S); vis(arrVShift.g, false);
         paraFill.setAttribute('points', `${O.x},${O.y} ${U.x},${U.y} ${S.x},${S.y} ${V.x},${V.y}`); vis(paraFill, true);
         place(lV, (O.x + V.x) / 2 - 12, (O.y + V.y) / 2 - 8);
       } else {
@@ -282,7 +355,7 @@
         arrVShift.set(U, S); vis(ghostV.g, false); vis(ghostU.g, false); vis(paraFill, false);
         place(lV, (U.x + S.x) / 2 + 12, (U.y + S.y) / 2 - 8);
       }
-      if (rule === 'para') arrV.g.style.opacity = '1';
+      vis(lS, true);
       place(lU, (O.x + U.x) / 2, (O.y + U.y) / 2 + 14);
       place(lS, S.x + (s.x >= 0 ? 22 : -22), S.y + (s.y >= 0 ? -10 : 14));
       api.emit('m2_', {
@@ -293,10 +366,35 @@
       }, { ux: u.x, uy: u.y, vx: v.x, vy: v.y, sx: s.x, sy: s.y, rule });
     }
 
-    attachDrag(svg, hU, (pt) => { u = clampVec(toMath(pt)); update(); });
-    attachDrag(svg, hV, (pt) => { v = clampVec(toMath(pt)); update(); });
-    stage.appendChild(resetBar(L, () => { u = { x: 3, y: 1 }; v = { x: 1, y: 3 }; rule = 'para'; update(); }, [bPara, bTri]));
+    function onFrame(t) {
+      const s = vecAdd(u, v);
+      const O = toPx({ x: 0, y: 0 }), U = toPx(u), V = toPx(v), S = toPx(s);
+      const pSlide = ease(clamp(t / 0.45, 0, 1));
+      const pSum = ease(clamp((t - 0.45) / 0.37, 0, 1));
+      arrU.set(O, U); arrV.set(O, V);
+      arrV.g.style.opacity = rule === 'para' ? '1' : '0.32';
+      const vStart = lerpPt(O, U, pSlide), vEnd = lerpPt(V, S, pSlide);
+      if (rule === 'para') {
+        ghostV.set(vStart, vEnd);
+        ghostU.set(lerpPt(O, V, pSlide), lerpPt(U, S, pSlide));
+        vis(arrVShift.g, false);
+        vis(paraFill, pSum > 0.05); paraFill.style.opacity = String(pSum);
+      } else {
+        arrVShift.set(vStart, vEnd);
+        vis(ghostV.g, false); vis(ghostU.g, false); vis(paraFill, false);
+      }
+      if (pSum > 0.02) arrSum.set(O, lerpPt(O, S, pSum)); else vis(arrSum.g, false);
+      vis(lS, pSum > 0.7);
+    }
+
+    const anim = makeVecAnim(L, onFrame, update, 4200);
+    bPara.addEventListener('click', () => { anim.stop(); rule = 'para'; update(); });
+    bTri.addEventListener('click', () => { anim.stop(); rule = 'tri'; update(); });
+    attachDrag(svg, hU, (pt) => { anim.stop(); u = clampVec(toMath(pt)); update(); });
+    attachDrag(svg, hV, (pt) => { anim.stop(); v = clampVec(toMath(pt)); update(); });
+    stage.appendChild(resetBar(L, () => { anim.stop(); u = { x: 3, y: 1 }; v = { x: 1, y: 3 }; rule = 'para'; update(); }, [anim.btn, bPara, bTri]));
     update();
+    return () => anim.kill();
   }
 
   /* =====================================================================
@@ -323,7 +421,6 @@
     slInp.setAttribute('aria-label', L.scalarK || 'Scalar k');
     const slOut = document.createElement('output'); slOut.className = 'sl-out';
     slRow.append(slNm, slInp, slOut); slWrap.appendChild(slRow);
-    slInp.addEventListener('input', () => { k = +slInp.value; update(); });
 
     function update() {
       const sub = vecSub(u, v), ku = vecScale(u, k);
@@ -348,17 +445,32 @@
       }, { ux: u.x, uy: u.y, vx: v.x, vy: v.y, k, subX: sub.x, subY: sub.y, kuX: ku.x, kuY: ku.y });
     }
 
-    attachDrag(svg, hU, (pt) => { u = clampVec(toMath(pt)); update(); });
-    attachDrag(svg, hV, (pt) => { v = clampVec(toMath(pt)); update(); });
-    stage.append(slWrap, resetBar(L, () => { u = { x: 2, y: 1.5 }; v = { x: 1, y: 3 }; k = 1.5; update(); }));
+    function onFrame(t) {
+      // ចលនា k: 1 → 2 → 0 → -2 → 1
+      let kv;
+      if (t < 0.22) kv = lerp(1, 2, ease(t / 0.22));
+      else if (t < 0.50) kv = lerp(2, 0, ease((t - 0.22) / 0.28));
+      else if (t < 0.78) kv = lerp(0, -2, ease((t - 0.50) / 0.28));
+      else kv = lerp(-2, 1, ease((t - 0.78) / 0.22));
+      k = Math.round(kv * 20) / 20;
+      if (Math.abs(k) < 0.04) k = 0;
+      update();
+    }
+
+    const anim = makeVecAnim(L, onFrame, () => { k = half(k); update(); }, 5600);
+    slInp.addEventListener('input', () => { anim.stop(); k = +slInp.value; update(); });
+    attachDrag(svg, hU, (pt) => { anim.stop(); u = clampVec(toMath(pt)); update(); });
+    attachDrag(svg, hV, (pt) => { anim.stop(); v = clampVec(toMath(pt)); update(); });
+    stage.append(slWrap, resetBar(L, () => { anim.stop(); u = { x: 2, y: 1.5 }; v = { x: 1, y: 3 }; k = 1.5; update(); }, [anim.btn]));
     update();
+    return () => anim.kill();
   }
 
   /* =====================================================================
      Mode 4 — ផលគុណស្កាលែ និងមុំរវាងវ៉ិចទ័រ (Dot Product, Angle & Projection)
      ===================================================================== */
   function mountVec4(stage, api, L) {
-    let u = { x: 3, y: 3 }, v = { x: 4, y: 0 };
+    let u = { x: 3, y: 3 }, v = { x: 4, y: 0 }, rotR = vecMag(u), rotA0 = vecAngle(u);
     const svg = coordSvg(stage, L.aria);
     const projDrop = line(svg, '#94a3b8', 1.5, { 'stroke-dasharray': '4 3' });
     const projArr = makeArrow(svg, '#d97706', 3.4);
@@ -421,12 +533,28 @@
       }, { ux: u.x, uy: u.y, vx: v.x, vy: v.y, dot, th, perp: isPerp });
     }
 
-    attachDrag(svg, hU, (pt) => { u = clampVec(toMath(pt)); update(); });
-    attachDrag(svg, hV, (pt) => { v = clampVec(toMath(pt)); update(); });
+    function onFrame(t) {
+      const a = (rotA0 + t * 360) % 360;
+      const r = clamp(rotR, 2, 4.5);
+      let cand = { x: r * Math.cos(a * D), y: r * Math.sin(a * D) };
+      const mv2 = vecMag(v);
+      if (mv2 > 0.25 && Math.abs(vecBetween(cand, v) - 90) <= 4.5) {
+        // snap ឱ្យកែងពិតប្រាកដពេលឆ្លង 90° ដើម្បីបង្ហាញសញ្ញាមុំកែងពណ៌បៃតងច្បាស់
+        const sgn = (cand.x * (-v.y) + cand.y * v.x) >= 0 ? 1 : -1;
+        cand = { x: sgn * (-v.y / mv2) * r, y: sgn * (v.x / mv2) * r };
+      }
+      u = { x: Math.round(cand.x * 100) / 100, y: Math.round(cand.y * 100) / 100 };
+      update();
+    }
+
+    const anim = makeVecAnim(L, onFrame, () => { u = clampVec(u); rotR = Math.max(2, vecMag(u)); rotA0 = vecAngle(u); update(); }, 7200);
+    attachDrag(svg, hU, (pt) => { anim.stop(); u = clampVec(toMath(pt)); rotR = Math.max(2, vecMag(u)); rotA0 = vecAngle(u); update(); });
+    attachDrag(svg, hV, (pt) => { anim.stop(); v = clampVec(toMath(pt)); update(); });
     const bPerp = document.createElement('button'); bPerp.type = 'button'; bPerp.className = 'btn-perp-ex'; bPerp.textContent = L.perpEx || '⊥ Try 90°';
-    bPerp.addEventListener('click', () => { u = { x: 3, y: 2 }; v = { x: -2, y: 3 }; update(); });
-    stage.appendChild(resetBar(L, () => { u = { x: 3, y: 3 }; v = { x: 4, y: 0 }; update(); }, [bPerp]));
+    bPerp.addEventListener('click', () => { anim.stop(); u = { x: 3, y: 2 }; v = { x: -2, y: 3 }; rotR = vecMag(u); rotA0 = vecAngle(u); update(); });
+    stage.appendChild(resetBar(L, () => { anim.stop(); u = { x: 3, y: 3 }; v = { x: 4, y: 0 }; rotR = vecMag(u); rotA0 = vecAngle(u); update(); }, [anim.btn, bPerp]));
     update();
+    return () => anim.kill();
   }
 
   /* =====================================================================
@@ -594,6 +722,7 @@
           '៥. លំហាត់អនុវត្ត (Quiz)'
         ],
         modeLabel: 'ជ្រើសរបៀបរៀន', prevMode: 'របៀបមុន', nextMode: 'របៀបបន្ទាប់',
+        animPlay: '▶ លេងចលនា', animPause: '⏸ ផ្អាក',
         rulePara: 'វិធានប្រលេឡូក្រាម', ruleTri: 'វិធានត្រីកោណ',
         scalarK: 'ចំនួនពិត k', dirRev: 'ទិសដៅបញ្ច្រាស (k < 0)', dirZero: 'វ៉ិចទ័រសូន្យ (k = 0)', dirSame: 'ទិសដៅដូចគ្នា (k > 0)',
         relPerp: 'កែងគ្នា (u · v = 0)', relAcute: 'មុំស្រួច (u · v > 0)', relObtuse: 'មុំទាល (u · v < 0)', relZero: 'វ៉ិចទ័រសូន្យ',
@@ -672,6 +801,7 @@
           '5. Interactive Vector Quiz'
         ],
         modeLabel: 'Select mode', prevMode: 'Previous mode', nextMode: 'Next mode',
+        animPlay: '▶ Play animation', animPause: '⏸ Pause',
         rulePara: 'Parallelogram Rule', ruleTri: 'Triangle Rule (Head-to-Tail)',
         scalarK: 'Scalar k', dirRev: 'Reversed direction (k < 0)', dirZero: 'Zero vector (k = 0)', dirSame: 'Same direction (k > 0)',
         relPerp: 'Perpendicular (u · v = 0)', relAcute: 'Acute angle (u · v > 0)', relObtuse: 'Obtuse angle (u · v < 0)', relZero: 'Zero vector',

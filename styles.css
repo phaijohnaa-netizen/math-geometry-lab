@@ -548,9 +548,9 @@ body.projector .ci-card { max-width: 760px; margin-left: auto; margin-right: aut
 .trig-toggles button.trig-layer-btn[data-layer="tan"][aria-pressed="true"] { background: #d97706; border-color: #d97706; color: #fff; }
 .trig-toggles button.trig-layer-btn[data-layer="cot"][aria-pressed="true"] { background: #059669; border-color: #059669; color: #fff; }
 .trig-toggles button.trig-layer-btn[aria-pressed="false"]:hover { border-color: var(--ink); color: var(--ink); background: #f8fafc; }
-.trig-wave-bar button.btn-wave-play { background: var(--accent-3d); border-color: var(--accent-3d); color: #fff; font-weight: 700; }
-.trig-wave-bar button.btn-wave-play:hover { background: #6d28d9; }
-.trig-wave-bar button.btn-wave-play[aria-pressed="true"] { background: #fff; color: var(--accent-3d); }
+.trig-wave-bar button.btn-wave-play, .fig-controls button.btn-vec-play { background: var(--accent-3d); border-color: var(--accent-3d); color: #fff; font-weight: 700; }
+.trig-wave-bar button.btn-wave-play:hover, .fig-controls button.btn-vec-play:hover { background: #6d28d9; }
+.trig-wave-bar button.btn-wave-play[aria-pressed="true"], .fig-controls button.btn-vec-play[aria-pressed="true"] { background: #fff; color: var(--accent-3d); }
 .trig-wave-bar button.wave-toggle[data-wave="sin"][aria-pressed="true"] { background: #dc2626; border-color: #dc2626; color: #fff; }
 .trig-wave-bar button.wave-toggle[data-wave="cos"][aria-pressed="true"] { background: #2563eb; border-color: #2563eb; color: #fff; }
 .trig-wave-bar button.wave-toggle[aria-pressed="false"] { background: #fff; border-color: var(--line); color: var(--muted); }
