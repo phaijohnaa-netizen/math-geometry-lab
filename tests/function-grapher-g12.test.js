@@ -19,6 +19,11 @@
   ok(F.evalOblique(1, 1, 0, 1, 1) === null && near(F.evalOblique(2, 1, 0, 1, 1), 3), 'evalOblique discontinuity & value');
   { const h = F.homographicAsymptotes(2, 1, 1, -1); ok(h.va === 1 && h.ha === 2, 'homographicAsymptotes VA=1, HA=2'); }
   { const ob = F.obliqueAsymptotes(1, 0, 1, 1); ok(ob.va === 1 && ob.slope === 1 && ob.extrema.length === 2, 'obliqueAsymptotes VA=1, y=x, 2 extrema'); }
+  ok(Array.isArray(F.bac2Presets) && F.bac2Presets.length === 5, 'bac2Presets exports 5 Cambodian Bac II functions');
+  ok(near(F.bac2Area('exp1', 0, 1), 1 - Math.exp(-1), 1e-4), 'bac2Area exp1 on [0,1] = 1 - e^-1 ≈ 0.6321');
+  ok(near(F.bac2Area('exp3', 0, 1), 2 - 3 * Math.exp(-1), 1e-4), 'bac2Area exp3 on [0,1] = 2 - 3e^-1 ≈ 0.8964');
+  ok(near(F.bac2Area('ln1', 1, Math.E), 1, 1e-4), 'bac2Area ln1 on [1,e] = 1');
+  ok(near(F.bac2Area('ln2', 1, Math.E), 0.5, 1e-4), 'bac2Area ln2 on [1,e] = 0.5');
 
   /* ---------- 2. ចុះបញ្ជីមេរៀន #47 ---------- */
   const les = GeoLab.lessons.find((l) => l.id === 'function-grapher-g12');
@@ -40,7 +45,7 @@
   };
 
   openFG();
-  ok(!!sel() && sel().options.length === 6 && !!$('#figure-pane .mode-prev') && !!$('#figure-pane .mode-next'), '6-mode single-row dropdown with Prev/Next buttons');
+  ok(!!sel() && sel().options.length === 7 && !!$('#figure-pane .mode-prev') && !!$('#figure-pane .mode-next'), '7-mode single-row dropdown with Prev/Next buttons');
 
   /* ---------- 3. របៀបទាំង ៦ + ចលនា ▶ / ⏸ ---------- */
   // Mode 1: Exponential
@@ -84,17 +89,34 @@
     ok(p.getAttribute('aria-pressed') === 'false', 'Mode 5: preset lnx stops animation cleanly'); }
   noBad('Mode 5');
 
-  // Mode 6: Interactive Quiz (2-stage reveal)
+  // Mode 6: Bac II Exp & Ln Function Study
   setMode(6);
-  ok(!$('#figure-pane .btn-vec-play'), 'Mode 6: no Play animation button on Quiz mode');
-  ok($('#figure-pane .fgq-val').textContent === '?' && $('#figure-pane .fgq-hint').hidden && val('m6_ans') === '?', 'Mode 6 stage 0: answer & hint hidden');
-  $('#figure-pane .fgq-hint-btn').click();
-  ok(!$('#figure-pane .fgq-hint').hidden && $('#figure-pane .fgq-val').textContent === '?', 'Mode 6 stage 1: asymptote/domain hint shown, answer still hidden');
-  $('#figure-pane .fgq-reveal-btn').click();
-  ok($('#figure-pane .fgq-val').dataset.plain !== '?' && val('m6_ans') !== '?', 'Mode 6 stage 2: exact KaTeX equation revealed');
-  $('#figure-pane .fgq-new').click();
-  ok($('#figure-pane .fgq-val').textContent === '?' && $('#figure-pane .fgq-hint').hidden, 'Mode 6 New Problem resets to stage 0');
+  { const p = $('#figure-pane .btn-vec-play');
+    ok($$('#figure-pane .fg-bac2-btn').length === 5, 'Mode 6: 5 Bac II Exp & Ln presets');
+    ok(/0\.6321/.test(val('m6_area')), 'Mode 6: default exp1 area ≈ 0.6321 (1 - e^-1)');
+    const paths = $$('#figure-pane svg path');
+    ok(paths.length >= 2 && /Z$/.test(paths[0].getAttribute('d') || ''), 'Mode 6: closed shaded integral region SVG path present');
+    p.click(); ok(p.getAttribute('aria-pressed') === 'true', 'Mode 6: Play sweeps upper bound b');
+    $('#figure-pane .fg-bac2-btn[data-pre="ln1"]').click();
+    ok(p.getAttribute('aria-pressed') === 'false' && /1\.000/.test(val('m6_area')), 'Mode 6: preset ln1 stops animation and shows area ≈ 1.000');
+    $('#figure-pane .fg-bac2-btn[data-pre="ln2"]').click();
+    ok(/0\.500/.test(val('m6_area')), 'Mode 6: preset ln2 shows area ≈ 0.500');
+    const sls = $$('#figure-pane .sliders input[type=range]');
+    p.click(); sls[1].value = '3.5'; sls[1].dispatchEvent(new Event('input', { bubbles: true }));
+    ok(p.getAttribute('aria-pressed') === 'false', 'Mode 6: bound slider b stops animation cleanly'); }
   noBad('Mode 6');
+
+  // Mode 7: Interactive Quiz (2-stage reveal)
+  setMode(7);
+  ok(!$('#figure-pane .btn-vec-play'), 'Mode 7: no Play animation button on Quiz mode');
+  ok($('#figure-pane .fgq-val').textContent === '?' && $('#figure-pane .fgq-hint').hidden && val('m7_ans') === '?', 'Mode 7 stage 0: answer & hint hidden');
+  $('#figure-pane .fgq-hint-btn').click();
+  ok(!$('#figure-pane .fgq-hint').hidden && $('#figure-pane .fgq-val').textContent === '?', 'Mode 7 stage 1: asymptote/domain hint shown, answer still hidden');
+  $('#figure-pane .fgq-reveal-btn').click();
+  ok($('#figure-pane .fgq-val').dataset.plain !== '?' && val('m7_ans') !== '?', 'Mode 7 stage 2: exact KaTeX equation revealed');
+  $('#figure-pane .fgq-new').click();
+  ok($('#figure-pane .fgq-val').textContent === '?' && $('#figure-pane .fgq-hint').hidden, 'Mode 7 New Problem resets to stage 0');
+  noBad('Mode 7');
 
   /* ---------- 4. KaTeX & Projector & EN 0-Khmer ---------- */
   if (window.katex) {
@@ -102,10 +124,10 @@
   }
   $('.lang-switch button[data-lang="en"]').click();
   openFG();
-  for (let m = 1; m <= 6; m++) {
+  for (let m = 1; m <= 7; m++) {
     setMode(m);
-    if (m <= 5) { const p = $('#figure-pane .btn-vec-play'); p.click(); ok(p.textContent === '⏸ Pause', `EN mode ${m}: Pause label in English`); p.click(); }
-    if (m === 6) { $('#figure-pane .fgq-hint-btn').click(); $('#figure-pane .fgq-reveal-btn').click(); }
+    if (m <= 6) { const p = $('#figure-pane .btn-vec-play'); p.click(); ok(p.textContent === '⏸ Pause', `EN mode ${m}: Pause label in English`); p.click(); }
+    if (m === 7) { $('#figure-pane .fgq-hint-btn').click(); $('#figure-pane .fgq-reveal-btn').click(); }
     const txt = $('#figure-pane').textContent + ' ' + $$('#figure-pane [aria-label]').map((s) => s.getAttribute('aria-label')).join(' ') + ' ' + $('#text-pane').innerText;
     ok(!KH.test(txt), `EN function-grapher-g12 mode ${m}: 0 Khmer characters` + (KH.test(txt) ? ' → ' + txt.match(/.{0,15}[ក-៿]+.{0,15}/)[0] : ''));
     noBad(`EN mode ${m}`);

@@ -1,11 +1,12 @@
 /* មេរៀនថ្នាក់ទី ១១–១២ — ក្រាបអនុគមន៍ (function-grapher-g12, Lesson #47)
-   ៦ របៀបអន្តរកម្ម (Dropdown ១ ជួរ + ចលនា ▶ លេងចលនា / ⏸ ផ្អាក លើរបៀប ១–៥):
+   ៧ របៀបអន្តរកម្ម (Dropdown ១ ជួរ + ចលនា ▶ លេងចលនា / ⏸ ផ្អាក លើរបៀប ១–៦):
      ១) អនុគមន៍អិចស្ប៉ូណង់ស្យែល y = a·e^(bx) + c
      ២) អនុគមន៍លោការីតនេប៉ែ y = a·ln(bx + c) + d
      ៣) អនុគមន៍សនិទាន — ហូម៉ូក្រាហ្វិក y = (ax + b)/(cx + d)
      ៤) អនុគមន៍សនិទាន — អាស៊ីមតូតទ្រេត y = ax + b + c/(x - d)
      ៥) អនុគមន៍ពហុធា និងប្រភាគផ្សេងៗ (Cubic, Biquadratic, xe^-x, lnx/x, 1/(x²+1))
-     ៦) លំហាត់អនុវត្ត (Interactive Graph Quiz — 2-Stage Reveal)
+     ៦) សិក្សាអនុគមន៍បាក់ឌុប — Exp & Ln (Bac II Function Study + Shaded Integral Area)
+     ៧) លំហាត់អនុវត្ត (Interactive Graph Quiz — 2-Stage Reveal)
    ត្រូវផ្ទុកក្រោម app.js (ប្រើ GeoLab, Construct2D.helpers) */
 (function () {
   'use strict';
@@ -146,6 +147,11 @@
     return {
       el: wrap,
       set(k, v) { vals[k] = v; inps[k].value = String(v); outs[k].textContent = sNum(v); },
+      config(k, min, max, step) {
+        if (min != null) inps[k].min = String(min);
+        if (max != null) inps[k].max = String(max);
+        if (step != null) inps[k].step = String(step);
+      },
       reset() { specs.forEach((sp) => this.set(sp.key, sp.value)); },
       values: () => Object.assign({}, vals)
     };
@@ -633,7 +639,214 @@
   }
 
   /* =====================================================================
-     Mode 6 — លំហាត់អនុវត្ត (Interactive Graph Quiz — 2-Stage Reveal)
+     Mode 6 — សិក្សាអនុគមន៍បាក់ឌុប — Exp & Ln (Bac II Function Study)
+     ===================================================================== */
+  const bac2Presets = [
+    {
+      id: 'exp1', chip: 'x−1+e⁻ˣ', va: null, bMin: -2, bMax: 4, defA: 0, defB: 1, stdA: 0, stdB: 1,
+      f: (x) => x - 1 + Math.exp(-x), yD: (x) => x - 1, dLbl: 'y = x − 1',
+      ext: { x: 0, y: 0, lbl: 'min(0, 0)' },
+      eqTex: 'f(x) = x - 1 + e^{-x}',
+      limTex: '\\lim_{x\\to -\\infty} f(x) = +\\infty,\\ \\lim_{x\\to +\\infty} f(x) = +\\infty',
+      asyTex: '(D): y = x - 1,\\ (C) > (D)',
+      extTex: "f'(x) = 1 - e^{-x},\\ \\min(0,\\ 0)",
+      exactDefTex: '1 - e^{-1}'
+    },
+    {
+      id: 'exp2', chip: '2x−1+e⁻ˣ', va: null, bMin: -2, bMax: 3, defA: 0, defB: 1, stdA: 0, stdB: 1,
+      f: (x) => 2 * x - 1 + Math.exp(-x), yD: (x) => 2 * x - 1, dLbl: 'y = 2x − 1',
+      ext: { x: -Math.LN2, y: 1 - 2 * Math.LN2, lbl: 'min(−ln2, 1−2ln2)' },
+      eqTex: 'f(x) = 2x - 1 + e^{-x}',
+      limTex: '\\lim_{x\\to -\\infty} f(x) = +\\infty,\\ \\lim_{x\\to +\\infty} f(x) = +\\infty',
+      asyTex: '(D): y = 2x - 1,\\ (C) > (D)',
+      extTex: "f'(x) = 2 - e^{-x},\\ \\min(-\\ln 2,\\ 1 - 2\\ln 2)",
+      exactDefTex: '1 - e^{-1}'
+    },
+    {
+      id: 'exp3', chip: '(x+1)e⁻ˣ', va: null, bMin: -1, bMax: 4, defA: 0, defB: 1, stdA: 0, stdB: 1,
+      f: (x) => (x + 1) * Math.exp(-x), yD: () => 0, dLbl: 'y = 0',
+      ext: { x: 0, y: 1, lbl: 'max(0, 1)' },
+      eqTex: 'f(x) = (x + 1)e^{-x}',
+      limTex: '\\lim_{x\\to -\\infty} f(x) = -\\infty,\\ \\lim_{x\\to +\\infty} f(x) = 0',
+      asyTex: '(D): y = 0,\\ (C) > (D)\\ (x > -1)',
+      extTex: "f'(x) = -xe^{-x},\\ \\max(0,\\ 1)",
+      exactDefTex: '2 - 3e^{-1}'
+    },
+    {
+      id: 'ln1', chip: 'x−1−ln x', va: 0, bMin: 0.2, bMax: 5, defA: 1, defB: 2.72, stdA: 1, stdB: Math.E,
+      f: (x) => (x <= 1e-6 ? null : x - 1 - Math.log(x)), yD: (x) => x - 1, dLbl: 'y = x − 1',
+      ext: { x: 1, y: 0, lbl: 'min(1, 0)' },
+      eqTex: 'f(x) = x - 1 - \\ln x\\ (x > 0)',
+      limTex: '\\lim_{x\\to 0^+} f(x) = +\\infty,\\ \\lim_{x\\to +\\infty} f(x) = +\\infty',
+      asyTex: 'x = 0,\\ (D): y = x - 1,\\ (C) < (D)\\ (x > 1)',
+      extTex: "f'(x) = 1 - \\frac{1}{x},\\ \\min(1,\\ 0)",
+      exactDefTex: '1'
+    },
+    {
+      id: 'ln2', chip: 'x+1+ln(x)/x', va: 0, bMin: 0.2, bMax: 5, defA: 1, defB: 2.72, stdA: 1, stdB: Math.E,
+      f: (x) => (x <= 1e-6 ? null : x + 1 + Math.log(x) / x), yD: (x) => x + 1, dLbl: 'y = x + 1',
+      ext: null, cross: { x: 1, y: 2 },
+      eqTex: 'f(x) = x + 1 + \\frac{\\ln x}{x}\\ (x > 0)',
+      limTex: '\\lim_{x\\to 0^+} f(x) = -\\infty,\\ \\lim_{x\\to +\\infty} f(x) = +\\infty',
+      asyTex: 'x = 0,\\ (D): y = x + 1,\\ (C) > (D)\\ (x > 1)',
+      extTex: "f'(x) = 1 + \\frac{1 - \\ln x}{x^2} > 0",
+      exactDefTex: '\\frac{1}{2}'
+    }
+  ];
+
+  /** គណនាផ្ទៃក្រឡា S = ∫_a^b |f(x) - y_D(x)| dx ដោយវិធីស៊ីមសុន (Simpson) */
+  function bac2Area(presetId, a, b) {
+    const p = bac2Presets.find((it) => it.id === presetId);
+    if (!p) return 0;
+    let lo = Math.min(a, b), hi = Math.max(a, b);
+    if (p.va !== null) lo = Math.max(lo, p.va + 1e-4);
+    if (hi <= lo + 1e-9) return 0;
+    const N = 200, h = (hi - lo) / N;
+    const g = (x) => {
+      const fv = p.f(x), dv = p.yD(x);
+      return (fv === null || !Number.isFinite(fv) || !Number.isFinite(dv)) ? 0 : Math.abs(fv - dv);
+    };
+    let sum = g(lo) + g(hi);
+    for (let i = 1; i < N; i++) sum += (i % 2 === 0 ? 2 : 4) * g(lo + i * h);
+    return (sum * h) / 3;
+  }
+
+  function mountBac2(stage, api, L) {
+    let pIdx = 0, a = bac2Presets[0].defA, b = bac2Presets[0].defB;
+    const svg = coordSvg(stage, L.aria);
+    const shade = el('path', { fill: 'rgba(37,99,235,0.22)', stroke: 'none' }, svg);
+    const vaLine = line(svg, ORANGE, 1.8, { 'stroke-dasharray': '6 4' });
+    const asyLine = line(svg, GREEN, 1.8, { 'stroke-dasharray': '6 4' });
+    const bndA = line(svg, PURP, 1.6, { 'stroke-dasharray': '3 3' });
+    const bndB = line(svg, PURP, 1.6, { 'stroke-dasharray': '3 3' });
+    const curve = el('path', { fill: 'none', stroke: BLUE, 'stroke-width': 2.8, 'stroke-linecap': 'round' }, svg);
+    const hTan = line(svg, RED, 1.8, { 'stroke-dasharray': '4 3' });
+    const extDot = el('circle', { r: 4.5, fill: RED, stroke: '#fff', 'stroke-width': 1.5 }, svg);
+    const lD = lbl(svg, '', { fill: GREEN, 'font-size': 11 });
+    const lExt = lbl(svg, '', { fill: RED, 'font-size': 10.5 });
+    const lS = lbl(svg, 'S', { fill: BLUE, 'font-size': 12.5 });
+
+    const pBtns = bac2Presets.map((p, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'fg-bac2-btn'; btn.dataset.pre = p.id; btn.textContent = p.chip;
+      btn.addEventListener('click', () => { anim.stop(); selectPreset(i); });
+      return btn;
+    });
+
+    function buildShadePath(p, lo, hi) {
+      if (hi <= lo + 1e-4) return '';
+      const M = 64, ptsTop = [], ptsBot = [];
+      for (let i = 0; i <= M; i++) {
+        const x = lo + ((hi - lo) * i) / M;
+        const fv = p.f(x), dv = p.yD(x);
+        if (fv === null || !Number.isFinite(fv) || !Number.isFinite(dv)) continue;
+        ptsTop.push(toPx(x, clamp(fv, -6.4, 6.4)));
+        ptsBot.push(toPx(x, clamp(dv, -6.4, 6.4)));
+      }
+      if (ptsTop.length < 2) return '';
+      let d = `M${ptsTop[0].x.toFixed(1)} ${ptsTop[0].y.toFixed(1)}`;
+      for (let i = 1; i < ptsTop.length; i++) d += ` L${ptsTop[i].x.toFixed(1)} ${ptsTop[i].y.toFixed(1)}`;
+      for (let i = ptsBot.length - 1; i >= 0; i--) d += ` L${ptsBot[i].x.toFixed(1)} ${ptsBot[i].y.toFixed(1)}`;
+      return d + ' Z';
+    }
+
+    function selectPreset(i) {
+      pIdx = i;
+      const p = bac2Presets[pIdx];
+      sl.config('a', p.bMin, p.bMax - 0.2, 0.02);
+      sl.config('b', p.bMin + 0.2, p.bMax, 0.02);
+      a = p.defA; b = p.defB;
+      sl.set('a', a); sl.set('b', b);
+      update();
+    }
+
+    function update() {
+      const p = bac2Presets[pIdx];
+      pBtns.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === pIdx)));
+      curve.setAttribute('d', buildCurvePath(p.f, p.va));
+      vis(vaLine, p.va !== null);
+      if (p.va !== null) setLine(vaLine, toPx(p.va, -6), toPx(p.va, 6));
+      setLine(asyLine, toPx(-8, p.yD(-8)), toPx(8, p.yD(8)));
+      lD.textContent = p.dLbl;
+      place(lD, W - 46, pxY(clamp(p.yD(5.2), -4.8, 4.8)) + 14);
+
+      const lo = p.va !== null ? Math.max(p.va + 0.05, Math.min(a, b)) : Math.min(a, b);
+      const hi = Math.max(lo, Math.max(a, b));
+      shade.setAttribute('d', buildShadePath(p, lo, hi));
+
+      const fLo = p.f(lo), fHi = p.f(hi);
+      const showBnd = hi > lo + 1e-4 && fLo !== null && fHi !== null && Number.isFinite(fLo) && Number.isFinite(fHi);
+      vis(bndA, showBnd); vis(bndB, showBnd); vis(lS, showBnd);
+      if (showBnd) {
+        setLine(bndA, toPx(lo, clamp(fLo, -6.2, 6.2)), toPx(lo, clamp(p.yD(lo), -6.2, 6.2)));
+        setLine(bndB, toPx(hi, clamp(fHi, -6.2, 6.2)), toPx(hi, clamp(p.yD(hi), -6.2, 6.2)));
+        const mx = (lo + hi) / 2, mf = p.f(mx);
+        if (mf !== null && Number.isFinite(mf)) place(lS, pxX(mx), pxY(clamp((mf + p.yD(mx)) / 2, -5.2, 5.2)));
+      }
+
+      const showExt = !!p.ext && Math.abs(p.ext.x) <= 7.5 && Math.abs(p.ext.y) <= 5.6;
+      const showCross = !p.ext && !!p.cross;
+      vis(extDot, showExt || showCross);
+      vis(hTan, showExt);
+      vis(lExt, showExt);
+      if (showExt) {
+        setPt(extDot, toPx(p.ext.x, p.ext.y));
+        setLine(hTan, toPx(p.ext.x - 0.9, p.ext.y), toPx(p.ext.x + 0.9, p.ext.y));
+        lExt.textContent = p.ext.lbl; place(lExt, pxX(p.ext.x) + 18, pxY(p.ext.y) - 12);
+      } else if (showCross) {
+        setPt(extDot, toPx(p.cross.x, p.cross.y));
+      }
+
+      const area = bac2Area(p.id, lo, hi);
+      const isStd = Math.abs(lo - p.stdA) < 0.03 && Math.abs(hi - p.stdB) < 0.03;
+      const hiTex = Math.abs(hi - Math.E) < 0.03 ? 'e' : texNum(hi);
+      const areaNum = (Math.round(area * 10000) / 10000).toFixed(4);
+      const areaTex = isStd
+        ? `S = \\int_{${texNum(lo)}}^{${hiTex}} |f(x)-y_D|\\,dx = ${p.exactDefTex} \\approx ${areaNum}`
+        : `S = \\int_{${texNum(lo)}}^{${hiTex}} |f(x)-y_D|\\,dx \\approx ${areaNum}`;
+
+      api.emit('m6_', {
+        eq: mv(p.eqTex, p.chip),
+        lim: mv(p.limTex, p.id),
+        asy: mv(p.asyTex, p.dLbl),
+        ext: mv(p.extTex, p.ext ? p.ext.lbl : 'f\'(x) > 0'),
+        area: mv(areaTex, `S ≈ ${areaNum}`)
+      }, { preset: p.id, a: lo, b: hi, area });
+    }
+
+    const anim = makeAnim(L, (t) => {
+      const p = bac2Presets[pIdx];
+      const w = t < 0.5 ? ease(t * 2) : ease((1 - t) * 2);
+      const bLo = Math.min(p.bMax - 0.1, a + 0.15);
+      b = clean0(lerp(bLo, p.bMax, w));
+      sl.set('b', b); update();
+    }, () => {
+      const p = bac2Presets[pIdx];
+      b = clamp(Math.round(b * 20) / 20, a + 0.1, p.bMax);
+      sl.set('b', b); update();
+    }, 5200);
+
+    const sl = makeSliders(stage, [
+      { key: 'a', min: -2, max: 3.8, step: 0.02, value: 0, label: 'a' },
+      { key: 'b', min: -1.8, max: 4, step: 0.02, value: 1, label: 'b' }
+    ], (v, changed) => {
+      anim.stop();
+      const p = bac2Presets[pIdx];
+      a = v.a; b = v.b;
+      if (b <= a + 0.08) {
+        if (changed === 'a') { b = clamp(clean0(a + 0.2), p.bMin + 0.2, p.bMax); sl.set('b', b); }
+        else { a = clamp(clean0(b - 0.2), p.bMin, p.bMax - 0.2); sl.set('a', a); }
+      }
+      update();
+    });
+
+    stage.appendChild(resetBar(L, () => { anim.stop(); selectPreset(pIdx); }, [anim.btn, ...pBtns]));
+    selectPreset(0);
+    return () => anim.kill();
+  }
+
+  /* =====================================================================
+     Mode 7 — លំហាត់អនុវត្ត (Interactive Graph Quiz — 2-Stage Reveal)
      ===================================================================== */
   const QUIZ_BANK = [
     { kind: 'exp', a: 1, b: 1, c: -2, hintTex: 'y = -2,\\ (0, -1)', ansTex: 'y = e^x - 2', ansPlain: 'y = e^x − 2' },
@@ -729,7 +942,7 @@
       if (revealStage < 2) { ansVal.textContent = '?'; ansVal.dataset.plain = '?'; }
       else { ansVal.innerHTML = mathHtml(p.ansTex); ansVal.dataset.plain = p.ansPlain; }
 
-      api.emit('m6_', {
+      api.emit('m7_', {
         hint: revealStage >= 1 ? mv(p.hintTex, p.kind) : '?',
         ans: revealStage === 2 ? mv(p.ansTex, p.ansPlain) : '?'
       }, { kind: p.kind, idx, stage: revealStage });
@@ -740,9 +953,9 @@
   }
 
   const ID = 'function-grapher-g12';
-  Construct2D.register(ID, withModes([mountExp, mountLn, mountHomo, mountOblique, mountPoly, mountQuiz]));
+  Construct2D.register(ID, withModes([mountExp, mountLn, mountHomo, mountOblique, mountPoly, mountBac2, mountQuiz]));
   window.FunctionGrapherG12 = {
-    evalExp, evalLn, evalHomographic, evalOblique, homographicAsymptotes, obliqueAsymptotes, QUIZ_BANK
+    evalExp, evalLn, evalHomographic, evalOblique, homographicAsymptotes, obliqueAsymptotes, bac2Presets, bac2Area, QUIZ_BANK
   };
 
   /* ---------- តារាងតម្លៃផ្ទាល់ (KM/EN) ---------- */
@@ -767,14 +980,19 @@
     ['m5_crit', 'ចំណុចសំខាន់ / បរមា', 'Critical points'],
     ['m5_pt', 'ចំណុចលើក្រាប $(x_0, y_0)$', 'Point $(x_0, y_0)$'],
     ['m5_slp', 'មេគុណប្រាប់ទិស $f\'(x_0)$', 'Slope $f\'(x_0)$'],
-    ['m6_hint', 'តម្រុយអាស៊ីមតូត / ដែន', 'Asymptote / Domain hint'],
-    ['m6_ans', 'សមីការអនុគមន៍', 'Function equation']
+    ['m6_eq', 'អនុគមន៍បាក់ឌុប $f(x)$', 'Bac II function $f(x)$'],
+    ['m6_lim', 'លីមីតចុងដែន', 'Boundary limits'],
+    ['m6_asy', 'អាស៊ីមតូត $(D)$ និងទីតាំង', 'Asymptote $(D)$ & position'],
+    ['m6_ext', 'ដេរីវេ $f\'(x)$ និងបរមា', 'Derivative $f\'(x)$ & extremum'],
+    ['m6_area', 'ផ្ទៃក្រឡា $S$ លើ $[a, b]$', 'Integral area $S$ on $[a, b]$'],
+    ['m7_hint', 'តម្រុយអាស៊ីមតូត / ដែន', 'Asymptote / Domain hint'],
+    ['m7_ans', 'សមីការអនុគមន៍', 'Function equation']
   ];
   const rowsOf = (lang) => SPEC.map(([key, km, en]) => ({ key, label: lang === 'km' ? km : en }));
 
   /* ---------- ភាសាខ្មែរ ---------- */
   GeoLab.extendI18n('km', {
-    figAria: { [ID]: 'ក្រាបអនុគមន៍៖ អិចស្ប៉ូណង់ស្យែល លោការីត ហូម៉ូក្រាហ្វិក អាស៊ីមតូតទ្រេត ពហុធា និងលំហាត់អនុវត្ត' },
+    figAria: { [ID]: 'ក្រាបអនុគមន៍៖ អិចស្ប៉ូណង់ស្យែល លោការីត ហូម៉ូក្រាហ្វិក អាស៊ីមតូតទ្រេត ពហុធា សិក្សាអនុគមន៍បាក់ឌុប និងលំហាត់អនុវត្ត' },
     figToggle: {
       [ID]: {
         modes: [
@@ -783,7 +1001,8 @@
           '៣. អនុគមន៍សនិទាន — ហូម៉ូក្រាហ្វិក',
           '៤. អនុគមន៍សនិទាន — អាស៊ីមតូតទ្រេត',
           '៥. អនុគមន៍ពហុធា និងប្រភាគផ្សេងៗ',
-          '៦. លំហាត់អនុវត្ត (Quiz)'
+          '៦. សិក្សាអនុគមន៍បាក់ឌុប — Exp & Ln',
+          '៧. លំហាត់អនុវត្ត (Quiz)'
         ],
         modeLabel: 'ជ្រើសរបៀបរៀន', prevMode: 'របៀបមុន', nextMode: 'របៀបបន្ទាប់',
         animPlay: '▶ លេងចលនា', animPause: '⏸ ផ្អាក',
@@ -809,48 +1028,49 @@
     challenges: [
       { text: { km: 'ក្នុងរបៀប ២ បើក «បង្ហាញ y = eˣ និង y = x» ដើម្បីមើលភាពឆ្លុះគ្នារវាង $\\ln x$ និង $e^x$' }, test: (r) => r.mode === 2 && r.showInv === true },
       { text: { km: 'ក្នុងរបៀប ៣ កែ $a, d$ ឱ្យផ្ចិតឆ្លុះ $I$ ស្ថិតត្រង់ $(2, 2)$' }, test: (r) => r.mode === 3 && r.va === 2 && r.ha === 2 },
-      { text: { km: 'ក្នុងរបៀប ៥ ជ្រើសក្រាប $\\frac{\\ln x}{x}$ ដើម្បីសង្កេតបរមាត្រង់ $x = e$' }, test: (r) => r.mode === 5 && r.preset === 'lnx' }
+      { text: { km: 'ក្នុងរបៀប ៦ ជ្រើស $f(x) = x - 1 - \\ln x$ ដើម្បីសង្កេតផ្ទៃក្រឡា $S = 1$ លើ $[1, e]$' }, test: (r) => r.mode === 6 && r.preset === 'ln1' }
     ],
     live: {
       km: {
         heading: 'តម្លៃប្រែប្រួលតាមការអូស',
-        hint: 'អូសស្លាយឌើរ $a, b, c, d$ ឬចុច ▶ លេងចលនា ដើម្បីសង្កេតអាស៊ីមតូត ដែនកំណត់ និងបរមាភ្លាមៗ',
+        hint: 'អូសស្លាយឌើរ $a, b, c, d$ ឬចុច ▶ លេងចលនា ដើម្បីសង្កេតអាស៊ីមតូត ដែនកំណត់ បរមា និងផ្ទៃក្រឡាអាំងតេក្រាលភ្លាមៗ',
         rows: rowsOf('km')
       }
     },
     text: {
       km: {
         title: 'ក្រាបអនុគមន៍ (ថ្នាក់ទី ១១–១២)',
-        intro: 'ការសិក្សាអថេរភាព និងសង់ក្រាបអនុគមន៍ជាជំពូកសំខាន់បំផុតក្នុងថ្នាក់ទី ១១–១២ និងប្រឡងបាក់ឌុប។ មេរៀននេះជួយឱ្យសិស្សមើលឃើញអនុគមន៍អិចស្ប៉ូណង់ស្យែល លោការីតនេប៉ែ ហូម៉ូក្រាហ្វិក អាស៊ីមតូតទ្រេត និងពហុធាដោយផ្ទាល់។',
+        intro: 'ការសិក្សាអថេរភាព សង់ក្រាបអនុគមន៍ និងគណនាផ្ទៃក្រឡាដោយអាំងតេក្រាលជាជំពូកសំខាន់បំផុតក្នុងថ្នាក់ទី ១១–១២ និងប្រឡងបាក់ឌុប (៣០ ពិន្ទុ)។ មេរៀននេះជួយឱ្យសិស្សមើលឃើញអនុគមន៍អិចស្ប៉ូណង់ស្យែល លោការីតនេប៉ែ ហូម៉ូក្រាហ្វិក អាស៊ីមតូតទ្រេត ពហុធា និងអនុគមន៍បាក់ឌុបស្តង់ដាដោយផ្ទាល់។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
           'របៀប ១ ($y = ae^{bx} + c$)៖ កែ $a, b, c$ និងអូសចំណុចប៉ះ $x_0$ ដើម្បីមើលអាស៊ីមតូតដេក $y = c$ និងកំណើន-តំណយ។',
           'របៀប ២ ($y = a\\ln(bx+c) + d$)៖ សង្កេតដែនកំណត់ $bx + c > 0$ អាស៊ីមតូតឈរ $x = -\\frac{c}{b}$ និងបើកភាពឆ្លុះជាមួយ $y = e^x$។',
           'របៀប ៣ ($y = \\frac{ax+b}{cx+d}$)៖ មើលអាស៊ីមតូតឈរ $x = -\\frac{d}{c}$ អាស៊ីមតូតដេក $y = \\frac{a}{c}$ និងផ្ចិតឆ្លុះ $I$។',
           'របៀប ៤ ($y = ax + b + \\frac{c}{x - d}$)៖ មើលអាស៊ីមតូតឈរ $x = d$ អាស៊ីមតូតទ្រេត $y = ax + b$ និងចំណុចបរមា។',
-          'របៀប ៥–៦៖ សង្កេតក្រាបពហុធា-ប្រភាគពិសេស ($x^3, x^4, xe^{-x}, \\frac{\\ln x}{x}$) និងអនុវត្តលំហាត់ទស្សន៍ទាយក្រាប។'
+          'របៀប ៥–៦៖ សង្កេតក្រាបពហុធា-ប្រភាគពិសេស និងសិក្សាអនុគមន៍បាក់ឌុប Exp & Ln ព្រមទាំងផ្ទៃក្រឡា $S = \\int_a^b |f(x)-y_D|\\,dx$។',
+          'របៀប ៧៖ អនុវត្តលំហាត់ទស្សន៍ទាយអាស៊ីមតូត និងសមីការក្រាប (Quiz)។'
         ],
-        property: 'លក្ខណៈសំខាន់៖ ក្រាបអនុគមន៍ $y = e^x$ និង $y = \\ln x$ ឆ្លុះគ្នាធៀបនឹងបន្ទាត់ពុះកាដ្រង់ទី ១ ($y = x$) ហើយអនុគមន៍ហូម៉ូក្រាហ្វិកមានផ្ចិតឆ្លុះ $I(-\\frac{d}{c}, \\frac{a}{c})$។',
+        property: 'លក្ខណៈសំខាន់៖ ក្រាប $y = e^x$ និង $y = \\ln x$ ឆ្លុះគ្នាធៀបនឹង $y = x$ ហើយក្នុងលំហាត់បាក់ឌុប ផ្ទៃក្រឡាផ្នែកខណ្ឌដោយ $(C)$, $(D)$ និង $x = a, x = b$ គឺ $S = \\int_a^b |f(x) - y_D(x)|\\,dx$។',
         facts: [
           ['អិចស្ប៉ូណង់ស្យែល', '$y = ae^{bx} + c$ · អាស៊ីមតូតដេក $y = c$'],
           ['លោការីតនេប៉ែ', '$y = a\\ln(bx+c)+d$ · $bx+c > 0$, $x = -\\frac{c}{b}$'],
           ['ហូម៉ូក្រាហ្វិក', '$x = -\\frac{d}{c}$ (ឈរ) · $y = \\frac{a}{c}$ (ដេក)'],
-          ['អាស៊ីមតូតទ្រេត', '$y = ax + b + \\frac{c}{x-d}$ · $y = ax + b$']
+          ['បាក់ឌុប Exp & Ln', '$S = \\int_a^b |f(x) - y_D(x)|\\,dx$ · ឧ. $\\int_0^1 e^{-x}dx = 1 - e^{-1}$']
         ],
         summary: [
           'អាស៊ីមតូតដេកកើតឡើងពេល $\\lim_{x\\to\\pm\\infty} f(x) = y_0$ ហើយអាស៊ីមតូតឈរកើតឡើងពេល $\\lim_{x\\to x_0} f(x) = \\pm\\infty$។',
           'អាស៊ីមតូតទ្រេត $y = ax + b$ ផ្ទៀងផ្ទាត់ $\\lim_{x\\to\\pm\\infty}[f(x) - (ax + b)] = 0$។',
-          'ចំណុចបរមាកើតឡើងត្រង់ $f\'(x) = 0$ ដែលដេរីវេប្តូរសញ្ញា។',
-          'ក្រាបមិនត្រូវតភ្ជាប់ឆ្លងកាត់អាស៊ីមតូតឈរឡើយ (បែងចែកជាមែកដាច់ពីគ្នា)។'
+          'ចំណុចបរមាកើតឡើងត្រង់ $f\'(x) = 0$ ដែលដេរីវេប្តូរសញ្ញា និងមានបន្ទាត់ប៉ះដេក។',
+          'ផ្ទៃក្រឡារវាងក្រាប $(C)$ និងអាស៊ីមតូត $(D)$ លើ $[a, b]$ គណនាដោយ $S = \\int_a^b |f(x) - y_D(x)|\\,dx$។'
         ],
-        realLife: 'ក្រាបអិចស្ប៉ូណង់ស្យែល និងលោការីតប្រើក្នុងការគណនាការប្រាក់សមាស ការបំបែកវិទ្យុសកម្ម មាត្រដ្ឋានរញ្ជួយដី Richter និងកំណើនប្រជាជន។'
+        realLife: 'ក្រាបអិចស្ប៉ូណង់ស្យែល លោការីត និងអាំងតេក្រាលផ្ទៃក្រឡាប្រើក្នុងការគណនាការប្រាក់សមាស ការបំបែកវិទ្យុសកម្ម ប្រូបាប៊ីលីតេ និងវិស្វកម្ម។'
       }
     }
   });
 
   /* ---------- English (EN) — 0 Khmer characters ---------- */
   GeoLab.extendI18n('en', {
-    figAria: { [ID]: 'Function grapher: exponential, natural logarithm, homographic, oblique asymptote, polynomials and practice quiz' },
+    figAria: { [ID]: 'Function grapher: exponential, natural logarithm, homographic, oblique asymptote, polynomials, Bac II study and practice quiz' },
     figToggle: {
       [ID]: {
         modes: [
@@ -859,7 +1079,8 @@
           '3. Homographic Rational',
           '4. Oblique Asymptote Rational',
           '5. Polynomials & Classic Curves',
-          '6. Interactive Graph Quiz'
+          '6. Bac II Function Study — Exp & Ln',
+          '7. Interactive Graph Quiz'
         ],
         modeLabel: 'Select mode', prevMode: 'Previous mode', nextMode: 'Next mode',
         animPlay: '▶ Play animation', animPause: '⏸ Pause',
@@ -883,38 +1104,39 @@
     challenges: [
       'In Mode 2 toggle “Overlay y = eˣ & y = x” to observe inverse symmetry between $\\ln x$ and $e^x$',
       'In Mode 3 adjust $a, d$ so that the symmetry center $I$ lies at $(2, 2)$',
-      'In Mode 5 select $\\frac{\\ln x}{x}$ to inspect its maximum at $x = e$'
+      'In Mode 6 select $f(x) = x - 1 - \\ln x$ to observe the area $S = 1$ on $[1, e]$'
     ],
     live: {
       heading: 'Values change as you explore',
-      hint: 'Move sliders $a, b, c, d$ or press ▶ Play animation to inspect asymptotes, domains, and extrema live',
+      hint: 'Move sliders $a, b, c, d$ or press ▶ Play animation to inspect asymptotes, domains, extrema, and integral areas live',
       rows: rowsOf('en')
     },
     text: {
       title: 'Function Grapher (Grade 11–12)',
-      intro: 'Curve sketching and asymptote analysis are core topics in Grades 11–12 calculus. This interactive grapher lets students explore exponential, logarithmic, homographic, oblique-asymptote rational, and classic polynomial/transcendental curves live.',
+      intro: 'Curve sketching, asymptote analysis, and integral area computation are core topics in Grades 11–12 calculus and the Cambodian Bac II exam. This interactive grapher covers exponential, logarithmic, homographic, oblique-asymptote rational, classic curves, and standard Bac II Exp & Ln studies.',
       stepsTitle: 'How to observe',
       steps: [
         'Mode 1 ($y = ae^{bx} + c$): adjust $a, b, c$ and drag tangent point $x_0$ to see horizontal asymptote $y = c$ and growth vs decay.',
         'Mode 2 ($y = a\\ln(bx+c) + d$): inspect domain $bx + c > 0$, vertical asymptote $x = -\\frac{c}{b}$, and inverse symmetry with $y = e^x$.',
         'Mode 3 ($y = \\frac{ax+b}{cx+d}$): view vertical asymptote $x = -\\frac{d}{c}$, horizontal asymptote $y = \\frac{a}{c}$, and symmetry center $I$.',
         'Mode 4 ($y = ax + b + \\frac{c}{x - d}$): explore vertical asymptote $x = d$, oblique asymptote $y = ax + b$, and local extrema.',
-        'Modes 5–6: explore classic curves ($x^3, x^4, xe^{-x}, \\frac{\\ln x}{x}$) and test curve recognition in the 2-stage quiz.'
+        'Modes 5–6: explore classic curves and Cambodian Bac II Exp & Ln exam functions with shaded integral area $S = \\int_a^b |f(x) - y_D|\\,dx$.',
+        'Mode 7: test curve and asymptote recognition in the 2-stage interactive quiz.'
       ],
-      property: 'Key property: $y = e^x$ and $y = \\ln x$ are reflections of each other across $y = x$, and every homographic hyperbola is symmetric about $I(-\\frac{d}{c}, \\frac{a}{c})$.',
+      property: 'Key property: $y = e^x$ and $y = \\ln x$ reflect across $y = x$, and the area bounded by $(C)$, $(D)$, $x = a$, and $x = b$ is $S = \\int_a^b |f(x) - y_D(x)|\\,dx$.',
       facts: [
         ['Exponential', '$y = ae^{bx} + c$ · horizontal asymptote $y = c$'],
         ['Natural logarithm', '$y = a\\ln(bx+c)+d$ · $bx+c > 0$, $x = -\\frac{c}{b}$'],
         ['Homographic', '$x = -\\frac{d}{c}$ (vertical) · $y = \\frac{a}{c}$ (horizontal)'],
-        ['Oblique asymptote', '$y = ax + b + \\frac{c}{x-d}$ · $y = ax + b$']
+        ['Bac II Exp & Ln', '$S = \\int_a^b |f(x) - y_D(x)|\\,dx$ · e.g. $\\int_0^1 e^{-x}dx = 1 - e^{-1}$']
       ],
       summary: [
         'Horizontal asymptotes satisfy $\\lim_{x\\to\\pm\\infty} f(x) = y_0$ and vertical asymptotes occur where $\\lim_{x\\to x_0} f(x) = \\pm\\infty$.',
         'An oblique asymptote $y = ax + b$ satisfies $\\lim_{x\\to\\pm\\infty}[f(x) - (ax + b)] = 0$.',
-        'Local extrema occur at critical points where $f\'(x) = 0$ and the derivative changes sign.',
-        'Curves always split cleanly across vertical asymptotes with no vertical jump lines.'
+        'Local extrema occur where $f\'(x) = 0$ changes sign, marked by a horizontal tangent.',
+        'The integral area between $(C)$ and $(D)$ on $[a, b]$ is $S = \\int_a^b |f(x) - y_D(x)|\\,dx$.'
       ],
-      realLife: 'Exponential and logarithmic curves model compound interest, radioactive decay, the Richter earthquake scale, and population dynamics.'
+      realLife: 'Exponential, logarithmic, and integral area curves model compound interest, radioactive decay, probability distributions, and engineering systems.'
     }
   });
 })();
