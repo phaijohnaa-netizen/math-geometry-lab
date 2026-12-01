@@ -867,7 +867,7 @@
       ? `<h3>${esc(t().summaryHeading)}</h3><ul>${tx.summary.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`
       : '';
     const facts = tx.facts
-      ? `<h3>${esc(t().factsHeading)}</h3><table class="facts">${tx.facts.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>`
+      ? `<h3>${esc(t().factsHeading)}</h3><div class="facts-wrap"><table class="facts">${tx.facts.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table></div>`
       : '';
     const property = tx.property ? `<p><strong>${esc(tx.property)}</strong></p>` : '';
     const conclusion = property + facts + summary;

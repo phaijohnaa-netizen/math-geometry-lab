@@ -115,9 +115,10 @@ body {
 /* ជំហានទី ៥: គូប 3D */
 .pane-figure canvas { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .pane-figure canvas:focus-visible { outline: 2px solid var(--accent-3d); }
+.facts-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
 .facts { border-collapse: collapse; margin: 4px 0 8px; }
-.facts th { text-align: left; padding: 2px 16px 2px 0; font-weight: 600; }
-.facts td { font-variant-numeric: tabular-nums; }
+.facts th { text-align: left; padding: 2px 16px 2px 0; font-weight: 600; word-break: keep-all; overflow-wrap: break-word; }
+.facts td { font-variant-numeric: tabular-nums; min-width: 0; }
 
 /* ជំហានទី ៨: ពុម្ពអក្សរខ្មែរ — កុំឱ្យជើងអក្សរដាច់ ឬហៀរ */
 .lang-switch button, .sections button, .lesson-list button, .fig-controls button { line-height: 1.7; }
@@ -128,7 +129,7 @@ body {
 .lesson, .lesson > .pane, .layout > * { min-width: 0; }                 /* ការពារ grid ហៀរ */
 .pane-text, .lesson-list button, .facts td, .live td, .live p { overflow-wrap: anywhere; }
 .facts { width: 100%; }
-.facts th { width: 40%; vertical-align: top; }
+.facts th { width: 34%; min-width: 10.5em; vertical-align: top; }
 .facts td, .live td { vertical-align: top; }
 .live th { white-space: nowrap; vertical-align: top; }
 /* អក្សរលើ SVG ប្រើពុម្ពអក្សរគណិតដូច Canvas (A, B, M, ០°…) */
