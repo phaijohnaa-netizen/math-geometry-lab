@@ -26,7 +26,7 @@
 
   /* ---------- 2. ចុះបញ្ជីមេរៀន #44 ---------- */
   const les = GeoLab.lessons.find((l) => l.id === 'transformations-g10');
-  ok(!!les && GeoLab.lessons.length === 47 && les.category === 'transformations' && les.grade.from === 10 && les.grade.to === 11 && les.track === 'core', 'transformations-g10 registered (47 lessons total, Grade 10-11, transformations, core)');
+  ok(!!les && GeoLab.lessons.length === 48 && les.category === 'transformations' && les.grade.from === 10 && les.grade.to === 11 && les.track === 'core', 'transformations-g10 registered (48 lessons total, Grade 10-11, transformations, core)');
 
   const openTf = () => {
     $('#grade-tabs button[data-grade="all"]').click();

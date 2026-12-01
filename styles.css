@@ -584,3 +584,70 @@ body.projector .ci-card { max-width: 760px; margin-left: auto; margin-right: aut
 @media (max-width: 520px) { .tq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 body.projector .tq-card, body.projector .trig-table-wrap { max-width: 760px; margin-left: auto; margin-right: auto; }
 body.projector .tq-card { font-size: 1.08rem; }
+
+/* ===== ម៉ាស៊ីនវិភាគ និងសង់ក្រាបអនុគមន៍ស្វ័យប្រវត្តិ (Lesson #48: function-analyzer-g12) ===== */
+.fa-root { display: flex; flex-direction: column; gap: 8px; }
+.fa-input-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fa-fx-lbl { font-weight: 700; color: var(--accent); flex: 0 0 auto; }
+.fa-input {
+  flex: 1 1 180px; min-width: 0; font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .95rem; padding: 6px 12px; border: 1.5px solid var(--accent); border-radius: 8px;
+  background: #fff; color: var(--ink);
+}
+.fa-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fa-go-btn {
+  flex: 0 0 auto; font: inherit; font-weight: 700; padding: 6px 14px; border-radius: 8px;
+  border: 1.5px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer;
+}
+.fa-go-btn:hover { background: #0f3480; }
+.fa-error {
+  padding: 6px 12px; border-radius: 8px; background: #fef2f2; border: 1px solid #fca5a5;
+  color: #b91c1c; font-weight: 700; font-size: .92rem; text-align: left;
+}
+.fa-error[hidden] { display: none; }
+.fa-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.fa-pre-btn {
+  font: inherit; font-size: .84rem; line-height: 1.5; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+}
+.fa-pre-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.fa-pre-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.fa-cards { display: flex; flex-direction: column; gap: 8px; text-align: left; margin-top: 2px; }
+.fa-card {
+  background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px;
+}
+.fa-card-h { font-size: .86rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.fa-math-line { overflow-x: auto; padding: 3px 0; line-height: 2.1; }
+.fa-sub-line { font-size: .92rem; padding: 2px 0; line-height: 2; overflow-x: auto; }
+.fa-aux {
+  margin-top: 6px; padding: 6px 10px; border-radius: 8px;
+  background: #f5f3ff; border-left: 3.5px solid var(--accent-3d);
+}
+.fa-aux-title { font-size: .84rem; font-weight: 700; color: var(--accent-3d); }
+.fa-aux-note { font-size: .88rem; color: var(--ink); margin-top: 2px; }
+.fa-vtable-wrap { overflow-x: auto; padding: 2px 0; }
+.fa-vtable {
+  width: 100%; border-collapse: collapse; text-align: center; font-size: .94rem;
+  border: 1.5px solid #cbd5e1; background: #fff;
+}
+.fa-vtable th, .fa-vtable td {
+  border: 1px solid #cbd5e1; padding: 5px 8px; vertical-align: middle; line-height: 1.9;
+}
+.fa-vtable th { background: #f8fafc; color: var(--accent); font-weight: 700; width: 3.4em; white-space: nowrap; }
+.fa-vt-sign { font-weight: 700; font-size: 1.05rem; color: var(--ink); }
+.fa-vt-arr { font-size: 1.35rem; font-weight: 700; min-width: 2.2em; }
+.fa-vt-up { color: #059669; }
+.fa-vt-dn { color: #dc2626; }
+.fa-vt-bar { background: #fff7ed; }
+.fa-dbar {
+  display: inline-block; font-weight: 700; color: #ea580c; letter-spacing: -1px;
+  padding: 0 2px;
+}
+.fa-vt-split { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.fa-vt-top { vertical-align: top !important; font-weight: 700; color: #059669; }
+.fa-vt-bot { vertical-align: bottom !important; font-weight: 700; color: #dc2626; }
+.fa-vt-frow td { height: 3.2em; }
+body.projector .fa-input-row, body.projector .fa-presets, body.projector .fa-cards { max-width: 820px; margin-left: auto; margin-right: auto; }
+body.projector .fa-card { font-size: 1.08rem; }
+body.projector .fa-vtable { font-size: 1.12rem; }
+

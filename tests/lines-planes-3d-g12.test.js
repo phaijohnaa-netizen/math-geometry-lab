@@ -35,7 +35,7 @@
 
   /* ---------- 2. ចុះបញ្ជីមេរៀន #45 (8 របៀប) ---------- */
   const les = GeoLab.lessons.find((l) => l.id === 'lines-planes-3d-g12');
-  ok(!!les && GeoLab.lessons.length === 47 && les.section === '3d' && les.grade.from === 12 && les.grade.to === 12 && les.track === 'core', 'lines-planes-3d-g12 registered (47 lessons total, 3D, Grade 12, core)');
+  ok(!!les && GeoLab.lessons.length === 48 && les.section === '3d' && les.grade.from === 12 && les.grade.to === 12 && les.track === 'core', 'lines-planes-3d-g12 registered (48 lessons total, 3D, Grade 12, core)');
 
   const openLP = () => {
     $('#grade-tabs button[data-grade="all"]').click();

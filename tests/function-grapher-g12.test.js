@@ -27,7 +27,7 @@
 
   /* ---------- 2. ចុះបញ្ជីមេរៀន #47 ---------- */
   const les = GeoLab.lessons.find((l) => l.id === 'function-grapher-g12');
-  ok(!!les && GeoLab.lessons.length === 47 && les.category === 'conics' && les.grade.from === 11 && les.grade.to === 12 && les.track === 'core', 'function-grapher-g12 registered as lesson #47 (Grade 11-12, conics, core)');
+  ok(!!les && GeoLab.lessons.length === 48 && les.category === 'conics' && les.grade.from === 11 && les.grade.to === 12 && les.track === 'core', 'function-grapher-g12 registered (48 lessons total, Grade 11-12, conics, core)');
 
   const openFG = () => {
     $('#grade-tabs button[data-grade="all"]').click();
