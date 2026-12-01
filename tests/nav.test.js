@@ -30,7 +30,8 @@
       const n = listN(); gsum += n;
       ok(pillCount('all') === n && cats().reduce((a, c) => a + pillCount(c), 0) === n, `${g}: All count ${n} = list = topic sum`);
       ok(n > 0, `${g}: has lessons`);
-      if (g === 'g1012') ok(n === 12, 'g1012 has 12 lessons (including function-analyzer-g12): ' + n);
+      if (g === 'g9') ok(n === 7, 'g9 has 7 lessons: ' + n);
+      if (g === 'g1012') ok(n === 13, 'g1012 has 13 lessons (including trig-ratios & function-analyzer-g12): ' + n);
       const gk = (l) => { const f = l.grade.from; return f <= 7 ? 'g7' : f === 8 ? 'g8' : f === 9 ? 'g9' : 'g1012'; };
       ok(ids().every((i) => gk(lessons.find((l) => l.id === i)) === g), `${g}: list shows only that grade`);
     }

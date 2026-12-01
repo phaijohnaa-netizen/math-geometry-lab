@@ -1345,7 +1345,7 @@
   });
 
   GeoLab.registerLesson({
-    id: 'trig-ratios', section: '2d', category: 'triangles', grade: { from: 9, to: 12 },
+    id: 'trig-ratios', section: '2d', category: 'triangles', grade: { from: 10, to: 12 },
     track: 'core', revealTheory: true,
     challenges: [
       { text: { km: 'ក្នុងរបៀប ១ ទាញ A ឬ B ឱ្យ $a = b$ ហើយសង្កេត $\\angle A = 45^{\\circ},\\ \\sin A = \\cos A$ និង $\\tan A = 1$' }, test: (r) => r.mode === 1 && Math.abs(r.A - 45) < 0.01 },
@@ -1357,7 +1357,7 @@
     live: { km: { heading: 'តម្លៃប្រែប្រួលតាមការទាញ', hint: KM_HINT_2D, rows: rowsOf(SPEC_H, 'km') } },
     text: {
       km: {
-        title: 'ត្រីកោណមាត្រ (មេរៀនទី ១៩ · ថ្នាក់ទី ៩–១២)',
+        title: 'ត្រីកោណមាត្រ (មេរៀនទី ១៩ · ថ្នាក់ទី ១០–១២)',
         intro: 'ក្នុងត្រីកោណកែង ផលធៀបនៃជ្រុងពីរអាស្រ័យតែនឹងមុំស្រួចប៉ុណ្ណោះ។ ផលធៀបទាំងនោះគឺ sin, cos, tan និង cot ដែលជួយរកជ្រុង ឬមុំដែលមិនស្គាល់។ ពីថ្នាក់ទី ១០ ដល់ ១២ យើងពង្រីកទៅរង្វង់ត្រីកោណមាត្រពេញ $360^{\\circ}$ ទ្រឹស្តីបទស៊ីនុស-កូស៊ីនុស និងអនុគមន៍ច្រាស។',
         stepsTitle: 'របៀបសង្កេត',
         steps: [
@@ -1490,7 +1490,7 @@
     ],
     live: { heading: 'Values change as you drag', hint: EN_HINT_2D, rows: rowsOf(SPEC_H, 'en') },
     text: {
-      title: 'Trigonometry (Lesson 19 · Grades 9–12)',
+      title: 'Trigonometry (Lesson 19 · Grades 10–12)',
       intro: 'In a right-angled triangle the ratio of two sides depends only on the acute angle. These ratios are sin, cos, tan and cot, and they help us find unknown sides or angles. In Grades 10–12 we extend them to the full $360^{\\circ}$ unit circle, the Law of Sines and Cosines, and inverse functions.',
       stepsTitle: 'How to observe',
       steps: [
