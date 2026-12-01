@@ -103,7 +103,7 @@ body {
   background: #fff; border-radius: 8px; cursor: pointer;
 }
 .fig-controls button:hover { background: var(--accent-soft); }
-.live { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px 10px; margin: 12px 0; }
+.live { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px 10px; margin: 12px 0; overflow-x: auto; }
 .live h3 { margin-top: 8px; }
 .live .hint { color: var(--muted); margin: 0 0 6px; font-size: .9rem; }
 .live table { border-collapse: collapse; }

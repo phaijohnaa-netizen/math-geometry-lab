@@ -417,7 +417,7 @@
       id: 'pyramid-view', section: '3d', category: 'pyramid', grade: { from: 10, to: 12 },
       live: { km: { heading: 'តម្លៃប្រែប្រួលតាមស្លាយឌើរ (ពីរ៉ាមីតបាតការ៉េ)', hint: 'អូសស្លាយឌើរ a, h ដើម្បីប្តូរទំហំ (ស្លាយឌើរបាត់ ពេលជ្រើសបាតត្រីកោណ)', rows: [
         { key: 'a', label: 'ជ្រុងបាត a', unit: ' ឯកតា' }, { key: 'h', label: 'កម្ពស់ h', unit: ' ឯកតា' },
-        { key: 's', label: 'កម្ពស់ផ្ទៃខាង s' }, { key: 'S', label: 'ក្រឡាផ្ទៃសរុប $S = a^2 + 2$as' }, { key: 'V', label: 'មាឌ $V = \\frac{1}{3}a^2h$' }
+        { key: 's', label: 'កម្ពស់ផ្ទៃខាង s' }, { key: 'S', label: 'ក្រឡាផ្ទៃសរុប $S = a^2 + 2as$' }, { key: 'V', label: 'មាឌ $V = \\frac{1}{3}a^2h$' }
       ] } },
       text: {
         km: {
@@ -637,7 +637,7 @@
         summary: [
           'Volume $V = \\frac{1}{3}$ × base area × h.',
           'Total surface area = base area + lateral area (the sum of the areas of the side faces).',
-          'Square base of side a: $V = \\frac{1}{3}a^2h$ and total surface area $S = a^2 + 2$as (s is the slant height of a side face).',
+          'Square base of side a: $V = \\frac{1}{3}a^2h$ and total surface area $S = a^2 + 2as$ (s is the slant height of a side face).',
           'Equilateral triangle base of side a: base area = $\\frac{\\sqrt{3}}{4}a^2$, so $V = \\frac{\\sqrt{3}}{12}a^2h$.',
           "Euler's relation: square base 5 − 8 + 5 = 2 and triangular base 4 − 6 + 4 = 2."
         ]
@@ -646,7 +646,7 @@
         heading: 'Values change with the sliders (square-based pyramid)', hint: 'Drag sliders a and h to change the size (the sliders disappear when the triangular base is selected)',
         rows: [
           { key: 'a', label: 'Base side a', unit: ' units' }, { key: 'h', label: 'Height h', unit: ' units' },
-          { key: 's', label: 'Slant height s' }, { key: 'S', label: 'Total surface area $S = a^2 + 2$as' }, { key: 'V', label: 'Volume $V = \\frac{1}{3}a^2h$' }
+          { key: 's', label: 'Slant height s' }, { key: 'S', label: 'Total surface area $S = a^2 + 2as$' }, { key: 'V', label: 'Volume $V = \\frac{1}{3}a^2h$' }
         ]
       }
     }],
@@ -1237,9 +1237,15 @@
     renderGradeTabs(); renderPills(); renderList(); renderLesson(pendingTab);
   }
 
-  pickLesson();
-  ready = true;
-  const initTab = (() => { const m = /^#([A-Za-z0-9_-]+)(?:\/(\d{1,2}))?$/.exec(location.hash); const l = m && LESSONS.find((x) => x.id === hashId(m[1])); if (l) { state.lessonId = l.id; return m[2] ? parseInt(m[2], 10) : 0; } return 0; })();
-  renderAll(initTab);
-  if (!state.lessonId || !location.hash.startsWith('#' + state.lessonId)) routeHash();
+  function boot() {
+    if (ready) return;
+    pickLesson();
+    ready = true;
+    const initTab = (() => { const m = /^#([A-Za-z0-9_-]+)(?:\/(\d{1,2}))?$/.exec(location.hash); const l = m && LESSONS.find((x) => x.id === hashId(m[1])); if (l) { state.lessonId = l.id; return m[2] ? parseInt(m[2], 10) : 0; } return 0; })();
+    renderAll(initTab);
+    if (!state.lessonId || !location.hash.startsWith('#' + state.lessonId)) routeHash();
+  }
+  window.GeoLab.boot = boot;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
